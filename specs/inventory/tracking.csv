@@ -883,20 +883,20 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0805bb60,map.c,SwapSector,976,rename,game/domain/world,Store.swapOut,verified,"abort -> panic(*FatalError); L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x0805bf30,map.c,UnswapSector,889,rename,game/domain/world,Store.swapIn,verified,"não reproduzido: arquivo truncado; L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x0805c2b0,map.c,DeleteSwappedSectors,209,rename,game/interfaces/persistence/swapfile,Dir.Clear,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
-0x0805c390,map.c,GetInstanceAttributeByName,82,,,,todo,
-0x0805c3f0,map.c,LoadObjects,648,,,,todo,
-0x0805c680,map.c,LoadObjects,520,,,,todo,
-0x0805c890,map.c,LoadSector,1378,,,,todo,
-0x0805ce00,map.c,LoadMap,454,,,,todo,
-0x0805cfd0,map.c,SaveObjects,920,,,,todo,
-0x0805d370,map.c,SaveObjects,440,,,,todo,
-0x0805d530,map.c,SaveSector,1095,,,,todo,
-0x0805d980,map.c,SaveMap,288,,,,todo,
-0x0805daa0,map.c,RefreshSector,591,,,,todo,
+0x0805c390,map.c,GetInstanceAttributeByName,82,rename,game/domain/item,InstanceAttributeByName,verified,"nomes de InstanceAttributeNames; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805c3f0,map.c,LoadObjects,648,rename,game/interfaces/persistence/sectorfile,readObjects,verified,"o caminho skip só é usado por PatchSector (fatia 6); L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805c680,map.c,LoadObjects,520,rename,game/domain/world,Store.LoadObjects,verified,"tipos 1..10 usam a posição do corpo; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805c890,map.c,LoadSector,1378,rename,game/interfaces/persistence/sectorfile,Map.LoadSector,verified,"o catch registra e relança Cannot load sector; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805ce00,map.c,LoadMap,454,rename,game/interfaces/persistence/sectorfile,Map.Load,verified,"sscanf %d-%d-%d.sec; setores fora do mapa contam; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805cfd0,map.c,SaveObjects,920,rename,game/domain/world,Store.SaveObjects,verified,"criaturas não são gravadas; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805d370,map.c,SaveObjects,440,rename,game/interfaces/persistence/sectorfile,writeObjects,verified,"L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805d530,map.c,SaveSector,1095,rename,game/interfaces/persistence/sectorfile,Map.SaveSector,verified,"setor vazio apaga o arquivo; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805d980,map.c,SaveMap,288,rename,game/interfaces/persistence/sectorfile,Map.Save,verified,"sem SavingMap (uma goroutine só); L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805daa0,map.c,RefreshSector,591,rename,game/domain/world,Store.RefreshSector,verified,"L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805dcf0,map.c,PatchSector,4947,,,,todo,
 0x0805f050,map.c,ReadMapConfig,2062,rename,game/interfaces/persistence/mapconfig,Read,verified,"depots se acumulam entre leituras; QUIRK: chave desconhecida não consome o valor; L2 fatia 4 (400 map.dat, 8.000 consultas)"
-0x0805f860,map.c,InitMap,642,rename,game/domain/world,NewStore,ported,"sem ReadMapConfig e LoadMap (fatias 4 e 5); L2 fatia 1 (~9.000 operações, 9 cenários)"
-0x0805faf0,map.c,ExitMap,600,,,,todo,
+0x0805f860,map.c,InitMap,642,merge,game/domain/world,NewStore,verified,"InitMap = mapconfig.Read + world.NewStore + sectorfile.Map.Load; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805faf0,map.c,ExitMap,600,rename,game/interfaces/persistence/sectorfile,Map.Exit,verified,"a memória fica para o GC; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805fd50,map.c,__tcf_0,25,drop,,,verified,atexit: delete[] do vector do cron; GC
 0x0805fd70,map.c,__tcf_1,25,drop,,,verified,atexit: delete[] do vector de depots; GC
 0x0805fd90,map.c,__tcf_2,25,drop,,,verified,atexit: delete[] do vector de marcas; GC

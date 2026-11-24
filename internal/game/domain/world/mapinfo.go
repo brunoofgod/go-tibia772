@@ -11,6 +11,7 @@ import (
 
 // Flags de um campo (byte alto de Attributes[3] do container do mapa).
 const (
+	FieldRefresh        = 1 << 0
 	FieldNoLogout       = 1 << 1
 	FieldProtectionZone = 1 << 2
 )

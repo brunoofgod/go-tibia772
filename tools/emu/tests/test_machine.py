@@ -65,3 +65,32 @@ class TestMachine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(BIN and os.path.exists(BIN), "TIBIA_GAME_BIN não definido")
+class TestUnwind(unittest.TestCase):
+    """O throw desempilha até o catch do original (unwind.py)."""
+
+    def test_catch_in_load_sector(self):
+        from tibiaemu import open_machine
+        from tibiaemu.machine import CxxException
+        m = open_machine(BIN)
+        # Setor 1000/1000/7 no mapa; o arquivo tem um flag desconhecido.
+        for name, v in (("SectorXMin", 1000), ("SectorXMax", 1000), ("SectorYMin", 1000),
+                        ("SectorYMax", 1000), ("SectorZMin", 7), ("SectorZMax", 7),
+                        ("OBCount", 1), ("HashTableSize", 4096)):
+            m.write_u32(m.global_addr(name), v)
+        m.write(m.global_addr("SAVEPATH"), b"/sv\0")
+        m.libc.os.dirs[b"/sv"] = []
+        for fn in ("_Z13ReadMapConfigv", "_Z7LoadMapv"):
+            m.override(fn, lambda mm: 0)
+        m.call("_Z7InitMapv")
+        m.libc.os.files[b"/m/s.sec"] = bytearray(b"0-0: Bogus\n")
+        errors = []
+        m.override("_Z5errorPcz", lambda mm: errors.append(mm.read_cstr(mm.arg(0))))
+        name = m.cstring(b"/m/s.sec")
+        with self.assertRaises(CxxException) as cm:
+            m.call("_Z10LoadSectorPciii", [name, 1000, 1000, 7])
+        self.assertEqual(cm.exception.value, "Cannot load sector")
+        self.assertIn(b'LoadSector: Kann Datei "%s" nicht lesen.\n', errors)
+        self.assertIn(b"# Fehler: %s\n", errors)

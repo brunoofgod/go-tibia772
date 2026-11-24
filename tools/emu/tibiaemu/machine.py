@@ -31,6 +31,7 @@ EXT_BASE, EXT_SIZE = 0x60000000, 1 << 20
 THUNK_BASE, THUNK_SLOT = 0x70000000, 16
 STACK_BASE, STACK_SIZE = 0x7F000000, 8 << 20
 RETURN_SENTINEL = THUNK_BASE + 0xFFFF0  # endereço de retorno da chamada externa
+NO_RETURN = object()  # um stub que devolve isto já ajustou EIP/ESP (throw)
 
 
 class EmuError(Exception):
@@ -40,7 +41,7 @@ class EmuError(Exception):
 class CxxException(Exception):
     """O código original lançou uma exceção C++ (__cxa_throw).
 
-    A emulação para no throw; não há desempilhamento. type_name é o
+    Só sai daqui o que nenhum catch pega (ver unwind.py). type_name é o
     símbolo do typeinfo (ex.: "_ZTIPKc" para const char*) e value é o
     valor lido do objeto quando o tipo é conhecido (o texto, para const
     char*).
@@ -263,6 +264,8 @@ class Machine:
             self.uc.reg_write(reg, 0)
         self._error = None
         self.calls = []
+        self.libc.exceptions.clear()
+        self.libc.caught.clear()
         try:
             self.uc.emu_start(addr, RETURN_SENTINEL, count=max_instructions)
         except UcError as e:
@@ -275,6 +278,13 @@ class Machine:
         if eip != RETURN_SENTINEL:
             raise EmuError(f"{fn} não retornou em {max_instructions} instruções (EIP={eip:#x})")
         return self.uc.reg_read(UC_X86_REG_EAX), self.uc.reg_read(UC_X86_REG_EDX)
+
+    def unwinder(self):
+        """O desempilhador de exceções (lê o .eh_frame na primeira vez)."""
+        if getattr(self, "_unwinder", None) is None:
+            from .unwind import Unwinder
+            self._unwinder = Unwinder(self)
+        return self._unwinder
 
     def uc_esp(self) -> int:
         """ESP atual. Dentro de um stub, [ESP] é o endereço de retorno."""
@@ -299,6 +309,8 @@ class Machine:
                 raise EmuError(f"stub não implementado: {name} (chamado de {ret:#x}). "
                                "Implemente em tools/emu/tibiaemu/libc.py")
             result = impl(self)
+            if result is NO_RETURN:
+                return
             if isinstance(result, tuple):
                 uc.reg_write(UC_X86_REG_EAX, result[0] & 0xFFFFFFFF)
                 uc.reg_write(UC_X86_REG_EDX, result[1] & 0xFFFFFFFF)

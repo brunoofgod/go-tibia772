@@ -8,7 +8,8 @@
 | **2. Cron** (expiração de objetos) | heap mínimo por rodada e tabela de 2.047 listas: `CronSet`, `CronDelete`, `CronCheck`, `CronInfo`, `CronStop`, `CronExpire`, `CronChange` | **feita** (2026-11-24, junto com a 3) |
 | **3. Manipulação de objetos** | `PlaceObject`, `CutObject`, `MoveObject`, `MergeObjects`, `SplitObject`, `ChangeObject`, `CopyObject`, `AppendObject`, `SetObject`, `DestroyObject`, `DeleteObject` e as consultas de container e de campo (`GetMapContainer`, `GetFirstObject`…) | **feita** (2026-11-24) |
 | **4. Consultas do mapa e map.dat** | `IsOnMap`, `CoordinateFlag`, `IsPremiumArea`, `IsProtectionZone`, `IsNoLogoutField`, casas, depots, marcas, posições iniciais, `ReadMapConfig` | **feita** (2026-11-24) |
-| 5. Setores em disco | `LoadSector`/`SaveSector`, `LoadMap`/`SaveMap`, `RefreshSector`, `PatchSector` | a fazer |
+| **5. Setores em disco** | `LoadSector`/`SaveSector`, `LoadMap`/`SaveMap`, `RefreshSector`, `LoadObjects`/`SaveObjects`, `InitMap`, `ExitMap` | **feita** (2026-11-24) |
+| 6. Patch de setores | `PatchSector` (depende de `CleanHouseField`, de `houses.c`) | a fazer |
 
 - **Destinos Go (fatia 1):**
   - [`internal/game/domain/world`](../../internal/game/domain/world): `Store` (objetos, hash, setores, troca), `Object`, `Record`, `Sector`;
@@ -187,3 +188,85 @@ Os valores numéricos e as marcas voltam ao padrão a cada leitura, mas os **dep
 | MAP-4b | **8.000 consultas** depois do `InitMap` real, com `ReadMapConfig` lendo um `map.dat`. Há 6 de 8 setores criados, objetos de cada prioridade, flags de campo gravadas nos dois lados e casas | L2 | pass |
 | MAP-4c | O `map.dat` real do tarball, com `@"mem.dat"`, é lido sem log: setores 996–1043 × 984–1031 × 0–15, 640 blocos, 50 marcas e depots 0–8 | manual, local | pass |
 | Mutação | 15 mutações: regiões premium, bits de flag, a pilha do log, soma × atribuição, premium × 2, conserto do tamanho, cidade vazia, comparação sem caixa, limites 2046 e 19, conversão de `CacheSize`, acúmulo dos depots e padrão de `RefreshedCylinders`. **15 de 15 detectadas** | L2 | pass |
+
+## 6. Fatia 5: setores em disco
+
+- **Destinos Go:**
+  - [`world/sectordata.go`](../../internal/game/domain/world/sectordata.go): o formato binário dos objetos (`LoadObjects`/`SaveObjects`), `RefreshSector` e `MarkField`;
+  - [`persistence/sectorfile`](../../internal/game/interfaces/persistence/sectorfile): os arquivos `.sec` (`LoadSector`, `SaveSector`), o mapa inteiro (`Map.Load`, `Map.Save`) e `Map.Exit`;
+  - [`item.InstanceAttributeByName`](../../internal/game/domain/item/catalog.go): os nomes dos atributos nos arquivos.
+- **Prova:** [`test/differential/sectorfile_test.go`](../../test/differential/sectorfile_test.go).
+- **Fica para a fatia 6:** `PatchSector`, que chama `CleanHouseField` do módulo de casas (`houses.c`), ainda não portado. O caminho `skip` de `LoadObjects` do script só é usado por ele.
+
+### Arquivo de setor (`MAPPATH/xxxx-yyyy-zz.sec`)
+Um script com um campo por linha:
+
+```
+0-0: Refresh, Content={102 Amount=7}
+3-31: NoLogout, ProtectionZone,
+31-2: Content={100 Content={105 String="oi", 102 Amount=2}, 102 Amount=100}
+```
+
+- **Campo:** uma sequência de bytes `x-y`, de 0 a 31 dentro do setor, seguida de `:`. Erros de sintaxe: "coordinate expected" para uma flag antes do campo, "next map point expected" e "unknown map flag".
+- **Flags** (identificadores, em qualquer caixa): `Refresh`, `NoLogout` e `ProtectionZone`. Ligam o bit no campo e no setor (`TSector::MapFlags`).
+- **`Content`:** uma lista de objetos. Cada objeto é um tipo seguido de atributos `Nome=valor`, com os nomes de `InstanceAttributeNames` (`Level` é `DOORLEVEL`, `String` é `TEXTSTRING`). `Content={…}` dentro de um objeto abre a lista dos objetos de dentro. Um símbolo qualquer encerra os atributos e é examinado de novo como início do próximo objeto. Erros: "unknown object type" e "unknown attribute".
+
+A lista vai primeiro para um formato binário, que `LoadObjects(TReadStream&)` lê. É o mesmo formato dos dados de `RefreshSector`:
+
+```
+uint16 tipo, { byte atributo, valor }…, 0xff
+```
+
+- O valor é um uint32 ou, para `String` e `Editor`, um texto.
+- O atributo 0 (`Content`) abre a lista dos objetos de dentro, terminada por `0xffff`.
+- Os tipos 1 a 10 (posições do corpo) não criam objeto: pegam a posição já existente no container.
+- `RemainingExpireTime` diferente de 0 muda a expiração no cron.
+
+### Gravação
+- **`SaveSector`:** grava o cabeçalho `# Tibia - graphical Multi-User-Dungeon` / `# Data for sector x/y/z` e os campos com objetos ou flags. A ordem é x e, dentro dele, y.
+- **`SaveObjects`:** grava os atributos 1 a 17 que o tipo tem e que não valem 0, com `RemainingExpireTime` gravando o que falta no cron. Depois vem o `Content`. Criaturas não são gravadas.
+- **Setor vazio:** registra "ist leer" e apaga o arquivo.
+- **`SaveMap`:** grava todos os setores da grade em `%04u-%04u-%02u.sec`.
+
+### Carga do mapa (`LoadMap`)
+- Lê os nomes do diretório na ordem do `readdir`: os que têm mais de 8 caracteres, terminam em `.sec` e passam em `sscanf("%d-%d-%d.sec")` com 3 números.
+- O `sscanf` aceita brancos e sinal antes de cada número e satura no estouro. Depois do z, nada é conferido: `1000-1000-7x.sec` é o setor 1000/1000/7.
+- Um setor fora do mapa é ignorado, mas entra na contagem de "Sektoren geladen".
+- Um setor carregado duas vezes, por nomes diferentes, registra "existiert schon" e recebe os objetos das duas vezes.
+- Erro em um setor: registra "LoadSector: Kann Datei … nicht lesen" e "# Fehler: <motivo>", e lança "Cannot load sector", que interrompe o `LoadMap`. Sem o diretório, lança "Cannot load map".
+
+### `RefreshSector`
+Num setor com a flag `Refresh`, para cada campo dos dados apaga tudo o que não é criatura e cria os objetos lidos. Um erro de leitura é registrado como "RefreshSector: Fehler beim Auslesen der Daten (…)".
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| Depois dos atributos, qualquer símbolo encerra o objeto e é lido de novo como separador ou fim da lista | `readObjects` |
+| Os tipos 1 a 10 não criam objeto: usam a n-ésima posição do container, e sem ela registram o erro e seguem com NONE | `Store.LoadObjects` |
+| O `sscanf` do nome ignora o que vem depois do z e satura números grandes; arquivos fora do mapa contam como carregados | `Map.Load` |
+| `SaveObjects` com `single` não grava nada para uma criatura | `Store.SaveObjects` |
+| Um setor sem nada é apagado do disco ao gravar | `Map.SaveSector` |
+
+### Não reproduzido
+- **Flags num campo fora do setor:** um campo `x-y` com x ou y acima de 31 e uma flag escreve fora de `TSector::MapCon` no original. Em Go a flag do campo é ignorada. Só com `Content`, o campo cai no setor vizinho, e isso é reproduzido.
+- **Atributo inválido no binário:** um número de atributo acima de 17 lê fora da tabela de nomes ao converter para texto.
+- **`SavingMap`:** a proteção contra duas gravações simultâneas, impossível numa goroutine só.
+
+### Emulador
+- **Desempilhamento de exceções C++** ([`tools/emu/tibiaemu/unwind.py`](../../tools/emu/tibiaemu/unwind.py)):
+  - o `throw` agora procura o `catch` do original pelas regras de CFI do `.eh_frame` e pelas LSDA, roda os destrutores no caminho e entra no `catch`;
+  - sem `catch`, a chamada externa faz o papel do `catch` de quem chamaria a função no jogo;
+  - era preciso para os `catch` de `LoadSector`, `SaveSector` e `RefreshSector`;
+  - toda a suíte diferencial anterior continua passando com ele.
+- **`sscanf`** com `%d`, como a glibc.
+- **`fopen` de escrita** registra o arquivo novo no diretório (para o `readdir`).
+
+### Verificação
+| ID | Cenário | Tipo | Status |
+|---|---|---|---|
+| MAP-5a | **250 mapas aleatórios** (175 carregados, 75 com erro), com o `InitMap` real (`ReadMapConfig` e `LoadMap`). Os arquivos têm campos com flags em qualquer caixa, campos repetidos, campos fora do setor, objetos aninhados, posições do corpo, criaturas, atributos inválidos para o tipo, atributo depois do `Content`, textos com escapes e cada erro de sintaxe. Os nomes incluem `+x- y-z.sec`, `x-y-zx.sec`, o mesmo setor com dois nomes, setores fora do mapa e um arquivo listado que não existe; também há o diretório ausente e um caso com troca de setores durante a carga. Compara a exceção, os logs, os `print`, os arquivos e o estado inteiro: hash, posições, setores, cron e `ObjectCounter` | L2 | pass |
+| MAP-5b | **4.375 operações** depois da carga: `RefreshSector` (em campos com criatura, com dados truncados, num setor sem `Refresh` e fora da grade) e `SaveObjects` de um objeto ou de uma lista, com containers cheios e buffer pequeno demais (exceção "buffer full") | L2 | pass |
+| MAP-5c | `SaveMap`, também com falha ao criar e ao fechar o arquivo, e `ExitMap` com e sem gravação. Compara os `.sec` gravados byte a byte e os `.swp` apagados | L2 | pass |
+| MAP-5d | O **mapa real do tarball**: 9.873 setores e 8.878.707 objetos carregados sem nenhum log e regravados **idênticos byte a byte** | manual, local | pass |
+| Mutação | 19 mutações: posições do corpo, `CronChange` com 0, atributos depois do conteúdo, criaturas no `SaveObjects` e no refresh, atributo inicial, `CronInfo` na gravação, OR das flags, o retorno de `single`, ordem x-y do campo, brancos do `sscanf`, setor vazio, campo sem nada, o erro relançado, o formato do nome, a contagem de setores, separadores e o `first` da conversão para texto. **19 de 19 detectadas**; 3 só depois de reforçar o gerador (atributo depois do `Content`, refresh em campo com criatura e `SaveObjects` único de container) | L2 | pass |
+| Emulador | Teste Python do `catch` de `LoadSector`. A suíte diferencial anterior inteira passa com o desempilhamento | L1 | pass |

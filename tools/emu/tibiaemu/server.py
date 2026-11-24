@@ -209,7 +209,7 @@ class Session:
         for path, hexdata in req.get("files", {}).items():
             fs.files[enc(path)] = bytearray(bytes.fromhex(hexdata))
         for path, names in req.get("dirs", {}).items():
-            fs.dirs[enc(path)] = [enc(n) for n in names]
+            fs.dirs[enc(path)] = [enc(n) for n in names or []]
         for k, v in req.get("env", {}).items():  # null remove a variável
             if v is None:
                 fs.env.pop(enc(k), None)

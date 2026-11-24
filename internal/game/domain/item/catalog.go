@@ -309,3 +309,40 @@ func TypeAttributeByName(name string) TypeAttribute {
 	}
 	return -1
 }
+
+// IsBodyContainer informa se é um dos 10 tipos das posições do corpo de um
+// personagem (1 a 10).
+func (t ObjectType) IsBodyContainer() bool { return t.id >= 1 && t.id <= 10 }
+
+// instanceAttributeNames são os nomes dos atributos de instância nos
+// arquivos de setor (que nem sempre coincidem com os do enum: Level é
+// DOORLEVEL, String é TEXTSTRING).
+//
+// origin: InstanceAttributeNames (objects.c), char[18][30]
+var instanceAttributeNames = [NumInstanceAttributes]string{
+	"Content", "ChestQuestNumber", "Amount", "KeyNumber", "KeyholeNumber", "Level",
+	"DoorQuestNumber", "DoorQuestValue", "Charges", "String", "Editor", "ContainerLiquidType",
+	"PoolLiquidType", "AbsTeleportDestination", "Responsible", "RemainingExpireTime",
+	"SavedExpireTime", "RemainingUses",
+}
+
+// Name devolve o nome do atributo nos arquivos de setor ("" se inválido).
+func (a InstanceAttribute) Name() string {
+	if a < 0 || a >= NumInstanceAttributes {
+		return ""
+	}
+	return instanceAttributeNames[a]
+}
+
+// InstanceAttributeByName devolve o atributo com esse nome, sem diferenciar
+// maiúsculas, ou -1.
+//
+// origin: GetInstanceAttributeByName @0x0805c390 (map.c)
+func InstanceAttributeByName(name string) InstanceAttribute {
+	for i, n := range instanceAttributeNames {
+		if text.CompareFold(n, name, -1) == 0 {
+			return InstanceAttribute(i)
+		}
+	}
+	return -1
+}

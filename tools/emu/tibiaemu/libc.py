@@ -79,6 +79,9 @@ class LibcState:
         self.os = FakeOS()
         self._next_handle = 0
         self._free_handles: dict[str, list[int]] = {}
+        # exceções C++ em voo ou capturadas: objeto -> (typeinfo, símbolo, valor)
+        self.exceptions: dict[int, tuple[int, str, object]] = {}
+        self.caught: list[int] = []  # pilha de __cxa_begin_catch
 
     def set_errno(self, v: int) -> None:
         self.m.write_u32(self.errno_addr, v)
@@ -330,15 +333,50 @@ def _cxa_allocate_exception(m: "Machine") -> int:
     return m.malloc(m.arg(0))
 
 
-def _cxa_throw(m: "Machine") -> None:
-    from .machine import CxxException
+def _cxa_throw(m: "Machine") -> object:
+    from .machine import NO_RETURN
+    from .unwind import frame_regs
     obj, tinfo = m.arg(0), m.arg(1)
     names = [n for n, a in m.image.symbols.items() if a == tinfo]
     type_name = names[0].split("@")[0] if names else f"{tinfo:#x}"
     value = None
     if type_name in ("_ZTIPKc", "_ZTIPc"):  # const char* / char*
         value = m.read_cstr(m.read_u32(obj)).decode("latin-1")
-    raise CxxException(type_name, value)
+    m.libc.exceptions[obj] = (tinfo, type_name, value)
+    m.unwinder().throw(frame_regs(m), obj, tinfo, type_name, value)
+    return NO_RETURN
+
+
+def _unwind_resume(m: "Machine") -> object:
+    from .machine import NO_RETURN
+    from .unwind import frame_regs
+    obj = m.arg(0)
+    tinfo, type_name, value = m.libc.exceptions[obj]
+    m.unwinder().throw(frame_regs(m), obj, tinfo, type_name, value)
+    return NO_RETURN
+
+
+def _cxa_begin_catch(m: "Machine") -> int:
+    from .unwind import POINTER_TYPES
+    obj = m.arg(0)
+    m.libc.caught.append(obj)
+    _, type_name, _ = m.libc.exceptions[obj]
+    # Para um catch de ponteiro, o "objeto" é o próprio ponteiro lançado.
+    return m.read_u32(obj) if type_name in POINTER_TYPES else obj
+
+
+def _cxa_end_catch(m: "Machine") -> None:
+    if m.libc.caught:
+        m.libc.exceptions.pop(m.libc.caught.pop(), None)
+
+
+def _cxa_rethrow(m: "Machine") -> object:
+    from .machine import NO_RETURN
+    from .unwind import frame_regs
+    obj = m.libc.caught.pop()
+    tinfo, type_name, value = m.libc.exceptions[obj]
+    m.unwinder().throw(frame_regs(m), obj, tinfo, type_name, value)
+    return NO_RETURN
 
 
 # ---------------------------------------------------------------- FakeOS
@@ -383,6 +421,9 @@ def _fopen(m: "Machine") -> int:
     if mode.startswith(b"w"):
         fs.files[path] = bytearray()
     fs.files.setdefault(path, bytearray())
+    d, _, name = path.rpartition(b"/")
+    if d in fs.dirs and name not in fs.dirs[d]:
+        fs.dirs[d].append(name)  # arquivo novo entra no fim da ordem do readdir
     h = _new_handle(m, "FILE", 160)
     fs.open_files[h] = path
     fs.read_pos[h] = 0
@@ -621,6 +662,50 @@ def _strtol_internal(m: "Machine") -> int:
     return v & M32
 
 
+def _sscanf(m: "Machine") -> int:
+    """sscanf com %d (como glibc: brancos iniciais, sinal, estouro satura em
+    LONG_MAX/LONG_MIN), brancos e caracteres literais. Devolve o número de
+    conversões, ou EOF se a entrada acaba antes da primeira."""
+    s, fmt, argp = m.read_cstr(m.arg(0)), m.read_cstr(m.arg(1)), 2
+    i = j = n = 0
+    ws = b" \t\n\v\f\r"
+    while j < len(fmt):
+        f = fmt[j]
+        if f in ws:
+            while i < len(s) and s[i] in ws:
+                i += 1
+            j += 1
+            continue
+        if f != 0x25:
+            if i >= len(s):
+                return n if n else 0xFFFFFFFF
+            if s[i] != f:
+                return n
+            i, j = i + 1, j + 1
+            continue
+        conv = fmt[j + 1:j + 2]
+        if conv != b"d":
+            raise NotImplementedError(f"sscanf %{conv!r}")
+        j += 2
+        while i < len(s) and s[i] in ws:
+            i += 1
+        if i >= len(s):
+            return n if n else 0xFFFFFFFF
+        k = i
+        if s[k:k + 1] in (b"+", b"-"):
+            k += 1
+        d = k
+        while k < len(s) and 48 <= s[k] <= 57:
+            k += 1
+        if k == d:
+            return n
+        v = int(s[i:k])
+        v = max(-0x80000000, min(0x7FFFFFFF, v))
+        m.write_u32(m.arg(argp), v & M32)
+        argp, n, i = argp + 1, n + 1, k
+    return n
+
+
 def _divdi3(m: "Machine") -> tuple[int, int]:
     a = m.arg(0) | (m.arg(1) << 32)
     b = m.arg(2) | (m.arg(3) << 32)
@@ -700,6 +785,7 @@ def default_stubs() -> dict[str, Callable]:
         "srand": _srand,
         "rand_r": _rand_r,
         "sprintf": _sprintf,
+    "sscanf": _sscanf,
         "snprintf": _snprintf,
         "vsnprintf": _vsnprintf,
         "printf": _printf,
@@ -719,6 +805,10 @@ def default_stubs() -> dict[str, Callable]:
         "__cxa_atexit": _zero,
         "__cxa_allocate_exception": _cxa_allocate_exception,
         "__cxa_throw": _cxa_throw,
+        "_Unwind_Resume": _unwind_resume,
+        "__cxa_begin_catch": _cxa_begin_catch,
+        "__cxa_end_catch": _cxa_end_catch,
+        "__cxa_rethrow": _cxa_rethrow,
         "__xstat": _xstat,
         "fopen": _fopen,
         "fclose": _fclose,

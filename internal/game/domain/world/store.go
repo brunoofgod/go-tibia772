@@ -142,8 +142,9 @@ type Store struct {
 	hashMask uint32
 	hashFree int32
 
-	iterator   uint32 // CreateObject::Iterator: o próximo ObjectID a tentar
-	fileNumber uint32 // SwapSector::FileNumber
+	iterator    uint32 // CreateObject::Iterator: o próximo ObjectID a tentar
+	objectCount int32  // ObjectCounter: objetos lidos ou gravados (LoadMap, SaveMap)
+	fileNumber  uint32 // SwapSector::FileNumber
 
 	sectors sectorGrid
 	cfg     Config
@@ -428,3 +429,11 @@ func (s *Store) State() State {
 	return State{Slots: s.slots, FreeNext: s.freeNext, FirstFree: s.free, HashType: s.hashType, HashData: s.hashData,
 		HashFree: s.hashFree, Iterator: s.iterator, FileNumber: s.fileNumber}
 }
+
+// Config devolve o tamanho do mundo com que o Store foi criado.
+func (s *Store) Config() Config { return s.cfg }
+
+// ClearSwap apaga os arquivos de troca, no fim do mapa.
+//
+// origin: DeleteSwappedSectors @0x0805c2b0 (map.c), chamada por ExitMap
+func (s *Store) ClearSwap() { s.swap.Clear() }

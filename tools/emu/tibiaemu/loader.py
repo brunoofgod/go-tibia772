@@ -43,6 +43,8 @@ class Image:
     sym_sizes: dict[str, int]
     # nome original (DWARF, do functions.csv) -> lista de (endereço, tamanho)
     functions_by_name: dict[str, list[tuple[int, int]]] = field(default_factory=dict)
+    # nome da seção -> (endereço, tamanho); para .eh_frame e .gcc_except_table
+    sections: dict[str, tuple[int, int]] = field(default_factory=dict)
 
 
 def load_image(path: str, functions_csv: str | None = None) -> Image:
@@ -78,6 +80,9 @@ def load_image(path: str, functions_csv: str | None = None) -> Image:
                 sizes.setdefault(s.name, s["st_size"])
 
         img = Image(path, elf.header["e_entry"], segments, relocs, symbols, sizes)
+        for sec in elf.iter_sections():
+            if sec["sh_addr"]:
+                img.sections[sec.name] = (sec["sh_addr"], sec["sh_size"])
 
     if functions_csv and os.path.exists(functions_csv):
         with open(functions_csv, newline="") as f:
