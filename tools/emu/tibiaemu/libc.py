@@ -357,6 +357,20 @@ def _zero(_m: "Machine") -> int:
     return 0
 
 
+def _error_capture(m: "Machine") -> None:
+    """error(char* fmt, ...) do original (utils.c): grava no log de erros.
+
+    Aqui a mensagem formatada é capturada no stream "error", para que os
+    testes comparem o texto exato que o original registraria.
+    """
+    m.libc.output.append(("error", format_c(m, m.read_cstr(m.arg(0)), m.uc_esp() + 8)))
+
+
+def default_overrides() -> dict[str, Callable]:
+    """Funções internas do binário substituídas por padrão (símbolo -> stub)."""
+    return {"_Z5errorPcz": _error_capture}
+
+
 def default_stubs() -> dict[str, Callable]:
     return {
         "time": _time,

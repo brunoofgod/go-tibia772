@@ -42,13 +42,61 @@ type Client struct {
 }
 
 // Result é o retorno de uma chamada a uma função original.
+//
+// Textos (Output, RetStr) já vêm como bytes Latin-1, como no original.
 type Result struct {
-	EAX     uint32            `json:"eax"`
-	EDX     uint32            `json:"edx"`
-	EAXI32  int32             `json:"eax_i32"`
+	EAX    uint32 `json:"eax"`
+	EDX    uint32 `json:"edx"`
+	EAXI32 int32  `json:"eax_i32"`
+	// Args são os valores passados, inclusive os endereços alocados para
+	// Out/Str/Buf/Bytes (para converter um ponteiro devolvido em índice).
+	Args    []uint32          `json:"args"`
 	Outs    []json.RawMessage `json:"outs"`
 	Output  [][2]string       `json:"output"`
 	Imports []string          `json:"imports"`
+	// RetStr é o texto apontado por EAX, só em CallString; nil se EAX = NULL.
+	RetStr *string `json:"ret_str"`
+}
+
+// Errors devolve as mensagens que o original mandou para error() (o log de
+// erros), na ordem.
+func (r Result) Errors() []string {
+	var out []string
+	for _, o := range r.Output {
+		if o[0] == "error" {
+			out = append(out, o[1])
+		}
+	}
+	return out
+}
+
+// toLatin1JSON leva cada byte de s a uma runa U+0000–U+00FF, para o JSON
+// não trocar bytes inválidos em UTF-8 por U+FFFD.
+func toLatin1JSON(s string) string {
+	r := make([]rune, len(s))
+	for i := 0; i < len(s); i++ {
+		r[i] = rune(s[i])
+	}
+	return string(r)
+}
+
+// fromLatin1JSON desfaz toLatin1JSON.
+func fromLatin1JSON(s string) string {
+	b := make([]byte, 0, len(s))
+	for _, r := range s {
+		b = append(b, byte(r))
+	}
+	return string(b)
+}
+
+func (r *Result) decodeText() {
+	for i := range r.Output {
+		r.Output[i][1] = fromLatin1JSON(r.Output[i][1])
+	}
+	if r.RetStr != nil {
+		s := fromLatin1JSON(*r.RetStr)
+		r.RetStr = &s
+	}
 }
 
 // OutInt devolve o i-ésimo argumento de saída numérico (Out).
@@ -80,8 +128,8 @@ func Out(kind string) any { return map[string]any{"out": kind} }
 // OutInit é como Out, com valor inicial.
 func OutInit(kind string, init int64) any { return map[string]any{"out": kind, "init": init} }
 
-// Str passa um ponteiro para uma string C (latin-1).
-func Str(s string) any { return map[string]any{"str": s} }
+// Str passa um ponteiro para uma string C com os bytes de s (Latin-1).
+func Str(s string) any { return map[string]any{"str": toLatin1JSON(s)} }
 
 // Buf passa um ponteiro para n bytes zerados; o conteúdo final volta em Outs.
 func Buf(n int) any { return map[string]any{"buf": n} }
@@ -199,6 +247,16 @@ func (c *Client) do(req map[string]any, res any) error {
 // specs/inventory/functions.csv), o símbolo mangled ou "0x…".
 // args: inteiros (int, int32, uint32…) ou Out/Str/Buf/Bytes.
 func (c *Client) Call(fn string, args ...any) (Result, error) {
+	return c.call(fn, "", args)
+}
+
+// CallString é como Call para funções que devolvem char*: Result.RetStr
+// traz o texto apontado por EAX (nil se for NULL).
+func (c *Client) CallString(fn string, args ...any) (Result, error) {
+	return c.call(fn, "cstr", args)
+}
+
+func (c *Client) call(fn, ret string, args []any) (Result, error) {
 	norm := make([]any, len(args))
 	for i, a := range args {
 		switch v := a.(type) {
@@ -214,8 +272,13 @@ func (c *Client) Call(fn string, args ...any) (Result, error) {
 			return Result{}, fmt.Errorf("argumento %d de tipo não suportado: %T", i, a)
 		}
 	}
+	req := map[string]any{"op": "call", "fn": fn, "args": norm}
+	if ret != "" {
+		req["ret"] = ret
+	}
 	var r Result
-	err := c.do(map[string]any{"op": "call", "fn": fn, "args": norm}, &r)
+	err := c.do(req, &r)
+	r.decodeText()
 	return r, err
 }
 

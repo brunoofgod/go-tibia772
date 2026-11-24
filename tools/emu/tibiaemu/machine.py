@@ -80,6 +80,28 @@ class Machine:
         self.uc.hook_add(UC_HOOK_CODE, self._on_thunk, begin=THUNK_BASE, end=THUNK_BASE + 0xFFFEF)
         self.uc.hook_add(UC_HOOK_MEM_INVALID, self._on_invalid_mem)
 
+        from .libc import default_overrides
+        self.overrides: dict[int, str] = {}
+        for sym, impl in default_overrides().items():
+            if sym in image.symbols:
+                self.override(sym, impl)
+
+    def override(self, fn: str | int, impl: Callable) -> None:
+        """Substitui uma função INTERNA do binário por um stub Python.
+
+        Serve para funções de infraestrutura do original (ex.: error(), que
+        escreve no log) que não fazem parte do que se quer verificar. O stub
+        segue o mesmo contrato dos stubs de import.
+        """
+        addr = self.resolve(fn)
+        name = fn if isinstance(fn, str) else f"{addr:#x}"
+        self.overrides[addr] = name
+
+        def hook(uc: Uc, address: int, size: int, _user) -> None:
+            self._run_stub(uc, name, impl)
+
+        self.uc.hook_add(UC_HOOK_CODE, hook, begin=addr, end=addr)
+
     # ------------------------------------------------------------ relocações
     def _thunk_for(self, name: str) -> int:
         if name not in self._thunk_addr:
@@ -230,10 +252,12 @@ class Machine:
         if address == RETURN_SENTINEL:
             return
         name = self._thunk_names[(address - THUNK_BASE) // THUNK_SLOT]
+        self._run_stub(uc, name, self.stubs.get(name))
+
+    def _run_stub(self, uc: Uc, name: str, impl: Callable | None) -> None:
         esp = uc.reg_read(UC_X86_REG_ESP)
         ret = self.read_u32(esp)
         self.calls.append(name)
-        impl = self.stubs.get(name)
         try:
             if impl is None:
                 raise EmuError(f"stub não implementado: {name} (chamado de {ret:#x}). "

@@ -957,12 +957,12 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0807dd30,moveuse.c,vector<TMoveUseCondition>::operator(),1077,,,,todo,
 0x0807e170,moveuse.c,vector<TMoveUseAction>::operator(),926,,,,todo,
 0x0804cc80,mudinc.c,handler,109,,,,todo,
-0x0804ccf0,mudinc.c,isSpace,57,,,,todo,
-0x0804cd30,mudinc.c,isAlpha,75,,,,todo,
-0x0804cd80,mudinc.c,isEngAlpha,33,,,,todo,
-0x0804cdb0,mudinc.c,isDigit,20,,,,todo,
-0x0804cdd0,mudinc.c,toLower,29,,,,todo,
-0x0804cdf0,mudinc.c,toUpper,29,,,,todo,
+0x0804ccf0,mudinc.c,isSpace,57,rename,kernel/text,IsSpace,verified,L2 exaustivo
+0x0804cd30,mudinc.c,isAlpha,75,rename,kernel/text,IsAlpha,verified,QUIRK: letras alemãs só com sinal; L2 exaustivo
+0x0804cd80,mudinc.c,isEngAlpha,33,rename,kernel/text,IsEngAlpha,verified,L2 exaustivo
+0x0804cdb0,mudinc.c,isDigit,20,rename,kernel/text,IsDigit,verified,L2 exaustivo
+0x0804cdd0,mudinc.c,toLower,29,rename,kernel/text,ToLower,verified,QUIRK: byte baixo 0xC0-0xDE; L2 exaustivo
+0x0804cdf0,mudinc.c,toUpper,29,rename,kernel/text,ToUpper,verified,QUIRK: byte baixo 0xE0-0xFE; L2 exaustivo
 0x0804ce10,mudinc.c,strLower,72,,,,todo,
 0x0804ce60,mudinc.c,strUpper,72,,,,todo,
 0x0804ceb0,mudinc.c,stricmp,169,,,,todo,
@@ -1413,29 +1413,29 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08057090,shm.c,ExitSHMExtern,63,,,,todo,
 0x080570d0,shm.c,__tcf_0,16,drop,,,todo,gerado pelo compilador
 0x080570e0,shm.c,_GLOBAL__I_IsGameServer,30,drop,,,todo,gerado pelo compilador
-0x08051870,strings.c,__static_initialization_and_destruction_0,130,drop,,,todo,gerado pelo compilador
-0x08051900,strings.c,AddStaticString,287,,,,todo,
-0x08051a20,strings.c,AddDynamicString,442,,,,todo,
-0x08051be0,strings.c,GetDynamicString,160,,,,todo,
-0x08051c80,strings.c,DeleteDynamicString,138,,,,todo,
-0x08051d10,strings.c,CleanupDynamicStrings,273,,,,todo,
-0x08051e30,strings.c,IsCountable,112,,,,todo,
-0x08051ea0,strings.c,Plural,1154,,,,todo,
-0x08052330,strings.c,SearchForWord,280,,,,todo,
-0x08052450,strings.c,SearchForNumber,198,,,,todo,
-0x08052520,strings.c,MatchString,524,,,,todo,
-0x08052730,strings.c,AddSlashes,95,,,,todo,
-0x08052790,strings.c,Trim,169,,,,todo,
-0x08052840,strings.c,Trim,162,,,,todo,
-0x080528f0,strings.c,ChangeWildcards,103,,,,todo,
-0x08052960,strings.c,Capitals,112,,,,todo,
-0x080529d0,strings.c,InitStrings,5,,,,todo,
-0x080529e0,strings.c,ExitStrings,5,,,,todo,
-0x080529f0,strings.c,__tcf_0,116,drop,,,todo,gerado pelo compilador
-0x08052a70,strings.c,__tcf_1,116,drop,,,todo,gerado pelo compilador
-0x08052af0,strings.c,_GLOBAL__I_StaticStringTable,30,drop,,,todo,gerado pelo compilador
-0x08052b10,strings.c,list<TStaticStringTableBlock>::append,125,,,,todo,
-0x08052b90,strings.c,list<TDynamicStringTableBlock>::append,125,,,,todo,
+0x08051870,strings.c,__static_initialization_and_destruction_0,130,drop,,,verified,gerado pelo compilador
+0x08051900,strings.c,AddStaticString,287,stdlib,,,verified,strings Go; limite de 65535 bytes não reproduzido; L1
+0x08051a20,strings.c,AddDynamicString,442,rename,game/domain/stringtable,Dynamic.Add,verified,reprodução byte a byte; L2 10.000 operações
+0x08051be0,strings.c,GetDynamicString,160,rename,game/domain/stringtable,Dynamic.Get,verified,L2 10.000 operações
+0x08051c80,strings.c,DeleteDynamicString,138,rename,game/domain/stringtable,Dynamic.Delete,verified,só marca; L2 10.000 operações
+0x08051d10,strings.c,CleanupDynamicStrings,273,rename,game/domain/stringtable,Dynamic.Cleanup,verified,L2 10.000 operações
+0x08051e30,strings.c,IsCountable,112,rename,kernel/text,IsCountable,verified,L2 10.000 casos
+0x08051ea0,strings.c,Plural,1154,rename,kernel/text,Plural,verified,QUIRK: memmove fixo com nomes de 50+ bytes; L2 10.000 casos
+0x08052330,strings.c,SearchForWord,280,rename,kernel/text,SearchForWord,verified,devolve índice; L2 10.000 casos
+0x08052450,strings.c,SearchForNumber,198,rename,kernel/text,SearchForNumber,verified,devolve índice; L2 10.000 casos
+0x08052520,strings.c,MatchString,524,rename,kernel/text,MatchString,verified,DP de edição com pesos; L2 10.000 casos
+0x08052730,strings.c,AddSlashes,95,rename,kernel/text,AddSlashes,verified,escapa também #; L2 10.000 casos
+0x08052790,strings.c,Trim,169,merge,kernel/text,Trim,verified,L2 10.000 casos
+0x08052840,strings.c,Trim,162,merge,kernel/text,Trim,verified,L2 10.000 casos
+0x080528f0,strings.c,ChangeWildcards,103,rename,kernel/text,ChangeWildcards,verified,L2 10.000 casos
+0x08052960,strings.c,Capitals,112,rename,kernel/text,Capitals,verified,L2 10.000 casos
+0x080529d0,strings.c,InitStrings,5,drop,,,verified,função vazia
+0x080529e0,strings.c,ExitStrings,5,drop,,,verified,função vazia
+0x080529f0,strings.c,__tcf_0,116,drop,,,verified,gerado pelo compilador
+0x08052a70,strings.c,__tcf_1,116,drop,,,verified,gerado pelo compilador
+0x08052af0,strings.c,_GLOBAL__I_StaticStringTable,30,drop,,,verified,gerado pelo compilador
+0x08052b10,strings.c,list<TStaticStringTableBlock>::append,125,drop,,,verified,template containr.h; append de slice
+0x08052b90,strings.c,list<TDynamicStringTableBlock>::append,125,drop,,,verified,template containr.h; append de slice
 0x08068540,threads.c,ThreadStarter,82,,,,todo,
 0x080685a0,threads.c,StartThread,132,,,,todo,
 0x08068630,threads.c,StartThread,164,,,,todo,

@@ -8,10 +8,15 @@ Operações:
   reset                              recria a máquina (memória limpa)
   set_time  now, tz_offset_s?        relógio de time()/localtime()
   seed      seed                     srand() do RNG glibc
-  call      fn, args[], max_instructions?
+  call      fn, args[], max_instructions?, ret?
             arg: inteiro | {"out":"i32|u32|i16|u16|i8|u8","init":n}
                          | {"str":"texto latin-1"} | {"buf":n} | {"bytes":"hex"}
-            resposta: eax, edx, eax_i32, outs[], output[[stream,texto]], imports[]
+            ret: "cstr" para ler o char* devolvido em EAX
+            resposta: eax, edx, eax_i32, args[] (valores passados, inclusive
+            os ponteiros alocados), outs[], output[[stream,texto]], imports[],
+            ret_str (com ret="cstr")
+
+Textos são Latin-1: cada caractere do JSON é um byte (U+0000–U+00FF).
   read_global  name, size?           -> hex, u32, i32
   write_global name, u32|i32|bytes(hex)
   read      addr, size               -> hex
@@ -19,6 +24,7 @@ Operações:
 """
 from __future__ import annotations
 
+import io
 import json
 import struct
 import sys
@@ -94,13 +100,17 @@ class Session:
                 out_vals.append(struct.unpack(spec, m.read(p, struct.calcsize(spec)))[0])
             else:
                 out_vals.append(m.read(p, spec).hex())
-        return {
+        res = {
             "eax": eax, "edx": edx,
             "eax_i32": struct.unpack("<i", struct.pack("<I", eax))[0],
+            "args": args,
             "outs": out_vals,
             "output": [[s, b.decode("latin-1")] for s, b in m.libc.output],
             "imports": m.calls,
         }
+        if req.get("ret") == "cstr":  # EAX é um char*: devolve o texto (ou null)
+            res["ret_str"] = m.read_cstr(eax).decode("latin-1") if eax else None
+        return res
 
     def op_read_global(self, req):
         addr = self.m.global_addr(req["name"])
@@ -128,7 +138,13 @@ class Session:
         return {}
 
 
-def serve(factory: Callable[[], Machine], inp=sys.stdin, out=sys.stdout) -> None:
+def serve(factory: Callable[[], Machine], inp=None, out=None) -> None:
+    # JSON é UTF-8 nos dois sentidos. Sem isso o Python no Windows lê stdin
+    # como cp1252 e corrompe os textos Latin-1 (cada byte vira U+0000–U+00FF).
+    if inp is None:
+        inp = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8")
+    if out is None:
+        out = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", line_buffering=True)
     session = Session(factory)
     out.write(json.dumps({"ready": True}) + "\n")
     out.flush()

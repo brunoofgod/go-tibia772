@@ -45,6 +45,13 @@ class TestMachine(unittest.TestCase):
         self.assertEqual(self.m.resolve("_Z11GetRealTimeRiS_"), a)
         self.assertEqual(self.m.resolve(hex(a)), a)
 
+    def test_error_override_captures_message(self):
+        # error() interno do original é trocado por um stub que guarda a mensagem
+        self.m.libc.output.clear()
+        self.m.call("_Z15SearchForNumberiPc", [0, self.m.cstring("1")])
+        self.assertEqual(self.m.libc.output, [("error", b"SearchForNumber: Illegale Suchnummer 0.\n")])
+        self.assertEqual(self.m.calls, ["_Z5errorPcz"])
+
     def test_missing_stub_fails_with_name(self):
         from tibiaemu import EmuError
         self.m.stubs.pop("localtime")

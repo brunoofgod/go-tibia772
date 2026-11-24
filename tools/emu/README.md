@@ -36,6 +36,16 @@ r, err := c.Call("GetRealTime", emuclient.Out("i32"), emuclient.Out("i32"))
 
 Argumentos: inteiros literais, ou `Out("i32"|"u32"|"i16"|"u16"|"i8"|"u8")` (ponteiro de saída, ex.: `int&`), `Str(s)` (string C), `Buf(n)` e `Bytes(b)` (buffers cujo conteúdo final volta em `Outs`).
 
+Mais recursos do resultado:
+- `Result.Args`: os valores realmente passados, inclusive os endereços alocados. Serve para converter um ponteiro devolvido em índice: `int(r.EAX - r.Args[1])`.
+- `CallString(fn, …)`: para funções que devolvem `char*`; `Result.RetStr` traz o texto (ou `nil` para `NULL`).
+- `Result.Errors()`: as mensagens que o original mandou para o seu `error()` (o log de erros), já formatadas.
+
+Textos são **Latin-1**: cada byte vai como um caractere U+0000–U+00FF no JSON, e o servidor lê e escreve UTF-8 explicitamente. Sem isso, o Python no Windows leria stdin como cp1252 e corromperia `ä`, `ü` etc.
+
+### Funções internas substituídas
+`Machine.override(fn, stub)` troca uma função **do próprio binário** por um stub Python, com o mesmo contrato dos stubs de import. Por padrão, `error(char*, ...)` (`_Z5errorPcz`, que no original grava o log) é substituída por um stub que formata e captura a mensagem no stream `"error"`. Assim os testes comparam o texto exato do log sem precisar de arquivos.
+
 ## Como funciona
 - **Carga:** os segmentos `PT_LOAD` são mapeados nos endereços originais (texto em `0x08048000`, dados e BSS com ~106 MB).
 - **Imports:** cada entrada da GOT (156 imports da PLT) aponta para um *thunk*. Um hook intercepta o thunk e executa o stub Python correspondente em `tibiaemu/libc.py`. Import sem stub **falha com o nome dele**, sem retorno inventado.
