@@ -2,7 +2,7 @@
 //
 //   - layout:      internal/<módulo>/<camada canônica>/... (ou kernel/platform)
 //   - alias:       subpacotes não podem ter nome de alias de camada
-//   - kernel:      internal/kernel só importa a stdlib pura
+//   - kernel:      internal/kernel só importa a stdlib pura e o próprio kernel
 //   - domain-pure: camada domain sem I/O, rede, SO ou concorrência
 //   - platform:    internal/platform só para infrastructure, cmd/, tools/ e test/
 //   - cleanarch:   espelho da Dependency Rule do go-cleanarch

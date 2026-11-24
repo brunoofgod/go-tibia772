@@ -25,7 +25,7 @@ Operações:
 Textos são Latin-1: cada caractere do JSON é um byte (U+0000–U+00FF).
   alloc     size?, bytes?            -> addr (memória persistente)
   restore   fn                       desfaz um override (ex.: _Z5errorPcz)
-  os_set    files?, dirs?, clear?, stat_errno?, fopen_fail?, fclose_errno?,
+  os_set    files?, dirs?, env?, clear?, stat_errno?, fopen_fail?, fclose_errno?,
             pipe_fail?, fork_result?, close_errno?   configura o FakeOS
   os_get                             -> files, writes, execs, dup2s
   read_global  name, size?           -> hex, u32, i32
@@ -200,6 +200,11 @@ class Session:
             fs.files[enc(path)] = bytearray(bytes.fromhex(hexdata))
         for path, names in req.get("dirs", {}).items():
             fs.dirs[enc(path)] = [enc(n) for n in names]
+        for k, v in req.get("env", {}).items():  # null remove a variável
+            if v is None:
+                fs.env.pop(enc(k), None)
+            else:
+                fs.env[enc(k)] = enc(v)
         for k in ("stat_errno", "fopen_fail", "fclose_errno", "pipe_fail", "fork_result", "close_errno"):
             if k in req:
                 setattr(fs, k, req[k])

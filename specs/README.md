@@ -28,6 +28,7 @@ Este diretório guia, em **SDD (Spec-Driven Development)**, a reimplementação 
 | [004](decisions/ADR-004-clean-architecture.md) | Clean Architecture validada pelo go-cleanarch: módulos `game`/`session`/`network` × 4 camadas | aceito |
 | [005](decisions/ADR-005-nomes-e-rastreabilidade.md) | Nomes de domínio e comentário `origin:` | aceito |
 | [006](decisions/ADR-006-concorrencia.md) | Game loop em 1 goroutine; paralelismo em rede/I/O | proposto |
+| [007](decisions/ADR-007-excecoes-do-lexico.md) | Exceções do léxico de scripts como `panic`/`recover` | aceito |
 
 ## Fatos de base (medidos no binário)
 - ELF 32-bit i386, **não stripped, com DWARF 2**, G++ 3.2.2, glibc 2.3.2.

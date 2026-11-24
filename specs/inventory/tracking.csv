@@ -65,8 +65,8 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080df000,communication.c,_GLOBAL__I_TCPSocket,30,drop,,,todo,gerado pelo compilador
 0x080df020,communication.c,"store<TWaitinglistEntry,100>::getFreeItem",233,,,,todo,
 0x080df110,communication.c,"list<storeunit<TWaitinglistEntry, 100> >::append",125,,,,todo,
-0x08052c10,config.c,DisguisePassword,239,,,,todo,
-0x08052d00,config.c,ReadConfig,3838,,,,todo,
+0x08052c10,config.c,DisguisePassword,239,rename,platform/config,DisguisePassword,verified,L2 10.000 casos
+0x08052d00,config.c,ReadConfig,3838,rename,platform/config,Config.Read,verified,"L2: 600 .tibia, todos os globais; QUIRK: chave desconhecida não consome o valor"
 0x080cabb0,connections.c,__static_initialization_and_destruction_0,295,drop,,,todo,gerado pelo compilador
 0x080cace0,connections.c,TConnection::TConnection,41,,,,todo,
 0x080cad10,connections.c,TConnection::TConnection,41,,,,todo,
@@ -1248,27 +1248,27 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080db990,receiving.c,ReceiveData,127,,,,todo,
 0x080dba10,receiving.c,_GLOBAL__I__Z14CommandAllowedP11TConnectiont,30,drop,,,todo,gerado pelo compilador
 0x0804ea20,script.c,SaveFile,486,,,,todo,
-0x0804ec10,script.c,TReadScriptFile::TReadScriptFile,31,,,,todo,
-0x0804ec30,script.c,TReadScriptFile::TReadScriptFile,31,,,,todo,
-0x0804ec50,script.c,TReadScriptFile::~TReadScriptFile,112,,,,todo,
-0x0804ecc0,script.c,TReadScriptFile::~TReadScriptFile,112,,,,todo,
-0x0804ed30,script.c,TReadScriptFile::open,393,,,,todo,
-0x0804eec0,script.c,TReadScriptFile::close,98,,,,todo,
-0x0804ef30,script.c,TReadScriptFile::error,264,,,,todo,
-0x0804f040,script.c,TReadScriptFile::nextToken,2312,,,,todo,
-0x0804f950,script.c,TReadScriptFile::readIdentifier,115,,,,todo,
-0x0804f9d0,script.c,TReadScriptFile::readNumber,171,,,,todo,
-0x0804fa80,script.c,TReadScriptFile::readString,107,,,,todo,
-0x0804faf0,script.c,TReadScriptFile::readBytesequence,107,,,,todo,
-0x0804fb60,script.c,TReadScriptFile::readCoordinate,139,,,,todo,
-0x0804fbf0,script.c,TReadScriptFile::readSpecial,107,,,,todo,
-0x0804fc60,script.c,TReadScriptFile::readSymbol,155,,,,todo,
-0x0804fd00,script.c,TReadScriptFile::getIdentifier,75,,,,todo,
-0x0804fd50,script.c,TReadScriptFile::getNumber,67,,,,todo,
-0x0804fda0,script.c,TReadScriptFile::getString,67,,,,todo,
-0x0804fdf0,script.c,TReadScriptFile::getBytesequence,67,,,,todo,
-0x0804fe40,script.c,TReadScriptFile::getCoordinate,99,,,,todo,
-0x0804feb0,script.c,TReadScriptFile::getSpecial,67,,,,todo,
+0x0804ec10,script.c,TReadScriptFile::TReadScriptFile,31,merge,kernel/script,NewReader,verified,
+0x0804ec30,script.c,TReadScriptFile::TReadScriptFile,31,merge,kernel/script,NewReader,verified,duplicata C1
+0x0804ec50,script.c,TReadScriptFile::~TReadScriptFile,112,merge,kernel/script,Reader.Destroy,verified,avisa se ainda houver arquivo aberto; L2
+0x0804ecc0,script.c,TReadScriptFile::~TReadScriptFile,112,merge,kernel/script,Reader.Destroy,verified,duplicata D1; L2
+0x0804ed30,script.c,TReadScriptFile::open,393,rename,kernel/script,Reader.Open,verified,includes relativos; QUIRK: recursão não desfaz a profundidade; L2 (12.025 operações do léxico)
+0x0804eec0,script.c,TReadScriptFile::close,98,rename,kernel/script,Reader.Close,verified,L2 (12.025 operações do léxico)
+0x0804ef30,script.c,TReadScriptFile::error,264,rename,kernel/script,Reader.Fail,verified,throw char* -> panic(*Error) (ADR-007); L2 (12.025 operações do léxico)
+0x0804f040,script.c,TReadScriptFile::nextToken,2312,rename,kernel/script,Reader.NextToken,verified,"autômato de 33 estados; QUIRK: ä não é letra, identificador até 29; L2 (12.025 operações do léxico)"
+0x0804f950,script.c,TReadScriptFile::readIdentifier,115,rename,kernel/script,Reader.ReadIdentifier,verified,L2 (12.025 operações do léxico)
+0x0804f9d0,script.c,TReadScriptFile::readNumber,171,rename,kernel/script,Reader.ReadNumber,verified,aceita - antes; L2 (12.025 operações do léxico)
+0x0804fa80,script.c,TReadScriptFile::readString,107,rename,kernel/script,Reader.ReadString,verified,L2 (12.025 operações do léxico)
+0x0804faf0,script.c,TReadScriptFile::readBytesequence,107,rename,kernel/script,Reader.ReadBytesequence,verified,L2 (12.025 operações do léxico)
+0x0804fb60,script.c,TReadScriptFile::readCoordinate,139,rename,kernel/script,Reader.ReadCoordinate,verified,L2 (12.025 operações do léxico)
+0x0804fbf0,script.c,TReadScriptFile::readSpecial,107,rename,kernel/script,Reader.ReadSpecial,verified,L2 (12.025 operações do léxico)
+0x0804fc60,script.c,TReadScriptFile::readSymbol,155,rename,kernel/script,Reader.ReadSymbol,verified,L2 (12.025 operações do léxico)
+0x0804fd00,script.c,TReadScriptFile::getIdentifier,75,rename,kernel/script,Reader.GetIdentifier,verified,minúsculas no lugar; L2 via ReadIdentifier e ReadConfig
+0x0804fd50,script.c,TReadScriptFile::getNumber,67,rename,kernel/script,Reader.GetNumber,verified,L2 via ReadNumber
+0x0804fda0,script.c,TReadScriptFile::getString,67,rename,kernel/script,Reader.GetString,verified,L2 via ReadString
+0x0804fdf0,script.c,TReadScriptFile::getBytesequence,67,rename,kernel/script,Reader.GetBytesequence,verified,L2 via ReadBytesequence
+0x0804fe40,script.c,TReadScriptFile::getCoordinate,99,rename,kernel/script,Reader.GetCoordinate,verified,L2 via ReadCoordinate
+0x0804feb0,script.c,TReadScriptFile::getSpecial,67,rename,kernel/script,Reader.GetSpecial,verified,L2 via ReadSpecial e ReadSymbol
 0x0804ff00,script.c,TWriteScriptFile::TWriteScriptFile,14,,,,todo,
 0x0804ff10,script.c,TWriteScriptFile::TWriteScriptFile,14,,,,todo,
 0x0804ff20,script.c,TWriteScriptFile::~TWriteScriptFile,101,,,,todo,

@@ -55,6 +55,8 @@ class FakeOS:
         self.execs: list[list[bytes]] = []        # argv de cada execlp
         self.dup2s: list[tuple[int, int]] = []
         self.open_files: dict[int, bytes] = {}    # FILE* -> caminho
+        self.read_pos: dict[int, int] = {}        # FILE* -> posição de leitura (getc)
+        self.env: dict[bytes, bytes] = {}         # variáveis de ambiente (getenv)
         self.open_dirs: dict[int, list[bytes]] = {}  # DIR* -> nomes restantes
 
 
@@ -329,7 +331,7 @@ def _cxa_throw(m: "Machine") -> None:
     names = [n for n, a in m.image.symbols.items() if a == tinfo]
     type_name = names[0].split("@")[0] if names else f"{tinfo:#x}"
     value = None
-    if type_name == "_ZTIPKc":  # const char*
+    if type_name in ("_ZTIPKc", "_ZTIPc"):  # const char* / char*
         value = m.read_cstr(m.read_u32(obj)).decode("latin-1")
     raise CxxException(type_name, value)
 
@@ -366,12 +368,39 @@ def _fopen(m: "Machine") -> int:
     fs.files.setdefault(path, bytearray())
     h = _new_handle(m, "FILE", 160)
     fs.open_files[h] = path
+    fs.read_pos[h] = 0
     return h
+
+
+def _getc(m: "Machine") -> int:
+    fs, h = m.libc.os, m.arg(0)
+    data, pos = fs.files.get(fs.open_files.get(h, b""), b""), fs.read_pos.get(h, 0)
+    if pos >= len(data):
+        return 0xFFFFFFFF  # EOF
+    fs.read_pos[h] = pos + 1
+    return data[pos]
+
+
+def _ungetc(m: "Machine") -> int:
+    c, h = _s32(m.arg(0)), m.arg(1)
+    if c == -1:
+        return 0xFFFFFFFF
+    # Basta para o uso do original: devolve o último caractere lido.
+    m.libc.os.read_pos[h] = max(0, m.libc.os.read_pos.get(h, 0) - 1)
+    return c & 0xFF
+
+
+def _getenv(m: "Machine") -> int:
+    v = m.libc.os.env.get(m.read_cstr(m.arg(0)))
+    if v is None:
+        return 0
+    return m.cstring(v)
 
 
 def _fclose(m: "Machine") -> int:
     fs = m.libc.os
     fs.open_files.pop(m.arg(0), None)
+    fs.read_pos.pop(m.arg(0), None)
     if fs.fclose_errno is not None:
         m.libc.set_errno(fs.fclose_errno)
         return -1
@@ -513,8 +542,19 @@ def _exit(m: "Machine") -> None:
     raise ProcessExit(_s32(m.arg(0)))
 
 
+# Textos do strerror da glibc para os errno que aparecem nos testes.
+GLIBC_STRERROR = {
+    1: "Operation not permitted", 2: "No such file or directory", 5: "Input/output error",
+    9: "Bad file descriptor", 12: "Cannot allocate memory", 13: "Permission denied",
+    17: "File exists", 20: "Not a directory", 21: "Is a directory", 22: "Invalid argument",
+    24: "Too many open files", 28: "No space left on device", 36: "File name too long",
+}
+
+
 def _strerror(m: "Machine") -> int:
-    m.write(m.libc.strerror_addr, f"Error {_s32(m.arg(0))}".encode() + b"\0")
+    e = _s32(m.arg(0))
+    text = GLIBC_STRERROR.get(e, f"Unknown error {e}")
+    m.write(m.libc.strerror_addr, text.encode() + b"\0")
     return m.libc.strerror_addr
 
 
@@ -572,7 +612,9 @@ def default_stubs() -> dict[str, Callable]:
         "abort": _abort,
         "exit": _exit,
         "strerror": _strerror,
-        "getenv": _zero,
+        "getenv": _getenv,
+        "getc": _getc,
+        "ungetc": _ungetc,
         "getpid": lambda m: 1000,
         "__cxa_atexit": _zero,
         "__cxa_allocate_exception": _cxa_allocate_exception,

@@ -61,7 +61,7 @@ Textos são **Latin-1**: cada byte vai como um caractere U+0000–U+00FF no JSON
 - **Inicializadores estáticos** (`_GLOBAL__I_*`) **não** rodam. `.data` vem com os valores do arquivo e o BSS zerado. Funções que dependem de objetos globais construídos em runtime precisam de preparação explícita.
 
 ## Cobertura atual
-62 de 156 imports têm stub: memória, strings, `printf` e família, tempo, RNG, `strtol`, `__divdi3`, `new`/`delete`, mutexes (sem efeito, porque a emulação tem uma thread só), exceções C++ e o FakeOS (arquivos, diretórios, processos). Sockets, threads e iostream ainda não têm. Implemente quando uma função precisar e cubra com teste em `tests/`.
+64 de 156 imports têm stub: memória, strings, `printf` e família, tempo, RNG, `strtol`, `__divdi3`, `new`/`delete`, mutexes (sem efeito, porque a emulação tem uma thread só), exceções C++ e o FakeOS (arquivos com `fopen`/`getc`/`ungetc`/`fprintf`, diretórios, processos, `getenv`, `strerror` com os textos da glibc). Sockets, threads e iostream ainda não têm. Implemente quando uma função precisar e cubra com teste em `tests/`.
 
 ## Testes
 ```powershell

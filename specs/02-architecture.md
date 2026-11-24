@@ -13,7 +13,10 @@ go-tibia772/
 ├── cmd/
 │   └── gameserver/main.go              # composition root (sem camada)
 ├── internal/
-│   ├── kernel/                         # shared kernel puro (sem camada): Position, Direction, IDs, Clock, RandomSource
+│   ├── kernel/                         # shared kernel puro (sem camada): Clock, RandomSource, coordenadas
+│   │   ├── script/                     #   léxico dos arquivos de texto (.tibia, .mon, .npc…)
+│   │   ├── stream/                     #   leitura/escrita binária little-endian
+│   │   └── text/                       #   texto Latin-1: plural, curingas, caixa…
 │   ├── platform/                       # técnico compartilhado (sem camada), só para infrastructure e cmd
 │   │   ├── config/                     #   parser do formato .tibia
 │   │   ├── logging/                    #   game.log, error.log… no formato original
@@ -50,7 +53,6 @@ go-tibia772/
 │   │   │   │   ├── decode/             #   pacote → comando
 │   │   │   │   └── encode/             #   evento → pacote (declara PacketSink)
 │   │   │   ├── persistence/            #   formatos de arquivo sobre io.Reader/io.Writer
-│   │   │   │   ├── scriptlex/          #     lexer do formato de script da CipSoft
 │   │   │   │   ├── sectorfile/         #     .sec
 │   │   │   │   ├── characterfile/      #     .usr
 │   │   │   │   ├── objecttypes/        #     objects.srv
@@ -133,7 +135,7 @@ Mapeamento **inicial e aproximado**. O real é feito função a função em [`in
 | `communication.c` | 13.866 | `network/application`, `network/infrastructure/tcpserver` | `session/application` |
 | `writer.c` | 13.475 | `game/infrastructure/filestore` (escrita assíncrona) | `platform/logging` |
 | `crcombat.c` | 12.769 | `game/domain/combat` | `game/application/fight` |
-| `script.c` | 11.370 | `game/interfaces/persistence/scriptlex` | — |
+| `script.c` | 11.370 | `kernel/script` (léxico de leitura; [ADR-007](decisions/ADR-007-excecoes-do-lexico.md)) | escrita e arquivos binários: a definir |
 | `objects.c` | 9.703 | `game/domain/item` | `.../persistence/objecttypes` |
 | `dbfuncs.c` | 7.823 | `game/interfaces/persistence/*` | — |
 | `main.c` | 6.446 | `cmd/gameserver`, `game/application/gameloop` | `game/infrastructure/loop` |

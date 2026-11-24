@@ -377,6 +377,21 @@ func (c *Client) Read(addr uint32, n int) ([]byte, error) {
 	return b, nil
 }
 
+// ReadGlobalBytes lê size bytes de uma variável global do original.
+func (c *Client) ReadGlobalBytes(name string, size int) ([]byte, error) {
+	var r struct {
+		Hex string `json:"hex"`
+	}
+	if err := c.do(map[string]any{"op": "read_global", "name": name, "size": size}, &r); err != nil {
+		return nil, err
+	}
+	b := make([]byte, len(r.Hex)/2)
+	for k := range b {
+		fmt.Sscanf(r.Hex[2*k:2*k+2], "%02x", &b[k])
+	}
+	return b, nil
+}
+
 // WriteGlobalBytes escreve bytes numa variável global do original.
 func (c *Client) WriteGlobalBytes(name string, data []byte) error {
 	return c.do(map[string]any{"op": "write_global", "name": name, "bytes": fmt.Sprintf("%x", data)}, nil)

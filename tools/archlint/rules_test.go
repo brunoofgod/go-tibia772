@@ -40,6 +40,8 @@ func TestCheck(t *testing.T) {
 		{"domain importa sync", Package{"internal/game/domain/creature", []string{"sync"}}, []string{"domain-pure"}},
 		{"domain importa lib externa", Package{"internal/game/domain/item", []string{"github.com/x/y"}}, []string{"domain-pure"}},
 		{"kernel importa projeto", Package{"internal/kernel", []string{mod + "/internal/game/domain/world"}}, []string{"kernel"}},
+		{"kernel importa kernel", Package{"internal/kernel/script", []string{mod + "/internal/kernel/text"}}, nil},
+		{"kernel importa platform", Package{"internal/kernel/script", []string{mod + "/internal/platform/logging"}}, []string{"kernel", "platform"}},
 		{"kernel importa net", Package{"internal/kernel", []string{"net"}}, []string{"kernel"}},
 		{"application importa platform", Package{"internal/game/application/gameloop", []string{mod + "/internal/platform/logging"}}, []string{"platform"}},
 		{"camada com alias não canônico", Package{"internal/game/usecase/movement", nil}, []string{"layout"}},

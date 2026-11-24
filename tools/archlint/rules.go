@@ -132,11 +132,11 @@ func Check(modPath string, pkgs []Package) []Violation {
 			inModule := imp == modPath || strings.HasPrefix(imp, modPath+"/")
 			rel := strings.TrimPrefix(strings.TrimPrefix(imp, modPath), "/")
 
-			// R3 kernel puro.
+			// R3 kernel puro: só a stdlib pura e outros pacotes do próprio kernel.
 			if under(p.Path, "internal/kernel") {
-				if inModule {
-					add("kernel", p.Path, imp, "kernel não importa pacotes do projeto")
-				} else if isImpure(imp) || !isStd(imp) {
+				if inModule && !under(rel, "internal/kernel") {
+					add("kernel", p.Path, imp, "kernel só importa a stdlib pura e o próprio kernel")
+				} else if !inModule && (isImpure(imp) || !isStd(imp)) {
 					add("kernel", p.Path, imp, "kernel só importa a stdlib pura")
 				}
 			}
