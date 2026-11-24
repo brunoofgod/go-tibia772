@@ -15,7 +15,7 @@ Opções em Go:
 | `panic` com um tipo próprio e `recover` na fronteira | mesmo fluxo da exceção C++; a API pública continua devolvendo `error` |
 
 ## Decisão
-- Os métodos de `script.Reader` entram em pânico com `*script.Error`, cujo texto é o mesmo lançado pelo original.
+- Os métodos de `script.Reader` e de `script.Writer` (o escritor de scripts, `TWriteScriptFile`) entram em pânico com `*script.Error`, cujo texto é o mesmo lançado pelo original.
 - `script.Catch(fn)` executa o parser e converte **só** `*script.Error` em `error`. Qualquer outro pânico continua, ou seja, bugs não são engolidos.
 - `script.Throw(msg)` é o `throw "…"` de quem usa o léxico (ex.: `"cannot find config-file"`, `"key for disguising password is too short"`).
 - Quem expõe a leitura (ex.: `config.Config.Read`) devolve `error`. O pânico não sai do pacote.
@@ -27,4 +27,4 @@ Opções em Go:
 - (−) É um uso de `panic` fora do comum em Go. Fica restrito ao léxico e aos parsers que o usam, e não atravessa a API pública.
 
 ## Escopo
-Vale só para o léxico de scripts e seus parsers. Os streams binários (`kernel/stream`) usam `error` comum, porque cada chamada é independente e quem chama já precisa tratar o fim do pacote.
+Vale só para o léxico de scripts e seus parsers. Os streams binários (`kernel/stream`, inclusive os arquivos `FileReader`/`FileWriter`) usam `error` comum, porque cada chamada é independente e quem chama já precisa tratar o fim do pacote.

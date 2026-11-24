@@ -14,8 +14,8 @@ go-tibia772/
 │   └── gameserver/main.go              # composition root (sem camada)
 ├── internal/
 │   ├── kernel/                         # shared kernel puro (sem camada): Clock, RandomSource, coordenadas
-│   │   ├── script/                     #   léxico dos arquivos de texto (.tibia, .mon, .npc…)
-│   │   ├── stream/                     #   leitura/escrita binária little-endian
+│   │   ├── script/                     #   léxico e escritor dos arquivos de texto (.tibia, .mon, .npc…)
+│   │   ├── stream/                     #   leitura/escrita binária little-endian (buffers e arquivos)
 │   │   └── text/                       #   texto Latin-1: plural, curingas, caixa…
 │   ├── platform/                       # técnico compartilhado (sem camada), só para infrastructure e cmd
 │   │   ├── config/                     #   parser do formato .tibia
@@ -135,7 +135,7 @@ Mapeamento **inicial e aproximado**. O real é feito função a função em [`in
 | `communication.c` | 13.866 | `network/application`, `network/infrastructure/tcpserver` | `session/application` |
 | `writer.c` | 13.475 | `game/infrastructure/filestore` (escrita assíncrona) | `platform/logging` |
 | `crcombat.c` | 12.769 | `game/domain/combat` | `game/application/fight` |
-| `script.c` | 11.370 | `kernel/script` (léxico de leitura; [ADR-007](decisions/ADR-007-excecoes-do-lexico.md)) | escrita e arquivos binários: a definir |
+| `script.c` | 11.370 | `kernel/script` (léxico e escritor; [ADR-007](decisions/ADR-007-excecoes-do-lexico.md)), `kernel/stream` (arquivos binários, `SaveFile`) | `platform/fsutil` (`ScriptEnv`, `BinaryFS`) |
 | `objects.c` | 9.703 | `game/domain/item` | `.../persistence/objecttypes` |
 | `dbfuncs.c` | 7.823 | `game/interfaces/persistence/*` | — |
 | `main.c` | 6.446 | `cmd/gameserver`, `game/application/gameloop` | `game/infrastructure/loop` |
@@ -173,7 +173,7 @@ game/interfaces/protocol/encode    (por espectador) evento → pacotes, na ordem
 |---|---|---|
 | Protocolo do cliente 7.72 (RSA no login, XTEA depois) | `network`, `game/interfaces/protocol`, `session/interfaces/protocol` | `modules/protocol-client.md` (a criar) |
 | Protocolo do QueryManager | `session/interfaces/querymanager` | `modules/protocol-querymanager.md` (a criar) |
-| Formato `.tibia` | `platform/config` | `modules/config.md` (a criar) |
+| Formato `.tibia` | `platform/config` | [`modules/config.md`](modules/config.md) |
 | Formatos de dados | `game/interfaces/persistence/*` | `modules/data-formats.md` (a criar) |
 
 ## Dados de entrada (de `.tibia`)

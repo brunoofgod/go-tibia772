@@ -141,7 +141,7 @@ func Errno(err error) int {
 // para as mensagens de log saírem como no original (o texto de erro do Go
 // é diferente: minúsculo e, no Windows, outro).
 var glibcStrerror = map[int]string{
-	1: "Operation not permitted", 2: "No such file or directory", 5: "Input/output error",
+	0: "Success", 1: "Operation not permitted", 2: "No such file or directory", 5: "Input/output error",
 	9: "Bad file descriptor", 12: "Cannot allocate memory", 13: "Permission denied",
 	17: "File exists", 20: "Not a directory", 21: "Is a directory", 22: "Invalid argument",
 	24: "Too many open files", 28: "No space left on device", 36: "File name too long",

@@ -1,4 +1,4 @@
-// Package script: o léxico dos arquivos de texto do servidor original
+// Package script: o léxico e o escritor dos arquivos de texto do servidor original
 // (.tibia, monstros, NPCs, moveuse.dat, objects.srv…), com includes
 // aninhados por @"arquivo".
 //
@@ -14,7 +14,7 @@
 // com *Error, e Catch converte o pânico de volta em error na fronteira do
 // pacote que usa o léxico. Pânicos de outro tipo não são capturados.
 //
-// Origem: script.c (TReadScriptFile). O mapeamento está em
+// Origem: script.c (TReadScriptFile, TWriteScriptFile). O mapeamento está em
 // specs/inventory/tracking.csv.
 package script
 
@@ -92,9 +92,12 @@ type Opener func(path string) (io.ReadCloser, error)
 // Env reúne o que o léxico precisa do mundo de fora.
 type Env struct {
 	Open Opener
+	// Create cria um arquivo para o Writer.
+	Create Creator
 	// Log recebe as mensagens que o original mandava para error().
 	Log func(text string)
-	// Describe devolve errno e o texto do strerror para um erro de Open.
+	// Describe devolve errno e o texto do strerror para um erro de Open,
+	// Create ou Close.
 	Describe func(err error) (errno int, msg string)
 }
 
@@ -141,13 +144,7 @@ type Reader struct {
 //
 // origin: TReadScriptFile::TReadScriptFile @0x0804ec10 (script.c:63)
 func NewReader(env Env) *Reader {
-	if env.Log == nil {
-		env.Log = func(string) {}
-	}
-	if env.Describe == nil {
-		env.Describe = func(err error) (int, string) { return -1, err.Error() }
-	}
-	return &Reader{env: env, depth: -1}
+	return &Reader{env: env.withDefaults(), depth: -1}
 }
 
 // Destroy é o destrutor do original: se ainda houver arquivo aberto,

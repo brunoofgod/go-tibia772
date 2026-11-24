@@ -1247,7 +1247,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080db210,receiving.c,ReceiveData,1910,,,,todo,
 0x080db990,receiving.c,ReceiveData,127,,,,todo,
 0x080dba10,receiving.c,_GLOBAL__I__Z14CommandAllowedP11TConnectiont,30,drop,,,todo,gerado pelo compilador
-0x0804ea20,script.c,SaveFile,486,,,,todo,
+0x0804ea20,script.c,SaveFile,486,rename,kernel/stream,SaveFile,verified,cópia <nome>#; QUIRK: falha de escrita cita a origem; não reproduzido: vazamento da origem; L2 (SaveFile direto e nas falhas de leitura/escrita)
 0x0804ec10,script.c,TReadScriptFile::TReadScriptFile,31,merge,kernel/script,NewReader,verified,
 0x0804ec30,script.c,TReadScriptFile::TReadScriptFile,31,merge,kernel/script,NewReader,verified,duplicata C1
 0x0804ec50,script.c,TReadScriptFile::~TReadScriptFile,112,merge,kernel/script,Reader.Destroy,verified,avisa se ainda houver arquivo aberto; L2
@@ -1269,44 +1269,44 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0804fdf0,script.c,TReadScriptFile::getBytesequence,67,rename,kernel/script,Reader.GetBytesequence,verified,L2 via ReadBytesequence
 0x0804fe40,script.c,TReadScriptFile::getCoordinate,99,rename,kernel/script,Reader.GetCoordinate,verified,L2 via ReadCoordinate
 0x0804feb0,script.c,TReadScriptFile::getSpecial,67,rename,kernel/script,Reader.GetSpecial,verified,L2 via ReadSpecial e ReadSymbol
-0x0804ff00,script.c,TWriteScriptFile::TWriteScriptFile,14,,,,todo,
-0x0804ff10,script.c,TWriteScriptFile::TWriteScriptFile,14,,,,todo,
-0x0804ff20,script.c,TWriteScriptFile::~TWriteScriptFile,101,,,,todo,
-0x0804ff90,script.c,TWriteScriptFile::~TWriteScriptFile,101,,,,todo,
-0x08050000,script.c,TWriteScriptFile::open,259,,,,todo,
-0x08050110,script.c,TWriteScriptFile::close,98,,,,todo,
-0x08050180,script.c,TWriteScriptFile::error,184,,,,todo,
-0x08050240,script.c,TWriteScriptFile::writeLn,108,,,,todo,
-0x080502b0,script.c,TWriteScriptFile::writeText,153,,,,todo,
-0x08050350,script.c,TWriteScriptFile::writeString,273,,,,todo,
-0x08050470,script.c,TWriteScriptFile::writeNumber,152,,,,todo,
-0x08050510,script.c,TWriteScriptFile::writeBytesequence,323,,,,todo,
-0x08050660,script.c,TWriteScriptFile::writeCoordinate,216,,,,todo,
-0x08050740,script.c,TReadBinaryFile::TReadBinaryFile,21,,,,todo,
-0x08050760,script.c,TReadBinaryFile::TReadBinaryFile,21,,,,todo,
-0x08050780,script.c,TReadBinaryFile::~TReadBinaryFile,102,,,,todo,
-0x080507f0,script.c,TReadBinaryFile::~TReadBinaryFile,102,,,,todo,
-0x08050860,script.c,TReadBinaryFile::~TReadBinaryFile,109,,,,todo,
-0x080508d0,script.c,TReadBinaryFile::open,299,,,,todo,
-0x08050a00,script.c,TReadBinaryFile::close,104,,,,todo,
-0x08050a70,script.c,TReadBinaryFile::seek,290,,,,todo,
-0x08050ba0,script.c,TReadBinaryFile::getSize,124,,,,todo,
-0x08050c20,script.c,TReadBinaryFile::getPosition,18,,,,todo,
-0x08050c40,script.c,TReadBinaryFile::error,168,,,,todo,
-0x08050cf0,script.c,TReadBinaryFile::readByte,365,,,,todo,
-0x08050e60,script.c,TReadBinaryFile::readBytes,363,,,,todo,
-0x08050fd0,script.c,TReadBinaryFile::eof,273,,,,todo,
-0x080510f0,script.c,TReadBinaryFile::skip,171,,,,todo,
-0x080511a0,script.c,TWriteBinaryFile::TWriteBinaryFile,21,,,,todo,
-0x080511c0,script.c,TWriteBinaryFile::TWriteBinaryFile,21,,,,todo,
-0x080511e0,script.c,TWriteBinaryFile::~TWriteBinaryFile,102,,,,todo,
-0x08051250,script.c,TWriteBinaryFile::~TWriteBinaryFile,102,,,,todo,
-0x080512c0,script.c,TWriteBinaryFile::~TWriteBinaryFile,109,,,,todo,
-0x08051330,script.c,TWriteBinaryFile::open,341,,,,todo,
-0x08051490,script.c,TWriteBinaryFile::close,104,,,,todo,
-0x08051500,script.c,TWriteBinaryFile::error,168,,,,todo,
-0x080515b0,script.c,TWriteBinaryFile::writeByte,347,,,,todo,
-0x08051710,script.c,TWriteBinaryFile::writeBytes,347,,,,todo,
+0x0804ff00,script.c,TWriteScriptFile::TWriteScriptFile,14,merge,kernel/script,NewWriter,verified,duplicata C2
+0x0804ff10,script.c,TWriteScriptFile::TWriteScriptFile,14,merge,kernel/script,NewWriter,verified,L2 (25.500 operações do escritor)
+0x0804ff20,script.c,TWriteScriptFile::~TWriteScriptFile,101,merge,kernel/script,Writer.Destroy,verified,duplicata D2; L2 (25.500 operações do escritor)
+0x0804ff90,script.c,TWriteScriptFile::~TWriteScriptFile,101,merge,kernel/script,Writer.Destroy,verified,L2 (25.500 operações do escritor)
+0x08050000,script.c,TWriteScriptFile::open,259,rename,kernel/script,Writer.Open,verified,fecha o anterior; L2 (25.500 operações do escritor)
+0x08050110,script.c,TWriteScriptFile::close,98,rename,kernel/script,Writer.Close,verified,L2 (25.500 operações do escritor)
+0x08050180,script.c,TWriteScriptFile::error,184,rename,kernel/script,Writer.Fail,verified,QUIRK: linha sempre 0; panic(*Error) (ADR-007); L2 (25.500 operações do escritor)
+0x08050240,script.c,TWriteScriptFile::writeLn,108,rename,kernel/script,Writer.WriteLn,verified,QUIRK: não conta linhas; L2 (25.500 operações do escritor)
+0x080502b0,script.c,TWriteScriptFile::writeText,153,rename,kernel/script,Writer.WriteText,verified,não reproduzido: texto NULL; L2 (25.500 operações do escritor)
+0x08050350,script.c,TWriteScriptFile::writeString,273,rename,kernel/script,Writer.WriteString,verified,"escapa \"" \\ \n; L2 (25.500 operações do escritor)"
+0x08050470,script.c,TWriteScriptFile::writeNumber,152,rename,kernel/script,Writer.WriteNumber,verified,L2 (25.500 operações do escritor)
+0x08050510,script.c,TWriteScriptFile::writeBytesequence,323,rename,kernel/script,Writer.WriteBytesequence,verified,n-n-n; L2 (25.500 operações do escritor)
+0x08050660,script.c,TWriteScriptFile::writeCoordinate,216,rename,kernel/script,Writer.WriteCoordinate,verified,negativo lança; L2 (25.500 operações do escritor)
+0x08050740,script.c,TReadBinaryFile::TReadBinaryFile,21,merge,kernel/stream,NewFileReader,verified,duplicata C2
+0x08050760,script.c,TReadBinaryFile::TReadBinaryFile,21,merge,kernel/stream,NewFileReader,verified,L2 (29.400 operações dos arquivos binários)
+0x08050780,script.c,TReadBinaryFile::~TReadBinaryFile,102,merge,kernel/stream,FileReader.Destroy,verified,duplicata D2; L2 (29.400 operações dos arquivos binários)
+0x080507f0,script.c,TReadBinaryFile::~TReadBinaryFile,102,merge,kernel/stream,FileReader.Destroy,verified,L2 (29.400 operações dos arquivos binários)
+0x08050860,script.c,TReadBinaryFile::~TReadBinaryFile,109,merge,kernel/stream,FileReader.Destroy,verified,D0 (destrutor + delete): GC
+0x080508d0,script.c,TReadBinaryFile::open,299,rename,kernel/stream,FileReader.Open,verified,aberto: fecha e falha com File still open; L2 (29.400 operações dos arquivos binários)
+0x08050a00,script.c,TReadBinaryFile::close,104,rename,kernel/stream,FileReader.Close,verified,não reproduzido: FILE* nulo; L2 (29.400 operações dos arquivos binários)
+0x08050a70,script.c,TReadBinaryFile::seek,290,rename,kernel/stream,FileReader.Seek,verified,L2 (29.400 operações dos arquivos binários)
+0x08050ba0,script.c,TReadBinaryFile::getSize,124,rename,kernel/stream,FileReader.Size,verified,QUIRK: tamanho guardado até o próximo open; L2 (29.400 operações dos arquivos binários)
+0x08050c20,script.c,TReadBinaryFile::getPosition,18,rename,kernel/stream,FileReader.Position,verified,L2 (29.400 operações dos arquivos binários)
+0x08050c40,script.c,TReadBinaryFile::error,168,rename,kernel/stream,FileReader.Fail,verified,throw char* -> error; L2 (29.400 operações dos arquivos binários)
+0x08050cf0,script.c,TReadBinaryFile::readByte,365,rename,kernel/stream,FileReader.ReadByte,verified,falha fecha e chama SaveFile; L2 (29.400 operações dos arquivos binários)
+0x08050e60,script.c,TReadBinaryFile::readBytes,363,rename,kernel/stream,FileReader.ReadBytes,verified,QUIRK: log de fechamento com o texto de readByte; L2 (29.400 operações dos arquivos binários)
+0x08050fd0,script.c,TReadBinaryFile::eof,273,rename,kernel/stream,FileReader.AtEOF,verified,EOF() entra em pânico sem arquivo; L2 (29.400 operações dos arquivos binários)
+0x080510f0,script.c,TReadBinaryFile::skip,171,rename,kernel/stream,FileReader.Skip,verified,L2 (29.400 operações dos arquivos binários)
+0x080511a0,script.c,TWriteBinaryFile::TWriteBinaryFile,21,merge,kernel/stream,NewFileWriter,verified,duplicata C2
+0x080511c0,script.c,TWriteBinaryFile::TWriteBinaryFile,21,merge,kernel/stream,NewFileWriter,verified,L2 (29.400 operações dos arquivos binários)
+0x080511e0,script.c,TWriteBinaryFile::~TWriteBinaryFile,102,merge,kernel/stream,FileWriter.Destroy,verified,duplicata D2; L2 (29.400 operações dos arquivos binários)
+0x08051250,script.c,TWriteBinaryFile::~TWriteBinaryFile,102,merge,kernel/stream,FileWriter.Destroy,verified,L2 (29.400 operações dos arquivos binários)
+0x080512c0,script.c,TWriteBinaryFile::~TWriteBinaryFile,109,merge,kernel/stream,FileWriter.Destroy,verified,D0 (destrutor + delete): GC
+0x08051330,script.c,TWriteBinaryFile::open,341,rename,kernel/stream,FileWriter.Open,verified,aberto: fecha e falha com File still open; L2 (29.400 operações dos arquivos binários)
+0x08051490,script.c,TWriteBinaryFile::close,104,rename,kernel/stream,FileWriter.Close,verified,não reproduzido: FILE* nulo; L2 (29.400 operações dos arquivos binários)
+0x08051500,script.c,TWriteBinaryFile::error,168,rename,kernel/stream,FileWriter.Fail,verified,throw char* -> error; L2 (29.400 operações dos arquivos binários)
+0x080515b0,script.c,TWriteBinaryFile::writeByte,347,rename,kernel/stream,FileWriter.WriteByte,verified,falha fecha e chama SaveFile; L2 (29.400 operações dos arquivos binários)
+0x08051710,script.c,TWriteBinaryFile::writeBytes,347,rename,kernel/stream,FileWriter.WriteBytes,verified,falha fecha e chama SaveFile; L2 (29.400 operações dos arquivos binários)
 0x080cc090,sending.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
 0x080cc0b0,sending.c,BeginSendData,125,,,,todo,
 0x080cc130,sending.c,FinishSendData,136,,,,todo,

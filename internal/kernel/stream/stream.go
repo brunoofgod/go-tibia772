@@ -11,7 +11,8 @@
 // operação que falha não altera a posição.
 //
 // Origem: utils.c (TReadStream, TWriteStream, TReadBuffer, TWriteBuffer,
-// TDynamicWriteBuffer). O mapeamento está em specs/inventory/tracking.csv.
+// TDynamicWriteBuffer) e script.c (TReadBinaryFile, TWriteBinaryFile,
+// SaveFile). Os arquivos recebem o acesso ao disco por FS. O mapeamento está em specs/inventory/tracking.csv.
 package stream
 
 import (

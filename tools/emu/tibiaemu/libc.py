@@ -47,6 +47,7 @@ class FakeOS:
         self.dirs: dict[bytes, list[bytes]] = {}  # caminho -> nomes, na ordem do readdir
         self.stat_errno: int | None = None        # força stat() a falhar com este errno
         self.fopen_fail = False
+        self.fopen_fail_write = False             # só fopen "w…" falha (EACCES)
         self.fclose_errno: int | None = None
         self.pipe_fail = False
         self.fork_result = 4242                    # >0 pai, 0 filho, <0 falha
@@ -55,7 +56,9 @@ class FakeOS:
         self.execs: list[list[bytes]] = []        # argv de cada execlp
         self.dup2s: list[tuple[int, int]] = []
         self.open_files: dict[int, bytes] = {}    # FILE* -> caminho
-        self.read_pos: dict[int, int] = {}        # FILE* -> posição de leitura (getc)
+        self.read_pos: dict[int, int] = {}        # FILE* -> posição (getc, fread, fwrite, fseek, ftell)
+        self.write_limit: dict[bytes, int] = {}   # caminho -> tamanho máximo; além dele fwrite/putc falham (ENOSPC)
+        self.fread_errno: int | None = None       # força fread() a falhar (0 itens) com este errno
         self.env: dict[bytes, bytes] = {}         # variáveis de ambiente (getenv)
         self.open_dirs: dict[int, list[bytes]] = {}  # DIR* -> nomes restantes
 
@@ -74,6 +77,7 @@ class LibcState:
         self.stderr_obj = m.ext_object("stderr", 160)
         self.os = FakeOS()
         self._next_handle = 0
+        self._free_handles: dict[str, list[int]] = {}
 
     def set_errno(self, v: int) -> None:
         self.m.write_u32(self.errno_addr, v)
@@ -341,8 +345,17 @@ ENOENT = 2
 
 
 def _new_handle(m: "Machine", kind: str, size: int = 64) -> int:
+    free = m.libc._free_handles.setdefault(kind, [])
+    if free:  # reaproveita um handle fechado: a área de objetos externos é finita
+        return free.pop()
     m.libc._next_handle += 1
     return m.ext_object(f"{kind}#{m.libc._next_handle}", size)
+
+
+def _release_handle(m: "Machine", kind: str, h: int) -> None:
+    free = m.libc._free_handles.setdefault(kind, [])
+    if h not in free:
+        free.append(h)
 
 
 def _xstat(m: "Machine") -> int:
@@ -362,6 +375,9 @@ def _fopen(m: "Machine") -> int:
     path, mode = m.read_cstr(m.arg(0)), m.read_cstr(m.arg(1))
     if fs.fopen_fail or (mode.startswith(b"r") and path not in fs.files):
         m.libc.set_errno(ENOENT)
+        return 0
+    if fs.fopen_fail_write and mode.startswith(b"w"):
+        m.libc.set_errno(13)  # EACCES
         return 0
     if mode.startswith(b"w"):
         fs.files[path] = bytearray()
@@ -399,12 +415,81 @@ def _getenv(m: "Machine") -> int:
 
 def _fclose(m: "Machine") -> int:
     fs = m.libc.os
-    fs.open_files.pop(m.arg(0), None)
+    if fs.open_files.pop(m.arg(0), None) is not None:
+        _release_handle(m, "FILE", m.arg(0))
     fs.read_pos.pop(m.arg(0), None)
     if fs.fclose_errno is not None:
         m.libc.set_errno(fs.fclose_errno)
         return -1
     return 0
+
+
+ENOSPC = 28
+
+
+def _file_write(m: "Machine", h: int, data: bytes) -> int:
+    """Escreve na posição atual do FILE*; devolve quantos bytes couberam."""
+    fs = m.libc.os
+    path = fs.open_files.get(h)
+    if path is None:
+        raise RuntimeError(f"escrita em FILE* não aberto: {h:#x}")
+    buf, pos = fs.files.setdefault(path, bytearray()), fs.read_pos.get(h, 0)
+    limit = fs.write_limit.get(path)
+    n = len(data) if limit is None else max(0, min(len(data), limit - pos))
+    if pos > len(buf):
+        buf.extend(bytes(pos - len(buf)))
+    buf[pos:pos + n] = data[:n]
+    fs.read_pos[h] = pos + n
+    if n < len(data):
+        m.libc.set_errno(ENOSPC)
+    return n
+
+
+def _putc(m: "Machine") -> int:
+    c = m.arg(0) & 0xFF
+    return c if _file_write(m, m.arg(1), bytes([c])) == 1 else 0xFFFFFFFF
+
+
+def _fwrite(m: "Machine") -> int:
+    size, n = m.arg(1), m.arg(2)
+    total = size * n
+    if total == 0:
+        return 0
+    return _file_write(m, m.arg(3), m.read(m.arg(0), total)) // size
+
+
+def _fread(m: "Machine") -> int:
+    fs = m.libc.os
+    dst, size, n, h = m.arg(0), m.arg(1), m.arg(2), m.arg(3)
+    if fs.fread_errno is not None:
+        m.libc.set_errno(fs.fread_errno)
+        return 0
+    if size * n == 0:
+        return 0
+    data, pos = fs.files.get(fs.open_files.get(h, b""), b""), fs.read_pos.get(h, 0)
+    items = max(0, min(n, (len(data) - pos) // size))
+    chunk = bytes(data[pos:pos + items * size])
+    # Um item incompleto também é consumido, como na glibc.
+    partial = bytes(data[pos + items * size:pos + min(len(data) - pos, (items + 1) * size)]) if items < n else b""
+    m.write(dst, chunk + partial)
+    fs.read_pos[h] = pos + len(chunk) + len(partial)
+    return items
+
+
+def _fseek(m: "Machine") -> int:
+    fs = m.libc.os
+    h, off, whence = m.arg(0), _s32(m.arg(1)), m.arg(2)
+    size = len(fs.files.get(fs.open_files.get(h, b""), b""))
+    base = {0: 0, 1: fs.read_pos.get(h, 0), 2: size}[whence]
+    if base + off < 0:
+        m.libc.set_errno(22)  # EINVAL
+        return 0xFFFFFFFF
+    fs.read_pos[h] = base + off
+    return 0
+
+
+def _ftell(m: "Machine") -> int:
+    return m.libc.os.read_pos.get(m.arg(0), 0)
 
 
 def _opendir(m: "Machine") -> int:
@@ -429,7 +514,8 @@ def _readdir(m: "Machine") -> int:
 
 
 def _closedir(m: "Machine") -> int:
-    m.libc.os.open_dirs.pop(m.arg(0), None)
+    if m.libc.os.open_dirs.pop(m.arg(0), None) is not None:
+        _release_handle(m, "DIR", m.arg(0))
     return 0
 
 
@@ -544,7 +630,7 @@ def _exit(m: "Machine") -> None:
 
 # Textos do strerror da glibc para os errno que aparecem nos testes.
 GLIBC_STRERROR = {
-    1: "Operation not permitted", 2: "No such file or directory", 5: "Input/output error",
+    0: "Success", 1: "Operation not permitted", 2: "No such file or directory", 5: "Input/output error",
     9: "Bad file descriptor", 12: "Cannot allocate memory", 13: "Permission denied",
     17: "File exists", 20: "Not a directory", 21: "Is a directory", 22: "Invalid argument",
     24: "Too many open files", 28: "No space left on device", 36: "File name too long",
@@ -622,6 +708,11 @@ def default_stubs() -> dict[str, Callable]:
         "__xstat": _xstat,
         "fopen": _fopen,
         "fclose": _fclose,
+        "putc": _putc,
+        "fwrite": _fwrite,
+        "fread": _fread,
+        "fseek": _fseek,
+        "ftell": _ftell,
         "opendir": _opendir,
         "readdir": _readdir,
         "closedir": _closedir,

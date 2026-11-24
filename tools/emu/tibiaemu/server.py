@@ -26,7 +26,8 @@ Textos são Latin-1: cada caractere do JSON é um byte (U+0000–U+00FF).
   alloc     size?, bytes?            -> addr (memória persistente)
   restore   fn                       desfaz um override (ex.: _Z5errorPcz)
   os_set    files?, dirs?, env?, clear?, stat_errno?, fopen_fail?, fclose_errno?,
-            pipe_fail?, fork_result?, close_errno?   configura o FakeOS
+            pipe_fail?, fork_result?, close_errno?, fread_errno?, fopen_fail_write?, write_limit?,
+            errno?                               configura o FakeOS
   os_get                             -> files, writes, execs, dup2s
   read_global  name, size?           -> hex, u32, i32
   write_global name, u32|i32|bytes(hex)
@@ -41,7 +42,7 @@ import struct
 import sys
 from typing import Any, Callable
 
-from .libc import ProcessExit
+from .libc import ProcessExit, _release_handle
 from .machine import CxxException, EmuError, Machine
 
 _FMT = {"i32": "<i", "u32": "<I", "i16": "<h", "u16": "<H", "i8": "<b", "u8": "<B"}
@@ -196,6 +197,9 @@ class Session:
         enc = lambda s: s.encode("latin-1")  # noqa: E731
         if req.get("clear"):  # primeiro limpa, depois aplica o resto do pedido
             fs.files.clear(); fs.dirs.clear(); fs.writes.clear(); fs.execs.clear(); fs.dup2s.clear()
+            for h in fs.open_files:  # FILE* esquecidos abertos voltam para a reserva
+                _release_handle(self.m, "FILE", h)
+            fs.open_files.clear(); fs.read_pos.clear()
         for path, hexdata in req.get("files", {}).items():
             fs.files[enc(path)] = bytearray(bytes.fromhex(hexdata))
         for path, names in req.get("dirs", {}).items():
@@ -205,9 +209,14 @@ class Session:
                 fs.env.pop(enc(k), None)
             else:
                 fs.env[enc(k)] = enc(v)
-        for k in ("stat_errno", "fopen_fail", "fclose_errno", "pipe_fail", "fork_result", "close_errno"):
+        for k in ("stat_errno", "fopen_fail", "fclose_errno", "pipe_fail", "fork_result", "close_errno",
+                  "fread_errno", "fopen_fail_write"):
             if k in req:
                 setattr(fs, k, req[k])
+        if "write_limit" in req:  # {caminho: bytes}; substitui os limites anteriores
+            fs.write_limit = {enc(k): int(v) for k, v in req["write_limit"].items()}
+        if "errno" in req:
+            self.m.libc.set_errno(int(req["errno"]) & 0xFFFFFFFF)
         return {}
 
     def op_os_get(self, _req):
@@ -215,6 +224,7 @@ class Session:
         dec = lambda b: bytes(b).decode("latin-1")  # noqa: E731
         return {
             "files": {dec(k): bytes(v).hex() for k, v in fs.files.items()},
+            "open": sorted(dec(p) for p in fs.open_files.values()),
             "writes": {str(k): bytes(v).hex() for k, v in fs.writes.items()},
             "execs": [[dec(a) for a in argv] for argv in fs.execs],
             "dup2s": fs.dup2s,

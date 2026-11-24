@@ -406,7 +406,8 @@ func (c *Client) Restore(fn string) error {
 // OS configura o sistema operacional falso do emulador. Chaves: files
 // (map caminho → bytes em hex), dirs (map caminho → []nome), clear, e
 // stat_errno, fopen_fail, fclose_errno, pipe_fail, fork_result,
-// close_errno. Textos Latin-1.
+// close_errno, fread_errno, fopen_fail_write, write_limit (map caminho → tamanho máximo) e
+// errno (valor atual). Textos Latin-1.
 func (c *Client) OS(settings map[string]any) error {
 	req := map[string]any{"op": "os_set"}
 	for k, v := range settings {
@@ -418,6 +419,7 @@ func (c *Client) OS(settings map[string]any) error {
 // OSState é o que o código original fez no sistema operacional falso.
 type OSState struct {
 	Files  map[string]string `json:"files"`  // caminho → conteúdo em hex
+	Open   []string          `json:"open"`   // caminhos dos FILE* ainda abertos
 	Writes map[string]string `json:"writes"` // fd → bytes escritos em hex
 	Execs  [][]string        `json:"execs"`  // argv de cada execlp
 	Dup2s  [][2]int          `json:"dup2s"`

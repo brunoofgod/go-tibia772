@@ -1,7 +1,6 @@
 package config
 
 import (
-	"io"
 	"os"
 
 	"github.com/brunoofgod/go-tibia772/internal/kernel/script"
@@ -90,14 +89,7 @@ func OSEnv(log *logging.Logger) Env {
 	return Env{
 		Getenv:     os.LookupEnv,
 		FileExists: func(path string) bool { return fsutil.FileExists(path, log) },
-		Script: script.Env{
-			Open: func(path string) (io.ReadCloser, error) { return os.Open(path) },
-			Log:  log.Error,
-			Describe: func(err error) (int, string) {
-				e := logging.Errno(err)
-				return e, logging.Strerror(e)
-			},
-		},
+		Script:     fsutil.ScriptEnv(log),
 	}
 }
 

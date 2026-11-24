@@ -6,6 +6,7 @@
   - [`internal/kernel/script`](../../internal/kernel/script): `TReadScriptFile` (léxico de leitura, com includes).
 - **Prova:** [`test/differential/config_test.go`](../../test/differential/config_test.go), [`test/differential/script_test.go`](../../test/differential/script_test.go)
 - **Decisão de projeto:** [ADR-007](../decisions/ADR-007-excecoes-do-lexico.md), exceções do léxico como `panic`/`recover`
+- **Resto de `script.c`** (escritor de scripts, arquivos binários, `SaveFile`): [`script.md`](script.md)
 
 ## 1. Responsabilidade
 `ReadConfig` lê o `.tibia` e preenche os ~40 globais de configuração: caminhos, portas, endereços, nível de debug, nome e tipo do mundo, bancos de dados e QueryManagers. O formato é o dos scripts do servidor, lido pelo léxico de `script.c`, que foi portado junto por ser pré-requisito (e porque monstros, NPCs e `moveuse.dat` usam o mesmo).
