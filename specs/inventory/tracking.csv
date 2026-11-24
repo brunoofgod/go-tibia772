@@ -822,7 +822,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0804c9c0,main.c,DaemonInit,141,,,,todo,
 0x0804ca50,main.c,main,516,,,,todo,
 0x0804cc60,main.c,_GLOBAL__I_BeADaemon,30,drop,,,todo,gerado pelo compilador
-0x08057100,map.c,__static_initialization_and_destruction_0,485,drop,,,todo,gerado pelo compilador
+0x08057100,map.c,__static_initialization_and_destruction_0,485,merge,game/domain/world,NewStore,verified,"vectors do cron, depots e marcas; HelpBuffer fica para a fatia 5; L2 fatia 4 (400 map.dat, 8.000 consultas)"
 0x080572f0,map.c,AccessObject,149,rename,game/domain/world,Store.access,verified,"QUIRK: objeto inexistente devolve o vazio da posição 0; L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x08057390,map.c,Object::exists,108,rename,game/domain/world,Store.Exists,verified,"QUIRK: traz de volta o setor da posição da hash; L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x08057400,map.c,Object::getObjectType,57,rename,game/domain/world,Store.Type,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
@@ -865,19 +865,19 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0805aaf0,map.c,GetFirstSpecObject,191,rename,game/domain/world,Store.FirstObjectOfType,verified,"L2 fatias 2-3 (20.000 operações, 8 cenários)"
 0x0805abb0,map.c,GetFirstContainerObject,259,rename,game/domain/world,Store.FirstInContainer,verified,"não confere se o container existe; L2 fatias 2-3 (20.000 operações, 8 cenários)"
 0x0805acc0,map.c,GetContainerObject,292,rename,game/domain/world,Store.ContainerObject,verified,"L2 fatias 2-3 (20.000 operações, 8 cenários)"
-0x0805adf0,map.c,IsOnMap,165,,,,todo,
-0x0805aea0,map.c,CoordinateFlag,177,,,,todo,
-0x0805af60,map.c,IsPremiumArea,146,,,,todo,
-0x0805b000,map.c,IsProtectionZone,101,,,,todo,
-0x0805b070,map.c,IsNoLogoutField,100,,,,todo,
-0x0805b0e0,map.c,IsHouse,151,,,,todo,
-0x0805b180,map.c,GetHouseID,217,,,,todo,
-0x0805b260,map.c,SetHouseID,451,,,,todo,
-0x0805b430,map.c,GetDepotNumber,133,,,,todo,
-0x0805b4c0,map.c,GetDepotName,114,,,,todo,
-0x0805b540,map.c,GetDepotSize,201,,,,todo,
-0x0805b610,map.c,GetStartPosition,69,,,,todo,
-0x0805b660,map.c,GetMarkPosition,165,,,,todo,
+0x0805adf0,map.c,IsOnMap,165,rename,game/domain/world,Store.IsOnMap,verified,"L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805aea0,map.c,CoordinateFlag,177,rename,game/domain/world,Store.CoordinateFlag,verified,"L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805af60,map.c,IsPremiumArea,146,rename,game/domain/world,IsPremiumArea,verified,"regiões fixas no código (setores do mapa de 2006); L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805b000,map.c,IsProtectionZone,101,rename,game/domain/world,Store.IsProtectionZone,verified,"L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805b070,map.c,IsNoLogoutField,100,rename,game/domain/world,Store.IsNoLogoutField,verified,"L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805b0e0,map.c,IsHouse,151,rename,game/domain/world,Store.IsHouse,verified,"QUIRK: log diz GetHouseID; L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805b180,map.c,GetHouseID,217,rename,game/domain/world,Store.HouseID,verified,"L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805b260,map.c,SetHouseID,451,rename,game/domain/world,Store.SetHouseID,verified,"QUIRK: log sem argumentos imprime [y,z,z]; L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805b430,map.c,GetDepotNumber,133,rename,game/domain/world,Store.DepotNumber,verified,"L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805b4c0,map.c,GetDepotName,114,rename,game/domain/world,Store.DepotName,verified,"L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805b540,map.c,GetDepotSize,201,rename,game/domain/world,Store.DepotSize,verified,"tamanho inválido vira 1; L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805b610,map.c,GetStartPosition,69,rename,game/domain/world,Store.StartPosition,verified,"L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x0805b660,map.c,GetMarkPosition,165,rename,game/domain/world,Store.MarkPosition,verified,"L2 fatia 4 (400 map.dat, 8.000 consultas)"
 0x0805b710,map.c,InitSector,608,rename,game/domain/world,Store.InitSector,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x0805b970,map.c,SwapObject,489,rename,game/domain/world,Store.swapObject,verified,containers com conteúdo; L2 fatias 1-3
 0x0805bb60,map.c,SwapSector,976,rename,game/domain/world,Store.swapOut,verified,"abort -> panic(*FatalError); L2 fatia 1 (~9.000 operações, 9 cenários)"
@@ -894,17 +894,17 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0805d980,map.c,SaveMap,288,,,,todo,
 0x0805daa0,map.c,RefreshSector,591,,,,todo,
 0x0805dcf0,map.c,PatchSector,4947,,,,todo,
-0x0805f050,map.c,ReadMapConfig,2062,,,,todo,
+0x0805f050,map.c,ReadMapConfig,2062,rename,game/interfaces/persistence/mapconfig,Read,verified,"depots se acumulam entre leituras; QUIRK: chave desconhecida não consome o valor; L2 fatia 4 (400 map.dat, 8.000 consultas)"
 0x0805f860,map.c,InitMap,642,rename,game/domain/world,NewStore,ported,"sem ReadMapConfig e LoadMap (fatias 4 e 5); L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x0805faf0,map.c,ExitMap,600,,,,todo,
-0x0805fd50,map.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
-0x0805fd70,map.c,__tcf_1,25,drop,,,todo,gerado pelo compilador
-0x0805fd90,map.c,__tcf_2,25,drop,,,todo,gerado pelo compilador
-0x0805fdb0,map.c,__tcf_3,16,drop,,,todo,gerado pelo compilador
-0x0805fdc0,map.c,_GLOBAL__I_InstanceAttributeNames,30,drop,,,todo,gerado pelo compilador
+0x0805fd50,map.c,__tcf_0,25,drop,,,verified,atexit: delete[] do vector do cron; GC
+0x0805fd70,map.c,__tcf_1,25,drop,,,verified,atexit: delete[] do vector de depots; GC
+0x0805fd90,map.c,__tcf_2,25,drop,,,verified,atexit: delete[] do vector de marcas; GC
+0x0805fdb0,map.c,__tcf_3,16,drop,,,verified,atexit: destrutor do HelpBuffer; GC
+0x0805fdc0,map.c,_GLOBAL__I_InstanceAttributeNames,30,merge,game/domain/world,NewStore,verified,"construtor global de map.c; L2 fatia 4 (400 map.dat, 8.000 consultas)"
 0x0805fde0,map.c,vector<TCronEntry>::operator(),852,rename,game/domain/world,cron.at,verified,"L2 fatias 2-3 (20.000 operações, 8 cenários)"
-0x08060140,map.c,vector<TDepotInfo>::operator(),926,,,,todo,
-0x080604e0,map.c,vector<TMark>::operator(),1020,,,,todo,
+0x08060140,map.c,vector<TDepotInfo>::operator(),926,rename,game/domain/world,Depots.At,verified,"cresce para baixo e para cima; L2 fatia 4 (400 map.dat, 8.000 consultas)"
+0x080604e0,map.c,vector<TMark>::operator(),1020,merge,game/domain/world,Config.Marks,verified,"vector<TMark> vira slice; L2 fatia 4 (400 map.dat, 8.000 consultas)"
 0x080608e0,map.c,matrix3d<TSector*>::matrix3d,283,rename,game/domain/world,newSectorGrid,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x08072210,moveuse.c,__static_initialization_and_destruction_0,576,drop,,,todo,gerado pelo compilador
 0x08072450,moveuse.c,GetEventObject,103,,,,todo,

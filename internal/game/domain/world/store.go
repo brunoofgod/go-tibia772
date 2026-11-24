@@ -62,6 +62,61 @@ type Config struct {
 	SectorZMin, SectorZMax int32
 	ObjectBlocks           int32 // OBCount: blocos de 32.768 objetos
 	HashTableSize          int32 // potência de 2; dobra quando enche
+	RefreshedCylinders     int32 // cilindros do mapa renovados por minuto
+	NewbieStart            Point
+	VeteranStart           Point
+	Depots                 Depots
+	Marks                  []Mark // pontos com nome (comando de GM "goto")
+}
+
+// Point é uma posição do mapa.
+type Point struct{ X, Y, Z int32 }
+
+// Depot é um depot de cidade: o nome e o número de objetos que cabem.
+//
+// origin: TDepotInfo (map.c), 24 bytes
+type Depot struct {
+	Town string
+	Size int32
+}
+
+// Mark é um ponto do mapa com nome.
+//
+// origin: TMark (map.c), 32 bytes
+type Mark struct {
+	Name string
+	Point
+}
+
+// Depots são os depots por número, de Min a Max. Como o vector do
+// original, a faixa começa em 0–4 e cresce (inclusive para baixo) quando
+// map.dat usa um número fora dela; os novos começam vazios.
+//
+// origin: vector<TDepotInfo> DepotInfo (map.c)
+type Depots struct {
+	Min, Max int32
+	List     []Depot // List[i-Min]
+}
+
+// NewDepots devolve a tabela vazia do início do programa (0–4).
+func NewDepots() Depots { return Depots{Min: 0, Max: 4, List: make([]Depot, 5)} }
+
+// At é o operator() do vector: o depot n, estendendo a faixa se preciso.
+//
+// origin: vector<TDepotInfo>::operator() @0x08060140 (map.c)
+func (d *Depots) At(n int32) *Depot {
+	if len(d.List) == 0 {
+		*d = NewDepots()
+	}
+	if n < d.Min {
+		d.List = append(make([]Depot, d.Min-n), d.List...)
+		d.Min = n
+	}
+	if n > d.Max {
+		d.List = append(d.List, make([]Depot, n-d.Max)...)
+		d.Max = n
+	}
+	return &d.List[n-d.Min]
 }
 
 // Store guarda todos os objetos do mundo e os setores do mapa. Quando os

@@ -7,7 +7,7 @@
 | **1. Armazenamento de objetos e troca de setores** | blocos de objetos, lista livre, tabela hash, `AccessObject`, acessores de `Object`, `CreateObject`, grade de setores, `InitSector`, troca com o disco (`SwapSector`/`UnswapSector`), `DeleteSwappedSectors` | **feita** (2026-11-24) |
 | **2. Cron** (expiração de objetos) | heap mínimo por rodada e tabela de 2.047 listas: `CronSet`, `CronDelete`, `CronCheck`, `CronInfo`, `CronStop`, `CronExpire`, `CronChange` | **feita** (2026-11-24, junto com a 3) |
 | **3. Manipulação de objetos** | `PlaceObject`, `CutObject`, `MoveObject`, `MergeObjects`, `SplitObject`, `ChangeObject`, `CopyObject`, `AppendObject`, `SetObject`, `DestroyObject`, `DeleteObject` e as consultas de container e de campo (`GetMapContainer`, `GetFirstObject`…) | **feita** (2026-11-24) |
-| 4. Consultas do mapa e map.dat | `GetMapContainer`, `CoordinateFlag`, `IsProtectionZone`, casas, depots, marcas, `ReadMapConfig` | a fazer |
+| **4. Consultas do mapa e map.dat** | `IsOnMap`, `CoordinateFlag`, `IsPremiumArea`, `IsProtectionZone`, `IsNoLogoutField`, casas, depots, marcas, posições iniciais, `ReadMapConfig` | **feita** (2026-11-24) |
 | 5. Setores em disco | `LoadSector`/`SaveSector`, `LoadMap`/`SaveMap`, `RefreshSector`, `PatchSector` | a fazer |
 
 - **Destinos Go (fatia 1):**
@@ -125,3 +125,65 @@ Um objeto está numa lista encadeada por `Next` que começa no `Content` do cont
 | MAP-2 | 8 cenários, **20.000 operações**, metade com troca de setores, de modo que containers com conteúdo vão para o disco e voltam. Um tipo de objeto para cada caso de `ChangeObject` e para cada prioridade. As operações são `SetObject` (inclusive criatura com id 0), `AppendObject`, `MoveObject` (sem ciclos), `DeleteObject`, `SplitObject`, `MergeObjects` (inclusive acima de 100), `CopyObject` (inclusive cartas com texto e editor), `ChangeObject` (tipo e atributo), `AddDynamicString`, as 7 funções do cron, `RoundNr`, `GetObjectCoordinates`, as duas `GetMapContainer`, `GetFirstObject`, `GetFirstSpecObject`, `GetFirstContainerObject`, `GetContainerObject`, `getCreatureID`, `GetObjectPriority` e os quirks de `get/setAttribute`. Depois de cada operação: retorno, logs, `print` e arquivos. A cada 250 e no fim: hash, lista livre, setores e o cron inteiro (heap e `CronHashTable`). No fim, todas as posições | L2 | pass |
 
 Com isso, 4 das 5 funções que estavam `ported` na fatia 1 (`setAttribute`, `getCreatureID`, `GetObjectCoordinates`, `SwapObject`) passaram a `verified`. O `InitMap` continua `ported`, porque depende das fatias 4 e 5.
+
+## 5. Fatia 4: consultas do mapa e map.dat
+
+- **Destinos Go:**
+  - [`world/mapinfo.go`](../../internal/game/domain/world/mapinfo.go): as consultas;
+  - [`persistence/mapconfig`](../../internal/game/interfaces/persistence/mapconfig): o `map.dat`.
+- **Prova:** [`test/differential/mapconfig_test.go`](../../test/differential/mapconfig_test.go).
+
+### `map.dat` (`ReadMapConfig`)
+Chaves (em qualquer caixa), lidas com o léxico de scripts; includes como `@"mem.dat"` funcionam.
+
+| Chave | Padrão |
+|---|---|
+| `SectorXMin`/`SectorXMax`, `SectorYMin`/`SectorYMax` | 1000 / 1015 |
+| `SectorZMin`/`SectorZMax` | 0 / 15 |
+| `RefreshedCylinders` | 1 |
+| `Objects` (tamanho da tabela hash) | 1.048.576 |
+| `CacheSize` (objetos na memória) | 655.360, que na saída vira o número de blocos de 32.768 |
+| `NewbieStart`, `VeteranStart` = `[x,y,z]` | sem padrão |
+| `Mark = ("nome", [x,y,z])` e `Depot = (n, "cidade", tamanho)` | — |
+
+A validação é feita no fim, nesta ordem, e o primeiro valor inválido vira o erro:
+1. `SectorXMin` > 0 e `SectorXMax` ≤ 2046; `SectorYMin` > 0 e `SectorYMax` ≤ 2046; `SectorZMin` ≥ 0 e `SectorZMax` ≤ 15;
+2. mínimo ≤ máximo em x, y e z;
+3. `CacheSize` múltiplo de 32.768 e positivo;
+4. `Objects` positivo e potência de 2;
+5. `NewbieStart` e `VeteranStart` com x diferente de 0.
+
+Os valores numéricos e as marcas voltam ao padrão a cada leitura, mas os **depots se acumulam**. O vetor de depots começa em 0–4 e cresce, inclusive para baixo, com `n` fora da faixa.
+
+### Consultas
+| Função | Comportamento |
+|---|---|
+| `IsOnMap` | x/32, y/32 e z dentro da grade |
+| `CoordinateFlag(x,y,z,f)` | algum objeto do campo tem a flag f |
+| `IsPremiumArea` | regiões **fixas no código**, em setores absolutos: x/32 > 1035, ou > 1031 com y/32 ≤ 998, e assim por diante; senão y/32 ≥ 1016. z não conta |
+| `IsProtectionZone` / `IsNoLogoutField` | bits 2 e 1 das flags do campo |
+| `IsHouse` / `GetHouseID` / `SetHouseID` | número da casa nos 16 bits altos de `Attributes[3]` do container do mapa |
+| `GetDepotNumber` / `GetDepotName` / `GetDepotSize` | pela cidade, sem diferenciar maiúsculas / pelo número (`unknown` se inválido) / tamanho, o dobro para premium |
+| `GetStartPosition` / `GetMarkPosition` | novato ou veterano / ponto pelo nome |
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| `SetHouseID` num campo que já é de uma casa registra uma mensagem com três `%d` e nenhum argumento. O original imprime o que ficou na pilha, que é **y, z, z** (confirmado pelo L2) | `SetHouseID` |
+| `SetHouseID` **soma** o número ao campo; como só é chamado com o campo em 0, equivale a gravar | `SetHouseID` |
+| `SetHouseID` fora do mapa não faz nada; sem container, só `print(3, …)` | `SetHouseID` |
+| O log de container inexistente em `IsHouse` diz "GetHouseID" | `IsHouse` |
+| `GetDepotSize` de um depot com tamanho ≤ 0 registra o erro e **grava** 1 | `DepotSize` |
+| Os depots não voltam ao padrão entre leituras de `map.dat` | `mapconfig.Read` |
+
+### Não reproduzido
+- **Nomes longos:** um nome de ponto com 20 bytes ou mais estoura `TMark::Name[20]`.
+- **Cidade NULL:** `GetDepotNumber(NULL)` não existe em Go.
+
+### Verificação
+| ID | Cenário | Tipo | Status |
+|---|---|---|---|
+| MAP-4a | **400 `map.dat` aleatórios** lidos em sequência, para os depots se acumularem. Incluem caixa trocada, include, depots de -2 a 7, marcas, cada valor inválido, os limites exatos (2046, cidade com 19 e com 20 caracteres), chave desconhecida e arquivo ausente. Compara exceção, logs, todos os globais, as marcas e o vetor de depots inteiro | L2 | pass |
+| MAP-4b | **8.000 consultas** depois do `InitMap` real, com `ReadMapConfig` lendo um `map.dat`. Há 6 de 8 setores criados, objetos de cada prioridade, flags de campo gravadas nos dois lados e casas | L2 | pass |
+| MAP-4c | O `map.dat` real do tarball, com `@"mem.dat"`, é lido sem log: setores 996–1043 × 984–1031 × 0–15, 640 blocos, 50 marcas e depots 0–8 | manual, local | pass |
+| Mutação | 15 mutações: regiões premium, bits de flag, a pilha do log, soma × atribuição, premium × 2, conserto do tamanho, cidade vazia, comparação sem caixa, limites 2046 e 19, conversão de `CacheSize`, acúmulo dos depots e padrão de `RefreshedCylinders`. **15 de 15 detectadas** | L2 | pass |
