@@ -39,6 +39,10 @@ type Client struct {
 	out    *bufio.Scanner
 	mu     sync.Mutex
 	nextID int
+	// MaxInstructions limita cada Call (0 = o padrão do emulador, 50
+	// milhões). Funções que percorrem muito (ex.: InitSector com troca de
+	// setor) precisam de mais.
+	MaxInstructions int64
 }
 
 // Result é o retorno de uma chamada a uma função original.
@@ -319,6 +323,9 @@ func (c *Client) call(fn, ret string, args []any) (Result, error) {
 		}
 	}
 	req := map[string]any{"op": "call", "fn": fn, "args": norm}
+	if c.MaxInstructions > 0 {
+		req["max_instructions"] = c.MaxInstructions
+	}
 	if ret != "" {
 		req["ret"] = ret
 	}
@@ -400,6 +407,12 @@ func (c *Client) ReadGlobalBytes(name string, size int) ([]byte, error) {
 // WriteGlobalBytes escreve bytes numa variável global do original.
 func (c *Client) WriteGlobalBytes(name string, data []byte) error {
 	return c.do(map[string]any{"op": "write_global", "name": name, "bytes": fmt.Sprintf("%x", data)}, nil)
+}
+
+// Noop troca uma função interna do original por uma que não faz nada e
+// devolve 0, para isolar o que se quer comparar (desfeito por Restore).
+func (c *Client) Noop(fn string) error {
+	return c.do(map[string]any{"op": "noop", "fn": fn}, nil)
 }
 
 // Restore desfaz a substituição padrão de uma função interna (ex.: o

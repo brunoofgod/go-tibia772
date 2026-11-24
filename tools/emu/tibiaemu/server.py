@@ -189,6 +189,12 @@ class Session:
         self.m.restore(req["fn"])
         return {}
 
+    def op_noop(self, req):
+        """Troca uma função interna do binário por uma que não faz nada e
+        devolve 0 (ex.: ReadMapConfig e LoadMap dentro de InitMap)."""
+        self.m.override(req["fn"], lambda _m: 0)
+        return {}
+
     def op_os_set(self, req):
         """Configura o FakeOS: files {caminho: hex}, dirs {caminho: [nomes]}
         e campos simples (stat_errno, fopen_fail, fclose_errno, pipe_fail,

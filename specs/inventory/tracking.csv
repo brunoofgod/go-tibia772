@@ -823,16 +823,16 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0804ca50,main.c,main,516,,,,todo,
 0x0804cc60,main.c,_GLOBAL__I_BeADaemon,30,drop,,,todo,gerado pelo compilador
 0x08057100,map.c,__static_initialization_and_destruction_0,485,drop,,,todo,gerado pelo compilador
-0x080572f0,map.c,AccessObject,149,,,,todo,
-0x08057390,map.c,Object::exists,108,,,,todo,
-0x08057400,map.c,Object::getObjectType,57,,,,todo,
-0x08057440,map.c,Object::getAttribute,242,,,,todo,
-0x08057540,map.c,Object::setAttribute,369,,,,todo,
-0x080576c0,map.c,Object::getNextObject,47,,,,todo,
-0x080576f0,map.c,Object::getContainer,47,,,,todo,
-0x08057720,map.c,Object::getCreatureID,103,,,,todo,
-0x08057790,map.c,GetObjectCoordinates,311,,,,todo,
-0x080578d0,map.c,GetMapContainerFlags,194,,,,todo,
+0x080572f0,map.c,AccessObject,149,rename,game/domain/world,Store.access,verified,"QUIRK: objeto inexistente devolve o vazio da posição 0; L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x08057390,map.c,Object::exists,108,rename,game/domain/world,Store.Exists,verified,"QUIRK: traz de volta o setor da posição da hash; L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x08057400,map.c,Object::getObjectType,57,rename,game/domain/world,Store.Type,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x08057440,map.c,Object::getAttribute,242,rename,game/domain/world,Store.Attribute,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x08057540,map.c,Object::setAttribute,369,rename,game/domain/world,Store.SetAttribute,ported,"QUIRK: 0 vira 1 (Amount, Charges, PoolLiquidType) ou TotalUses; L2 parcial (fatia 1); completar na fatia 3"
+0x080576c0,map.c,Object::getNextObject,47,rename,game/domain/world,Store.Next,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x080576f0,map.c,Object::getContainer,47,rename,game/domain/world,Store.Container,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x08057720,map.c,Object::getCreatureID,103,rename,game/domain/world,Store.CreatureID,ported,L2 parcial (fatia 1); completar na fatia 3
+0x08057790,map.c,GetObjectCoordinates,311,rename,game/domain/world,Store.Coordinates,ported,subida por containers: L2 parcial (fatia 1); completar na fatia 3
+0x080578d0,map.c,GetMapContainerFlags,194,rename,game/domain/world,Store.MapContainerFlags,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x080579a0,map.c,CronMove,210,,,,todo,
 0x08057a80,map.c,CronHeapify,305,,,,todo,
 0x08057bc0,map.c,CronSet,441,,,,todo,
@@ -847,15 +847,15 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080588b0,map.c,MoveObject,310,,,,todo,
 0x080589f0,map.c,ChangeObject,1518,,,,todo,
 0x08058fe0,map.c,ChangeObject,172,,,,todo,
-0x08059090,map.c,GetFreeObjectSlot,125,,,,todo,
-0x08059110,map.c,ResizeHashTable,336,,,,todo,
-0x08059260,map.c,CreateObject,321,,,,todo,
+0x08059090,map.c,GetFreeObjectSlot,125,rename,game/domain/world,Store.freeSlot,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x08059110,map.c,ResizeHashTable,336,rename,game/domain/world,Store.resizeHash,verified,"traz todos os setores trocados de volta; L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x08059260,map.c,CreateObject,321,rename,game/domain/world,Store.CreateObject,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x080593b0,map.c,GetObjectPriority,422,,,,todo,
 0x08059560,map.c,PlaceObject,1337,,,,todo,
 0x08059aa0,map.c,AppendObject,249,,,,todo,
 0x08059ba0,map.c,SetObject,329,,,,todo,
 0x08059cf0,map.c,CopyObject,889,,,,todo,
-0x0805a070,map.c,PutFreeObjectSlot,51,,,,todo,
+0x0805a070,map.c,PutFreeObjectSlot,51,rename,game/domain/world,Store.putFreeSlot,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x0805a0b0,map.c,CutObject,589,,,,todo,
 0x0805a300,map.c,DestroyObject,710,,,,todo,
 0x0805a5d0,map.c,DeleteObject,156,,,,todo,
@@ -878,11 +878,11 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0805b540,map.c,GetDepotSize,201,,,,todo,
 0x0805b610,map.c,GetStartPosition,69,,,,todo,
 0x0805b660,map.c,GetMarkPosition,165,,,,todo,
-0x0805b710,map.c,InitSector,608,,,,todo,
-0x0805b970,map.c,SwapObject,489,,,,todo,
-0x0805bb60,map.c,SwapSector,976,,,,todo,
-0x0805bf30,map.c,UnswapSector,889,,,,todo,
-0x0805c2b0,map.c,DeleteSwappedSectors,209,,,,todo,
+0x0805b710,map.c,InitSector,608,rename,game/domain/world,Store.InitSector,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x0805b970,map.c,SwapObject,489,rename,game/domain/world,Store.swapObject,ported,conteúdo de containers: L2 parcial (fatia 1); completar na fatia 3
+0x0805bb60,map.c,SwapSector,976,rename,game/domain/world,Store.swapOut,verified,"abort -> panic(*FatalError); L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x0805bf30,map.c,UnswapSector,889,rename,game/domain/world,Store.swapIn,verified,"não reproduzido: arquivo truncado; L2 fatia 1 (~9.000 operações, 9 cenários)"
+0x0805c2b0,map.c,DeleteSwappedSectors,209,rename,game/interfaces/persistence/swapfile,Dir.Clear,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x0805c390,map.c,GetInstanceAttributeByName,82,,,,todo,
 0x0805c3f0,map.c,LoadObjects,648,,,,todo,
 0x0805c680,map.c,LoadObjects,520,,,,todo,
@@ -895,7 +895,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0805daa0,map.c,RefreshSector,591,,,,todo,
 0x0805dcf0,map.c,PatchSector,4947,,,,todo,
 0x0805f050,map.c,ReadMapConfig,2062,,,,todo,
-0x0805f860,map.c,InitMap,642,,,,todo,
+0x0805f860,map.c,InitMap,642,rename,game/domain/world,NewStore,ported,"sem ReadMapConfig e LoadMap (fatias 4 e 5); L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x0805faf0,map.c,ExitMap,600,,,,todo,
 0x0805fd50,map.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
 0x0805fd70,map.c,__tcf_1,25,drop,,,todo,gerado pelo compilador
@@ -905,7 +905,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0805fde0,map.c,vector<TCronEntry>::operator(),852,,,,todo,
 0x08060140,map.c,vector<TDepotInfo>::operator(),926,,,,todo,
 0x080604e0,map.c,vector<TMark>::operator(),1020,,,,todo,
-0x080608e0,map.c,matrix3d<TSector*>::matrix3d,283,,,,todo,
+0x080608e0,map.c,matrix3d<TSector*>::matrix3d,283,rename,game/domain/world,newSectorGrid,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x08072210,moveuse.c,__static_initialization_and_destruction_0,576,drop,,,todo,gerado pelo compilador
 0x08072450,moveuse.c,GetEventObject,103,,,,todo,
 0x080724c0,moveuse.c,Compare,107,,,,todo,

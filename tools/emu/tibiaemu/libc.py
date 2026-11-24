@@ -493,6 +493,18 @@ def _ftell(m: "Machine") -> int:
     return m.libc.os.read_pos.get(m.arg(0), 0)
 
 
+def _unlink(m: "Machine") -> int:
+    fs, path = m.libc.os, m.read_cstr(m.arg(0))
+    if path not in fs.files:
+        m.libc.set_errno(ENOENT)
+        return 0xFFFFFFFF
+    del fs.files[path]
+    d, _, name = path.rpartition(b"/")
+    if d in fs.dirs and name in fs.dirs[d]:
+        fs.dirs[d].remove(name)
+    return 0
+
+
 def _opendir(m: "Machine") -> int:
     fs, path = m.libc.os, m.read_cstr(m.arg(0))
     if path not in fs.dirs:
@@ -711,6 +723,7 @@ def default_stubs() -> dict[str, Callable]:
         "fopen": _fopen,
         "fclose": _fclose,
         "putc": _putc,
+        "unlink": _unlink,
         "fwrite": _fwrite,
         "fread": _fread,
         "fseek": _fseek,
