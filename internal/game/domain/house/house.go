@@ -5,12 +5,21 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 	"github.com/brunoofgod/go-tibia772/internal/kernel/text"
 )
 
-// Log recebe as mensagens que o original mandava para error().
-type Log interface{ Error(text string) }
+// Log recebe as mensagens do original: Error é o error(), Print o print()
+// e Log o Log(arquivo, …) de writer.c (aqui sempre o arquivo "houses").
+type Log interface {
+	Error(text string)
+	Print(level int32, text string)
+	Log(file, text string)
+}
+
+// ErrorLog é a parte de Log que CheckAccessRight usa.
+type ErrorLog interface{ Error(text string) }
 
 // Area é uma região de casas: preço por campo e o depot da cidade.
 //
@@ -54,6 +63,9 @@ type Visitor struct {
 	Name  string
 	Guild string
 	Rank  string
+	// Premium é CheckRight(ID, PREMIUM_ACCOUNT) (info.c): só quem tem conta
+	// premium edita a lista de convidados.
+	Premium bool
 }
 
 // Registry são as áreas e as casas do mundo.
@@ -65,7 +77,16 @@ type Registry struct {
 	// MaxHouseX e MaxHouseY são as maiores distâncias de um campo de casa
 	// ao centro dela.
 	MaxHouseX, MaxHouseY int32
-	Log                  Log
+	// PaymentExtension é até quando (time_t) o aluguel atrasado não é
+	// cobrado (Extension em owners.dat).
+	PaymentExtension int32
+	Log              Log
+	// KickGuests expulsa da casa quem deixou de ser convidado (fatia 3 de
+	// houses.c; injetado até lá).
+	KickGuests func(house uint16)
+	// Change muda um atributo de objeto avisando os clientes
+	// (Change(Object, INSTANCEATTRIBUTE, …) de operate.c, injetado).
+	Change func(obj world.Object, a item.InstanceAttribute, v uint32)
 }
 
 func (r *Registry) errorf(format string, args ...any) { r.Log.Error(fmt.Sprintf(format, args...)) }
@@ -100,7 +121,7 @@ func (r *Registry) House(id uint16) *House {
 // 1 se casa, -1 se casa uma regra negada ("!…") e 0 se não casa.
 //
 // origin: CheckAccessRight @0x08060dd0 (houses.c)
-func CheckAccessRight(rule string, v *Visitor, log Log) int {
+func CheckAccessRight(rule string, v *Visitor, log ErrorLog) int {
 	if v == nil {
 		log.Error("CheckAccessRight: pl ist NULL.\n")
 		return 0

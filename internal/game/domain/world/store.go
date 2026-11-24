@@ -437,3 +437,27 @@ func (s *Store) Config() Config { return s.cfg }
 //
 // origin: DeleteSwappedSectors @0x0805c2b0 (map.c), chamada por ExitMap
 func (s *Store) ClearSwap() { s.swap.Clear() }
+
+// Text devolve o texto dinâmico n (atributos String e Editor); ok = false
+// é o NULL do original (n = 0 ou número inválido, que registra o erro).
+//
+// origin: GetDynamicString @0x08051be0 (strings.c), pelo Store
+func (s *Store) Text(n uint32) (text string, ok bool) {
+	text, err := s.strings.Get(n)
+	s.logDynamic(err)
+	return text, n != 0 && err == nil
+}
+
+// AddText guarda um texto dinâmico e devolve o número dele.
+//
+// origin: AddDynamicString @0x08051a20 (strings.c), pelo Store
+func (s *Store) AddText(text string) uint32 {
+	n, err := s.strings.Add(text)
+	s.logDynamic(err)
+	return n
+}
+
+// DeleteText apaga o texto dinâmico n.
+//
+// origin: DeleteDynamicString @0x08051c80 (strings.c), pelo Store
+func (s *Store) DeleteText(n uint32) { s.logDynamic(s.strings.Delete(n)) }

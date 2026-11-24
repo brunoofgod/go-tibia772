@@ -458,6 +458,19 @@ func (c *Client) QMSet(results map[string]int) error {
 	return c.do(map[string]any{"op": "qm_set", "results": results}, nil)
 }
 
+// QMData define o que os stubs devolvem (ex.: "getHouseOwners": linhas
+// [id, dono, nome, pago]).
+func (c *Client) QMData(data map[string]any) error {
+	return c.do(map[string]any{"op": "qm_set", "data": data}, nil)
+}
+
+// Stub troca a função fn (de um módulo ainda não portado) pelo stub de
+// tools/emu/tibiaemu/gamestubs.py, que registra cada chamada no stream
+// "call" e devolve o resultado definido com QMSet.
+func (c *Client) Stub(fn string) error {
+	return c.do(map[string]any{"op": "stub", "fn": fn}, nil)
+}
+
 func (c *Client) Reset() error { return c.do(map[string]any{"op": "reset"}, nil) }
 
 func scriptPath() (string, error) {

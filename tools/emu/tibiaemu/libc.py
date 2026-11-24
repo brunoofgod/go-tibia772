@@ -82,7 +82,8 @@ class LibcState:
         # exceções C++ em voo ou capturadas: objeto -> (typeinfo, símbolo, valor)
         self.exceptions: dict[int, tuple[int, str, object]] = {}
         self.caught: list[int] = []  # pilha de __cxa_begin_catch
-        self.qm_results: dict[str, int] = {}  # resultado de cada método do QueryManager falso
+        self.qm_results: dict[str, int] = {}  # resultado de cada stub (QueryManager e gamestubs)
+        self.qm_data: dict[str, list] = {}  # dados que os stubs devolvem (ex.: getHouseOwners)
 
     def set_errno(self, v: int) -> None:
         self.m.write_u32(self.errno_addr, v)
@@ -343,6 +344,8 @@ def _cxa_throw(m: "Machine") -> object:
     value = None
     if type_name in ("_ZTIPKc", "_ZTIPc"):  # const char* / char*
         value = m.read_cstr(m.read_u32(obj)).decode("latin-1")
+    elif type_name in ("_ZTIi", "_ZTI6RESULT"):  # int e o enum RESULT: o valor em texto
+        value = str(m.read_i32(obj))
     m.libc.exceptions[obj] = (tinfo, type_name, value)
     m.unwinder().throw(frame_regs(m), obj, tinfo, type_name, value)
     return NO_RETURN

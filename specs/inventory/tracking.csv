@@ -581,17 +581,17 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08061150,houses.c,IsInvited,168,rename,game/domain/house,Registry.IsInvited,verified,"QUIRK: casa inexistente registra 3 vezes; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08061200,houses.c,GetHouseName,55,rename,game/domain/house,Registry.Name,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08061240,houses.c,GetHouseOwner,57,rename,game/domain/house,Registry.OwnerName,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
-0x08061280,houses.c,ShowSubownerList,392,,,,todo,
-0x08061410,houses.c,ShowGuestList,440,,,,todo,
-0x080615d0,houses.c,ChangeSubowners,472,,,,todo,
-0x080617b0,houses.c,ChangeGuests,536,,,,todo,
+0x08061280,houses.c,ShowSubownerList,392,rename,game/domain/house,Registry.ShowSubownerList,verified,"throw RESULT vira error; L2 fatia 2 de casas (50 mundos, 10.000 operações)"
+0x08061410,houses.c,ShowGuestList,440,rename,game/domain/house,Registry.ShowGuestList,verified,"CheckRight(PREMIUM_ACCOUNT) vira Visitor.Premium; L2 fatia 2 de casas (50 mundos, 10.000 operações)"
+0x080615d0,houses.c,ChangeSubowners,472,rename,game/domain/house,Registry.ChangeSubowners,verified,"KickGuests injetado (fatia 3); L2 fatia 2 de casas (50 mundos, 10.000 operações)"
+0x080617b0,houses.c,ChangeGuests,536,rename,game/domain/house,Registry.ChangeGuests,verified,"KickGuests injetado (fatia 3); L2 fatia 2 de casas (50 mundos, 10.000 operações)"
 0x080619d0,houses.c,GetExitPosition,112,rename,game/domain/house,Registry.ExitPosition,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08061a40,houses.c,KickGuest,664,,,,todo,
 0x08061ce0,houses.c,KickGuest,488,,,,todo,
 0x08061ed0,houses.c,KickGuests,314,,,,todo,
-0x08062010,houses.c,MayOpenDoor,364,,,,todo,
-0x08062180,houses.c,ShowNameDoor,616,,,,todo,
-0x080623f0,houses.c,ChangeNameDoor,552,,,,todo,
+0x08062010,houses.c,MayOpenDoor,364,rename,game/domain/house,Registry.MayOpenDoor,verified,"L2 fatia 2 de casas (50 mundos, 10.000 operações)"
+0x08062180,houses.c,ShowNameDoor,616,rename,game/domain/house,Registry.ShowNameDoor,verified,"L2 fatia 2 de casas (50 mundos, 10.000 operações)"
+0x080623f0,houses.c,ChangeNameDoor,552,rename,game/domain/house,Registry.ChangeNameDoor,verified,"Change (operate.c) injetado; L2 fatia 2 de casas (50 mundos, 10.000 operações)"
 0x08062620,houses.c,DeleteCoins,376,,,,todo,
 0x080627a0,houses.c,DeleteMoney,596,,,,todo,
 0x08062a00,houses.c,CleanField,721,,,,todo,
@@ -605,10 +605,10 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08065210,houses.c,CleanHouseField,922,,,,todo,
 0x080655b0,houses.c,LoadHouseAreas,478,rename,game/interfaces/persistence/housefile,LoadAreas,verified,"QUIRK: áreas se acumulam; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08065790,houses.c,LoadHouses,3135,rename,game/interfaces/persistence/housefile,LoadHouses,verified,"QUIRK: insertHouses recebe o centro; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
-0x080663d0,houses.c,LoadOwners,2110,,,,todo,
-0x08066c10,houses.c,SaveOwners,798,,,,todo,
+0x080663d0,houses.c,LoadOwners,2110,rename,game/interfaces/persistence/housefile,LoadOwners,verified,"getHouseOwners pela porta; UseObjects pela porta BedUser; L2 fatia 2 de casas (50 mundos, 10.000 operações)"
+0x08066c10,houses.c,SaveOwners,798,rename,game/interfaces/persistence/housefile,SaveOwners,verified,"L2 fatia 2 de casas (50 mundos, 10.000 operações)"
 0x08066f30,houses.c,InitHouses,203,,,,todo,
-0x08067000,houses.c,ExitHouses,79,,,,todo,
+0x08067000,houses.c,ExitHouses,79,rename,game/interfaces/persistence/housefile,ExitHouses,verified,"L2 fatia 2 de casas (50 mundos, 10.000 operações)"
 0x08067050,houses.c,__tcf_0,25,drop,,,verified,atexit: delete[] de vetor; GC
 0x08067070,houses.c,__tcf_1,144,drop,,,verified,atexit: delete[] do vetor de casas; GC
 0x08067100,houses.c,__tcf_2,25,drop,,,verified,atexit: delete[] de vetor; GC

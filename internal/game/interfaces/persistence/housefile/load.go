@@ -9,12 +9,9 @@ import (
 	"github.com/brunoofgod/go-tibia772/internal/kernel/script"
 )
 
-// Logs recebe as mensagens do original: Error é o error() e Log o
-// Log(arquivo, …) de writer.c (aqui sempre o arquivo "houses").
-type Logs interface {
-	Error(text string)
-	Log(file, text string)
-}
+// Logs recebe as mensagens do original: Error é o error(), Print o
+// print() e Log o Log(arquivo, …) de writer.c (aqui sempre "houses").
+type Logs = house.Log
 
 // Files é o acesso aos arquivos de dados.
 type Files struct {

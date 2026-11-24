@@ -60,6 +60,22 @@ def _insert_houses(m: "Machine") -> int:
     return _record(m, "insertHouses", {"count": n, "houses": houses})
 
 
+def _get_house_owners(m: "Machine") -> int:
+    """getHouseOwners(int& n, u16* ids, u32* owners, char[30]* names, int* paid):
+    devolve as entradas de qm_data["getHouseOwners"] ([id, dono, nome, pago]),
+    no máximo n."""
+    count_p, ids, owners, names, paid = (m.arg(i) for i in range(1, 6))
+    cap = _s32(m.read_u32(count_p))
+    rows = (m.libc.qm_data.get("getHouseOwners") or [])[:max(cap, 0)]
+    for k, (hid, owner, name, until) in enumerate(rows):
+        m.write(ids + 2 * k, struct.pack("<H", hid))
+        m.write_u32(owners + 4 * k, owner & 0xFFFFFFFF)
+        m.write(names + 30 * k, name.encode("latin-1")[:29].ljust(30, b"\0"))
+        m.write_u32(paid + 4 * k, until & 0xFFFFFFFF)
+    m.write_u32(count_p, len(rows))
+    return _record(m, "getHouseOwners", {"capacity": cap})
+
+
 def overrides() -> dict[str, Callable]:
     return {
         "_ZN23TQueryManagerConnectionC1Ei": _ctor,
@@ -67,4 +83,5 @@ def overrides() -> dict[str, Callable]:
         "_ZN23TQueryManagerConnectionD1Ev": _dtor,
         "_ZN23TQueryManagerConnectionD2Ev": _dtor,
         "_ZN23TQueryManagerConnection12insertHousesEiPtPPcPiS2_S3_S3_S3_S3_PA30_cPb": _insert_houses,
+        "_ZN23TQueryManagerConnection14getHouseOwnersERiPtPmPA30_cPi": _get_house_owners,
     }

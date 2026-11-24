@@ -8,11 +8,13 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/application/port"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/house"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/persistence/housefile"
 	"github.com/brunoofgod/go-tibia772/tools/emu/emuclient"
@@ -77,8 +79,17 @@ func (l *houseLog) Log(file, text string) { l.logs = append(l.logs, file+": "+te
 
 // fakeDirectory é o QueryManager do lado Go: guarda o que recebeu.
 type fakeDirectory struct {
-	got  [][]port.HouseRecord
-	fail bool
+	got        [][]port.HouseRecord
+	fail       bool
+	owners     []port.HouseOwner
+	failOwners bool
+}
+
+func (d *fakeDirectory) GetHouseOwners(capacity int) ([]port.HouseOwner, error) {
+	if d.failOwners {
+		return nil, errors.New("falha")
+	}
+	return d.owners[:min(len(d.owners), max(capacity, 0))], nil
 }
 
 func (d *fakeDirectory) InsertHouses(h []port.HouseRecord) error {
@@ -89,7 +100,10 @@ func (d *fakeDirectory) InsertHouses(h []port.HouseRecord) error {
 	return nil
 }
 
-type houseGen struct{ r *rand.Rand }
+type houseGen struct {
+	r     *rand.Rand
+	clean bool // sem erros de sintaxe nem IDs inválidos
+}
 
 func (g *houseGen) word() string {
 	return []string{"Thais", "Carlin", "Lake", "Ab'Dendriel", "Hut", "Tower", "", "a b"}[g.r.IntN(8)]
@@ -101,12 +115,13 @@ func (g *houseGen) areasFile(ids []uint16) string {
 	for _, id := range ids {
 		fmt.Fprintf(&b, "Area = (%d, \"%s\", %d, %d)\n", id, g.word(), g.r.IntN(120), g.r.IntN(8)-1)
 	}
-	switch g.r.IntN(12) {
-	case 0:
+	switch k := g.r.IntN(12); {
+	case g.clean:
+	case k == 0:
 		b.WriteString("7 = (1, \"x\", 1, 1)\n")
-	case 1:
+	case k == 1:
 		b.WriteString("Area = (1, 2, 3, 4)\n")
-	case 2:
+	case k == 2:
 		b.WriteString("Area = (1, \"x\", 3, 4\n")
 	}
 	return b.String()
@@ -125,7 +140,7 @@ func (g *houseGen) housesFile(n int, areas []uint16) string {
 	var b strings.Builder
 	id := 0
 	bad := -1
-	if g.r.IntN(2) == 0 {
+	if g.r.IntN(2) == 0 && !g.clean {
 		bad = 1 + g.r.IntN(max(n-1, 1))
 	}
 	ident := func(s string) string {
@@ -154,15 +169,15 @@ func (g *houseGen) housesFile(n int, areas []uint16) string {
 			lastID = hid
 		}
 		area := 99
-		if len(areas) > 0 && g.r.IntN(10) != 0 {
+		if len(areas) > 0 && (g.clean || g.r.IntN(10) != 0) {
 			area = int(areas[g.r.IntN(len(areas))])
 		}
 		guild := []string{"true", "false", "TRUE", "yes"}[g.r.IntN(4)]
 		fmt.Fprintf(&b, "ID = %d\n%s = \"%s\"\n%s = \"%s\"\n%s = %d\n%s = %d\n%s = %s\n",
 			hid, ident("Name"), g.word()+" house", ident("Description"), g.word(), ident("RentOffset"), g.r.IntN(300)-100,
 			ident("Area"), area, ident("GuildHouse"), guild)
-		fmt.Fprintf(&b, "%s = %s\n%s = %s\n%s = {", ident("Exit"), g.point(g.r.IntN(8) != 0),
-			ident("Center"), g.point(g.r.IntN(8) != 0), ident("Fields"))
+		fmt.Fprintf(&b, "%s = %s\n%s = %s\n%s = {", ident("Exit"), g.point(g.clean || g.r.IntN(8) != 0),
+			ident("Center"), g.point(g.clean || g.r.IntN(8) != 0), ident("Fields"))
 		fields := make([]string, g.r.IntN(12))
 		for i := range fields {
 			x, y := 32000+g.r.IntN(64), 32000+g.r.IntN(64)
@@ -189,9 +204,9 @@ type houseWorld struct {
 	fs   housefile.Files
 }
 
-func newHouseWorld(t *testing.T, emu *emuclient.Client) *houseWorld {
+func newHouseWorld(t *testing.T, emu *emuclient.Client, srv string) *houseWorld {
 	t.Helper()
-	w := newMapWorldFromMapDat(t, emu, housesMapDat, mapObjectsSrv)
+	w := newMapWorldFromMapDat(t, emu, housesMapDat, srv)
 	call(t, emu, "_GLOBAL__I_HouseArea")
 	for _, s := range [][3]int32{{1000, 1000, 7}, {1001, 1000, 7}, {1000, 1001, 7}} {
 		o := call(t, emu, "_Z10InitSectoriii", s[0], s[1], s[2])
@@ -201,7 +216,7 @@ func newHouseWorld(t *testing.T, emu *emuclient.Client) *houseWorld {
 	hl := &houseLog{mapLog: w.log}
 	env := w.m.scriptEnv()
 	env.Log = w.log.Error
-	hw := &houseWorld{mapWorld: w, hlog: hl, reg: &house.Registry{Log: w.log}, qm: &fakeDirectory{}}
+	hw := &houseWorld{mapWorld: w, hlog: hl, reg: &house.Registry{Log: hl}, qm: &fakeDirectory{}}
 	hw.fs = housefile.Files{Env: env, Log: hl, Exists: func(p string) bool { _, ok := w.m.files[p]; return ok }}
 	return hw
 }
@@ -214,6 +229,10 @@ func (w *houseWorld) sameRun(where string, err error, o emuclient.Result) {
 	got := ""
 	if err != nil {
 		got = err.Error()
+		var res result.Result
+		if errors.As(err, &res) { // throw RESULT: o emulador dá o número
+			got = strconv.Itoa(int(res))
+		}
 	}
 	if got != o.ThrownText() {
 		t.Fatalf("%s: exceção Go %q, original %q", where, got, o.ThrownText())
@@ -513,7 +532,7 @@ func (w *houseWorld) queries(r *rand.Rand, where string, n int) {
 			rule := houseRule(r)
 			v, pl := w.visitor(r)
 			desc = fmt.Sprintf("CheckAccessRight(%q, %+v)", rule, v)
-			got := house.CheckAccessRight(rule, v, w.log)
+			got := house.CheckAccessRight(rule, v, w.hlog)
 			o = call(t, w.emu, "_Z16CheckAccessRightPcP7TPlayer", emuclient.Str(rule), pl)
 			if int64(got) != int64(o.EAXI32) {
 				mismatch = fmt.Sprintf("Go %d, original %d", got, o.EAXI32)
@@ -584,7 +603,7 @@ func TestHousesAgainstOriginal(t *testing.T) {
 	}
 	loaded, ops := 0, 0
 	for sc := 0; sc < cases; sc++ {
-		w := newHouseWorld(t, emu)
+		w := newHouseWorld(t, emu, mapObjectsSrv)
 		where := fmt.Sprintf("caso %d", sc)
 		for k := 0; k < 1+r.IntN(2); k++ { // a segunda leitura acrescenta áreas
 			if !w.load(r, fmt.Sprintf("%s leitura %d", where, k)) {

@@ -25,7 +25,8 @@ Operações:
 Textos são Latin-1: cada caractere do JSON é um byte (U+0000–U+00FF).
   alloc     size?, bytes?            -> addr (memória persistente)
   restore   fn                       desfaz um override (ex.: _Z5errorPcz)
-  qm_set    results {método: n}      resultado do QueryManager falso (querymanager.py)
+  qm_set    results? {nome: n}, data? {nome: [...]}   resultados e dados dos stubs
+  stub      fn                       instala o stub de gamestubs.py para fn
   os_set    files?, dirs?, env?, clear?, stat_errno?, fopen_fail?, fclose_errno?,
             pipe_fail?, fork_result?, close_errno?, fread_errno?, fopen_fail_write?, write_limit?,
             errno?                               configura o FakeOS
@@ -191,8 +192,19 @@ class Session:
         return {}
 
     def op_qm_set(self, req):
-        """Resultado de cada método do QueryManager falso (0 = sucesso)."""
-        self.m.libc.qm_results = {k: int(v) for k, v in req.get("results", {}).items()}
+        """Resultado de cada stub (QueryManager falso e gamestubs; 0 =
+        sucesso) e, em data, o que os stubs devolvem (ex.: getHouseOwners)."""
+        if "results" in req:
+            self.m.libc.qm_results = {k: int(v) for k, v in req["results"].items()}
+        if "data" in req:
+            self.m.libc.qm_data = dict(req["data"])
+        return {}
+
+    def op_stub(self, req):
+        """Troca uma função de módulo não portado pelo stub de gamestubs.py,
+        que registra a chamada no stream "call"."""
+        from .gamestubs import STUBS
+        self.m.override(req["fn"], STUBS[req["fn"]])
         return {}
 
     def op_noop(self, req):
