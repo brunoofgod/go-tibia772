@@ -25,6 +25,7 @@ Operações:
 Textos são Latin-1: cada caractere do JSON é um byte (U+0000–U+00FF).
   alloc     size?, bytes?            -> addr (memória persistente)
   restore   fn                       desfaz um override (ex.: _Z5errorPcz)
+  qm_set    results {método: n}      resultado do QueryManager falso (querymanager.py)
   os_set    files?, dirs?, env?, clear?, stat_errno?, fopen_fail?, fclose_errno?,
             pipe_fail?, fork_result?, close_errno?, fread_errno?, fopen_fail_write?, write_limit?,
             errno?                               configura o FakeOS
@@ -187,6 +188,11 @@ class Session:
     def op_restore(self, req):
         """Volta a executar a função original no lugar de um override."""
         self.m.restore(req["fn"])
+        return {}
+
+    def op_qm_set(self, req):
+        """Resultado de cada método do QueryManager falso (0 = sucesso)."""
+        self.m.libc.qm_results = {k: int(v) for k, v in req.get("results", {}).items()}
         return {}
 
     def op_noop(self, req):

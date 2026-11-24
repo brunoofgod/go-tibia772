@@ -82,6 +82,7 @@ class LibcState:
         # exceções C++ em voo ou capturadas: objeto -> (typeinfo, símbolo, valor)
         self.exceptions: dict[int, tuple[int, str, object]] = {}
         self.caught: list[int] = []  # pilha de __cxa_begin_catch
+        self.qm_results: dict[str, int] = {}  # resultado de cada método do QueryManager falso
 
     def set_errno(self, v: int) -> None:
         self.m.write_u32(self.errno_addr, v)
@@ -755,9 +756,18 @@ def _error_capture(m: "Machine") -> None:
     m.libc.output.append(("error", format_c(m, m.read_cstr(m.arg(0)), m.uc_esp() + 8)))
 
 
+def _log_capture(m: "Machine") -> None:
+    """Log(char* name, char* fmt, ...) do original (writer.c): grava no
+    arquivo de log name. Aqui vai para o stream "log:<name>"."""
+    name = m.read_cstr(m.arg(0)).decode("latin-1")
+    m.libc.output.append(("log:" + name, format_c(m, m.read_cstr(m.arg(1)), m.uc_esp() + 12)))
+
+
 def default_overrides() -> dict[str, Callable]:
     """Funções internas do binário substituídas por padrão (símbolo -> stub)."""
-    return {"_Z5errorPcz": _error_capture}
+    from .querymanager import overrides as qm_overrides
+    return {"_Z5errorPcz": _error_capture, "_Z3LogPcS_z": _log_capture, "_Z7InitLogPc": _zero,
+            **qm_overrides()}
 
 
 def default_stubs() -> dict[str, Callable]:

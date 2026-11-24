@@ -571,21 +571,21 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0806d210,dbfuncs.c,SavePlayerData,3135,,,,todo,
 0x0806de50,dbfuncs.c,UnlinkPlayerData,99,,,,todo,
 0x0806dec0,dbfuncs.c,_GLOBAL__I__ZN7TOutfit4loadER15TReadScriptFile,30,drop,,,todo,gerado pelo compilador
-0x08060a00,houses.c,__static_initialization_and_destruction_0,855,drop,,,todo,gerado pelo compilador
-0x08060d60,houses.c,GetHouseArea,105,,,,todo,
-0x08060dd0,houses.c,CheckAccessRight,280,,,,todo,
-0x08060ef0,houses.c,GetHouse,172,,,,todo,
-0x08060fa0,houses.c,IsOwner,99,,,,todo,
-0x08061010,houses.c,IsSubowner,156,,,,todo,
-0x080610b0,houses.c,IsGuest,156,,,,todo,
-0x08061150,houses.c,IsInvited,168,,,,todo,
-0x08061200,houses.c,GetHouseName,55,,,,todo,
-0x08061240,houses.c,GetHouseOwner,57,,,,todo,
+0x08060a00,houses.c,__static_initialization_and_destruction_0,855,merge,game/domain/house,Registry,verified,"construtor dos vetores: zero value do Registry; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08060d60,houses.c,GetHouseArea,105,rename,game/domain/house,Registry.Area,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08060dd0,houses.c,CheckAccessRight,280,rename,game/domain/house,CheckAccessRight,verified,"TPlayer vira Visitor (ID, nome, guilda, título); L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08060ef0,houses.c,GetHouse,172,rename,game/domain/house,Registry.House,verified,"busca binária; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08060fa0,houses.c,IsOwner,99,rename,game/domain/house,Registry.IsOwner,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08061010,houses.c,IsSubowner,156,rename,game/domain/house,Registry.IsSubowner,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x080610b0,houses.c,IsGuest,156,rename,game/domain/house,Registry.IsGuest,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08061150,houses.c,IsInvited,168,rename,game/domain/house,Registry.IsInvited,verified,"QUIRK: casa inexistente registra 3 vezes; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08061200,houses.c,GetHouseName,55,rename,game/domain/house,Registry.Name,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08061240,houses.c,GetHouseOwner,57,rename,game/domain/house,Registry.OwnerName,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08061280,houses.c,ShowSubownerList,392,,,,todo,
 0x08061410,houses.c,ShowGuestList,440,,,,todo,
 0x080615d0,houses.c,ChangeSubowners,472,,,,todo,
 0x080617b0,houses.c,ChangeGuests,536,,,,todo,
-0x080619d0,houses.c,GetExitPosition,112,,,,todo,
+0x080619d0,houses.c,GetExitPosition,112,rename,game/domain/house,Registry.ExitPosition,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08061a40,houses.c,KickGuest,664,,,,todo,
 0x08061ce0,houses.c,KickGuest,488,,,,todo,
 0x08061ed0,houses.c,KickGuests,314,,,,todo,
@@ -603,20 +603,20 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08065120,houses.c,PrepareHouseCleanup,13,,,,todo,
 0x08065130,houses.c,FinishHouseCleanup,210,,,,todo,
 0x08065210,houses.c,CleanHouseField,922,,,,todo,
-0x080655b0,houses.c,LoadHouseAreas,478,,,,todo,
-0x08065790,houses.c,LoadHouses,3135,,,,todo,
+0x080655b0,houses.c,LoadHouseAreas,478,rename,game/interfaces/persistence/housefile,LoadAreas,verified,"QUIRK: áreas se acumulam; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08065790,houses.c,LoadHouses,3135,rename,game/interfaces/persistence/housefile,LoadHouses,verified,"QUIRK: insertHouses recebe o centro; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x080663d0,houses.c,LoadOwners,2110,,,,todo,
 0x08066c10,houses.c,SaveOwners,798,,,,todo,
 0x08066f30,houses.c,InitHouses,203,,,,todo,
 0x08067000,houses.c,ExitHouses,79,,,,todo,
-0x08067050,houses.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
-0x08067070,houses.c,__tcf_1,144,drop,,,todo,gerado pelo compilador
-0x08067100,houses.c,__tcf_2,25,drop,,,todo,gerado pelo compilador
-0x08067120,houses.c,_GLOBAL__I_HouseArea,30,drop,,,todo,gerado pelo compilador
-0x08067140,houses.c,vector<THouseGuest>::vector,160,,,,todo,
-0x080671e0,houses.c,vector<THouseArea>::operator(),764,,,,todo,
-0x080674e0,houses.c,vector<THouse>::operator(),1839,,,,todo,
-0x08067c10,houses.c,vector<THouseGuest>::operator(),1517,,,,todo,
+0x08067050,houses.c,__tcf_0,25,drop,,,verified,atexit: delete[] de vetor; GC
+0x08067070,houses.c,__tcf_1,144,drop,,,verified,atexit: delete[] do vetor de casas; GC
+0x08067100,houses.c,__tcf_2,25,drop,,,verified,atexit: delete[] de vetor; GC
+0x08067120,houses.c,_GLOBAL__I_HouseArea,30,merge,game/domain/house,Registry,verified,"construtor global de houses.c; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08067140,houses.c,vector<THouseGuest>::vector,160,merge,game/domain/house,House.Subowners,verified,"vector<THouseGuest> vira []string; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x080671e0,houses.c,vector<THouseArea>::operator(),764,merge,game/domain/house,Registry.Areas,verified,"vector<THouseArea> vira slice; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x080674e0,houses.c,vector<THouse>::operator(),1839,merge,game/domain/house,Registry.Houses,verified,"vector<THouse> vira slice; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
+0x08067c10,houses.c,vector<THouseGuest>::operator(),1517,merge,game/domain/house,House.Subowners,verified,"vector<THouseGuest> vira []string; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08068200,houses.c,vector<THelpDepot>::operator(),831,,,,todo,
 0x0806dee0,info.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
 0x0806df00,info.c,GetName,506,,,,todo,

@@ -44,6 +44,8 @@ Mais recursos do resultado:
 Textos são **Latin-1**: cada byte vai como um caractere U+0000–U+00FF no JSON, e o servidor lê e escreve UTF-8 explicitamente. Sem isso, o Python no Windows leria stdin como cp1252 e corromperia `ä`, `ü` etc.
 
 ### Exceções C++, callbacks e sistema operacional falso
+- **QueryManager falso** (`tibiaemu/querymanager.py`): a conexão com o banco (`TQueryManagerConnection`) é substituída por stubs. Cada chamada sai no stream `qm` da saída, em JSON e com os argumentos decodificados; o resultado de cada método vem de `Client.QMSet`. Por enquanto só existe `insertHouses`; acrescente os métodos conforme os módulos precisarem.
+- **`Log`/`InitLog`** (`writer.c`): o `Log(arquivo, …)` vai para o stream `log:<arquivo>`, e o `InitLog` não faz nada.
 - **Exceções:** `__cxa_throw` desempilha como o libgcc (`tibiaemu/unwind.py`): procura o `catch` pelas regras de CFI do `.eh_frame` e pelas LSDA do `.gcc_except_table`, roda as limpezas (destrutores) no caminho e entra no `catch`. `_Unwind_Resume`, `__cxa_begin_catch`, `__cxa_end_catch` e `__cxa_rethrow` têm stub. Os tipos casam pelo typeinfo exato (`char*` casa com `const char*`), e `catch(...)` casa com tudo. Sem `catch` no original, a chamada externa faz o papel do `catch` de quem chamaria a função no jogo: as limpezas rodam e `Result.Thrown` traz o tipo (`_ZTIPKc` = `const char*`) e o texto (`ThrownText()`).
 - **`exit()`:** volta em `Result.Exit`.
 - **Objetos persistentes:** `Alloc(size, data)` reserva memória que sobrevive entre chamadas (ex.: um `TReadBuffer` usado por várias operações); `Read(addr, n)` lê de volta.

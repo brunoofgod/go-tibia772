@@ -451,6 +451,13 @@ func (c *Client) OSGet() (OSState, error) {
 }
 
 // Reset recria a memória do emulador (estado inicial do binário).
+// QMSet define o resultado de cada método do QueryManager falso do
+// emulador (0 = sucesso). As chamadas aparecem em Result.Output no stream
+// "qm", em JSON.
+func (c *Client) QMSet(results map[string]int) error {
+	return c.do(map[string]any{"op": "qm_set", "results": results}, nil)
+}
+
 func (c *Client) Reset() error { return c.do(map[string]any{"op": "reset"}, nil) }
 
 func scriptPath() (string, error) {
