@@ -241,7 +241,7 @@ Num setor com a flag `Refresh`, para cada campo dos dados apaga tudo o que não 
 ### Quirks preservados
 | Quirk | Onde |
 |---|---|
-| Depois dos atributos, qualquer símbolo encerra o objeto e é lido de novo como separador ou fim da lista | `readObjects` |
+| Depois dos atributos, qualquer símbolo encerra o objeto e é lido de novo como separador ou fim da lista | `objectscript.Read` |
 | Os tipos 1 a 10 não criam objeto: usam a n-ésima posição do container, e sem ela registram o erro e seguem com NONE | `Store.LoadObjects` |
 | O `sscanf` do nome ignora o que vem depois do z e satura números grandes; arquivos fora do mapa contam como carregados | `Map.Load` |
 | `SaveObjects` com `single` não grava nada para uma criatura | `Store.SaveObjects` |

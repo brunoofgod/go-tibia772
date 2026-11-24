@@ -562,15 +562,15 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080cab10,crskill.c,TSkillAdd::~TSkillAdd,53,,,,todo,
 0x080cab50,crskill.c,TSkillSoulpoints::TimerValue,23,,,,todo,
 0x080cab70,crskill.c,__cmath_power<double>,61,,,,todo,
-0x0806c020,dbfuncs.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
-0x0806c040,dbfuncs.c,TOutfit::load,138,,,,todo,
-0x0806c0d0,dbfuncs.c,TOutfit::save,168,,,,todo,
-0x0806c180,dbfuncs.c,PlayerDataPath,78,,,,todo,
-0x0806c1d0,dbfuncs.c,PlayerDataExists,102,,,,todo,
-0x0806c240,dbfuncs.c,LoadPlayerData,4041,,,,todo,
-0x0806d210,dbfuncs.c,SavePlayerData,3135,,,,todo,
-0x0806de50,dbfuncs.c,UnlinkPlayerData,99,,,,todo,
-0x0806dec0,dbfuncs.c,_GLOBAL__I__ZN7TOutfit4loadER15TReadScriptFile,30,drop,,,todo,gerado pelo compilador
+0x0806c020,dbfuncs.c,__static_initialization_and_destruction_0,32,drop,,,verified,construtor global de dbfuncs.c (sem estado)
+0x0806c040,dbfuncs.c,TOutfit::load,138,rename,game/interfaces/persistence/characterfile,readOutfit,verified,TOutfit::load; L2 (1.000 arquivos .usr)
+0x0806c0d0,dbfuncs.c,TOutfit::save,168,rename,game/interfaces/persistence/characterfile,writeOutfit,verified,TOutfit::save; L2 (1.000 arquivos .usr)
+0x0806c180,dbfuncs.c,PlayerDataPath,78,rename,game/interfaces/persistence/characterfile,Path,verified,L2 (1.000 arquivos .usr)
+0x0806c1d0,dbfuncs.c,PlayerDataExists,102,rename,game/interfaces/persistence/characterfile,Exists,verified,L2 (1.000 arquivos .usr)
+0x0806c240,dbfuncs.c,LoadPlayerData,4041,rename,game/interfaces/persistence/characterfile,Load,verified,QUIRK: erro no arquivo devolve sucesso sem inventário; L2 (1.000 arquivos .usr)
+0x0806d210,dbfuncs.c,SavePlayerData,3135,rename,game/interfaces/persistence/characterfile,Save,verified,QUIRK: separador dos depots tem espaço; L2 (1.000 arquivos .usr)
+0x0806de50,dbfuncs.c,UnlinkPlayerData,99,rename,game/interfaces/persistence/characterfile,Unlink,verified,L2 (1.000 arquivos .usr)
+0x0806dec0,dbfuncs.c,_GLOBAL__I__ZN7TOutfit4loadER15TReadScriptFile,30,drop,,,verified,construtor global de dbfuncs.c (sem estado)
 0x08060a00,houses.c,__static_initialization_and_destruction_0,855,merge,game/domain/house,Registry,verified,"construtor dos vetores: zero value do Registry; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08060d60,houses.c,GetHouseArea,105,rename,game/domain/house,Registry.Area,verified,"L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08060dd0,houses.c,CheckAccessRight,280,rename,game/domain/house,CheckAccessRight,verified,"TPlayer vira Visitor (ID, nome, guilda, título); L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
@@ -884,12 +884,12 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0805bf30,map.c,UnswapSector,889,rename,game/domain/world,Store.swapIn,verified,"não reproduzido: arquivo truncado; L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x0805c2b0,map.c,DeleteSwappedSectors,209,rename,game/interfaces/persistence/swapfile,Dir.Clear,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x0805c390,map.c,GetInstanceAttributeByName,82,rename,game/domain/item,InstanceAttributeByName,verified,"nomes de InstanceAttributeNames; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
-0x0805c3f0,map.c,LoadObjects,648,rename,game/interfaces/persistence/sectorfile,readObjects,verified,"o caminho skip só é usado por PatchSector (fatia 6); L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805c3f0,map.c,LoadObjects,648,rename,game/interfaces/persistence/objectscript,Read,verified,"o caminho skip só é usado por PatchSector (fatia 6); L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805c680,map.c,LoadObjects,520,rename,game/domain/world,Store.LoadObjects,verified,"tipos 1..10 usam a posição do corpo; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805c890,map.c,LoadSector,1378,rename,game/interfaces/persistence/sectorfile,Map.LoadSector,verified,"o catch registra e relança Cannot load sector; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805ce00,map.c,LoadMap,454,rename,game/interfaces/persistence/sectorfile,Map.Load,verified,"sscanf %d-%d-%d.sec; setores fora do mapa contam; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805cfd0,map.c,SaveObjects,920,rename,game/domain/world,Store.SaveObjects,verified,"criaturas não são gravadas; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
-0x0805d370,map.c,SaveObjects,440,rename,game/interfaces/persistence/sectorfile,writeObjects,verified,"L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
+0x0805d370,map.c,SaveObjects,440,rename,game/interfaces/persistence/objectscript,Write,verified,"L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805d530,map.c,SaveSector,1095,rename,game/interfaces/persistence/sectorfile,Map.SaveSector,verified,"setor vazio apaga o arquivo; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805d980,map.c,SaveMap,288,rename,game/interfaces/persistence/sectorfile,Map.Save,verified,"sem SavingMap (uma goroutine só); L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805daa0,map.c,RefreshSector,591,rename,game/domain/world,Store.RefreshSector,verified,"L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"

@@ -7,6 +7,7 @@ import (
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
+	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/persistence/objectscript"
 	"github.com/brunoofgod/go-tibia772/internal/kernel/script"
 	"github.com/brunoofgod/go-tibia772/internal/kernel/stream"
 )
@@ -98,8 +99,8 @@ func (m *Map) readFields(st *world.Store, r *script.Reader, x, y, z int32) {
 				st.MarkField(x, y, z, fx, fy, world.FieldProtectionZone)
 			case "content":
 				r.ReadSymbol('=')
-				buf := stream.NewDynamicWriteBuffer(helpBufferSize)
-				readObjects(r, buf, false, m.Types)
+				buf := stream.NewDynamicWriteBuffer(objectscript.HelpBufferSize)
+				objectscript.Read(r, buf, false, m.Types)
 				con := st.MapContainer(x*world.SectorSize+fx, y*world.SectorSize+fy, z)
 				// O buffer foi gerado agora: não há erro de leitura possível.
 				_ = st.LoadObjects(stream.NewReadBuffer(buf.Bytes()), con)
@@ -260,10 +261,10 @@ func (m *Map) writeFields(st *world.Store, w *script.Writer, sec *world.Sector, 
 			}
 			if first != world.None {
 				w.WriteText("Content=")
-				buf := stream.NewDynamicWriteBuffer(helpBufferSize)
+				buf := stream.NewDynamicWriteBuffer(objectscript.HelpBufferSize)
 				// O buffer dinâmico não falha, e a leitura é do que foi gravado.
 				_ = st.SaveObjects(first, buf, false)
-				_ = writeObjects(stream.NewReadBuffer(buf.Bytes()), w)
+				_ = objectscript.Write(stream.NewReadBuffer(buf.Bytes()), w)
 			}
 			w.WriteLn()
 			empty = false
