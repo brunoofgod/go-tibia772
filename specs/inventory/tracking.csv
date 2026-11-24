@@ -1448,12 +1448,12 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08068920,threads.c,Semaphore::~Semaphore,75,,,,todo,
 0x08068970,threads.c,Semaphore::down,100,,,,todo,
 0x080689e0,threads.c,Semaphore::up,56,,,,todo,
-0x08053c00,time.c,GetAmbiente,260,rename,game/domain/gameclock,AmbientLight,todo,proposta pre-analise; confirmar no asm
-0x08053d10,time.c,GetDate,117,rename,game/domain/gameclock,Clock.Date,todo,proposta pre-analise; confirmar no asm
-0x08053d90,time.c,GetTime,144,rename,game/domain/gameclock,Clock.GameTime,todo,proposta pre-analise; confirmar no asm
-0x08053e20,time.c,GetRealTime,52,rename,game/domain/gameclock,Clock.RealTime,todo,proposta pre-analise; confirmar no asm
-0x08053e60,time.c,GetRoundAtTime,100,rename,game/domain/gameclock,Clock.RoundAt,todo,proposta pre-analise; confirmar no asm
-0x08053ed0,time.c,GetRoundForNextMinute,158,rename,game/domain/gameclock,Clock.NextMinuteRound,todo,proposta pre-analise; confirmar no asm
+0x08053c00,time.c,GetAmbiente,260,rename,game/domain/gameclock,Clock.AmbientLight,verified,lógica pura em AmbientLightAt; L2 10.000 casos
+0x08053d10,time.c,GetDate,117,rename,game/domain/gameclock,Clock.Date,verified,"QUIRK: year em UTC, day = hora; L2 10.000 casos"
+0x08053d90,time.c,GetTime,144,rename,game/domain/gameclock,Clock.GameTime,verified,1 dia do jogo = 1 h real; L2 10.000 casos
+0x08053e20,time.c,GetRealTime,52,rename,game/domain/gameclock,Clock.RealTime,verified,L2 10.000 casos
+0x08053e60,time.c,GetRoundAtTime,100,rename,game/domain/gameclock,Clock.RoundAt,verified,RoundNr conta segundos; L2 10.000 casos
+0x08053ed0,time.c,GetRoundForNextMinute,158,rename,game/domain/gameclock,Clock.NextMinuteRound,verified,"QUIRK: laço infinito com RoundNr em [0xFFFFFFA6,0xFFFFFFE1]; L2 10.000 casos"
 0x0804cfc0,utils.c,SetPrintFunction,13,,,,todo,
 0x0804cfd0,utils.c,SetErrorFunction,13,,,,todo,
 0x0804cfe0,utils.c,SilentHandler,5,,,,todo,

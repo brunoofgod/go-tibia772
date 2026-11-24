@@ -3,7 +3,7 @@
 | Fase | Nome | Entregáveis | Saída |
 |---|---|---|---|
 | **0** | Fundação e oráculos | inventário e `tracking.csv` (**feitos**); `gen_layouts.py`; `gen_callgraph.py`; Docker `ref-runtime` rodando o original com mundo sintético; **`tools/emu`** (Unicorn; **feito**: chama funções originais a partir de testes Go); **`tools/recorder`**; esqueleto do repo `go-tibia772` (3 módulos × 4 camadas) com `go-cleanarch` no CI Linux e um teste de violação proposital (**feito**: commit `e178a37`, 62 pacotes, CI do GitHub verde, `archlint`, sanidade verde no WSL) | uma função original roda emulada e uma sessão é gravada contra o original |
-| **1** | Piloto | `time.c` → `game/domain/gameclock`; `TXTEASymmetricKey.c` → `network/infrastructure/crypto`; `strings.c`/`utils.c` | primeiros `verified` via L2; processo calibrado (horas por KB) |
+| **1** | Piloto | `time.c` → `game/domain/gameclock` (**feito**: 6/6 `verified`, L2 com 60.000 casos); `TXTEASymmetricKey.c` → `network/infrastructure/crypto`; `strings.c`/`utils.c` | primeiros `verified` via L2; processo calibrado (horas por KB) |
 | **2** | Infra | config `.tibia`, lexer de scripts (`script.c`), RSA (`math/big`/`crypto/rsa`), logging, RNG glibc | o Go lê `.tibia`, `objects.srv` e os scripts de monstro/NPC iguais ao original |
 | **3** | Mundo (entidades) | `game/domain/{world,item,creature,gameclock}`; `game/interfaces/persistence/{sectorfile,characterfile,objecttypes}`; `game/infrastructure/filestore` | carrega o mapa sintético; save/load idêntico byte a byte |
 | **4** | Regras (entidades + use cases) | `game/domain/{combat,spell,moveuse,house,player,monster,npc}`; `game/application/{movement,itemaction,fight,spellcast,trade,chat,creatureai}` | cenários L3 de regra passam usando um cliente sintético |

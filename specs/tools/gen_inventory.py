@@ -57,17 +57,17 @@ def main(binpath, outdir):
                 types.append([cuname, d.tag.replace('DW_TAG_',''), name_of(d),
                               d.attributes['DW_AT_byte_size'].value if 'DW_AT_byte_size' in d.attributes else ''])
     os.makedirs(outdir, exist_ok=True)
-    with open(os.path.join(outdir,'functions.csv'),'w',newline='') as f:
+    with open(os.path.join(outdir,'functions.csv'),'w',newline='',encoding='utf-8') as f:
         w = csv.writer(f); w.writerow(['module','function','mangled','address','size','decl_line','params','locals'])
         w.writerows(sorted(funcs, key=lambda r:(r[0], int(r[3],16))))
     seen=set(); uniq=[]
     for t in types:
         if t[2] in seen or t[2].startswith('_'): continue
         seen.add(t[2]); uniq.append(t)
-    with open(os.path.join(outdir,'types.csv'),'w',newline='') as f:
+    with open(os.path.join(outdir,'types.csv'),'w',newline='',encoding='utf-8') as f:
         w = csv.writer(f); w.writerow(['first_seen_module','kind','name','byte_size'])
         w.writerows(sorted(uniq, key=lambda r:(r[1], r[2])))
-    with open(os.path.join(outdir,'modules.csv'),'w',newline='') as f:
+    with open(os.path.join(outdir,'modules.csv'),'w',newline='',encoding='utf-8') as f:
         w = csv.writer(f); w.writerow(['module','functions','code_bytes'])
         for k,v in sorted(mods.items(), key=lambda kv:-kv[1]['bytes']): w.writerow([k,v['funcs'],v['bytes']])
     merge_tracking(os.path.join(outdir,'tracking.csv'), funcs)
@@ -80,7 +80,7 @@ def merge_tracking(path, funcs):
     colunas preenchidas: so adiciona enderecos novos e atualiza module/original/size."""
     rows = collections.OrderedDict()
     if os.path.exists(path):
-        with open(path, newline='') as f:
+        with open(path, newline='', encoding='utf-8') as f:
             for r in csv.DictReader(f): rows[r['address']] = r
     for m, nm, mangled, addr, size, *_ in funcs:
         r = rows.get(addr)
@@ -91,7 +91,7 @@ def merge_tracking(path, funcs):
                 r['mapping'] = 'drop'; r['notes'] = 'gerado pelo compilador'
             rows[addr] = r
         r.update(address=addr, module=m, original=nm, size=str(size))
-    with open(path, 'w', newline='') as f:
+    with open(path, 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, fieldnames=TRACK_COLS); w.writeheader()
         for r in sorted(rows.values(), key=lambda r:(r['module'], int(r['address'],16))): w.writerow(r)
 
