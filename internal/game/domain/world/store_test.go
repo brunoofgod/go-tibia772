@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/stringtable"
 )
 
 // Comportamento conferido no original via tools/emu. A prova completa (L2)
@@ -47,7 +48,7 @@ func newTestStore(t *testing.T, sectorsX int32, hash int32) (*Store, *testLog, *
 	sw := &memSwap{}
 	round := uint32(0)
 	st := NewStore(Config{SectorXMin: 0, SectorXMax: sectorsX - 1, ObjectBlocks: 1, HashTableSize: hash},
-		cat, sw, func() uint32 { round++; return round }, log, nil)
+		cat, &stringtable.Dynamic{}, sw, func() uint32 { round++; return round }, log, nil)
 	return st, log, sw
 }
 

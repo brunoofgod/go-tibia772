@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/stringtable"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/persistence/objecttypes"
 	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/persistence/swapfile"
@@ -172,7 +173,7 @@ func runMapStoreScenario(t *testing.T, r *rand.Rand, emu *emuclient.Client, c ma
 		},
 		Remove: func(p string) { delete(m.files, p) },
 		Log:    log.Error}
-	st := world.NewStore(cfg, cat, dir, func() uint32 { return round }, log, nil)
+	st := world.NewStore(cfg, cat, &stringtable.Dynamic{}, dir, func() uint32 { return round }, log, nil)
 	ms := &mapSide{t: t, emu: emu, m: m, log: log, st: st}
 	ms.same(where+" InitMap", o)
 	ms.compareState(where + " InitMap")

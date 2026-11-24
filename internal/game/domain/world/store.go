@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/stringtable"
 )
 
 // Object é a referência a um objeto do mundo: o ObjectID. Zero é "nenhum".
@@ -91,6 +92,8 @@ type Store struct {
 
 	sectors sectorGrid
 	cfg     Config
+	cron    cron
+	strings *stringtable.Dynamic // textos dos objetos (TextString, Editor)
 }
 
 // NewStore monta o mundo vazio: os blocos de objetos, a tabela hash e a
@@ -98,8 +101,8 @@ type Store struct {
 // ler map.dat (ReadMapConfig) nem carregar o mapa (LoadMap).
 //
 // origin: InitMap @0x0805f860 (map.c)
-func NewStore(cfg Config, cat *item.Catalog, swap SwapStorage, round func() uint32, log Log, counter ObjectCounter) *Store {
-	s := &Store{cat: cat, log: log, counter: counter, swap: swap, round: round, cfg: cfg}
+func NewStore(cfg Config, cat *item.Catalog, strings *stringtable.Dynamic, swap SwapStorage, round func() uint32, log Log, counter ObjectCounter) *Store {
+	s := &Store{cat: cat, strings: strings, log: log, counter: counter, swap: swap, round: round, cfg: cfg, cron: newCron()}
 	s.sectors = newSectorGrid(s, cfg)
 	swap.Clear()
 	n := int(cfg.ObjectBlocks) * ObjectsPerBlock
