@@ -1,0 +1,338 @@
+first_seen_module,kind,name,byte_size
+moveuse.c,enumeration_type,ActionType,4
+crmain.c,enumeration_type,BloodType,4
+main.c,enumeration_type,CHANNEL,4
+main.c,enumeration_type,CONNECTIONSTATE,4
+moveuse.c,enumeration_type,ConditionType,4
+main.c,enumeration_type,CreatureType,4
+moveuse.c,enumeration_type,EventType,4
+main.c,enumeration_type,FLAG,4
+shm.c,enumeration_type,GAMESTATE,4
+main.c,enumeration_type,INSTANCEATTRIBUTE,4
+main.c,enumeration_type,KNOWNCREATURESTATE,4
+moveuse.c,enumeration_type,ModifierType,4
+moveuse.c,enumeration_type,ParameterType,4
+main.c,enumeration_type,RESULT,4
+main.c,enumeration_type,RIGHT,4
+crnonpl.c,enumeration_type,SITUATION,4
+main.c,enumeration_type,SPECIALMEANING,4
+crnonpl.c,enumeration_type,STATE,4
+crmain.c,enumeration_type,SpellImpactType,4
+crmain.c,enumeration_type,SpellShapeType,4
+main.c,enumeration_type,TALK_MODE,4
+main.c,enumeration_type,TOKEN,4
+reader.c,enumeration_type,TReaderThreadOrderType,4
+reader.c,enumeration_type,TReaderThreadReplyType,4
+main.c,enumeration_type,TWorldType,4
+writer.c,enumeration_type,TWriterThreadOrderType,4
+writer.c,enumeration_type,TWriterThreadReplyType,4
+main.c,enumeration_type,TYPEATTRIBUTE,4
+main.c,enumeration_type,ToDoType,4
+main.c,enumeration_type,float_denorm_style,4
+main.c,enumeration_type,float_round_style,4
+utils.c,enumeration_type,idtype_t,4
+main.c,structure_type,Object,4
+main.c,structure_type,ObjectType,4
+main.c,structure_type,Semaphore,76
+crnonpl.c,structure_type,TAction,24
+crmain.c,structure_type,TAttackWave,84
+crnonpl.c,structure_type,TBehaviour,108
+crnonpl.c,structure_type,TBehaviourDatabase,140
+writer.c,structure_type,TBuddyOrderData,8
+operate.c,structure_type,TChannel,108
+writer.c,structure_type,TCharacterDeathOrderData,48
+magic.c,structure_type,TCircle,260
+main.c,structure_type,TCombat,312
+main.c,structure_type,TCombatEntry,12
+crnonpl.c,structure_type,TCondition,20
+main.c,structure_type,TConnection,20984
+crmain.c,structure_type,TCreature,796
+map.c,structure_type,TCronEntry,16
+magic.c,structure_type,TDamageImpact,20
+config.c,structure_type,TDatabaseConnectionPool,320
+config.c,structure_type,TDatabasePoolConnection,12
+config.c,structure_type,TDatabaseSettings,156
+moveuse.c,structure_type,TDelayedMail,16
+map.c,structure_type,TDepotInfo,24
+writer.c,structure_type,TDirectReplyData,104
+magic.c,structure_type,TDrunkenImpact,16
+strings.c,structure_type,TDynamicStringTableBlock,33548
+utils.c,structure_type,TDynamicWriteBuffer,16
+magic.c,structure_type,TFieldImpact,12
+main.c,structure_type,TFindCreatures,40
+magic.c,structure_type,THealingImpact,12
+houses.c,structure_type,THelpDepot,12
+houses.c,structure_type,THouse,824
+houses.c,structure_type,THouseArea,12
+houses.c,structure_type,THouseGuest,60
+magic.c,structure_type,TImpact,4
+crmain.c,structure_type,TItemData,12
+writer.c,structure_type,TKillStatisticsOrderData,16
+main.c,structure_type,TKnownCreature,16
+operate.c,structure_type,TListener,8
+writer.c,structure_type,TLogoutOrderData,52
+map.c,structure_type,TMark,32
+crnonpl.c,structure_type,TMonster,812
+crnonpl.c,structure_type,TMonsterhome,36
+moveuse.c,structure_type,TMoveUseAction,24
+moveuse.c,structure_type,TMoveUseCondition,28
+moveuse.c,structure_type,TMoveUseDatabase,48
+moveuse.c,structure_type,TMoveUseRule,16
+crnonpl.c,structure_type,TNPC,900
+writer.c,structure_type,TNameLockOrderData,68
+crnonpl.c,structure_type,TNode,16
+crnonpl.c,structure_type,TNonplayer,800
+writer.c,structure_type,TNotationOrderData,264
+map.c,structure_type,TObject,32
+map.c,structure_type,TObjectBlock,1048576
+objects.c,structure_type,TObjectType,340
+main.c,structure_type,TOutfit,8
+magic.c,structure_type,TOutfitImpact,20
+operate.c,structure_type,TParty,76
+crplayer.c,structure_type,TPlayer,3560
+main.c,structure_type,TPlayerData,7628
+crplayer.c,structure_type,TPlayerIndexEntry,36
+crplayer.c,structure_type,TPlayerIndexInternalNode,112
+crplayer.c,structure_type,TPlayerIndexLeafNode,368
+crplayer.c,structure_type,TPlayerIndexNode,1
+writer.c,structure_type,TPlayerlistOrderData,16
+config.c,structure_type,TPreparedQuery,20
+writer.c,structure_type,TProtocolThreadOrder,276
+writer.c,structure_type,TPunishmentOrderData,304
+main.c,structure_type,TQueryManagerConnection,48
+main.c,structure_type,TQueryManagerConnectionPool,164
+main.c,structure_type,TQueryManagerPoolConnection,8
+main.c,structure_type,TQueryManagerSettings,88
+TRSAPrivateKey.c,structure_type,TRSAPrivateKey,64
+crmain.c,structure_type,TRaceData,336
+script.c,structure_type,TReadBinaryFile,4108
+utils.c,structure_type,TReadBuffer,16
+main.c,structure_type,TReadScriptFile,16344
+utils.c,structure_type,TReadStream,4
+reader.c,structure_type,TReaderThreadOrder,20
+reader.c,structure_type,TReaderThreadReply,24
+main.c,structure_type,TReportedStatement,276
+map.c,structure_type,TSector,4104
+shm.c,structure_type,TSharedMemory,25892
+cract.c,structure_type,TShortway,36
+cract.c,structure_type,TShortwayPoint,28
+crskill.c,structure_type,TSkill,72
+crskill.c,structure_type,TSkillAdd,72
+main.c,structure_type,TSkillBase,204
+crskill.c,structure_type,TSkillBurning,72
+crskill.c,structure_type,TSkillCarryStrength,72
+crmain.c,structure_type,TSkillData,28
+crskill.c,structure_type,TSkillEnergy,72
+crskill.c,structure_type,TSkillFed,72
+crskill.c,structure_type,TSkillGoStrength,72
+crskill.c,structure_type,TSkillHitpoints,72
+crskill.c,structure_type,TSkillIllusion,72
+crskill.c,structure_type,TSkillLevel,72
+crskill.c,structure_type,TSkillLight,72
+crskill.c,structure_type,TSkillMana,72
+crskill.c,structure_type,TSkillPoison,72
+crskill.c,structure_type,TSkillProbe,72
+crskill.c,structure_type,TSkillSoulpoints,72
+magic.c,structure_type,TSpeedImpact,16
+crmain.c,structure_type,TSpellData,44
+magic.c,structure_type,TSpellList,36
+operate.c,structure_type,TStatement,28
+strings.c,structure_type,TStaticStringTableBlock,65540
+magic.c,structure_type,TStrengthImpact,20
+magic.c,structure_type,TSummonImpact,16
+threads.c,structure_type,TThreadStarter,12
+main.c,structure_type,TToDoEntry,24
+communication.c,structure_type,TWaitinglistEntry,44
+script.c,structure_type,TWriteBinaryFile,4104
+utils.c,structure_type,TWriteBuffer,16
+main.c,structure_type,TWriteScriptFile,4104
+utils.c,structure_type,TWriteStream,4
+writer.c,structure_type,TWriterThreadOrder,8
+writer.c,structure_type,TWriterThreadReply,8
+TXTEASymmetricKey.c,structure_type,TXTEASymmetricKey,20
+query.c,structure_type,addrinfo,32
+main.c,structure_type,allocator<char>,1
+main.c,structure_type,allocator<void>,1
+main.c,structure_type,allocator<wchar_t>,1
+main.c,structure_type,"basic_string<char,std::char_traits<char>,std::allocator<char> >",4
+main.c,structure_type,"basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> >",4
+main.c,structure_type,bidirectional_iterator_tag,1
+main.c,structure_type,char_traits<char>,1
+main.c,structure_type,char_traits<wchar_t>,1
+connections.c,structure_type,cmsghdr,12
+main.c,structure_type,codecvt_base,1
+main.c,structure_type,ctype_base,1
+main.c,structure_type,dirent,268
+main.c,structure_type,dirent64,276
+main.c,structure_type,div_t,8
+main.c,structure_type,drand48_data,24
+main.c,structure_type,fd_set,128
+operate.c,structure_type,fifo<TListener>,16
+operate.c,structure_type,fifo<TStatement>,16
+operate.c,structure_type,fifoIterator<TListener>,8
+operate.c,structure_type,fifoIterator<TStatement>,8
+communication.c,structure_type,flock,16
+communication.c,structure_type,flock64,24
+main.c,structure_type,forward_iterator_tag,1
+main.c,structure_type,fpos<__mbstate_t>,12
+query.c,structure_type,gaicb,40
+query.c,structure_type,hostent,20
+connections.c,structure_type,in6_addr,16
+connections.c,structure_type,in6_pktinfo,20
+connections.c,structure_type,in_addr,4
+connections.c,structure_type,in_pktinfo,12
+main.c,structure_type,input_iterator_tag,1
+main.c,structure_type,ios_base,108
+connections.c,structure_type,iovec,8
+connections.c,structure_type,ip_mreq,8
+connections.c,structure_type,ip_mreqn,12
+connections.c,structure_type,ip_opts,44
+main.c,structure_type,ipc_perm,36
+connections.c,structure_type,ipv6_mreq,20
+main.c,structure_type,"istreambuf_iterator<char,std::char_traits<char> >",8
+main.c,structure_type,"iterator<std::input_iterator_tag,char,long int,char*,char&>",1
+main.c,structure_type,"iterator<std::output_iterator_tag,void,void,void,void>",1
+main.c,structure_type,"iterator<std::random_access_iterator_tag,char,int,char*,char&>",1
+main.c,structure_type,"iterator<std::random_access_iterator_tag,char,int,const char*,const char&>",1
+main.c,structure_type,iterator_traits<char*>,1
+main.c,structure_type,iterator_traits<const char*>,1
+main.c,structure_type,itimerspec,16
+main.c,structure_type,itimerval,16
+main.c,structure_type,lconv,56
+main.c,structure_type,ldiv_t,8
+connections.c,structure_type,linger,8
+strings.c,structure_type,list<TDynamicStringTableBlock>,8
+strings.c,structure_type,list<TStaticStringTableBlock>,8
+crnonpl.c,structure_type,"list<storeunit<TNode, 256> >",8
+crplayer.c,structure_type,"list<storeunit<TPlayerIndexInternalNode, 100> >",8
+crplayer.c,structure_type,"list<storeunit<TPlayerIndexLeafNode, 100> >",8
+communication.c,structure_type,"list<storeunit<TWaitinglistEntry, 100> >",8
+strings.c,structure_type,listIterator<TDynamicStringTableBlock>,4
+strings.c,structure_type,listIterator<TStaticStringTableBlock>,4
+crnonpl.c,structure_type,"listIterator<storeunit<TNode, 256> >",4
+crplayer.c,structure_type,"listIterator<storeunit<TPlayerIndexInternalNode, 100> >",4
+crplayer.c,structure_type,"listIterator<storeunit<TPlayerIndexLeafNode, 100> >",4
+communication.c,structure_type,"listIterator<storeunit<TWaitinglistEntry, 100> >",4
+strings.c,structure_type,listnode<TDynamicStringTableBlock>,33556
+strings.c,structure_type,listnode<TStaticStringTableBlock>,65548
+crnonpl.c,structure_type,"listnode<storeunit<TNode, 256> >",4104
+crplayer.c,structure_type,"listnode<storeunit<TPlayerIndexInternalNode, 100> >",11208
+crplayer.c,structure_type,"listnode<storeunit<TPlayerIndexLeafNode, 100> >",36808
+communication.c,structure_type,"listnode<storeunit<TWaitinglistEntry, 100> >",4408
+main.c,structure_type,lldiv_t,16
+main.c,structure_type,locale,4
+map.c,structure_type,matrix3d<TSector*>,28
+cract.c,structure_type,matrix<TShortwayPoint>,20
+info.c,structure_type,matrix<int>,20
+crmain.c,structure_type,matrix<long unsigned int>,20
+main.c,structure_type,mcontext_t,88
+main.c,structure_type,messages_base,1
+main.c,structure_type,money_base,1
+connections.c,structure_type,msghdr,28
+query.c,structure_type,netent,16
+main.c,structure_type,nothrow_t,1
+main.c,structure_type,numeric_limits<bool>,1
+main.c,structure_type,numeric_limits<char>,1
+main.c,structure_type,numeric_limits<double>,1
+main.c,structure_type,numeric_limits<float>,1
+main.c,structure_type,numeric_limits<int>,1
+main.c,structure_type,numeric_limits<long double>,1
+main.c,structure_type,numeric_limits<long int>,1
+main.c,structure_type,numeric_limits<long long int>,1
+main.c,structure_type,numeric_limits<long long unsigned int>,1
+main.c,structure_type,numeric_limits<long unsigned int>,1
+main.c,structure_type,numeric_limits<short int>,1
+main.c,structure_type,numeric_limits<short unsigned int>,1
+main.c,structure_type,numeric_limits<signed char>,1
+main.c,structure_type,numeric_limits<unsigned char>,1
+main.c,structure_type,numeric_limits<unsigned int>,1
+main.c,structure_type,numeric_limits<wchar_t>,1
+connections.c,structure_type,osockaddr,16
+main.c,structure_type,"ostreambuf_iterator<char,std::char_traits<char> >",8
+main.c,structure_type,output_iterator_tag,1
+communication.c,structure_type,pollfd,8
+crmain.c,structure_type,"priority_queue<long unsigned int,TAttackWave*>",8
+crmain.c,structure_type,"priority_queue<long unsigned int,long unsigned int>",8
+crmain.c,structure_type,"priority_queue_entry<long unsigned int,TAttackWave*>",8
+crmain.c,structure_type,"priority_queue_entry<long unsigned int,long unsigned int>",8
+query.c,structure_type,protoent,12
+main.c,structure_type,pthread_barrier_t,20
+main.c,structure_type,pthread_barrierattr_t,4
+main.c,structure_type,pthread_cond_t,48
+main.c,structure_type,pthread_condattr_t,4
+main.c,structure_type,pthread_mutex_t,24
+main.c,structure_type,pthread_mutexattr_t,4
+main.c,structure_type,pthread_rwlockattr_t,8
+main.c,structure_type,random_access_iterator_tag,1
+main.c,structure_type,random_data,28
+main.c,structure_type,rebind<char>,1
+utils.c,structure_type,rlimit,8
+utils.c,structure_type,rlimit64,16
+query.c,structure_type,rpcent,12
+utils.c,structure_type,rusage,72
+main.c,structure_type,sched_param,4
+query.c,structure_type,servent,16
+main.c,structure_type,shm_info,24
+main.c,structure_type,shmid_ds,84
+main.c,structure_type,shminfo,36
+main.c,structure_type,sigaction,140
+main.c,structure_type,sigaltstack,12
+main.c,structure_type,sigcontext,88
+main.c,structure_type,sigevent,64
+main.c,structure_type,siginfo,128
+main.c,structure_type,sigstack,8
+main.c,structure_type,sigvec,12
+connections.c,structure_type,sockaddr,16
+connections.c,structure_type,sockaddr_in,16
+connections.c,structure_type,sockaddr_in6,28
+connections.c,structure_type,sockaddr_storage,128
+main.c,structure_type,stat,88
+main.c,structure_type,stat64,96
+crnonpl.c,structure_type,"store<TNode,256>",8
+crplayer.c,structure_type,"store<TPlayerIndexInternalNode,100>",8
+crplayer.c,structure_type,"store<TPlayerIndexLeafNode,100>",8
+communication.c,structure_type,"store<TWaitinglistEntry,100>",8
+crnonpl.c,structure_type,"storeunit<TNode,256>",4096
+crplayer.c,structure_type,"storeunit<TPlayerIndexInternalNode,100>",11200
+crplayer.c,structure_type,"storeunit<TPlayerIndexLeafNode,100>",36800
+communication.c,structure_type,"storeunit<TWaitinglistEntry,100>",4400
+main.c,structure_type,time_base,1
+main.c,structure_type,timespec,8
+main.c,structure_type,timeval,8
+main.c,structure_type,timezone,8
+main.c,structure_type,tm,44
+main.c,structure_type,ucontext,348
+connections.c,structure_type,ucred,12
+crnonpl.c,structure_type,vector<TAction>,52
+crnonpl.c,structure_type,vector<TBehaviour>,136
+operate.c,structure_type,vector<TChannel>,136
+crnonpl.c,structure_type,vector<TCondition>,48
+crmain.c,structure_type,vector<TCreature*>,32
+map.c,structure_type,vector<TCronEntry>,44
+moveuse.c,structure_type,vector<TDelayedMail>,44
+map.c,structure_type,vector<TDepotInfo>,52
+houses.c,structure_type,vector<THelpDepot>,40
+houses.c,structure_type,vector<THouse>,852
+houses.c,structure_type,vector<THouseArea>,40
+houses.c,structure_type,vector<THouseGuest>,88
+crmain.c,structure_type,vector<TItemData>,40
+map.c,structure_type,vector<TMark>,60
+crnonpl.c,structure_type,vector<TMonsterhome>,64
+moveuse.c,structure_type,vector<TMoveUseAction>,52
+moveuse.c,structure_type,vector<TMoveUseCondition>,56
+moveuse.c,structure_type,vector<TMoveUseRule>,44
+crnonpl.c,structure_type,vector<TNonplayer*>,32
+objects.c,structure_type,vector<TObjectType>,368
+operate.c,structure_type,vector<TParty>,104
+crplayer.c,structure_type,vector<TPlayer*>,32
+writer.c,structure_type,vector<TReportedStatement>,304
+crmain.c,structure_type,vector<TSkillData>,56
+crmain.c,structure_type,vector<TSpellData>,72
+main.c,structure_type,vector<TToDoEntry>,52
+main.c,structure_type,vector<long unsigned int>,32
+crmain.c,structure_type,"vector<priority_queue_entry<long unsigned int, TAttackWave*> >",36
+crmain.c,structure_type,"vector<priority_queue_entry<long unsigned int, long unsigned int> >",36
+vlong.c,structure_type,vlong,12
+communication.c,structure_type,vlong_flex_unit,12
+communication.c,structure_type,vlong_montgomery,76
+communication.c,structure_type,vlong_value,16

@@ -1,0 +1,21 @@
+# 06 — Roadmap
+
+| Fase | Nome | Entregáveis | Saída |
+|---|---|---|---|
+| **0** | Fundação e oráculos | inventário e `tracking.csv` (**feitos**); `gen_layouts.py`; `gen_callgraph.py`; Docker `ref-runtime` rodando o original com mundo sintético; **`tools/emu`** (Unicorn); **`tools/recorder`**; esqueleto do repo `go-tibia772` (3 módulos × 4 camadas) com `go-cleanarch` no CI Linux e um teste de violação proposital (**feito**: commit `e178a37`, 62 pacotes, CI do GitHub verde, `archlint`, sanidade verde no WSL) | uma função original roda emulada e uma sessão é gravada contra o original |
+| **1** | Piloto | `time.c` → `game/domain/gameclock`; `TXTEASymmetricKey.c` → `network/infrastructure/crypto`; `strings.c`/`utils.c` | primeiros `verified` via L2; processo calibrado (horas por KB) |
+| **2** | Infra | config `.tibia`, lexer de scripts (`script.c`), RSA (`math/big`/`crypto/rsa`), logging, RNG glibc | o Go lê `.tibia`, `objects.srv` e os scripts de monstro/NPC iguais ao original |
+| **3** | Mundo (entidades) | `game/domain/{world,item,creature,gameclock}`; `game/interfaces/persistence/{sectorfile,characterfile,objecttypes}`; `game/infrastructure/filestore` | carrega o mapa sintético; save/load idêntico byte a byte |
+| **4** | Regras (entidades + use cases) | `game/domain/{combat,spell,moveuse,house,player,monster,npc}`; `game/application/{movement,itemaction,fight,spellcast,trade,chat,creatureai}` | cenários L3 de regra passam usando um cliente sintético |
+| **5** | Protocolo e loop | módulo `network` inteiro; `game/interfaces/protocol`; `game/application/gameloop`; módulo `session` com `qmclient`; as 4 pontes entre módulos | o cliente 7.72 joga no servidor Go (S4) |
+| **6** | Equivalência total | todos os cenários L3; `tracking.csv` 100% `verified` | S1–S6 verdes |
+| **7** | Pós-fidelidade (opcional) | benchmarks, paralelização por região, correções de bugs (marcadas como divergência) | — |
+
+## Métricas
+Calculadas a partir de `inventory/tracking.csv`:
+- funções e **bytes** por status (`todo`/`analyzed`/`named`/`ported`/`verified`);
+- distribuição por `mapping` (quanto vira `drop`/`stdlib`, ou seja, trabalho que some);
+- funções > 1 KB ainda em `todo`.
+
+## Estimativa inicial
+Sem dados, qualquer número é chute. A Fase 1 mede horas por KB de código original analisado e portado, e a projeção é feita sobre os ≈656 KB totais.

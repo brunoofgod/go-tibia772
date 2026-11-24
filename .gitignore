@@ -5,12 +5,19 @@
 *.test
 *.out
 
-# Dados reais do servidor original — NUNCA versionar (constituição P7)
+# Dados reais do servidor original — NUNCA versionar (constituição P7).
+# Ancorados na raiz para não bloquear fixtures sintéticas com o mesmo nome
+# em test/fixtures/ (e, no caso de /game, o pacote internal/game/).
 /data/
-usr/
-save/
-log/
-*.usr
+/usr/
+/save/
+/log/
+/map/
+/mon/
+/npc/
+/dat/
+/game
+/game.old
 .tibia
 .ssh/
 *.pem

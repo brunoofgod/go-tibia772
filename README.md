@@ -3,7 +3,7 @@
 Reimplementação em Go, comportamentalmente equivalente, do servidor de jogo Tibia 7.72 (binário `bin/game` de 2006). Organizada em Clean Architecture e validada pelo [go-cleanarch](https://github.com/roblaszczak/go-cleanarch).
 
 > **Estado:** esqueleto da Fase 0. Há pacotes e regras de arquitetura, mas nenhuma lógica de jogo ainda.
-> As specs (SDD) ficam, por enquanto, em `../tibia-game.tarball/specs/`.
+> As specs (SDD) ficam em [`specs/`](specs/README.md): constituição, arquitetura, ADRs, workflow e o backlog [`tracking.csv`](specs/inventory/tracking.csv).
 
 ## Estrutura
 
