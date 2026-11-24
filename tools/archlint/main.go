@@ -4,7 +4,7 @@
 //   - alias:       subpacotes não podem ter nome de alias de camada
 //   - kernel:      internal/kernel só importa a stdlib pura
 //   - domain-pure: camada domain sem I/O, rede, SO ou concorrência
-//   - platform:    internal/platform só para infrastructure, cmd/ e tools/
+//   - platform:    internal/platform só para infrastructure, cmd/, tools/ e test/
 //   - cleanarch:   espelho da Dependency Rule do go-cleanarch
 //
 // O go-cleanarch continua sendo a referência no CI Linux. A regra

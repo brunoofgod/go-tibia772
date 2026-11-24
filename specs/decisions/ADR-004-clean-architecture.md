@@ -42,7 +42,7 @@ Poucos e grossos. O mundo do Tibia é um grafo fortemente acoplado (tile → ite
 |---|---|---|
 | `cmd/gameserver` | composition root: lê config, monta tudo, injeta | — |
 | `internal/kernel` | shared kernel **puro**: `Position`, `Direction`, IDs, interfaces `Clock` e `RandomSource` | só pode importar a stdlib pura |
-| `internal/platform` | utilitários técnicos compartilhados: parser `.tibia`, logging no formato original, RNG glibc | só pode ser importado por camadas `infrastructure` e por `cmd/` |
+| `internal/platform` | utilitários técnicos compartilhados: parser `.tibia`, logging no formato original, RNG glibc, arquivos, e-mail | só pode ser importado por camadas `infrastructure`, por `cmd/`, `tools/` e `test/` |
 
 O go-cleanarch não enxerga essas áreas, por isso o `tools/archlint` complementa com essas duas regras.
 

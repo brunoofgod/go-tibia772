@@ -27,6 +27,37 @@ def _s32(x: int) -> int:
     return x - (1 << 32) if x & 0x80000000 else x
 
 
+class ProcessExit(Exception):
+    """O código original chamou exit(); a emulação termina com esse código."""
+
+    def __init__(self, code: int):
+        super().__init__(f"exit({code})")
+        self.code = code
+
+
+class FakeOS:
+    """Sistema operacional falso e determinístico, só em memória.
+
+    Nada aqui toca no disco nem cria processos. Os testes configuram o
+    estado (arquivos, diretórios, falhas) e leem o que o original fez.
+    """
+
+    def __init__(self) -> None:
+        self.files: dict[bytes, bytearray] = {}   # caminho -> conteúdo
+        self.dirs: dict[bytes, list[bytes]] = {}  # caminho -> nomes, na ordem do readdir
+        self.stat_errno: int | None = None        # força stat() a falhar com este errno
+        self.fopen_fail = False
+        self.fclose_errno: int | None = None
+        self.pipe_fail = False
+        self.fork_result = 4242                    # >0 pai, 0 filho, <0 falha
+        self.close_errno: int | None = None
+        self.writes: dict[int, bytearray] = {}    # fd -> bytes escritos com write()
+        self.execs: list[list[bytes]] = []        # argv de cada execlp
+        self.dup2s: list[tuple[int, int]] = []
+        self.open_files: dict[int, bytes] = {}    # FILE* -> caminho
+        self.open_dirs: dict[int, list[bytes]] = {}  # DIR* -> nomes restantes
+
+
 class LibcState:
     def __init__(self, m: "Machine") -> None:
         self.m = m
@@ -39,6 +70,8 @@ class LibcState:
         self.strerror_addr = m.ext_object("strerror.buf", 128)
         self.stdout_obj = m.ext_object("stdout", 160)
         self.stderr_obj = m.ext_object("stderr", 160)
+        self.os = FakeOS()
+        self._next_handle = 0
 
     def set_errno(self, v: int) -> None:
         self.m.write_u32(self.errno_addr, v)
@@ -274,10 +307,143 @@ def _printf(m: "Machine") -> int:
 
 
 def _fprintf(m: "Machine") -> int:
-    stream = "stderr" if m.arg(0) == m.libc.stderr_obj else f"FILE@{m.arg(0):#x}"
     s = format_c(m, m.read_cstr(m.arg(1)), m.uc_esp() + 12)
+    fp = m.arg(0)
+    path = m.libc.os.open_files.get(fp)
+    if path is not None:  # arquivo aberto com fopen no FakeOS
+        m.libc.os.files.setdefault(path, bytearray()).extend(s)
+        return len(s)
+    stream = "stderr" if fp == m.libc.stderr_obj else f"FILE@{fp:#x}"
     m.libc.output.append((stream, s))
     return len(s)
+
+
+# ---------------------------------------------------------------- C++
+def _cxa_allocate_exception(m: "Machine") -> int:
+    return m.malloc(m.arg(0))
+
+
+def _cxa_throw(m: "Machine") -> None:
+    from .machine import CxxException
+    obj, tinfo = m.arg(0), m.arg(1)
+    names = [n for n, a in m.image.symbols.items() if a == tinfo]
+    type_name = names[0].split("@")[0] if names else f"{tinfo:#x}"
+    value = None
+    if type_name == "_ZTIPKc":  # const char*
+        value = m.read_cstr(m.read_u32(obj)).decode("latin-1")
+    raise CxxException(type_name, value)
+
+
+# ---------------------------------------------------------------- FakeOS
+ENOENT = 2
+
+
+def _new_handle(m: "Machine", kind: str, size: int = 64) -> int:
+    m.libc._next_handle += 1
+    return m.ext_object(f"{kind}#{m.libc._next_handle}", size)
+
+
+def _xstat(m: "Machine") -> int:
+    fs, path = m.libc.os, m.read_cstr(m.arg(1))
+    if fs.stat_errno is not None:
+        m.libc.set_errno(fs.stat_errno)
+        return -1
+    if path in fs.files or path in fs.dirs:
+        m.write(m.arg(2), b"\0" * 88)  # struct stat zerada
+        return 0
+    m.libc.set_errno(ENOENT)
+    return -1
+
+
+def _fopen(m: "Machine") -> int:
+    fs = m.libc.os
+    path, mode = m.read_cstr(m.arg(0)), m.read_cstr(m.arg(1))
+    if fs.fopen_fail or (mode.startswith(b"r") and path not in fs.files):
+        m.libc.set_errno(ENOENT)
+        return 0
+    if mode.startswith(b"w"):
+        fs.files[path] = bytearray()
+    fs.files.setdefault(path, bytearray())
+    h = _new_handle(m, "FILE", 160)
+    fs.open_files[h] = path
+    return h
+
+
+def _fclose(m: "Machine") -> int:
+    fs = m.libc.os
+    fs.open_files.pop(m.arg(0), None)
+    if fs.fclose_errno is not None:
+        m.libc.set_errno(fs.fclose_errno)
+        return -1
+    return 0
+
+
+def _opendir(m: "Machine") -> int:
+    fs, path = m.libc.os, m.read_cstr(m.arg(0))
+    if path not in fs.dirs:
+        m.libc.set_errno(ENOENT)
+        return 0
+    h = _new_handle(m, "DIR", 300)  # também guarda a struct dirent devolvida
+    fs.open_dirs[h] = list(fs.dirs[path])
+    return h
+
+
+def _readdir(m: "Machine") -> int:
+    h = m.arg(0)
+    names = m.libc.os.open_dirs.get(h)
+    if not names:
+        return 0
+    name = names.pop(0)[:255]
+    # struct dirent (glibc i386): d_ino, d_off, d_reclen(2), d_type(1), d_name em +11
+    m.write(h, struct.pack("<IIHB", 0, 0, 268, 0) + name + b"\0")
+    return h
+
+
+def _closedir(m: "Machine") -> int:
+    m.libc.os.open_dirs.pop(m.arg(0), None)
+    return 0
+
+
+def _pipe(m: "Machine") -> int:
+    if m.libc.os.pipe_fail:
+        return -1
+    m.write(m.arg(0), struct.pack("<ii", 10, 11))
+    return 0
+
+
+def _fork(m: "Machine") -> int:
+    return m.libc.os.fork_result
+
+
+def _write(m: "Machine") -> int:
+    fd, buf, n = _s32(m.arg(0)), m.arg(1), m.arg(2)
+    m.libc.os.writes.setdefault(fd, bytearray()).extend(m.read(buf, n))
+    return n
+
+
+def _close(m: "Machine") -> int:
+    if m.libc.os.close_errno is not None:
+        m.libc.set_errno(m.libc.os.close_errno)
+        return -1
+    return 0
+
+
+def _dup2(m: "Machine") -> int:
+    m.libc.os.dup2s.append((_s32(m.arg(0)), _s32(m.arg(1))))
+    return m.arg(1)
+
+
+def _execlp(m: "Machine") -> int:
+    argv, i = [], 1
+    while True:
+        p = m.arg(i)
+        if p == 0:
+            break
+        argv.append(m.read_cstr(p))
+        i += 1
+    m.libc.os.execs.append([m.read_cstr(m.arg(0))] + argv)
+    m.libc.set_errno(ENOENT)
+    return -1  # como se o exec falhasse: o original segue para exit()
 
 
 def _puts(m: "Machine") -> int:
@@ -344,8 +510,7 @@ def _abort(m: "Machine") -> None:
 
 
 def _exit(m: "Machine") -> None:
-    from .machine import EmuError
-    raise EmuError(f"exit({_s32(m.arg(0))}) chamado pelo código original")
+    raise ProcessExit(_s32(m.arg(0)))
 
 
 def _strerror(m: "Machine") -> int:
@@ -410,6 +575,21 @@ def default_stubs() -> dict[str, Callable]:
         "getenv": _zero,
         "getpid": lambda m: 1000,
         "__cxa_atexit": _zero,
+        "__cxa_allocate_exception": _cxa_allocate_exception,
+        "__cxa_throw": _cxa_throw,
+        "__xstat": _xstat,
+        "fopen": _fopen,
+        "fclose": _fclose,
+        "opendir": _opendir,
+        "readdir": _readdir,
+        "closedir": _closedir,
+        "pipe": _pipe,
+        "fork": _fork,
+        "write": _write,
+        "close": _close,
+        "dup2": _dup2,
+        "execlp": _execlp,
+        "waitpid": _zero,
         "pthread_mutex_init": _zero,
         "pthread_mutex_destroy": _zero,
         "pthread_mutex_lock": _zero,

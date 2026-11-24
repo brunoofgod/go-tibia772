@@ -16,7 +16,18 @@ Operações:
             os ponteiros alocados), outs[], output[[stream,texto]], imports[],
             ret_str (com ret="cstr")
 
+            arg também: {"callback": n, "cstr": bool | [bool…]} cria um
+            ponteiro de função; as chamadas a ele durante cada "call" voltam
+            em callbacks[] (n argumentos; char* lidos como texto onde cstr)
+            resposta também: thrown {type, value} se o original lançou uma
+            exceção C++; exit (código) se chamou exit()
+
 Textos são Latin-1: cada caractere do JSON é um byte (U+0000–U+00FF).
+  alloc     size?, bytes?            -> addr (memória persistente)
+  restore   fn                       desfaz um override (ex.: _Z5errorPcz)
+  os_set    files?, dirs?, clear?, stat_errno?, fopen_fail?, fclose_errno?,
+            pipe_fail?, fork_result?, close_errno?   configura o FakeOS
+  os_get                             -> files, writes, execs, dup2s
   read_global  name, size?           -> hex, u32, i32
   write_global name, u32|i32|bytes(hex)
   read      addr, size               -> hex
@@ -30,7 +41,8 @@ import struct
 import sys
 from typing import Any, Callable
 
-from .machine import EmuError, Machine
+from .libc import ProcessExit
+from .machine import CxxException, EmuError, Machine
 
 _FMT = {"i32": "<i", "u32": "<I", "i16": "<h", "u16": "<H", "i8": "<b", "u8": "<B"}
 
@@ -39,6 +51,26 @@ class Session:
     def __init__(self, factory: Callable[[], Machine]) -> None:
         self.factory = factory
         self.m = factory()
+        # Chamadas a callbacks criados por esta sessão, durante a última "call".
+        # Fica na sessão (e não na chamada) para cobrir callbacks registrados
+        # antes, como o PrintFunction instalado com SetPrintFunction.
+        self.callback_log: list[list] = []
+
+    def _make_callback(self, n_args: int, cstr) -> int:
+        """cstr: bool (todos os argumentos são char*) ou lista por argumento."""
+        flags = cstr if isinstance(cstr, list) else [bool(cstr)] * n_args
+
+        def cb(mm):
+            vals = []
+            for i in range(n_args):
+                v = mm.arg(i)
+                if i < len(flags) and flags[i]:
+                    v = mm.read_cstr(v).decode("latin-1") if v else None
+                vals.append(v)
+            self.callback_log.append(vals)
+            return 0
+
+        return self.m.callback(cb)
 
     def handle(self, req: dict[str, Any]) -> dict[str, Any]:
         op = req.get("op")
@@ -90,10 +122,21 @@ class Session:
                 m.write(p, data)
                 args.append(p)
                 outs.append((p, "hex", len(data)))
+            elif "callback" in a:  # ponteiro de função que registra as chamadas
+                args.append(self._make_callback(int(a["callback"]), a.get("cstr", False)))
             else:
                 raise EmuError(f"argumento inválido: {a}")
         m.libc.output.clear()
-        eax, edx = m.call(req["fn"], args, int(req.get("max_instructions", 50_000_000)))
+        self.callback_log.clear()
+        thrown = exited = None
+        try:
+            eax, edx = m.call(req["fn"], args, int(req.get("max_instructions", 50_000_000)))
+        except CxxException as e:
+            eax = edx = 0
+            thrown = {"type": e.type_name, "value": e.value}
+        except ProcessExit as e:
+            eax = edx = 0
+            exited = e.code
         out_vals = []
         for p, kind, spec in outs:
             if kind == "num":
@@ -107,6 +150,9 @@ class Session:
             "outs": out_vals,
             "output": [[s, b.decode("latin-1")] for s, b in m.libc.output],
             "imports": m.calls,
+            "callbacks": list(self.callback_log),
+            "thrown": thrown,
+            "exit": exited,
         }
         if req.get("ret") == "cstr":  # EAX é um char*: devolve o texto (ou null)
             res["ret_str"] = m.read_cstr(eax).decode("latin-1") if eax else None
@@ -129,6 +175,45 @@ class Session:
         else:
             self.m.write(addr, bytes.fromhex(req["bytes"]))
         return {}
+
+    def op_alloc(self, req):
+        """Aloca memória persistente (ex.: um objeto usado em várias chamadas)."""
+        data = bytes.fromhex(req.get("bytes", ""))
+        p = self.m.malloc(max(int(req.get("size", 0)), len(data)))
+        self.m.write(p, data)
+        return {"addr": p}
+
+    def op_restore(self, req):
+        """Volta a executar a função original no lugar de um override."""
+        self.m.restore(req["fn"])
+        return {}
+
+    def op_os_set(self, req):
+        """Configura o FakeOS: files {caminho: hex}, dirs {caminho: [nomes]}
+        e campos simples (stat_errno, fopen_fail, fclose_errno, pipe_fail,
+        fork_result, close_errno). Textos em Latin-1."""
+        fs = self.m.libc.os
+        enc = lambda s: s.encode("latin-1")  # noqa: E731
+        if req.get("clear"):  # primeiro limpa, depois aplica o resto do pedido
+            fs.files.clear(); fs.dirs.clear(); fs.writes.clear(); fs.execs.clear(); fs.dup2s.clear()
+        for path, hexdata in req.get("files", {}).items():
+            fs.files[enc(path)] = bytearray(bytes.fromhex(hexdata))
+        for path, names in req.get("dirs", {}).items():
+            fs.dirs[enc(path)] = [enc(n) for n in names]
+        for k in ("stat_errno", "fopen_fail", "fclose_errno", "pipe_fail", "fork_result", "close_errno"):
+            if k in req:
+                setattr(fs, k, req[k])
+        return {}
+
+    def op_os_get(self, _req):
+        fs = self.m.libc.os
+        dec = lambda b: bytes(b).decode("latin-1")  # noqa: E731
+        return {
+            "files": {dec(k): bytes(v).hex() for k, v in fs.files.items()},
+            "writes": {str(k): bytes(v).hex() for k, v in fs.writes.items()},
+            "execs": [[dec(a) for a in argv] for argv in fs.execs],
+            "dup2s": fs.dup2s,
+        }
 
     def op_read(self, req):
         return {"hex": self.m.read(int(req["addr"]), int(req["size"])).hex()}

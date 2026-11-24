@@ -153,9 +153,9 @@ func Check(modPath string, pkgs []Package) []Violation {
 			// R5 platform só para infrastructure, cmd/, tools/ e o próprio platform.
 			if under(rel, "internal/platform") {
 				ok := pm.layer == layerInfrastructure || under(p.Path, "cmd") ||
-					under(p.Path, "tools") || under(p.Path, "internal/platform")
+					under(p.Path, "tools") || under(p.Path, "test") || under(p.Path, "internal/platform")
 				if !ok {
-					add("platform", p.Path, imp, "internal/platform só pode ser importado por camadas infrastructure, cmd/ e tools/")
+					add("platform", p.Path, imp, "internal/platform só pode ser importado por camadas infrastructure, cmd/, tools/ e test/")
 				}
 			}
 

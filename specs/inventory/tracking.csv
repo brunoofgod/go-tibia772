@@ -1454,58 +1454,58 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08053e20,time.c,GetRealTime,52,rename,game/domain/gameclock,Clock.RealTime,verified,L2 10.000 casos
 0x08053e60,time.c,GetRoundAtTime,100,rename,game/domain/gameclock,Clock.RoundAt,verified,RoundNr conta segundos; L2 10.000 casos
 0x08053ed0,time.c,GetRoundForNextMinute,158,rename,game/domain/gameclock,Clock.NextMinuteRound,verified,"QUIRK: laço infinito com RoundNr em [0xFFFFFFA6,0xFFFFFFE1]; L2 10.000 casos"
-0x0804cfc0,utils.c,SetPrintFunction,13,,,,todo,
-0x0804cfd0,utils.c,SetErrorFunction,13,,,,todo,
-0x0804cfe0,utils.c,SilentHandler,5,,,,todo,
-0x0804cff0,utils.c,SilentHandler,5,,,,todo,
-0x0804d000,utils.c,LogfileHandler,123,,,,todo,
-0x0804d080,utils.c,LogfileHandler,118,,,,todo,
-0x0804d100,utils.c,print,95,,,,todo,
-0x0804d160,utils.c,error,87,,,,todo,
-0x0804d1c0,utils.c,TReadStream::readFlag,56,,,,todo,
-0x0804d200,utils.c,TReadStream::readWord,72,,,,todo,
-0x0804d250,utils.c,TReadStream::readQuad,120,,,,todo,
-0x0804d2d0,utils.c,TReadStream::readString,232,,,,todo,
-0x0804d3c0,utils.c,TReadStream::readBytes,152,,,,todo,
-0x0804d460,utils.c,TWriteStream::writeFlag,56,,,,todo,
-0x0804d4a0,utils.c,TWriteStream::writeWord,88,,,,todo,
-0x0804d500,utils.c,TWriteStream::writeQuad,120,,,,todo,
-0x0804d580,utils.c,TWriteStream::writeString,168,,,,todo,
-0x0804d630,utils.c,TWriteStream::writeBytes,152,,,,todo,
-0x0804d6d0,utils.c,TReadBuffer::TReadBuffer,91,,,,todo,
-0x0804d730,utils.c,TReadBuffer::TReadBuffer,91,,,,todo,
-0x0804d790,utils.c,TReadBuffer::readByte,107,,,,todo,
-0x0804d800,utils.c,TReadBuffer::readWord,120,,,,todo,
-0x0804d880,utils.c,TReadBuffer::readQuad,142,,,,todo,
-0x0804d910,utils.c,TReadBuffer::readBytes,164,,,,todo,
-0x0804d9c0,utils.c,TReadBuffer::eof,20,,,,todo,
-0x0804d9e0,utils.c,TReadBuffer::skip,101,,,,todo,
-0x0804da50,utils.c,TWriteBuffer::TWriteBuffer,94,,,,todo,
-0x0804dab0,utils.c,TWriteBuffer::TWriteBuffer,94,,,,todo,
-0x0804db10,utils.c,TWriteBuffer::writeByte,103,,,,todo,
-0x0804db80,utils.c,TWriteBuffer::writeWord,120,,,,todo,
-0x0804dc00,utils.c,TWriteBuffer::writeQuad,145,,,,todo,
-0x0804dca0,utils.c,TWriteBuffer::writeBytes,128,,,,todo,
-0x0804dd20,utils.c,TDynamicWriteBuffer::TDynamicWriteBuffer,58,,,,todo,
-0x0804dd60,utils.c,TDynamicWriteBuffer::TDynamicWriteBuffer,58,,,,todo,
-0x0804dda0,utils.c,TDynamicWriteBuffer::~TDynamicWriteBuffer,42,,,,todo,
-0x0804ddd0,utils.c,TDynamicWriteBuffer::~TDynamicWriteBuffer,42,,,,todo,
-0x0804de00,utils.c,TDynamicWriteBuffer::~TDynamicWriteBuffer,49,,,,todo,
-0x0804de40,utils.c,TDynamicWriteBuffer::resizeBuffer,90,,,,todo,
-0x0804dea0,utils.c,TDynamicWriteBuffer::writeByte,168,,,,todo,
-0x0804df50,utils.c,TDynamicWriteBuffer::writeWord,184,,,,todo,
-0x0804e010,utils.c,TDynamicWriteBuffer::writeQuad,200,,,,todo,
-0x0804e0e0,utils.c,TDynamicWriteBuffer::writeBytes,184,,,,todo,
-0x0804e1a0,utils.c,val,72,,,,todo,
-0x0804e1f0,utils.c,random,52,,,,todo,
-0x0804e230,utils.c,FileExists,91,,,,todo,
-0x0804e290,utils.c,TreatAllFiles,527,,,,todo,
-0x0804e4a0,utils.c,SendMail,1132,,,,todo,
-0x0804e910,utils.c,RemoveZombie,37,,,,todo,
-0x0804e940,utils.c,PackAbsoluteCoordinate,35,,,,todo,
-0x0804e970,utils.c,PackRelativeCoordinate,38,,,,todo,
-0x0804e9a0,utils.c,UnpackAbsoluteCoordinate,51,,,,todo,
-0x0804e9e0,utils.c,UnpackRelativeCoordinate,54,,,,todo,
+0x0804cfc0,utils.c,SetPrintFunction,13,rename,platform/logging,Logger.PrintFunc,verified,L2 (callback instalado)
+0x0804cfd0,utils.c,SetErrorFunction,13,rename,platform/logging,Logger.ErrorFunc,verified,L2 (callback instalado)
+0x0804cfe0,utils.c,SilentHandler,5,rename,platform/logging,Silent,verified,função vazia; L1
+0x0804cff0,utils.c,SilentHandler,5,rename,platform/logging,SilentError,verified,função vazia; L1
+0x0804d000,utils.c,LogfileHandler,123,rename,platform/logging,FileHandler.Print,verified,abre/acrescenta/fecha por mensagem; L2 FakeOS
+0x0804d080,utils.c,LogfileHandler,118,rename,platform/logging,FileHandler.Error,verified,erro ao fechar registrado; L2 FakeOS
+0x0804d100,utils.c,print,95,rename,platform/logging,Logger.Print,verified,formatação fica com o chamador; trunca em 1023; L2
+0x0804d160,utils.c,error,87,rename,platform/logging,Logger.Error,verified,trunca em 1023; L2
+0x0804d1c0,utils.c,TReadStream::readFlag,56,rename,kernel/stream,ReadFlag,verified,L2
+0x0804d200,utils.c,TReadStream::readWord,72,rename,kernel/stream,BaseReadWord,verified,versão byte a byte; L2
+0x0804d250,utils.c,TReadStream::readQuad,120,rename,kernel/stream,BaseReadQuad,verified,versão byte a byte; L2
+0x0804d2d0,utils.c,TReadStream::readString,232,rename,kernel/stream,ReadString,verified,corta no NUL; tamanho >= 2^31 indefinido; L2
+0x0804d3c0,utils.c,TReadStream::readBytes,152,rename,kernel/stream,BaseReadBytes,verified,versão byte a byte; L2
+0x0804d460,utils.c,TWriteStream::writeFlag,56,rename,kernel/stream,WriteFlag,verified,L2
+0x0804d4a0,utils.c,TWriteStream::writeWord,88,rename,kernel/stream,BaseWriteWord,verified,escrita parcial antes de falhar; L2
+0x0804d500,utils.c,TWriteStream::writeQuad,120,rename,kernel/stream,BaseWriteQuad,verified,escrita parcial antes de falhar; L2
+0x0804d580,utils.c,TWriteStream::writeString,168,rename,kernel/stream,WriteString,verified,marcador 0xFFFF acima de 65534; L2
+0x0804d630,utils.c,TWriteStream::writeBytes,152,rename,kernel/stream,BaseWriteBytes,verified,L2
+0x0804d6d0,utils.c,TReadBuffer::TReadBuffer,91,merge,kernel/stream,NewReadBuffer,verified,checagens de NULL/tamanho negativo não se aplicam a slices
+0x0804d730,utils.c,TReadBuffer::TReadBuffer,91,merge,kernel/stream,NewReadBuffer,verified,duplicata C1
+0x0804d790,utils.c,TReadBuffer::readByte,107,rename,kernel/stream,ReadBuffer.ReadByte,verified,exceção -> ErrBufferEmpty; L2
+0x0804d800,utils.c,TReadBuffer::readWord,120,rename,kernel/stream,ReadBuffer.ReadWord,verified,L2
+0x0804d880,utils.c,TReadBuffer::readQuad,142,rename,kernel/stream,ReadBuffer.ReadQuad,verified,L2
+0x0804d910,utils.c,TReadBuffer::readBytes,164,rename,kernel/stream,ReadBuffer.ReadBytes,verified,L2
+0x0804d9c0,utils.c,TReadBuffer::eof,20,rename,kernel/stream,ReadBuffer.EOF,verified,L2
+0x0804d9e0,utils.c,TReadBuffer::skip,101,rename,kernel/stream,ReadBuffer.Skip,verified,QUIRK: negativo recua sem verificação; L2
+0x0804da50,utils.c,TWriteBuffer::TWriteBuffer,94,merge,kernel/stream,NewWriteBuffer,verified,
+0x0804dab0,utils.c,TWriteBuffer::TWriteBuffer,94,merge,kernel/stream,NewWriteBuffer,verified,duplicata C1
+0x0804db10,utils.c,TWriteBuffer::writeByte,103,rename,kernel/stream,WriteBuffer.WriteByte,verified,exceção -> ErrBufferFull; L2
+0x0804db80,utils.c,TWriteBuffer::writeWord,120,rename,kernel/stream,WriteBuffer.WriteWord,verified,L2
+0x0804dc00,utils.c,TWriteBuffer::writeQuad,145,rename,kernel/stream,WriteBuffer.WriteQuad,verified,L2
+0x0804dca0,utils.c,TWriteBuffer::writeBytes,128,rename,kernel/stream,WriteBuffer.WriteBytes,verified,L2
+0x0804dd20,utils.c,TDynamicWriteBuffer::TDynamicWriteBuffer,58,merge,kernel/stream,NewDynamicWriteBuffer,verified,QUIRK: tamanho 0 = laço infinito
+0x0804dd60,utils.c,TDynamicWriteBuffer::TDynamicWriteBuffer,58,merge,kernel/stream,NewDynamicWriteBuffer,verified,duplicata C1
+0x0804dda0,utils.c,TDynamicWriteBuffer::~TDynamicWriteBuffer,42,drop,,,verified,dtor: GC
+0x0804ddd0,utils.c,TDynamicWriteBuffer::~TDynamicWriteBuffer,42,drop,,,verified,dtor: GC
+0x0804de00,utils.c,TDynamicWriteBuffer::~TDynamicWriteBuffer,49,drop,,,verified,dtor deleting: GC
+0x0804de40,utils.c,TDynamicWriteBuffer::resizeBuffer,90,rename,kernel/stream,DynamicWriteBuffer.ensure,verified,dobra o tamanho; L2
+0x0804dea0,utils.c,TDynamicWriteBuffer::writeByte,168,rename,kernel/stream,DynamicWriteBuffer.WriteByte,verified,L2
+0x0804df50,utils.c,TDynamicWriteBuffer::writeWord,184,rename,kernel/stream,DynamicWriteBuffer.WriteWord,verified,L2
+0x0804e010,utils.c,TDynamicWriteBuffer::writeQuad,200,rename,kernel/stream,DynamicWriteBuffer.WriteQuad,verified,L2
+0x0804e0e0,utils.c,TDynamicWriteBuffer::writeBytes,184,rename,kernel/stream,DynamicWriteBuffer.WriteBytes,verified,L2
+0x0804e1a0,utils.c,val,72,rename,kernel/text,HexValue,verified,L2 exaustivo
+0x0804e1f0,utils.c,random,52,rename,kernel,RandomBetween,verified,faixa vazia não consome o gerador; L2 com glibcrand
+0x0804e230,utils.c,FileExists,91,rename,platform/fsutil,FileExists,verified,L2 FakeOS (decisão em StatResult)
+0x0804e290,utils.c,TreatAllFiles,527,rename,platform/fsutil,TreatAllFiles,verified,ordem do readdir; L2 FakeOS (filtro em MatchingFiles)
+0x0804e4a0,utils.c,SendMail,1132,rename,platform/mail,Send,verified,"L2: mensagem, argv e sendmail ausente; erros de pipe/close não reproduzidos"
+0x0804e910,utils.c,RemoveZombie,37,infra,platform/mail,Send (go cmd.Wait),verified,o processo é recolhido em segundo plano
+0x0804e940,utils.c,PackAbsoluteCoordinate,35,rename,kernel,PackAbsoluteCoordinate,verified,L2
+0x0804e970,utils.c,PackRelativeCoordinate,38,rename,kernel,PackRelativeCoordinate,verified,L2
+0x0804e9a0,utils.c,UnpackAbsoluteCoordinate,51,rename,kernel,UnpackAbsoluteCoordinate,verified,L2
+0x0804e9e0,utils.c,UnpackRelativeCoordinate,54,rename,kernel,UnpackRelativeCoordinate,verified,L2
 0x080ea5a0,vlong.c,vlong_montgomery::vlong_montgomery,2047,,,,todo,
 0x080eada0,vlong.c,vlong_montgomery::vlong_montgomery,2047,,,,todo,
 0x080eb5a0,vlong.c,vlong_montgomery::mul,486,,,,todo,

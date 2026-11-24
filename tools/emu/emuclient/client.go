@@ -56,6 +56,34 @@ type Result struct {
 	Imports []string          `json:"imports"`
 	// RetStr é o texto apontado por EAX, só em CallString; nil se EAX = NULL.
 	RetStr *string `json:"ret_str"`
+	// Thrown não é nil se o original lançou uma exceção C++.
+	Thrown *Thrown `json:"thrown"`
+	// Exit não é nil se o original chamou exit().
+	Exit *int `json:"exit"`
+	// Callbacks são as chamadas recebidas pelos callbacks (ver Callback),
+	// na ordem; cada uma com os argumentos (números ou textos).
+	Callbacks [][]any `json:"callbacks"`
+}
+
+// Thrown é uma exceção C++ lançada pelo original. Type é o símbolo do
+// typeinfo ("_ZTIPKc" = const char*) e Value o texto, para const char*.
+type Thrown struct {
+	Type  string  `json:"type"`
+	Value *string `json:"value"`
+}
+
+// ThrownText devolve o texto de uma exceção const char*, ou "" se não houve.
+func (r Result) ThrownText() string {
+	if r.Thrown == nil || r.Thrown.Value == nil {
+		return ""
+	}
+	return *r.Thrown.Value
+}
+
+// CallbackString devolve o argumento j da chamada i a um callback, como texto.
+func (r Result) CallbackString(i, j int) string {
+	s, _ := r.Callbacks[i][j].(string)
+	return s
 }
 
 // Errors devolve as mensagens que o original mandou para error() (o log de
@@ -97,6 +125,17 @@ func (r *Result) decodeText() {
 		s := fromLatin1JSON(*r.RetStr)
 		r.RetStr = &s
 	}
+	if r.Thrown != nil && r.Thrown.Value != nil {
+		s := fromLatin1JSON(*r.Thrown.Value)
+		r.Thrown.Value = &s
+	}
+	for _, call := range r.Callbacks {
+		for j, v := range call {
+			if s, ok := v.(string); ok {
+				call[j] = fromLatin1JSON(s)
+			}
+		}
+	}
 }
 
 // OutInt devolve o i-ésimo argumento de saída numérico (Out).
@@ -130,6 +169,13 @@ func OutInit(kind string, init int64) any { return map[string]any{"out": kind, "
 
 // Str passa um ponteiro para uma string C com os bytes de s (Latin-1).
 func Str(s string) any { return map[string]any{"str": toLatin1JSON(s)} }
+
+// Callback passa um ponteiro de função que registra as chamadas recebidas
+// (em Result.Callbacks). cstr indica, por argumento, quais são char* e
+// devem voltar como texto.
+func Callback(nArgs int, cstr ...bool) any {
+	return map[string]any{"callback": nArgs, "cstr": cstr}
+}
 
 // Buf passa um ponteiro para n bytes zerados; o conteúdo final volta em Outs.
 func Buf(n int) any { return map[string]any{"buf": n} }
@@ -304,6 +350,69 @@ func (c *Client) ReadGlobalU32(name string) (uint32, error) {
 	}
 	err := c.do(map[string]any{"op": "read_global", "name": name, "size": 4}, &r)
 	return r.U32, err
+}
+
+// Alloc reserva memória persistente no emulador (para objetos usados em
+// várias chamadas, como um TReadBuffer) com o conteúdo inicial data.
+func (c *Client) Alloc(size int, data []byte) (uint32, error) {
+	var r struct {
+		Addr uint32 `json:"addr"`
+	}
+	err := c.do(map[string]any{"op": "alloc", "size": size, "bytes": fmt.Sprintf("%x", data)}, &r)
+	return r.Addr, err
+}
+
+// Read lê n bytes da memória do emulador.
+func (c *Client) Read(addr uint32, n int) ([]byte, error) {
+	var r struct {
+		Hex string `json:"hex"`
+	}
+	if err := c.do(map[string]any{"op": "read", "addr": addr, "size": n}, &r); err != nil {
+		return nil, err
+	}
+	b := make([]byte, len(r.Hex)/2)
+	for k := range b {
+		fmt.Sscanf(r.Hex[2*k:2*k+2], "%02x", &b[k])
+	}
+	return b, nil
+}
+
+// WriteGlobalBytes escreve bytes numa variável global do original.
+func (c *Client) WriteGlobalBytes(name string, data []byte) error {
+	return c.do(map[string]any{"op": "write_global", "name": name, "bytes": fmt.Sprintf("%x", data)}, nil)
+}
+
+// Restore desfaz a substituição padrão de uma função interna (ex.: o
+// error() capturado), para executar o código original dela.
+func (c *Client) Restore(fn string) error {
+	return c.do(map[string]any{"op": "restore", "fn": fn}, nil)
+}
+
+// OS configura o sistema operacional falso do emulador. Chaves: files
+// (map caminho → bytes em hex), dirs (map caminho → []nome), clear, e
+// stat_errno, fopen_fail, fclose_errno, pipe_fail, fork_result,
+// close_errno. Textos Latin-1.
+func (c *Client) OS(settings map[string]any) error {
+	req := map[string]any{"op": "os_set"}
+	for k, v := range settings {
+		req[k] = v
+	}
+	return c.do(req, nil)
+}
+
+// OSState é o que o código original fez no sistema operacional falso.
+type OSState struct {
+	Files  map[string]string `json:"files"`  // caminho → conteúdo em hex
+	Writes map[string]string `json:"writes"` // fd → bytes escritos em hex
+	Execs  [][]string        `json:"execs"`  // argv de cada execlp
+	Dup2s  [][2]int          `json:"dup2s"`
+}
+
+// OSGet devolve o estado do sistema operacional falso.
+func (c *Client) OSGet() (OSState, error) {
+	var s OSState
+	err := c.do(map[string]any{"op": "os_get"}, &s)
+	return s, err
 }
 
 // Reset recria a memória do emulador (estado inicial do binário).

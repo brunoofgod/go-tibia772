@@ -43,6 +43,13 @@ Mais recursos do resultado:
 
 Textos são **Latin-1**: cada byte vai como um caractere U+0000–U+00FF no JSON, e o servidor lê e escreve UTF-8 explicitamente. Sem isso, o Python no Windows leria stdin como cp1252 e corromperia `ä`, `ü` etc.
 
+### Exceções C++, callbacks e sistema operacional falso
+- **Exceções:** `__cxa_throw` é interceptado; `Result.Thrown` traz o tipo (`_ZTIPKc` = `const char*`) e o texto (`ThrownText()`). A emulação para no throw, sem desempilhar.
+- **`exit()`:** volta em `Result.Exit`.
+- **Objetos persistentes:** `Alloc(size, data)` reserva memória que sobrevive entre chamadas (ex.: um `TReadBuffer` usado por várias operações); `Read(addr, n)` lê de volta.
+- **Callbacks:** `Callback(n, cstr…)` cria um ponteiro de função. As chamadas a ele (inclusive por funções instaladas antes, como `SetPrintFunction`) voltam em `Result.Callbacks`.
+- **FakeOS:** `OS(map)` configura arquivos, diretórios e falhas (`stat_errno`, `fclose_errno`, `fork_result`…), e `OSGet()` devolve o que o original fez (arquivos gravados, bytes escritos com `write`, argv de `execlp`). Implementa `__xstat`, `fopen`/`fprintf`/`fclose`, `opendir`/`readdir`/`closedir`, `pipe`, `fork`, `write`, `close`, `dup2` e `execlp`, tudo em memória.
+
 ### Funções internas substituídas
 `Machine.override(fn, stub)` troca uma função **do próprio binário** por um stub Python, com o mesmo contrato dos stubs de import. Por padrão, `error(char*, ...)` (`_Z5errorPcz`, que no original grava o log) é substituída por um stub que formata e captura a mensagem no stream `"error"`. Assim os testes comparam o texto exato do log sem precisar de arquivos.
 
@@ -54,7 +61,7 @@ Textos são **Latin-1**: cada byte vai como um caractere U+0000–U+00FF no JSON
 - **Inicializadores estáticos** (`_GLOBAL__I_*`) **não** rodam. `.data` vem com os valores do arquivo e o BSS zerado. Funções que dependem de objetos globais construídos em runtime precisam de preparação explícita.
 
 ## Cobertura atual
-47 de 156 imports têm stub: memória, strings, `printf` e família, tempo, RNG, `strtol`, `__divdi3`, `new`/`delete` e mutexes (sem efeito, porque a emulação tem uma thread só). Sockets, arquivos, threads e iostream ainda não têm. Implemente quando uma função precisar e cubra com teste em `tests/`.
+62 de 156 imports têm stub: memória, strings, `printf` e família, tempo, RNG, `strtol`, `__divdi3`, `new`/`delete`, mutexes (sem efeito, porque a emulação tem uma thread só), exceções C++ e o FakeOS (arquivos, diretórios, processos). Sockets, threads e iostream ainda não têm. Implemente quando uma função precisar e cubra com teste em `tests/`.
 
 ## Testes
 ```powershell

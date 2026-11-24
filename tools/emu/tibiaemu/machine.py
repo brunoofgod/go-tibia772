@@ -37,6 +37,21 @@ class EmuError(Exception):
     """Falha na emulação, com contexto para depuração."""
 
 
+class CxxException(Exception):
+    """O código original lançou uma exceção C++ (__cxa_throw).
+
+    A emulação para no throw; não há desempilhamento. type_name é o
+    símbolo do typeinfo (ex.: "_ZTIPKc" para const char*) e value é o
+    valor lido do objeto quando o tipo é conhecido (o texto, para const
+    char*).
+    """
+
+    def __init__(self, type_name: str, value):
+        super().__init__(f"exceção C++ {type_name}: {value!r}")
+        self.type_name = type_name
+        self.value = value
+
+
 def _align_down(x: int) -> int:
     return x & ~(PAGE - 1)
 
@@ -82,6 +97,7 @@ class Machine:
 
         from .libc import default_overrides
         self.overrides: dict[int, str] = {}
+        self._override_hooks: dict[int, int] = {}
         for sym, impl in default_overrides().items():
             if sym in image.symbols:
                 self.override(sym, impl)
@@ -95,12 +111,32 @@ class Machine:
         """
         addr = self.resolve(fn)
         name = fn if isinstance(fn, str) else f"{addr:#x}"
+        self.restore(addr)
         self.overrides[addr] = name
 
         def hook(uc: Uc, address: int, size: int, _user) -> None:
             self._run_stub(uc, name, impl)
 
-        self.uc.hook_add(UC_HOOK_CODE, hook, begin=addr, end=addr)
+        self._override_hooks[addr] = self.uc.hook_add(UC_HOOK_CODE, hook, begin=addr, end=addr)
+
+    def restore(self, fn: str | int) -> None:
+        """Desfaz override(): a função original volta a ser executada."""
+        addr = self.resolve(fn)
+        handle = self._override_hooks.pop(addr, None)
+        if handle is not None:
+            self.uc.hook_del(handle)
+        self.overrides.pop(addr, None)
+
+    def callback(self, impl: Callable, name: str = "callback") -> int:
+        """Cria um ponteiro de função que chama impl (contrato de stub).
+
+        Serve para passar callbacks a funções originais (ex.: o tratador de
+        TreatAllFiles). Devolve o endereço a passar como argumento.
+        """
+        cb_name = f"{name}#{len(self._thunk_names)}"
+        addr = self._thunk_for(cb_name)
+        self.stubs[cb_name] = impl
+        return addr
 
     # ------------------------------------------------------------ relocações
     def _thunk_for(self, name: str) -> int:
@@ -154,7 +190,7 @@ class Machine:
     def write_u32(self, addr: int, value: int) -> None:
         self.write(addr, struct.pack("<I", value & 0xFFFFFFFF))
 
-    def read_cstr(self, addr: int, limit: int = 1 << 16) -> bytes:
+    def read_cstr(self, addr: int, limit: int = 16 << 20) -> bytes:
         out = bytearray()
         while len(out) < limit:
             chunk = self.read(addr + len(out), 256)
@@ -269,7 +305,9 @@ class Machine:
             elif result is not None:
                 uc.reg_write(UC_X86_REG_EAX, result & 0xFFFFFFFF)
         except Exception as e:  # noqa: BLE001 — repassado depois do emu_stop
-            self._error = e if isinstance(e, EmuError) else EmuError(f"{name}: {e!r}")
+            from .libc import ProcessExit
+            passthrough = (EmuError, CxxException, ProcessExit)
+            self._error = e if isinstance(e, passthrough) else EmuError(f"{name}: {e!r}")
             uc.emu_stop()
             return
         uc.reg_write(UC_X86_REG_ESP, esp + 4)  # ret (cdecl: quem chamou limpa os args)

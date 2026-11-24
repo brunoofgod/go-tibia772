@@ -23,6 +23,7 @@ func TestCheck(t *testing.T) {
 		{"interfaces importa application", Package{"internal/game/interfaces/protocol/decode", []string{mod + "/internal/game/application/movement"}}, nil},
 		{"infra importa interfaces de outro módulo", Package{"internal/network/infrastructure/dispatch", []string{mod + "/internal/game/interfaces/protocol/decode"}}, nil},
 		{"infra importa platform", Package{"internal/game/infrastructure/filestore", []string{mod + "/internal/platform/config"}}, nil},
+		{"test importa platform", Package{"test/differential", []string{mod + "/internal/platform/glibcrand"}}, nil},
 		{"cmd importa tudo", Package{"cmd/gameserver", []string{mod + "/internal/game/infrastructure/loop", mod + "/internal/platform/config"}}, nil},
 		{"domain usa stdlib pura", Package{"internal/game/domain/combat", []string{"math", "errors"}}, nil},
 		{"kernel usa time", Package{"internal/kernel", []string{"time"}}, nil},
