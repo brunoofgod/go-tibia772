@@ -13,7 +13,7 @@ O mantenedor quer nomes que digam **o que a coisa faz** no jogo (`Movement`, `Pl
 | `mapping` | Quando | Exemplo |
 |---|---|---|
 | `rename` | 1 função → 1 função/método Go | `GetAmbiente` → `game/domain/gameclock.AmbientLight` |
-| `merge` | N funções → 1 | os construtores C1/C2 duplicados; as sobrecargas de `TXTEASymmetricKey::encrypt` → `XTEAKey.Encrypt` |
+| `merge` | N funções → 1 | os construtores C1/C2 duplicados → uma só função; ou ambos → valor zero (`drop`), como em `XTEAKey` |
 | `split` | 1 → N (funções gigantes) | `ExecuteAction` (10 KB) → `moveuse.Engine` com um handler por `TAction` |
 | `drop` | sem equivalente em Go | `TXTEASymmetricKey::~TXTEASymmetricKey` (o GC cuida), `__static_initialization_*` |
 | `stdlib` | substituída pela biblioteca padrão | `vlong.c` → `math/big`; `TRSAPrivateKey` → `crypto/rsa` (bytes idênticos) |

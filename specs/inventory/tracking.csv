@@ -10,17 +10,17 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080ea190,TRSAPrivateKey.c,__tcf_0,16,drop,,,todo,gerado pelo compilador
 0x080ea1a0,TRSAPrivateKey.c,_GLOBAL__I__ZN14TRSAPrivateKeyC2Ev,30,drop,,,todo,gerado pelo compilador
 0x080ea1c0,TRSAPrivateKey.c,"basic_string<char,std::char_traits<char>,std::allocator<char> >::_M_replace_safe<const char*>",128,,,,todo,
-0x080ea240,TXTEASymmetricKey.c,TXTEASymmetricKey::TXTEASymmetricKey,42,merge,network/infrastructure/crypto,NewXTEAKey,todo,ctor C2; proposta pre-analise; confirmar no asm
-0x080ea270,TXTEASymmetricKey.c,TXTEASymmetricKey::TXTEASymmetricKey,42,merge,network/infrastructure/crypto,NewXTEAKey,todo,ctor C1 (duplicata)
-0x080ea2a0,TXTEASymmetricKey.c,TXTEASymmetricKey::~TXTEASymmetricKey,14,drop,,,todo,dtor: GC do Go; avaliar se zera a chave
-0x080ea2b0,TXTEASymmetricKey.c,TXTEASymmetricKey::~TXTEASymmetricKey,14,drop,,,todo,dtor duplicata
-0x080ea2c0,TXTEASymmetricKey.c,TXTEASymmetricKey::~TXTEASymmetricKey,21,drop,,,todo,dtor deleting
-0x080ea2e0,TXTEASymmetricKey.c,TXTEASymmetricKey::init,38,rename,network/infrastructure/crypto,XTEAKey.SetKey,todo,proposta pre-analise; confirmar no asm
-0x080ea310,TXTEASymmetricKey.c,TXTEASymmetricKey::isInitialized,40,rename,network/infrastructure/crypto,XTEAKey.IsSet,todo,proposta pre-analise; confirmar no asm
-0x080ea340,TXTEASymmetricKey.c,TXTEASymmetricKey::encrypt,157,merge,network/infrastructure/crypto,XTEAKey.Encrypt,todo,sobrecarga; provavelmente bloco vs buffer; proposta pre-analise; confirmar no asm
-0x080ea3e0,TXTEASymmetricKey.c,TXTEASymmetricKey::decrypt,157,merge,network/infrastructure/crypto,XTEAKey.Decrypt,todo,sobrecarga; proposta pre-analise; confirmar no asm
-0x080ea480,TXTEASymmetricKey.c,TXTEASymmetricKey::encrypt,141,merge,network/infrastructure/crypto,XTEAKey.Encrypt,todo,sobrecarga; proposta pre-analise; confirmar no asm
-0x080ea510,TXTEASymmetricKey.c,TXTEASymmetricKey::decrypt,141,merge,network/infrastructure/crypto,XTEAKey.Decrypt,todo,sobrecarga; proposta pre-analise; confirmar no asm
+0x080ea240,TXTEASymmetricKey.c,TXTEASymmetricKey::TXTEASymmetricKey,42,drop,,,verified,ctor C2: valor zero de XTEAKey; L2
+0x080ea270,TXTEASymmetricKey.c,TXTEASymmetricKey::TXTEASymmetricKey,42,drop,,,verified,ctor C1: valor zero de XTEAKey; L2
+0x080ea2a0,TXTEASymmetricKey.c,TXTEASymmetricKey::~TXTEASymmetricKey,14,drop,,,verified,dtor D2: só regrava a vtable; GC
+0x080ea2b0,TXTEASymmetricKey.c,TXTEASymmetricKey::~TXTEASymmetricKey,14,drop,,,verified,dtor D1: só regrava a vtable; GC
+0x080ea2c0,TXTEASymmetricKey.c,TXTEASymmetricKey::~TXTEASymmetricKey,21,drop,,,verified,dtor D0: vtable + operator delete; GC
+0x080ea2e0,TXTEASymmetricKey.c,TXTEASymmetricKey::init,38,rename,network/infrastructure/crypto,XTEAKey.SetKey,verified,nil = no-op; L2 10.000 casos
+0x080ea310,TXTEASymmetricKey.c,TXTEASymmetricKey::isInitialized,40,rename,network/infrastructure/crypto,XTEAKey.IsSet,verified,QUIRK: chave toda zerada = não inicializada; L2 10.000 casos
+0x080ea340,TXTEASymmetricKey.c,TXTEASymmetricKey::encrypt,157,rename,network/infrastructure/crypto,XTEAKey.EncryptBlock,verified,"XTEA little-endian, 1 bloco; L2 10.000 casos"
+0x080ea3e0,TXTEASymmetricKey.c,TXTEASymmetricKey::decrypt,157,rename,network/infrastructure/crypto,XTEAKey.DecryptBlock,verified,L2 10.000 casos
+0x080ea480,TXTEASymmetricKey.c,TXTEASymmetricKey::encrypt,141,rename,network/infrastructure/crypto,EncryptWords,verified,versão estática; L2 10.000 casos
+0x080ea510,TXTEASymmetricKey.c,TXTEASymmetricKey::decrypt,141,rename,network/infrastructure/crypto,DecryptWords,verified,versão estática; L2 10.000 casos
 0x080dba30,communication.c,__static_initialization_and_destruction_0,415,drop,,,todo,gerado pelo compilador
 0x080dbbd0,communication.c,InitCommunicationThreadStacks,94,,,,todo,
 0x080dbc30,communication.c,GetCommunicationThreadStack,209,,,,todo,
