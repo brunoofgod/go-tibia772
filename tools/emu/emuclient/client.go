@@ -377,6 +377,11 @@ func (c *Client) Read(addr uint32, n int) ([]byte, error) {
 	return b, nil
 }
 
+// Write escreve bytes na memória do emulador.
+func (c *Client) Write(addr uint32, data []byte) error {
+	return c.do(map[string]any{"op": "write", "addr": addr, "bytes": fmt.Sprintf("%x", data)}, nil)
+}
+
 // ReadGlobalBytes lê size bytes de uma variável global do original.
 func (c *Client) ReadGlobalBytes(name string, size int) ([]byte, error) {
 	var r struct {

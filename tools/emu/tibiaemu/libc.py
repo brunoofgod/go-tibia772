@@ -59,6 +59,7 @@ class FakeOS:
         self.read_pos: dict[int, int] = {}        # FILE* -> posição (getc, fread, fwrite, fseek, ftell)
         self.write_limit: dict[bytes, int] = {}   # caminho -> tamanho máximo; além dele fwrite/putc falham (ENOSPC)
         self.fread_errno: int | None = None       # força fread() a falhar (0 itens) com este errno
+        self.streams: dict[int, list] = {}        # filebuf* -> [caminho, posição] (libstdcxx.py)
         self.env: dict[bytes, bytes] = {}         # variáveis de ambiente (getenv)
         self.open_dirs: dict[int, list[bytes]] = {}  # DIR* -> nomes restantes
 
@@ -663,7 +664,8 @@ def default_overrides() -> dict[str, Callable]:
 
 
 def default_stubs() -> dict[str, Callable]:
-    return {
+    from . import libstdcxx
+    return libstdcxx.stubs() | {
         "time": _time,
         "localtime": _localtime,
         "memcpy": _memcpy,

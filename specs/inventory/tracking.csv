@@ -968,28 +968,28 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0804ceb0,mudinc.c,stricmp,169,rename,kernel/text,CompareFold,verified,QUIRK: char com sinal (Latin-1 antes do ASCII); L2 10.000 casos
 0x0804cf60,mudinc.c,findFirst,29,rename,kernel/text,IndexOf,verified,devolve índice; L2 10.000 casos
 0x0804cf80,mudinc.c,findLast,64,rename,kernel/text,LastIndexOf,verified,c == 0 indefinido no original; L2 10.000 casos
-0x08053f70,objects.c,__static_initialization_and_destruction_0,3488,drop,,,todo,gerado pelo compilador
-0x08054d10,objects.c,GetFlagByName,82,,,,todo,
-0x08054d70,objects.c,GetTypeAttributeByName,82,,,,todo,
-0x08054dd0,objects.c,LoadObjects,2174,,,,todo,
-0x08055650,objects.c,LoadConversionList,994,,,,todo,
-0x08055a40,objects.c,GetNewObjectType,182,,,,todo,
-0x08055b00,objects.c,GetOldObjectType,125,,,,todo,
-0x08055b80,objects.c,ObjectTypeExists,30,,,,todo,
-0x08055ba0,objects.c,ObjectType::setTypeID,68,,,,todo,
-0x08055bf0,objects.c,ObjectType::getName,107,,,,todo,
-0x08055c60,objects.c,ObjectType::getDescription,34,,,,todo,
-0x08055c90,objects.c,ObjectType::getFlag,90,,,,todo,
-0x08055cf0,objects.c,ObjectType::getAttribute,168,,,,todo,
-0x08055da0,objects.c,ObjectType::getAttributeOffset,165,,,,todo,
-0x08055e50,objects.c,ObjectTypeExists,36,,,,todo,
-0x08055e80,objects.c,GetSpecialObject,152,,,,todo,
-0x08055f20,objects.c,GetObjectTypeByName,500,,,,todo,
-0x08056120,objects.c,InitObjects,40,,,,todo,
-0x08056150,objects.c,ExitObjects,5,,,,todo,
-0x08056160,objects.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
-0x08056180,objects.c,_GLOBAL__I_FlagNames,30,drop,,,todo,gerado pelo compilador
-0x080561a0,objects.c,vector<TObjectType>::operator(),1126,,,,todo,
+0x08053f70,objects.c,__static_initialization_and_destruction_0,3488,rename,game/domain/item,NewCatalog,verified,"vetor 0–5000 e SpecialObjects zerados; L2 (80 casos, 16.000 consultas)"
+0x08054d10,objects.c,GetFlagByName,82,rename,game/domain/item,FlagByName,verified,"L2 (80 casos, 16.000 consultas)"
+0x08054d70,objects.c,GetTypeAttributeByName,82,rename,game/domain/item,TypeAttributeByName,verified,"L2 (80 casos, 16.000 consultas)"
+0x08054dd0,objects.c,LoadObjects,2174,rename,game/interfaces/persistence/objecttypes,LoadObjects,verified,"QUIRK: chave desconhecida não consome o valor; TypeID fora da faixa estende o vetor; L2 (80 casos, 16.000 consultas)"
+0x08055650,objects.c,LoadConversionList,994,rename,game/interfaces/persistence/objecttypes,LoadConversionList,verified,"QUIRK: linha incompleta repete valores; não reproduzido: laço infinito e log com %s sem argumento; L2 (80 casos, 16.000 consultas)"
+0x08055a40,objects.c,GetNewObjectType,182,rename,game/domain/item,Catalog.NewType,verified,"L2 (80 casos, 16.000 consultas)"
+0x08055b00,objects.c,GetOldObjectType,125,rename,game/domain/item,Catalog.OldType,verified,"L2 (80 casos, 16.000 consultas)"
+0x08055b80,objects.c,ObjectTypeExists,30,rename,game/domain/item,Catalog.OldTypeExists,verified,"L2 (80 casos, 16.000 consultas)"
+0x08055ba0,objects.c,ObjectType::setTypeID,68,rename,game/domain/item,Catalog.Type,verified,"L2 (80 casos, 16.000 consultas)"
+0x08055bf0,objects.c,ObjectType::getName,107,rename,game/domain/item,ObjectType.Name,verified,"L2 (80 casos, 16.000 consultas)"
+0x08055c60,objects.c,ObjectType::getDescription,34,rename,game/domain/item,ObjectType.Description,verified,"L2 (80 casos, 16.000 consultas)"
+0x08055c90,objects.c,ObjectType::getFlag,90,rename,game/domain/item,ObjectType.HasFlag,verified,"L2 (80 casos, 16.000 consultas)"
+0x08055cf0,objects.c,ObjectType::getAttribute,168,rename,game/domain/item,ObjectType.Attribute,verified,"L2 (80 casos, 16.000 consultas)"
+0x08055da0,objects.c,ObjectType::getAttributeOffset,165,rename,game/domain/item,ObjectType.AttributeOffset,verified,"Content também via Chest; L2 (80 casos, 16.000 consultas)"
+0x08055e50,objects.c,ObjectTypeExists,36,rename,game/domain/item,Catalog.Exists,verified,"L2 (80 casos, 16.000 consultas)"
+0x08055e80,objects.c,GetSpecialObject,152,rename,game/domain/item,Catalog.SpecialObject,verified,"QUIRK: significado 49 além do fim do vetor; L2 (80 casos, 16.000 consultas)"
+0x08055f20,objects.c,GetObjectTypeByName,500,rename,game/domain/item,Catalog.TypeByName,verified,"QUIRK: busca por palavra cortada em 49 bytes; L2 (80 casos, 16.000 consultas)"
+0x08056120,objects.c,InitObjects,40,rename,game/interfaces/persistence/objecttypes,Load,verified,L1 (só chama as duas cargas)
+0x08056150,objects.c,ExitObjects,5,drop,,,verified,vazia no original
+0x08056160,objects.c,__tcf_0,25,drop,,,verified,atexit: delete[] do vetor; GC
+0x08056180,objects.c,_GLOBAL__I_FlagNames,30,merge,game/domain/item,NewCatalog,verified,"construtor global de objects.c; L2 (80 casos, 16.000 consultas)"
+0x080561a0,objects.c,vector<TObjectType>::operator(),1126,rename,game/domain/item,Catalog.at,verified,"cresce para baixo e para cima como o vector do original; L2 (80 casos, 16.000 consultas)"
 0x0808df60,operate.c,__static_initialization_and_destruction_0,855,drop,,,todo,gerado pelo compilador
 0x0808e2c0,operate.c,AnnounceMovingCreature,319,,,,todo,
 0x0808e400,operate.c,AnnounceChangedCreature,296,,,,todo,

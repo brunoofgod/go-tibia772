@@ -199,7 +199,7 @@ class Session:
             fs.files.clear(); fs.dirs.clear(); fs.writes.clear(); fs.execs.clear(); fs.dup2s.clear()
             for h in fs.open_files:  # FILE* esquecidos abertos voltam para a reserva
                 _release_handle(self.m, "FILE", h)
-            fs.open_files.clear(); fs.read_pos.clear()
+            fs.open_files.clear(); fs.read_pos.clear(); fs.streams.clear()
         for path, hexdata in req.get("files", {}).items():
             fs.files[enc(path)] = bytearray(bytes.fromhex(hexdata))
         for path, names in req.get("dirs", {}).items():
