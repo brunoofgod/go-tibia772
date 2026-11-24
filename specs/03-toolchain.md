@@ -24,7 +24,7 @@
 | `gen_layouts.py` | `bin/game` | JSON com offsets e tamanhos de cada struct e valores de cada enum. Alimenta o harness de emulação e as constantes Go (`enum` → `const` com `iota` conferido) | a fazer |
 | `gen_callgraph.py` | export do Ghidra | grafo de chamadas função→função; define folhas e ordem de análise | a fazer |
 | `check_origin.go` | `tracking.csv` + código Go | acusa endereço sem `origin:` ou `origin:` inexistente | a fazer |
-| `tools/emu` | `bin/game` + endereço + entradas | executa **uma função original** no Unicorn (i386), com stubs de libc, e devolve saída e memória tocada. É a base do L2 | a fazer |
+| `tools/emu` | `bin/game` + endereço + entradas | executa **uma função original** no Unicorn (i386), com stubs de libc, e devolve saída e memória tocada. É a base do L2. CLI, modo JSON e cliente Go (`tools/emu/emuclient`) | **feito** (47/156 imports com stub) |
 | `tools/recorder` | cliente 7.72 ↔ original | proxy TCP que grava sessões (pacotes decifrados + ticks). É a base do L3 | a fazer |
 
 ## Ambientes (Docker)

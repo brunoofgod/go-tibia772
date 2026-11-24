@@ -15,7 +15,7 @@ Relógio do jogo. Converte tempo real em tempo do mundo de Tibia (hora e minuto 
 | `RoundNr` | `unsigned long` | 12 | contador de rodadas (ticks) | `gameclock.Clock.round uint32`, avançado só pelo `game/application/gameloop` |
 | `ServerMilliseconds` | `unsigned long` | 13 | ms de servidor decorridos | `gameclock.Clock.serverMillis uint32` |
 
-Hipótese a confirmar: os dois avançam a cada `Beat` (50 ms) no loop de `main.c`.
+Hipótese inicial: os dois avançam a cada `Beat` (50 ms). **Contrariada pelo emulador** (ver seção 9): `RoundNr` parece contar **segundos**.
 
 ## 3. Tipos
 `time_t` e `struct tm` (libc) viram uma `port.Clock` injetada (`Now() time.Time`), em horário local. O fuso usado pelo original precisa ser verificado.
@@ -73,4 +73,15 @@ Ordem: `GetRealTime` → `GetTime` → `GetDate` → `GetAmbiente` → `GetRound
 | TIME-3 | `Date` em viradas de ano | L2 | todo |
 
 ## 9. Notas de engenharia reversa
-- (vazio)
+Primeiras observações feitas com `tools/emu` (2026-11-24). São **observações de caixa-preta**, a confirmar na leitura do asm:
+
+| Chamada (tempo injetado: 2006-05-18 15:25:00 UTC, fuso 0) | Resultado |
+|---|---|
+| `GetRealTime(&h, &m)` | 15:25: hora e minuto reais do `localtime()` |
+| `GetTime(&h, &m)` | 10:00: hora do jogo diferente da real; regra de conversão a descobrir |
+| `GetDate(&y, &c, &d)` | 1898, 4, 15: calendário próprio do jogo |
+| `GetAmbiente(&b, &c)` | 255, 215: brilho máximo às 10:00 do jogo |
+| `GetRoundAtTime(16, 0)` com `RoundNr = 1000` | 3100 = 1000 + 2100, e 2100 s são os 35 min até 16:00. **Indica que `RoundNr` conta segundos** |
+| `GetRoundForNextMinute()` com `RoundNr = 1000` | 1090: +90, não +60 (o minuto real seguinte). Provavelmente se refere ao **minuto do jogo**; investigar |
+
+Todas chamam só `time()` e `localtime()`.

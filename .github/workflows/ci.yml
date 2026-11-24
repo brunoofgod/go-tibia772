@@ -15,8 +15,16 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Instalar go-cleanarch
-        run: go install github.com/roblaszczak/go-cleanarch@v1.2.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
+      - name: Instalar ferramentas
+        run: |
+          go install github.com/roblaszczak/go-cleanarch@v1.2.1
+          python -m pip install -r tools/emu/requirements.txt
+
+      # O bin/game original não existe no CI: os testes que dependem dele
+      # (TIBIA_GAME_BIN) são pulados; os de glibc/printf rodam.
       - name: Build, lint e testes
-        run: make ci
+        run: make ci PYTHON=python

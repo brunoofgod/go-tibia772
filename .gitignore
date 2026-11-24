@@ -29,3 +29,7 @@ test/replay/recordings-real/
 # IDE
 .idea/
 .vscode/
+
+# Python
+__pycache__/
+*.pyc
