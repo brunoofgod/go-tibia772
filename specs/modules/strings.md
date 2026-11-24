@@ -1,5 +1,7 @@
 # Módulo original: `strings.c` (+ funções de caractere de `mudinc.c`)
 
+> O restante de `mudinc.c` está em [mudinc.md](mudinc.md).
+
 - **Status da spec:** approved · **módulo `verified`** (L1 + L2, 2026-11-24)
 - **Tamanho:** 23 funções · 4.861 bytes (+ 6 funções de `mudinc.c`)
 - **Faixa de endereços:** `0x08051870`–`0x08052c10`

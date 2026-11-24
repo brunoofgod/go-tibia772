@@ -371,3 +371,75 @@ func TestDynamicStringsAgainstOriginal(t *testing.T) {
 		}
 	}
 }
+
+func TestMudincStringsAgainstOriginal(t *testing.T) {
+	emu := emuclient.StartFromEnv(t)
+	n := cases(t)
+	r := rand.New(rand.NewPCG(25, 26))
+
+	for _, f := range []struct {
+		fn   string
+		goFn func(string) string
+	}{
+		{"_Z8strLowerPc", text.LowerString},
+		{"_Z8strUpperPc", text.UpperString},
+	} {
+		t.Run(f.fn, func(t *testing.T) {
+			for i := 0; i < n; i++ {
+				s := randFrom(r, anyChars, 30)
+				o := call(t, emu, f.fn, emuclient.Bytes([]byte(s+"\x00")))
+				if got, want := f.goFn(s), cstr(o.OutBytes(0)); got != want {
+					t.Fatalf("%s(%q): Go %q, original %q", f.fn, s, got, want)
+				}
+				if o.EAX != o.Args[0] {
+					t.Fatal("deveria devolver o próprio buffer")
+				}
+			}
+		})
+	}
+
+	t.Run("stricmp", func(t *testing.T) {
+		for i := 0; i < n; i++ {
+			a := randFrom(r, "abAB\xe4\xc4\xdf", 6)
+			b := a
+			switch r.IntN(3) {
+			case 0: // variação de caixa do mesmo texto
+				b = text.UpperString(a)
+			case 1:
+				b = randFrom(r, "abAB\xe4\xc4\xdf", 6)
+			default: // prefixo ou extensão
+				b = a + randFrom(r, "a\xe4", 2)
+			}
+			limit := int32(r.IntN(9)) - 1 // -1 = sem limite
+			o := call(t, emu, "_Z7stricmpPcS_i", emuclient.Str(a), emuclient.Str(b), limit)
+			if got := text.CompareFold(a, b, limit); got != o.EAXI32 {
+				t.Fatalf("stricmp(%q, %q, %d): Go %d, original %d", a, b, limit, got, o.EAXI32)
+			}
+		}
+	})
+
+	t.Run("findFirst/findLast", func(t *testing.T) {
+		for i := 0; i < n; i++ {
+			s := randFrom(r, "ab/.\xe4", 15)
+			c := "ab/.\xe4x"[r.IntN(6)]
+			idx := func(o emuclient.Result) int {
+				if o.EAX == 0 {
+					return -1
+				}
+				return int(o.EAX - o.Args[0])
+			}
+			o := call(t, emu, "_Z9findFirstPcc", emuclient.Str(s), int(c))
+			if got := text.IndexOf(s, c); got != idx(o) {
+				t.Fatalf("findFirst(%q, %q): Go %d, original %d", s, c, got, idx(o))
+			}
+			o = call(t, emu, "_Z8findLastPcc", emuclient.Str(s), int(c)) // c == 0 é indefinido: fora do teste
+			if got := text.LastIndexOf(s, c); got != idx(o) {
+				t.Fatalf("findLast(%q, %q): Go %d, original %d", s, c, got, idx(o))
+			}
+		}
+		o := call(t, emu, "_Z9findFirstPcc", emuclient.Str("abc"), 0) // terminador
+		if int(o.EAX-o.Args[0]) != text.IndexOf("abc", 0) {
+			t.Fatal("findFirst com c == 0")
+		}
+	})
+}

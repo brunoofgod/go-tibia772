@@ -956,18 +956,18 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0807da20,moveuse.c,vector<TMoveUseRule>::operator(),784,,,,todo,
 0x0807dd30,moveuse.c,vector<TMoveUseCondition>::operator(),1077,,,,todo,
 0x0807e170,moveuse.c,vector<TMoveUseAction>::operator(),926,,,,todo,
-0x0804cc80,mudinc.c,handler,109,,,,todo,
+0x0804cc80,mudinc.c,handler,109,infra,cmd/gameserver,os/signal,named,"SA_RESTART, exceto SIGALRM (SA_INTERRUPT); portar junto com main.c"
 0x0804ccf0,mudinc.c,isSpace,57,rename,kernel/text,IsSpace,verified,L2 exaustivo
 0x0804cd30,mudinc.c,isAlpha,75,rename,kernel/text,IsAlpha,verified,QUIRK: letras alemãs só com sinal; L2 exaustivo
 0x0804cd80,mudinc.c,isEngAlpha,33,rename,kernel/text,IsEngAlpha,verified,L2 exaustivo
 0x0804cdb0,mudinc.c,isDigit,20,rename,kernel/text,IsDigit,verified,L2 exaustivo
 0x0804cdd0,mudinc.c,toLower,29,rename,kernel/text,ToLower,verified,QUIRK: byte baixo 0xC0-0xDE; L2 exaustivo
 0x0804cdf0,mudinc.c,toUpper,29,rename,kernel/text,ToUpper,verified,QUIRK: byte baixo 0xE0-0xFE; L2 exaustivo
-0x0804ce10,mudinc.c,strLower,72,,,,todo,
-0x0804ce60,mudinc.c,strUpper,72,,,,todo,
-0x0804ceb0,mudinc.c,stricmp,169,,,,todo,
-0x0804cf60,mudinc.c,findFirst,29,,,,todo,
-0x0804cf80,mudinc.c,findLast,64,,,,todo,
+0x0804ce10,mudinc.c,strLower,72,rename,kernel/text,LowerString,verified,L2 10.000 casos
+0x0804ce60,mudinc.c,strUpper,72,rename,kernel/text,UpperString,verified,L2 10.000 casos
+0x0804ceb0,mudinc.c,stricmp,169,rename,kernel/text,CompareFold,verified,QUIRK: char com sinal (Latin-1 antes do ASCII); L2 10.000 casos
+0x0804cf60,mudinc.c,findFirst,29,rename,kernel/text,IndexOf,verified,devolve índice; L2 10.000 casos
+0x0804cf80,mudinc.c,findLast,64,rename,kernel/text,LastIndexOf,verified,c == 0 indefinido no original; L2 10.000 casos
 0x08053f70,objects.c,__static_initialization_and_destruction_0,3488,drop,,,todo,gerado pelo compilador
 0x08054d10,objects.c,GetFlagByName,82,,,,todo,
 0x08054d70,objects.c,GetTypeAttributeByName,82,,,,todo,
