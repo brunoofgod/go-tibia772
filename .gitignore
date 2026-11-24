@@ -1,0 +1,24 @@
+# Binários
+/bin/
+/gameserver
+*.exe
+*.test
+*.out
+
+# Dados reais do servidor original — NUNCA versionar (constituição P7)
+/data/
+usr/
+save/
+log/
+*.usr
+.tibia
+.ssh/
+*.pem
+*.key
+
+# Gravações de sessões feitas contra dados reais
+test/replay/recordings-real/
+
+# IDE
+.idea/
+.vscode/
