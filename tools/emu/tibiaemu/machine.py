@@ -21,7 +21,7 @@ from unicorn import (UC_ARCH_X86, UC_HOOK_CODE, UC_HOOK_MEM_INVALID, UC_MODE_32,
                      UC_PROT_ALL, Uc, UcError)
 from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX,
                                UC_X86_REG_EDI, UC_X86_REG_EDX, UC_X86_REG_EIP,
-                               UC_X86_REG_ESI, UC_X86_REG_ESP)
+                               UC_X86_REG_ESI, UC_X86_REG_ESP, UC_X86_REG_FPCW)
 
 from . import loader
 
@@ -262,6 +262,10 @@ class Machine:
         for reg in (UC_X86_REG_EBP, UC_X86_REG_EAX, UC_X86_REG_EBX, UC_X86_REG_ESI,
                     UC_X86_REG_EDI, UC_X86_REG_EDX):
             self.uc.reg_write(reg, 0)
+        # x87 como num processo Linux (FNINIT): precisão estendida (64 bits)
+        # e arredondamento ao mais próximo. O Unicorn começa com 0, que é
+        # precisão simples.
+        self.uc.reg_write(UC_X86_REG_FPCW, 0x37F)
         self._error = None
         self.calls = []
         self.libc.exceptions.clear()

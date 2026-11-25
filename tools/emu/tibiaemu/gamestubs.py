@@ -146,6 +146,39 @@ def _send_mails(m: "Machine") -> None:
     _record(m, "SendMails", {"char": m.read_u32(m.arg(0))})
 
 
+def _check_state(m: "Machine") -> None:
+    # TPlayer::CheckState() (crplayer.c): this é o jogador.
+    _record(m, "CheckState", {"cr": m.arg(0)})
+
+
+def _send_player_data(m: "Machine") -> None:
+    # SendPlayerData(TConnection*) (sending.c).
+    _record(m, "SendPlayerData", {"conn": m.arg(0)})
+
+
+def _send_player_skills(m: "Machine") -> None:
+    # SendPlayerSkills(TConnection*) (sending.c).
+    _record(m, "SendPlayerSkills", {"conn": m.arg(0)})
+
+
+def _send_message(m: "Machine") -> None:
+    """SendMessage(TConnection*, int mode, char* fmt, ...) (sending.c): o
+    texto vai já formatado."""
+    from .libc import format_c
+    text = format_c(m, m.read_cstr(m.arg(2)), m.uc_esp() + 16)
+    _record(m, "SendMessage", {"conn": m.arg(0), "mode": m.arg(1), "text": text.decode("latin-1")})
+
+
+def _announce_changed_creature(m: "Machine") -> None:
+    # AnnounceChangedCreature(unsigned long id, int kind) (crmain.c).
+    _record(m, "AnnounceChangedCreature", {"id": m.arg(0), "kind": m.arg(1)})
+
+
+def _check_combat_values(m: "Machine") -> None:
+    # TCombat::CheckCombatValues() (crcombat.c): this é o TCombat.
+    _record(m, "CheckCombatValues", {"combat": m.arg(0)})
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -160,4 +193,10 @@ STUBS: dict[str, Callable] = {
     "_Z11GetCreature6Object": _get_creature_obj,
     "_Z4Movem6ObjectS_ibS_": _move,
     "_Z15GraphicalEffect6Objecti": _graphical_effect,
+    "_ZN7TPlayer10CheckStateEv": _check_state,
+    "_Z14SendPlayerDataP11TConnection": _send_player_data,
+    "_Z16SendPlayerSkillsP11TConnection": _send_player_skills,
+    "_Z11SendMessageP11TConnectioniPcz": _send_message,
+    "_Z23AnnounceChangedCreaturemi": _announce_changed_creature,
+    "_ZN7TCombat17CheckCombatValuesEv": _check_combat_values,
 }
