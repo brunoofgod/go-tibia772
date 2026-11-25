@@ -265,6 +265,46 @@ def _skill_data_at(m: "Machine") -> int:
     return (m.read_u32(m.arg(0)) + 28 * (_i32(m.arg(1)) - 1)) & 0xFFFFFFFF
 
 
+def _cstr(m: "Machine", addr: int) -> str:
+    return m.read_cstr(addr).decode("latin-1") if addr else None
+
+
+def _send_close_request(m: "Machine") -> None:
+    # SendCloseRequest(TConnection*) (sending.c).
+    _record(m, "SendCloseRequest", {"conn": m.arg(0)})
+
+
+def _send_buddy_data(m: "Machine") -> None:
+    # SendBuddyData(TConnection*, unsigned long id, char* name, bool online) (sending.c).
+    _record(m, "SendBuddyData", {"conn": m.arg(0), "id": m.arg(1), "name": _cstr(m, m.arg(2)), "online": m.arg(3) & 0xFF})
+
+
+def _send_buddy_status(m: "Machine") -> None:
+    # SendBuddyStatus(TConnection*, unsigned long id, bool online) (sending.c).
+    _record(m, "SendBuddyStatus", {"conn": m.arg(0), "id": m.arg(1), "online": m.arg(2) & 0xFF})
+
+
+def _send_talk(m: "Machine") -> None:
+    # SendTalk(TConnection*, unsigned long id, char* name, int mode, char* text, int data) (sending.c).
+    _record(m, "SendTalk", {"conn": m.arg(0), "id": m.arg(1), "name": _cstr(m, m.arg(2)), "mode": _i32(m.arg(3)),
+                            "text": _cstr(m, m.arg(4)), "data": _i32(m.arg(5))})
+
+
+def _playerlist_order(m: "Machine") -> None:
+    """PlayerlistOrder(int n, char* names, int* levels, int* professions)
+    (writer.c): os nomes têm 30 bytes cada."""
+    n = _i32(m.arg(0))
+    names = [_cstr(m, m.arg(1) + 30 * i) for i in range(max(n, 0))]
+    levels = [_i32(m.read_u32(m.arg(2) + 4 * i)) for i in range(max(n, 0))]
+    profs = [_i32(m.read_u32(m.arg(3) + 4 * i)) for i in range(max(n, 0))]
+    _record(m, "PlayerlistOrder", {"n": n, "names": names, "levels": levels, "professions": profs})
+
+
+def _get_dynamic_string(m: "Machine") -> int:
+    # GetDynamicString(unsigned long) (strings.c): o texto de qm_data["DynamicString"] ({id: texto}), numa cópia nova.
+    return m.cstring((m.libc.qm_data.get("DynamicString") or {}).get(str(m.arg(0)), ""))
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -296,4 +336,10 @@ STUBS: dict[str, Callable] = {
     "_ZN7TPlayer19GetActiveProfessionEv": _get_active_profession,
     "_Z18NotifyAllCreatures6ObjectiS_": _notify_all_creatures,
     "_ZN6vectorI10TSkillDataEclEi": _skill_data_at,
+    "_Z16SendCloseRequestP11TConnection": _send_close_request,
+    "_Z13SendBuddyDataP11TConnectionmPcb": _send_buddy_data,
+    "_Z15SendBuddyStatusP11TConnectionmb": _send_buddy_status,
+    "_Z8SendTalkP11TConnectionmPciS1_i": _send_talk,
+    "_Z15PlayerlistOrderiPcPiS0_": _playerlist_order,
+    "_Z16GetDynamicStringm": _get_dynamic_string,
 }

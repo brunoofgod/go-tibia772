@@ -355,20 +355,20 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080bde40,crnonpl.c,"list<storeunit<TNode, 256> >::remove",73,,,,todo,
 0x080bde90,crnonpl.c,"list<storeunit<TNode, 256> >::append",125,,,,todo,
 0x080a6f70,crplayer.c,__static_initialization_and_destruction_0,499,drop,,,todo,gerado pelo compilador
-0x080a7170,crplayer.c,GetNumberOfPlayers,10,,,,todo,
-0x080a7180,crplayer.c,GetPlayer,95,,,,todo,
-0x080a71e0,crplayer.c,GetPlayer,64,,,,todo,
-0x080a7220,crplayer.c,IsPlayerOnline,125,,,,todo,
-0x080a72a0,crplayer.c,IdentifyPlayer,369,,,,todo,
-0x080a7420,crplayer.c,LogoutAllPlayers,107,,,,todo,
-0x080a7490,crplayer.c,CloseProcessedRequests,125,,,,todo,
-0x080a7510,crplayer.c,NotifyBuddies,397,,,,todo,
-0x080a76a0,crplayer.c,CreatePlayerList,389,,,,todo,
-0x080a7830,crplayer.c,PrintPlayerPositions,197,,,,todo,
+0x080a7170,crplayer.c,GetNumberOfPlayers,10,rename,game/domain/player,List.Count,verified,L2 fatia 2 de jogadores (400 mundos)
+0x080a7180,crplayer.c,GetPlayer,95,rename,game/domain/player,List.ByName,verified,L2 fatia 2 de jogadores (400 mundos)
+0x080a71e0,crplayer.c,GetPlayer,64,rename,game/domain/player,List.ByID,verified,L2 fatia 2 de jogadores (400 mundos)
+0x080a7220,crplayer.c,IsPlayerOnline,125,rename,game/domain/player,List.IsOnline,verified,L2 fatia 2 de jogadores (400 mundos)
+0x080a72a0,crplayer.c,IdentifyPlayer,369,rename,game/domain/player,List.Identify,verified,QUIRK: o ~ é tirado no buffer; o exato ganha depois de outros pelo começo; L2 fatia 2 de jogadores (400 mundos)
+0x080a7420,crplayer.c,LogoutAllPlayers,107,rename,game/domain/player,List.LogoutAll,verified,L2 fatia 2 de jogadores (400 mundos)
+0x080a7490,crplayer.c,CloseProcessedRequests,125,rename,game/domain/player,List.CloseProcessedRequests,verified,L2 fatia 2 de jogadores (400 mundos)
+0x080a7510,crplayer.c,NotifyBuddies,397,rename,game/domain/player,List.NotifyBuddies,verified,L2 fatia 2 de jogadores (400 mundos)
+0x080a76a0,crplayer.c,CreatePlayerList,389,rename,game/domain/player,List.CreateList,verified,"QUIRK: sem online, n -1; L2 fatia 2 de jogadores (400 mundos)"
+0x080a7830,crplayer.c,PrintPlayerPositions,197,rename,game/domain/player,List.PrintPositions,verified,L2 fatia 2 de jogadores (400 mundos)
 0x080a7900,crplayer.c,LoadDepot,456,rename,game/domain/player,Depots.Load,verified,"QUIRK: depot NULL ganha baú vazio (Create); L2 (100 mundos, 5.000 operações)"
 0x080a7ad0,crplayer.c,SaveDepot,542,rename,game/domain/player,Depots.Save,verified,"QUIRK: Dirty mesmo com erro; L2 (100 mundos, 5.000 operações)"
 0x080a7cf0,crplayer.c,GetProfessionName,248,rename,game/domain/player,ProfessionName,verified,QUIRK: 'an' para 11 e 14; L2 (todas de -3 a 17)
-0x080a7df0,crplayer.c,SendExistingRequests,357,,,,todo,
+0x080a7df0,crplayer.c,SendExistingRequests,357,rename,game/domain/player,List.SendExistingRequests,verified,QUIRK: ordenação por trocas; L2 fatia 2 de jogadores (400 mundos)
 0x080a7f60,crplayer.c,InitPlayerPool,33,rename,game/domain/player,Pool.Init,verified,"zera só o CharacterID; L2 (50 mundos, 4.080 operações)"
 0x080a7f90,crplayer.c,SavePlayerPoolSlot,64,rename,game/domain/player,Pool.SaveSlot,verified,"L2 (50 mundos, 4.080 operações)"
 0x080a7fd0,crplayer.c,FreePlayerPoolSlot,220,rename,game/domain/player,Pool.Free,verified,"não zera os ponteiros no original; L2 (50 mundos, 4.080 operações)"

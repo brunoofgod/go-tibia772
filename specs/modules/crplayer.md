@@ -5,15 +5,15 @@
 | Fatia | Conteúdo | Status |
 |---|---|---|
 | **1. Pool, índice e depots** | `InitPlayerPool`, `SavePlayerPoolSlot`, `FreePlayerPoolSlot`, `GetPlayerPoolSlot`, `AssignPlayerPoolSlot`, `AttachPlayerPoolSlot` (×2), `IncreasePlayerPoolSlotSticky`, `DecreasePlayerPoolSlotSticky` (×2), `ReleasePlayerPoolSlot`, `SavePlayerPoolSlots`, `ExitPlayerPool`; `GetPlayerIndexEntryNumber`, `InsertPlayerIndex`, `SearchPlayerIndex`, `InitPlayerIndex`, `PlayerExists`, `GetCharacterID`, `GetCharacterName`; `LoadDepot`, `SaveDepot`; `GetProfessionName` | **feita** (2026-11-25) |
-| 2. Lista de jogadores | `GetNumberOfPlayers`, `GetPlayer` (×2), `IsPlayerOnline`, `IdentifyPlayer`, `LogoutAllPlayers`, `CloseProcessedRequests`, `NotifyBuddies`, `CreatePlayerList`, `PrintPlayerPositions`, `SendExistingRequests` | a fazer; depende de `TPlayer` e das conexões |
+| **2. Lista de jogadores** | `GetNumberOfPlayers`, `GetPlayer` (×2), `IsPlayerOnline`, `IdentifyPlayer`, `LogoutAllPlayers`, `CloseProcessedRequests`, `NotifyBuddies`, `CreatePlayerList`, `PrintPlayerPositions`, `SendExistingRequests` | **feita** (2026-11-25) |
 | 3. `TPlayer` | construtor, destrutor, `LoadData`/`SaveData`, inventário, trocas, vocação, VIPs, estímulos, ataques… | a fazer; depende de criaturas, conexões e `operate.c` |
 
 - **Destinos Go:**
-  - [`internal/game/domain/player`](../../internal/game/domain/player): `Pool` (o pool de slots), `Index` (o índice de nomes), `Depots` e `ProfessionName`;
+  - [`internal/game/domain/player`](../../internal/game/domain/player): `Pool` (o pool de slots), `Index` (o índice de nomes), `Depots`, `ProfessionName` e `List` (a lista de jogadores no jogo, com `Online`, a parte do `TPlayer` que ela usa);
   - [`internal/game/application/players`](../../internal/game/application/players): `InitIndex`, que carrega o índice do banco;
   - [`internal/game/application/port`](../../internal/game/application/port): `PlayerDirectory`/`PlayerQuery` (o banco de personagens do QueryManager);
   - [`internal/game/interfaces/persistence/characterfile`](../../internal/game/interfaces/persistence/characterfile): `Storage`, os arquivos `.usr` para o pool.
-- **Prova:** [`test/differential/playerpool_test.go`](../../test/differential/playerpool_test.go) (pool, índice, vocações) e [`test/differential/depot_test.go`](../../test/differential/depot_test.go).
+- **Prova:** [`test/differential/playerpool_test.go`](../../test/differential/playerpool_test.go) (pool, índice, vocações) e [`test/differential/depot_test.go`](../../test/differential/depot_test.go); a lista em [`test/differential/playerlist_test.go`](../../test/differential/playerlist_test.go).
 
 ## 1. Fatia 1: pool de jogadores
 
@@ -99,16 +99,55 @@ O depot de cada cidade (0–8) fica em `TPlayerData` no formato binário de `wor
 ### `GetProfessionName(buf, prof, article, capital)` → `player.ProfessionName`
 Nomes 0–4 (None, Knight, Paladin, Sorcerer, Druid) e 11–14 (Elite Knight, Royal Paladin, Master Sorcerer, Elder Druid). Com artigo, "an " para 11 e 14, "a " para o resto (inclusive o desconhecido). Sem `capital`, o texto inteiro vai para minúsculas. Desconhecido: "GetProfessionName: Unbekannter Beruf %d." e "None".
 
-## 4. Dependências
+## 4. Fatia 2: lista de jogadores
+
+### Responsabilidade
+`PlayerList` (um `vector<TPlayer*>`) tem os jogadores no jogo, de 0 a `FirstFreePlayer − 1`; o `TPlayer` entra e sai dela em `SetInList`/`DelInList` (fatia 3). `PlayerMutex` só protege a consulta de outra thread (`IsPlayerOnline`). No Go, `player.List` guarda `Players` (o tamanho é `FirstFreePlayer`) e cada jogador é um `player.Online`: ID, nome, vocação, skills (o nível), posição, conexão, `PlayerData` e o pedido de ajuda (`Request`, `RequestTimestamp`, `RequestProcessingGamemaster`). As dependências ficam em interfaces: `Rights` (`CheckRight`, info.c), `Sender` (`SendCloseRequest`, `SendBuddyData`, `SendBuddyStatus`, `SendTalk`, sending.c), `Creatures` (`GetCreature`, crmain.c), `DynamicStrings` (`GetDynamicString`) e `ListOrder` (`PlayerlistOrder`, writer.c).
+
+### Funções
+| Original | Go | O que faz |
+|---|---|---|
+| `GetNumberOfPlayers` | `List.Count` | `FirstFreePlayer` |
+| `GetPlayer(char*)` | `List.ByName` | o primeiro com o nome, sem diferença de maiúsculas (`stricmp`) |
+| `GetPlayer(unsigned long)` | `List.ByID` | `GetCreature`; uma criatura que não é jogador é erro e dá NULL |
+| `IsPlayerOnline` | `List.IsOnline` | `GetPlayer(char*)` com `PlayerMutex` |
+| `IdentifyPlayer(name, exact, ignoreGM, &player)` | `List.Identify` | o nome exato ganha na hora; sem `exact` e com o nome terminado em `~` (que é tirado do buffer), conta os que começam com o nome (com `ignoreGM`, sem os `NO_STATISTICS`): 0 com um, −1 com nenhum, −2 com mais de um (o jogador é o último); nome NULL ou vazio é erro e −1 |
+| `LogoutAllPlayers` | `List.LogoutAll` | `print(1, ...)` e `delete` de cada um (o destrutor o tira da lista; uma entrada NULL é erro e é pulada) |
+| `CloseProcessedRequests(gm)` | `List.CloseProcessedRequests` | fecha (`SendCloseRequest`) os pedidos que `gm` atendia |
+| `NotifyBuddies(id, name, online)` | `List.NotifyBuddies` | a cada jogador com conexão e `PlayerData` que tem `id` na lista VIP: `SendBuddyStatus` se o nome guardado é o mesmo (`strcmp`), senão `SendBuddyData` e o nome novo é guardado; um `NO_STATISTICS` só é visto por quem tem `READ_GAMEMASTER_CHANNEL` |
+| `CreatePlayerList(online)` | `List.CreateList` | `PlayerlistOrder` com nome, nível e vocação de quem não é `NO_STATISTICS` (sem conta premium, a vocação perde a promoção: acima de 9, menos 10); com `online`, `Log("load", "%ld %d")` com `time()` e o total; sem `online`, n é −1 |
+| `PrintPlayerPositions` | `List.PrintPositions` | `Log("players", "[x,y,z] nível vocação")` de cada um |
+| `SendExistingRequests(conn)` | `List.SendExistingRequests` | os pedidos abertos sem gamemaster, do mais antigo ao mais novo, por `SendTalk(conn, 0, nome, 6, texto, RoundNr − RequestTimestamp)` |
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| Sem `exact`, só um nome terminado em `~` procura pelo começo; os outros são exatos | `IdentifyPlayer` |
+| O `~` é tirado no buffer de quem chamou | `IdentifyPlayer` |
+| Um nome exato depois de outros pelo começo ainda ganha (0), e o jogador do resultado −2 é o último achado | `IdentifyPlayer` |
+| A vocação mostrada sem conta premium perde a promoção (11–14 viram 1–4; 10 vira 0) | `CreatePlayerList`, `PrintPlayerPositions` |
+| Sem `online`, `PlayerlistOrder` recebe n −1 e listas não preenchidas (o original as aloca e não libera) | `CreatePlayerList` |
+| `NotifyBuddies` não confere entradas NULL da lista; `LogoutAllPlayers`, `CloseProcessedRequests` e `SendExistingRequests` dão erro e pulam | lista |
+| A ordenação dos pedidos é por trocas (instável nos empates) | `SendExistingRequests` |
+| O nome novo é copiado na lista VIP sem limite de tamanho (`strcpy`) | `NotifyBuddies` |
+
+### Emulador
+- `_GLOBAL__I_PlayerList` constrói o vetor e o semáforo; os jogadores falsos entram pelo `operator()` do próprio vetor e por `FirstFreePlayer`.
+- O `delete` de `LogoutAllPlayers` vai a uma vtable falsa cujo destrutor é o `TPlayer::DelInList` do original (que chama `NotifyBuddies` e tira o jogador da lista); o lado Go faz o mesmo.
+- Stubs novos: `SendCloseRequest`, `SendBuddyData`, `SendBuddyStatus`, `SendTalk` (texto e número), `PlayerlistOrder` (lê os nomes de 30 bytes e os números) e `GetDynamicString` (os textos de `QMData`). Os textos vão ao stub em Unicode e voltam a Latin-1.
+
+## 5. Dependências
 - **Chama:** `LoadPlayerData`, `SavePlayerData`, `PlayerDataExists` (dbfuncs.c); `LoadObjects`, `SaveObjects`, `GetFirstContainerObject` (map.c); `GetSpecialObject` (objects.c); `Create` (operate.c, injetado); `SendMails` (mail.c, injetado); `DelayThread`, `Semaphore` (threads.c); `TQueryManagerConnection::loadPlayers` (query.c, porta).
 - **É chamado por:** login e logout (communication.c, reader.c), as casas (`houses.c`, fatias 3–4) e o `TPlayer`.
 
-## 5. Verificação
+## 6. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
 | CRP-1 | **Pool:** 50 mundos com 80 operações aleatórias cada (4.080 no total) (`Assign`, `Attach` dos dois tipos, `Sticky`, `Release`, `Free`, `SaveSlot`, `Get`, `SaveSlots`, `Init`, mudanças de `Dirty` e de logout), em cinco tipos de mundo: esparso, cheio com slot limpo, cheio só com slots mudados, cheio sem slot livre. Slots travados pela própria thread e por outra, `Sticky` negativo, `.usr` existentes, com erro e ausentes. A "outra thread" é um roteiro de `DelayThread` que solta o slot depois de 0–2 esperas. `Exit` em todo mundo esparso (cheio, o original passa do limite de instruções do emulador). Compara o slot devolvido, os logs, os prints, o log `game`, as chamadas (`DelayThread`, `SendMails`), os `.usr` gravados e os slots que mudaram (controle e dados); no fim, todos os slots | L2 | pass |
 | CRP-2 | **Índice:** 400 bancos de 0 a 13.000 nomes (página cheia exata e duas páginas), com prefixos em comum, variações de maiúsculas e caracteres fora das letras; falha de conexão e de consulta. Compara as consultas ao banco, os logs e, em 150 buscas por banco (nomes, maiúsculas, prefixos, ausentes), `GetCharacterID`, `PlayerExists` e `GetCharacterName` | L2 | pass |
 | CRP-3 | **Vocações:** todas de −3 a 17, com e sem artigo e maiúsculas | L2 | pass |
 | CRP-4 | **Depots:** 100 mundos com 50 operações: caixas com objetos aninhados e moedas gravadas e recarregadas noutra caixa, baús de depot, depots NULL e truncados, `Create` falhando, cada erro de argumento. Compara a exceção, os logs, as chamadas a `Create`, os depots e o `Dirty` da `TPlayerData` e o estado inteiro do mapa de objetos | L2 | pass |
+| CRP-5 | **Lista de jogadores:** 400 mundos com até 40 operações (até 9 jogadores, nomes com maiúsculas, prefixos e Latin-1 em comum; um em cada seis mundos com entradas NULL), com conexão ou não, `PlayerData` ou não, listas VIP com IDs de quem está e de quem não está no jogo e nomes iguais ou não, direitos `PREMIUM_ACCOUNT`, `READ_GAMEMASTER_CHANNEL` e `NO_STATISTICS` sorteados, pedidos abertos, atendidos e com empates de tempo, e `RoundNr` qualquer. Cada uma das 11 funções, com `IdentifyPlayer` no buffer do emulador (`~`, NULL, vazio) e `LogoutAllPlayers` no fim do mundo. Compara o retorno, o jogador devolvido, o nome no buffer, a lista, os pedidos, os nomes VIP, as chamadas (`CheckRight` e os envios, na ordem), os erros, os `print` e os `Log`. Cobertura de `list.go`: 100% | L2 | pass |
+| Mutação (fatia 2) | 56 mutações: os três direitos, o nível, a contagem, `stricmp` × `strcmp`, o erro de `GetPlayer`, o semáforo, o `~` (a condição, o corte, o exato), o nome exato antes do começo, o comprimento do prefixo, `ignoreGM`, o jogador e os três resultados, os erros de nome, o `print`, o laço de `LogoutAllPlayers`, cada condição e efeito de `CloseProcessedRequests`, de `NotifyBuddies` e de `CreatePlayerList`, a vocação mostrada, o `Log` de carga e de posições, e o filtro, a ordenação e os argumentos de `SendExistingRequests`. **55 de 55 não equivalentes detectadas**, uma depois de fazer o `NotifyBuddies` usar IDs das listas VIP. Equivalente: separar em dois `if` a condição de conexão e `PlayerData` | L2 | pass |
 | Cobertura | 98,2% do código novo sob o L2 completo. Faltam três ramos inalcançáveis numa thread só: `LoadPlayerData` falhando em `Assign` (só falha sem personagem), a falha de `SaveObjects` em `SaveDepot` (o buffer dinâmico não falha) e `SaveSlots` sem conseguir travar o slot (outra thread o travou entre a checagem e o `Attach`) | L2 | pass |
 | Mutação | 41 mutações (pool, índice, vocações, `InitIndex`, depots). **38 de 38 não equivalentes detectadas**; 9 só depois de reforçar o gerador (pids variados para a outra thread, logout exatamente no limite de 900 s, `Init` em todo 3º mundo, nome vazio, não-container não cumulativo, caixa vazia e depot de 1 byte). Equivalentes: `break` no lugar de `return` no fim de `InitIndex`, zerar o depot antes de gravar e a duplicata comparada sem maiúsculas (a busca acha a mesma entrada) | L2 | pass |
