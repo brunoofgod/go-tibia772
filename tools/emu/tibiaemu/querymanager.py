@@ -22,8 +22,11 @@ def _record(m: "Machine", method: str, args: dict) -> int:
 
 
 def _ctor(m: "Machine") -> None:
-    # TQueryManagerConnection(int bufsize): só zera o objeto (0x30 bytes).
+    # TQueryManagerConnection(int bufsize): só zera o objeto (0x30 bytes). Com
+    # qm_results["connect"] != 0, o socket (+0x28) fica -1: sem conexão.
     m.write(m.arg(0), b"\0" * 0x30)
+    if m.libc.qm_results.get("connect", 0):
+        m.write_u32(m.arg(0) + 0x28, 0xFFFFFFFF)
     m.libc.output.append(("qm", json.dumps({"method": "connect", "bufsize": m.arg(1)}).encode()))
 
 
@@ -76,6 +79,19 @@ def _get_house_owners(m: "Machine") -> int:
     return _record(m, "getHouseOwners", {"capacity": cap})
 
 
+def _load_players(m: "Machine") -> int:
+    """loadPlayers(unsigned long min, int& n, char (*names)[30], unsigned long* ids):
+    devolve as entradas de qm_data["loadPlayers"] ([id, nome], em ordem de
+    ID) com ID >= min, no máximo 10000."""
+    lo, count_p, names, ids = (m.arg(i) for i in range(1, 5))
+    rows = [r for r in (m.libc.qm_data.get("loadPlayers") or []) if r[0] >= lo][:10000]
+    for k, (cid, name) in enumerate(rows):
+        m.write(names + 30 * k, name.encode("latin-1")[:29].ljust(30, b"\0"))
+        m.write_u32(ids + 4 * k, cid & 0xFFFFFFFF)
+    m.write_u32(count_p, len(rows))
+    return _record(m, "loadPlayers", {"min": lo})
+
+
 def overrides() -> dict[str, Callable]:
     return {
         "_ZN23TQueryManagerConnectionC1Ei": _ctor,
@@ -84,4 +100,5 @@ def overrides() -> dict[str, Callable]:
         "_ZN23TQueryManagerConnectionD2Ev": _dtor,
         "_ZN23TQueryManagerConnection12insertHousesEiPtPPcPiS2_S3_S3_S3_S3_PA30_cPb": _insert_houses,
         "_ZN23TQueryManagerConnection14getHouseOwnersERiPtPmPA30_cPi": _get_house_owners,
+        "_ZN23TQueryManagerConnection11loadPlayersEmRiPA30_cPm": _load_players,
     }

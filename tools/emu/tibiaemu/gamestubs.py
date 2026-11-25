@@ -52,9 +52,61 @@ def _change(m: "Machine") -> None:
     _record(m, "Change", {"obj": m.read_u32(m.arg(0)), "attr": m.arg(1), "value": m.arg(2)})
 
 
+def _delay_thread(m: "Machine") -> None:
+    """DelayThread(int s, int ms) (threads.c). Cada chamada consome a próxima
+    entrada de qm_data["DelayThread"]: uma lista de [endereço, valor] que é
+    escrita na memória (u32), para simular outra thread mexendo enquanto
+    esta espera (ex.: soltar um slot travado)."""
+    _record(m, "DelayThread", {"s": m.arg(0), "ms": m.arg(1)})
+    acts = m.libc.qm_data.get("DelayThread")
+    if acts:
+        for addr, val in acts.pop(0):
+            m.write_u32(addr, val & 0xFFFFFFFF)
+
+
+def _create(m: "Machine") -> object:
+    """Object Create(Object con, ObjectType type, unsigned long value)
+    (operate.c). Devolve Object por valor: arg 0 é onde fica o retorno, e
+    quem é chamado desempilha esse ponteiro (ret $4). con e type chegam por
+    referência. Um resultado diferente de 0 é lançado como RESULT; senão
+    devolve NONE."""
+    from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
+    from .machine import NO_RETURN
+    ret = m.arg(0)
+    code = _record(m, "Create", {"con": m.read_u32(m.arg(1)), "type": m.read_u32(m.arg(2)), "value": m.arg(3)})
+    if code != 0:
+        return _throw_result(m, code)
+    m.write_u32(ret, 0)
+    esp = m.uc.reg_read(UC_X86_REG_ESP)
+    m.uc.reg_write(UC_X86_REG_EAX, ret)
+    m.uc.reg_write(UC_X86_REG_EIP, m.read_u32(esp))
+    m.uc.reg_write(UC_X86_REG_ESP, esp + 8)
+    return NO_RETURN
+
+
+def _throw_result(m: "Machine", code: int) -> object:
+    # lança RESULT(code) a partir do stub atual
+    from .machine import NO_RETURN
+    from .unwind import frame_regs
+    tinfo = next(a for n, a in m.image.symbols.items() if n.split("@")[0] == "_ZTI6RESULT")
+    obj = m.malloc(4)
+    m.write_u32(obj, code & 0xFFFFFFFF)
+    m.libc.exceptions[obj] = (tinfo, "_ZTI6RESULT", str(code))
+    m.unwinder().throw(frame_regs(m), obj, tinfo, "_ZTI6RESULT", str(code))
+    return NO_RETURN
+
+
+def _send_mails(m: "Machine") -> None:
+    # SendMails(TPlayerData*) (mail.c): entrega as cartas do personagem.
+    _record(m, "SendMails", {"char": m.read_u32(m.arg(0))})
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
     "_Z10UseObjectsm6ObjectS_": _use_objects,
     "_Z6Change6Object17INSTANCEATTRIBUTEm": _change,
+    "_Z11DelayThreadii": _delay_thread,
+    "_Z9SendMailsP11TPlayerData": _send_mails,
+    "_Z6Create6Object10ObjectTypem": _create,
 }

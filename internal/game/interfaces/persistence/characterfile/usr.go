@@ -460,3 +460,19 @@ func write(w *script.Writer, d *player.Data, now int32) {
 	w.WriteText("}")
 	w.WriteLn()
 }
+
+// Storage são os arquivos de personagem para o pool de jogadores.
+type Storage struct {
+	Files    Files
+	UserPath string
+	Catalog  *item.Catalog
+}
+
+// Exists diz se o personagem id tem arquivo.
+func (s Storage) Exists(id uint32) bool { return Exists(s.Files, s.UserPath, id) }
+
+// Load carrega os dados de d.CharacterID.
+func (s Storage) Load(d *player.Data) bool { return Load(s.Files, s.UserPath, d, s.Catalog) }
+
+// Save grava os dados de d.
+func (s Storage) Save(d *player.Data) { Save(s.Files, s.UserPath, d) }

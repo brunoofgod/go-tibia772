@@ -48,6 +48,13 @@ func decodePlayerData(t *testing.T, emu *emuclient.Client, addr uint32) player.D
 	if err != nil {
 		t.Fatal(err)
 	}
+	return decodePlayerDataBytes(t, emu, b)
+}
+
+// decodePlayerDataBytes é decodePlayerData sobre os bytes já lidos (o
+// inventário e os depots ainda vêm do emulador).
+func decodePlayerDataBytes(t *testing.T, emu *emuclient.Client, b []byte) player.Data {
+	t.Helper()
 	i32 := func(o int) int32 { return int32(binary.LittleEndian.Uint32(b[o:])) }
 	outfit := func(o int) player.Outfit {
 		out := player.Outfit{ID: i32(o)}

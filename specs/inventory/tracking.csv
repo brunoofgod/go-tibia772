@@ -365,30 +365,30 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080a7510,crplayer.c,NotifyBuddies,397,,,,todo,
 0x080a76a0,crplayer.c,CreatePlayerList,389,,,,todo,
 0x080a7830,crplayer.c,PrintPlayerPositions,197,,,,todo,
-0x080a7900,crplayer.c,LoadDepot,456,,,,todo,
-0x080a7ad0,crplayer.c,SaveDepot,542,,,,todo,
-0x080a7cf0,crplayer.c,GetProfessionName,248,,,,todo,
+0x080a7900,crplayer.c,LoadDepot,456,rename,game/domain/player,Depots.Load,verified,"QUIRK: depot NULL ganha baú vazio (Create); L2 (100 mundos, 5.000 operações)"
+0x080a7ad0,crplayer.c,SaveDepot,542,rename,game/domain/player,Depots.Save,verified,"QUIRK: Dirty mesmo com erro; L2 (100 mundos, 5.000 operações)"
+0x080a7cf0,crplayer.c,GetProfessionName,248,rename,game/domain/player,ProfessionName,verified,QUIRK: 'an' para 11 e 14; L2 (todas de -3 a 17)
 0x080a7df0,crplayer.c,SendExistingRequests,357,,,,todo,
-0x080a7f60,crplayer.c,InitPlayerPool,33,,,,todo,
-0x080a7f90,crplayer.c,SavePlayerPoolSlot,64,,,,todo,
-0x080a7fd0,crplayer.c,FreePlayerPoolSlot,220,,,,todo,
-0x080a80b0,crplayer.c,GetPlayerPoolSlot,78,,,,todo,
-0x080a8100,crplayer.c,AssignPlayerPoolSlot,774,,,,todo,
-0x080a8410,crplayer.c,AttachPlayerPoolSlot,206,,,,todo,
-0x080a84e0,crplayer.c,AttachPlayerPoolSlot,155,,,,todo,
-0x080a8580,crplayer.c,IncreasePlayerPoolSlotSticky,67,,,,todo,
-0x080a85d0,crplayer.c,DecreasePlayerPoolSlotSticky,67,,,,todo,
-0x080a8620,crplayer.c,DecreasePlayerPoolSlotSticky,98,,,,todo,
-0x080a8690,crplayer.c,ReleasePlayerPoolSlot,121,,,,todo,
-0x080a8710,crplayer.c,SavePlayerPoolSlots,325,,,,todo,
-0x080a8860,crplayer.c,ExitPlayerPool,545,,,,todo,
-0x080a8a90,crplayer.c,GetPlayerIndexEntryNumber,104,,,,todo,
-0x080a8b00,crplayer.c,InsertPlayerIndex,479,,,,todo,
-0x080a8ce0,crplayer.c,SearchPlayerIndex,145,,,,todo,
-0x080a8d80,crplayer.c,InitPlayerIndex,358,,,,todo,
-0x080a8ef0,crplayer.c,PlayerExists,49,,,,todo,
-0x080a8f30,crplayer.c,GetCharacterID,52,,,,todo,
-0x080a8f70,crplayer.c,GetCharacterName,64,,,,todo,
+0x080a7f60,crplayer.c,InitPlayerPool,33,rename,game/domain/player,Pool.Init,verified,"zera só o CharacterID; L2 (50 mundos, 4.080 operações)"
+0x080a7f90,crplayer.c,SavePlayerPoolSlot,64,rename,game/domain/player,Pool.SaveSlot,verified,"L2 (50 mundos, 4.080 operações)"
+0x080a7fd0,crplayer.c,FreePlayerPoolSlot,220,rename,game/domain/player,Pool.Free,verified,"não zera os ponteiros no original; L2 (50 mundos, 4.080 operações)"
+0x080a80b0,crplayer.c,GetPlayerPoolSlot,78,rename,game/domain/player,Pool.Get,verified,"L2 (50 mundos, 4.080 operações)"
+0x080a8100,crplayer.c,AssignPlayerPoolSlot,774,rename,game/domain/player,Pool.Assign,verified,"QUIRK: dontWait devolve o slot travado por outro e o segura; três passes para achar slot; L2 (50 mundos, 4.080 operações)"
+0x080a8410,crplayer.c,AttachPlayerPoolSlot,206,rename,game/domain/player,Pool.Attach,verified,"L2 (50 mundos, 4.080 operações)"
+0x080a84e0,crplayer.c,AttachPlayerPoolSlot,155,rename,game/domain/player,Pool.AttachSlot,verified,"L2 (50 mundos, 4.080 operações)"
+0x080a8580,crplayer.c,IncreasePlayerPoolSlotSticky,67,rename,game/domain/player,Pool.IncreaseSticky,verified,"L2 (50 mundos, 4.080 operações)"
+0x080a85d0,crplayer.c,DecreasePlayerPoolSlotSticky,67,rename,game/domain/player,Pool.DecreaseSticky,verified,"L2 (50 mundos, 4.080 operações)"
+0x080a8620,crplayer.c,DecreasePlayerPoolSlotSticky,98,rename,game/domain/player,Pool.DecreaseStickyID,verified,"L2 (50 mundos, 4.080 operações)"
+0x080a8690,crplayer.c,ReleasePlayerPoolSlot,121,rename,game/domain/player,Pool.Release,verified,"L2 (50 mundos, 4.080 operações)"
+0x080a8710,crplayer.c,SavePlayerPoolSlots,325,rename,game/domain/player,Pool.SaveSlots,verified,"só quem saiu há 900 s; L2 (50 mundos, 4.080 operações)"
+0x080a8860,crplayer.c,ExitPlayerPool,545,rename,game/domain/player,Pool.Exit,verified,"Exit só em mundos esparsos (limite de instruções do emulador); L2 (50 mundos, 4.080 operações)"
+0x080a8a90,crplayer.c,GetPlayerIndexEntryNumber,104,rename,game/domain/player,entryNumber,verified,"L2 (400 índices, 60.000 consultas)"
+0x080a8b00,crplayer.c,InsertPlayerIndex,479,rename,game/domain/player,insert,verified,"QUIRK: duplicata só por strcmp; não reproduzido: 11 nomes com a mesma chave (pilha estoura); L2 (400 índices, 60.000 consultas)"
+0x080a8ce0,crplayer.c,SearchPlayerIndex,145,rename,game/domain/player,Index.search,verified,"L2 (400 índices, 60.000 consultas)"
+0x080a8d80,crplayer.c,InitPlayerIndex,358,rename,game/application/players,InitIndex,verified,"QUIRK: página cheia pede outra; L2 (400 índices, 60.000 consultas)"
+0x080a8ef0,crplayer.c,PlayerExists,49,rename,game/domain/player,Index.Exists,verified,"L2 (400 índices, 60.000 consultas)"
+0x080a8f30,crplayer.c,GetCharacterID,52,rename,game/domain/player,Index.CharacterID,verified,"L2 (400 índices, 60.000 consultas)"
+0x080a8f70,crplayer.c,GetCharacterName,64,rename,game/domain/player,Index.CharacterName,verified,"'Unknown' se não existe; L2 (400 índices, 60.000 consultas)"
 0x080a8fb0,crplayer.c,TPlayer::TPlayer,2725,,,,todo,
 0x080a9a60,crplayer.c,TPlayer::TPlayer,2725,,,,todo,
 0x080aa510,crplayer.c,TPlayer::~TPlayer,1225,,,,todo,
