@@ -206,7 +206,12 @@ type houseWorld struct {
 
 func newHouseWorld(t *testing.T, emu *emuclient.Client, srv string) *houseWorld {
 	t.Helper()
-	w := newMapWorldFromMapDat(t, emu, housesMapDat, srv)
+	return newHouseWorldMap(t, emu, housesMapDat, srv)
+}
+
+func newHouseWorldMap(t *testing.T, emu *emuclient.Client, mapDat, srv string) *houseWorld {
+	t.Helper()
+	w := newMapWorldFromMapDat(t, emu, mapDat, srv)
 	call(t, emu, "_GLOBAL__I_HouseArea")
 	for _, s := range [][3]int32{{1000, 1000, 7}, {1001, 1000, 7}, {1000, 1001, 7}} {
 		o := call(t, emu, "_Z10InitSectoriii", s[0], s[1], s[2])

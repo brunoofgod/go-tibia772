@@ -26,8 +26,48 @@ def _kick_guests(m: "Machine") -> None:
 
 
 def _check_right(m: "Machine") -> int:
-    # CheckRight(unsigned long char, RIGHT): direito do jogador (info.c).
-    return _record(m, "CheckRight", {"char": m.arg(0), "right": m.arg(1)}) & 0xFF
+    """CheckRight(unsigned long char, RIGHT): direito do jogador (info.c).
+    Com qm_data["CheckRight"] (uma lista de "id:direito"), o resultado é
+    1 para os pares da lista e 0 para o resto; senão, qm_results."""
+    code = _record(m, "CheckRight", {"char": m.arg(0), "right": m.arg(1)})
+    pairs = m.libc.qm_data.get("CheckRight")
+    if pairs is not None:
+        return 1 if f"{m.arg(0)}:{m.arg(1)}" in pairs else 0
+    return code & 0xFF
+
+
+def _find_creatures(m: "Machine") -> None:
+    """TFindCreatures(int rx, int ry, int cx, int cy, int mask) (crmain.c):
+    a busca devolve, em getNext, os IDs de qm_data["TFindCreatures"]."""
+    _record(m, "TFindCreatures", {"rx": m.arg(1), "ry": m.arg(2), "cx": m.arg(3), "cy": m.arg(4), "mask": m.arg(5)})
+    m.libc.qm_data["_find_next"] = 0
+
+
+def _find_next(m: "Machine") -> int:
+    # TFindCreatures::getNext(): o próximo ID, ou 0 no fim.
+    ids = m.libc.qm_data.get("TFindCreatures") or []
+    k = m.libc.qm_data.get("_find_next", 0)
+    m.libc.qm_data["_find_next"] = k + 1
+    return ids[k] if k < len(ids) else 0
+
+
+def _get_player(m: "Machine") -> int:
+    # GetPlayer(unsigned long) (crplayer.c): o TPlayer de qm_data["GetPlayer"] ({id: endereço}).
+    return (m.libc.qm_data.get("GetPlayer") or {}).get(str(m.arg(0)), 0)
+
+
+def _move(m: "Machine") -> object:
+    """Move(unsigned long cr, Object obj, Object dest, int count, bool, Object
+    ignore) (operate.c). Os objetos chegam por referência. Um resultado
+    diferente de 0 é lançado como RESULT."""
+    code = _record(m, "Move", {"cr": m.arg(0), "obj": m.read_u32(m.arg(1)), "dest": m.read_u32(m.arg(2)),
+                               "count": m.arg(3) - (1 << 32) if m.arg(3) & 0x80000000 else m.arg(3)})
+    return _throw_result(m, code) if code != 0 else None
+
+
+def _graphical_effect(m: "Machine") -> None:
+    # GraphicalEffect(Object, int) (operate.c): o objeto chega por referência.
+    _record(m, "GraphicalEffect", {"obj": m.read_u32(m.arg(0)), "effect": m.arg(1)})
 
 
 def _use_objects(m: "Machine") -> object:
@@ -109,4 +149,9 @@ STUBS: dict[str, Callable] = {
     "_Z11DelayThreadii": _delay_thread,
     "_Z9SendMailsP11TPlayerData": _send_mails,
     "_Z6Create6Object10ObjectTypem": _create,
+    "_ZN14TFindCreaturesC1Eiiiii": _find_creatures,
+    "_ZN14TFindCreatures7getNextEv": _find_next,
+    "_Z9GetPlayerm": _get_player,
+    "_Z4Movem6ObjectS_ibS_": _move,
+    "_Z15GraphicalEffect6Objecti": _graphical_effect,
 }

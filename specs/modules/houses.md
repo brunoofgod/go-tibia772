@@ -6,15 +6,16 @@
 |---|---|---|
 | **1. Modelo, arquivos e consultas** | `THouse`, `THouseArea`, os vetores, `LoadHouseAreas`, `LoadHouses` (com `insertHouses`), `GetHouseArea`, `GetHouse`, `CheckAccessRight`, `IsOwner`, `IsSubowner`, `IsGuest`, `IsInvited`, `GetHouseName`, `GetHouseOwner`, `GetExitPosition` | **feita** (2026-11-24) |
 | **2. Donos, listas e portas** | `LoadOwners`, `SaveOwners`, `ExitHouses`, `ShowSubownerList`/`ShowGuestList`, `ChangeSubowners`/`ChangeGuests`, `MayOpenDoor`, `ShowNameDoor`, `ChangeNameDoor` | **feita** (2026-11-24) |
-| 3. Limpeza e expulsão | `KickGuest`(×2), `KickGuests`, `DeleteCoins`, `DeleteMoney`, `CleanField`, `CleanHouse`, `ClearHouse`, `CleanHouseField` (libera o `PatchSector` de `map.c`), `PrepareHouseCleanup`, `FinishHouseCleanup` | a fazer; depende do pool de jogadores e dos depots |
-| 4. Leilões e aluguéis | `FinishAuctions`, `CollectRents`, `StartAuctions`, `InitHouses` | a fazer; depende do QueryManager e dos jogadores |
+| **3. Limpeza e expulsão** | `KickGuest`(×2), `KickGuests`, `CleanField`, `CleanHouse`, `ClearHouse`, `CleanHouseField` (libera o `PatchSector` de `map.c`), `PrepareHouseCleanup`, `FinishHouseCleanup` | **feita** (2026-11-25) |
+| 4. Leilões e aluguéis | `DeleteCoins`, `DeleteMoney`, `FinishAuctions`, `CollectRents`, `StartAuctions`, `InitHouses` | a fazer; depende do QueryManager e de `CountObjects`/`CalculateChange` (`info.c`) |
 
 - **Destinos Go:**
   - [`internal/game/domain/house`](../../internal/game/domain/house): `Registry` (as áreas e as casas), `House`, `Area`, `Visitor` e as consultas;
   - [`internal/game/interfaces/persistence/housefile`](../../internal/game/interfaces/persistence/housefile): `houseareas.dat` e `houses.dat`;
   - [`internal/game/application/port`](../../internal/game/application/port): `HouseDirectory` (o banco de casas do QueryManager) e `BedUser`;
-  - [`internal/game/domain/result`](../../internal/game/domain/result): o enum `RESULT`, que essas funções lançam.
-- **Prova:** fatia 1 em [`test/differential/houses_test.go`](../../test/differential/houses_test.go); fatia 2 em [`test/differential/houseowners_test.go`](../../test/differential/houseowners_test.go).
+  - [`internal/game/domain/result`](../../internal/game/domain/result): o enum `RESULT`, que essas funções lançam;
+  - [`internal/game/application/housing`](../../internal/game/application/housing): `Kicker` (expulsão) e `Cleanup` (limpeza com os depots dos donos), da fatia 3.
+- **Prova:** fatia 1 em [`test/differential/houses_test.go`](../../test/differential/houses_test.go); fatia 2 em [`test/differential/houseowners_test.go`](../../test/differential/houseowners_test.go); fatia 3 em [`test/differential/housecleanup_test.go`](../../test/differential/housecleanup_test.go).
 
 ## 1. Fatia 1: modelo, arquivos e consultas
 
@@ -146,3 +147,56 @@ Subowners = {"Cip"}
 | HOU-2b | **10.000 operações** de mostrar e trocar listas e portas, com o dono da casa da porta, subdonos, jogadores com e sem premium e NULL. Os textos têm comentários, linhas vazias, regras longas e mais que o limite. Compara o texto devolvido, as recusas `RESULT`, as chamadas a `KickGuests` e `Change` e, no fim, os textos dinâmicos depois de uma limpeza | L2 | pass |
 | HOU-2c | `SaveOwners` e `ExitHouses`, também com falha ao criar o arquivo: `owners.dat` byte a byte | L2 | pass |
 | Mutação | 21 mutações: os limites 10, 100 e 59, comentários, premium, subdono, a lista mostrada, `KickGuests`, a flag `NameDoor`, a regra negada na porta, o texto padrão, o `DeleteText`, `Extension` (leitura e limite), `ClearGuests`, o nome do dono, a ordem das listas, a flag e o texto da cama, `SaveOwners` sem dono e a falha do `ExitHouses`. **21 de 21 detectadas**; 6 só depois de reforçar o gerador, e uma (o texto padrão da porta) só no modo completo | L2 | pass |
+
+## 3. Fatia 3: limpeza e expulsão
+
+### Expulsão → `housing.Kicker`
+| Original | Go | O que faz |
+|---|---|---|
+| `KickGuest(house, guest)` | `KickGuest` | efeito 3 onde o jogador está; se ele está numa cama ocupada (a primeira cama do campo, com `TextString`), usa a cama (`UseObjects`); leva a criatura para a saída (`Move`); efeito 11 |
+| `KickGuest(house, host, guest)` | `KickGuestBy` | o dono ou um subdono tira alguém, ou o próprio jogador sai |
+| `KickGuests(house)` | `KickGuests` | tira quem está na casa sem ser convidado nem ter `ENTER_HOUSES` |
+
+- **Recusas (`NOTACCESSIBLE`):** o jogador fora da casa; quem tira não é dono nem subdono; tirar quem tem `ENTER_HOUSES`; tirar o dono. As três últimas não valem para quem sai sozinho (`host == guest`, o mesmo `TPlayer`).
+- **Erros (`ERROR`):** casa inexistente, `host` ou `guest` NULL.
+- **Cama:** um erro (`RESULT`) ao usar a cama só é registrado ("KickGuest: Exception %d beim Aufräumen des Bettes"), com o valor de verdade; o erro do `Move` passa direto e pula o segundo efeito.
+
+### Limpeza → `house.Registry.CleanField`, `House.Clear` e `housing.Cleanup`
+- **`CleanField(x, y, z, depot)`:** em cada objeto do campo, uma porta com nome perde o texto e o `Editor` (`DeleteDynamicString` e `Change`). O que se pode levar e não é fixo vai para o depot. O conteúdo de um container vai para o depot, e então o objeto é apagado se não é fixo.
+- **`CleanHouse(house, data)`:** leva tudo da casa para o depot do dono. Os dados vêm de `data` ou do pool (`AssignPlayerPoolSlot`, soltos no fim). Um armário de depot vai no ponto de partida de novatos, `LoadDepot`, a varredura, `SaveDepot`, e o armário sai. A varredura cobre os andares 0–15, x de `centro − MaxHouseX − 1` a `centro + MaxHouseX` (o mesmo em y). Um campo entra se é da casa, ou se tem algo pendurado na parede virado para um campo dela:
+  - **`HOOKSOUTH`:** um dos três campos abaixo, (x−1, y+1), (x, y+1), (x+1, y+1);
+  - **`HOOKEAST`:** um dos três à direita, (x+1, y−1), (x+1, y), (x+1, y+1).
+- **`CleanHouseField(x, y, z)`:** acha a casa do campo, ou da parede (sul: (x, y+1), (x−1, y+1), (x+1, y+1); leste: (x+1, y), (x+1, y−1), (x+1, y+1)), e limpa para o depot auxiliar do dono e da cidade.
+  - **Depot auxiliar:** o primeiro campo de cada dono e cidade carrega o depot num armário no ponto de partida (`THelpDepot`, 1-based).
+  - **`FinishHouseCleanup`:** grava os depots auxiliares e tira os armários.
+  - **`PrepareHouseCleanup`:** zera a lista.
+- **`ClearHouse`:** zera o dono, o primeiro byte do nome e as contagens das listas.
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| Um container fixo fica, mas o conteúdo vai para o depot; um container que não se leva é esvaziado e apagado | `CleanField` |
+| A varredura começa um campo antes (`− max − 1`) e termina no `+ max` | `CleanHouse` |
+| A ordem dos vizinhos consultados na parede difere entre `CleanHouse` e `CleanHouseField` (afeta só a ordem das consultas ao mapa) | ambas |
+| Um erro do depot (`LoadDepot`/`SaveDepot` lança −1) passa direto: o armário fica no mapa e o slot do dono fica travado | `CleanHouse`, `CleanHouseField`, `FinishHouseCleanup` |
+| Sem slot para um dono, `FinishHouseCleanup` para no meio sem zerar a lista | `FinishHouseCleanup` |
+| Casa sem dono: `CleanHouse` registra o erro, `CleanHouseField` só volta | ambas |
+
+### Dependências injetadas (módulos ainda não portados)
+| Original | Go | No L2 |
+|---|---|---|
+| `TFindCreatures(rx, ry, cx, cy, PLAYERS)` + `GetPlayer` | `port.HousePlayers.PlayersAround` | stubs com a lista de IDs e os `TPlayer` montados na memória (ID, nome, guilda, título, posição, `CrObject`) |
+| `CheckRight(id, ENTER_HOUSES)` | `HousePlayers.EnterHouses` | stub com o direito por jogador |
+| `Move`, `GraphicalEffect` (operate.c) | `HousePlayers.Move`, `GraphicalEffect` | stubs que registram; `Move` às vezes lança |
+| `UseObjects` | `port.BedUser` | stub que às vezes lança |
+| `Create` (o baú do depot novo) | `player.Depots.Create` | stub |
+
+### Não reproduzido
+- **Iteração viva:** `KickGuests` percorre os jogadores enquanto os move; um jogador levado para uma saída dentro da área de busca pode ser achado de novo. O Go tira a lista antes. O L2 usa a mesma lista dos dois lados.
+
+### Verificação
+| ID | Cenário | Tipo | Status |
+|---|---|---|---|
+| HOU-3 | **50 mundos com 40 operações** cada (2.000 no total). Casas com donos, subdonos, convidados e depots (às vezes inválidos), o centro junto de um campo da casa (às vezes na borda da varredura), `MaxHouseX/Y` pequenos. Mobília dentro e em volta: o que se leva, fixos, fixos que se levam, containers com coisas dentro, portas com texto e `Editor`, camas e quadros pendurados ao sul e a leste. Jogadores dentro e fora, alguns em camas, alguns com `ENTER_HOUSES`, ID repetido e NULL. Operações: as três expulsões (com `Move` e a cama às vezes falhando), `CleanHouse` com e sem os dados do dono, `ClearHouse`, `Prepare`/`CleanHouseField`/`Finish`. Compara a exceção, os logs, as chamadas (`Move`, `GraphicalEffect`, `TFindCreatures`, `UseObjects`, `Change`, `Create`), o mapa (hash, setores e, nas limpezas, cada objeto), as casas, os slots do pool e o `HelpDepot` | L2 | pass |
+| Cobertura | O que falta são ramos inalcançáveis no L2: pool cheio ("Kann keinen Slot … zuweisen"), `SaveDepot` falhando depois de um `LoadDepot` que passou (as mesmas checagens), um erro de cama que não é `RESULT` e um armário inexistente em `CleanField` | L2 | pass |
+| Mutação | 36 mutações: os efeitos, a cama (primeira, com texto, erro), o `Move`, `self`, cada recusa, os direitos em `KickGuests`, a área de busca, `ClearHouse`, o `Editor`, as flags de `CleanField`, os vizinhos das paredes, as bordas da varredura, o armário (tipo e ponto de partida), o soltar do slot, a busca e a reutilização do depot auxiliar, `Finish` e `Prepare`. **34 de 34 não equivalentes detectadas**; 13 só depois de reforçar o gerador (centro junto da casa, campo na borda, fixo que se leva, quadros em cada vizinho, mais depots inválidos e direitos) e de comparar cada objeto. Equivalentes: varrer só o andar 7 (o mapa sintético só tem ele) e parar no primeiro depot auxiliar (nunca há dois iguais) | L2 | pass |

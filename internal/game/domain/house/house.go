@@ -81,8 +81,8 @@ type Registry struct {
 	// cobrado (Extension em owners.dat).
 	PaymentExtension int32
 	Log              Log
-	// KickGuests expulsa da casa quem deixou de ser convidado (fatia 3 de
-	// houses.c; injetado até lá).
+	// KickGuests expulsa da casa quem deixou de ser convidado
+	// (housing.Kicker.KickGuests, que precisa das criaturas; injetado).
 	KickGuests func(house uint16)
 	// Change muda um atributo de objeto avisando os clientes
 	// (Change(Object, INSTANCEATTRIBUTE, …) de operate.c, injetado).

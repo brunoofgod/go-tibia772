@@ -82,7 +82,7 @@ func emuCalls(t *testing.T, o emuclient.Result) []string {
 
 // exceptionNumber: o %d sem argumento do erro de cama (lixo da pilha no
 // original, o código no Go) não é comparado.
-var exceptionNumber = regexp.MustCompile(`Exception -?\d+ beim`)
+var exceptionNumber = regexp.MustCompile(`LoadOwners: Exception -?\d+ beim`)
 
 type ownersWorld struct {
 	*houseWorld
@@ -103,11 +103,11 @@ func (w *ownersWorld) sameCalls(where string, o emuclient.Result) {
 func (w *ownersWorld) sameRunNormalized(where string, err error, o emuclient.Result) {
 	for i := range o.Output {
 		if o.Output[i][0] == "error" {
-			o.Output[i][1] = exceptionNumber.ReplaceAllString(o.Output[i][1], "Exception N beim")
+			o.Output[i][1] = exceptionNumber.ReplaceAllString(o.Output[i][1], "LoadOwners: Exception N beim")
 		}
 	}
 	for i := range w.log.errors {
-		w.log.errors[i] = exceptionNumber.ReplaceAllString(w.log.errors[i], "Exception N beim")
+		w.log.errors[i] = exceptionNumber.ReplaceAllString(w.log.errors[i], "LoadOwners: Exception N beim")
 	}
 	w.sameRun(where, err, o)
 }
@@ -142,7 +142,12 @@ func (w *ownersWorld) compareLists(where string) {
 
 func newOwnersWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *ownersWorld {
 	t.Helper()
-	hw := newHouseWorld(t, emu, housesSrv)
+	return newOwnersWorldMap(t, emu, r, housesMapDat, housesSrv)
+}
+
+func newOwnersWorldMap(t *testing.T, emu *emuclient.Client, r *rand.Rand, mapDat, srv string) *ownersWorld {
+	t.Helper()
+	hw := newHouseWorldMap(t, emu, mapDat, srv)
 	for _, fn := range []string{"_Z10KickGuestst", "_Z10CheckRightm5RIGHT", "_Z10UseObjectsm6ObjectS_",
 		"_Z6Change6Object17INSTANCEATTRIBUTEm"} {
 		if err := emu.Stub(fn); err != nil {
