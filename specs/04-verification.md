@@ -45,6 +45,13 @@ Para o que depende de estado do mundo, rede e tempo:
 
 Fica em `test/replay/`.
 
+## Mutação: o teste do próprio teste
+Um L2 que passa só prova algo se falharia diante de um erro. Depois de cada fatia:
+1. **Lista:** escreva as mutações num JSON, cada uma `[arquivo, trecho, troca]`: um limite trocado (`<` por `<=`), um ramo desligado, uma constante mudada, uma linha removida.
+2. **Rodada:** `python tools/mutate/run.py <mutações.json> <padrão -run>` aplica cada uma numa cópia do repositório (`git worktree` em `../tibia-go-mut/wN`, uma por núcleo), roda o teste no modo curto e restaura. A pasta de trabalho nunca é tocada.
+3. **Escapes:** as não detectadas vão para `<mutações>.surv.json`. Rode de novo com `--full`; as que ainda escaparem ou são equivalentes (anote o porquê na spec) ou mostram um gerador fraco, a ser reforçado.
+4. **Spec:** registre "N de N não equivalentes detectadas" e as equivalentes na tabela de verificação do módulo.
+
 ## Definição de pronto
 - **Pacote Go:** todas as funções originais mapeadas para ele estão `verified`, e o pacote tem pelo menos um cenário L3 ou L2.
 - **Projeto:** critérios S1–S6 de [01-product-spec](01-product-spec.md#critérios-de-sucesso).

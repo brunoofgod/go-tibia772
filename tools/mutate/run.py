@@ -1,0 +1,117 @@
+"""Mutação em paralelo: aplica cada mutação numa cópia do repositório
+(git worktree), roda o teste diferencial e restaura.
+
+uso: python tools/mutate/run.py <mutações.json> <padrão -run> [--full] [--workers N] [--dir D]
+
+<mutações.json> é uma lista de [arquivo, trecho, troca]: o arquivo é
+relativo ao repositório, e o trecho é trocado na primeira ocorrência.
+
+Cada cópia fica em D/wN (padrão: tibia-go-mut ao lado do repositório) e é
+sincronizada com a pasta de trabalho atual, inclusive o que não foi
+commitado. As cópias ficam para as próximas rodadas (a sincronização é
+rápida). Os testes usam TIBIA_GAME_BIN do ambiente.
+
+Saída: uma linha por mutação (DETECTADA / NÃO DETECTADA / NÃO APLICADA),
+na ordem da lista, e o resumo. As que não foram detectadas vão para
+<mutações>.surv.json, para rodar de novo (por exemplo com --full).
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import json
+import os
+import queue
+import shutil
+import subprocess
+import sys
+import time
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def git(*args: str, cwd: str = REPO) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+
+def sync(wt: str) -> None:
+    """Deixa a cópia igual à pasta de trabalho: o mesmo commit, sem nada
+    a mais, e com os arquivos mudados ou novos copiados."""
+    head = git("rev-parse", "HEAD").strip()
+    if not os.path.isdir(wt):
+        git("worktree", "add", "--detach", wt, head)
+    git("checkout", "--detach", "--force", head, cwd=wt)
+    git("clean", "-fdq", cwd=wt)
+    for rel in git("ls-files", "-m", "-o", "--exclude-standard").splitlines():
+        src, dst = os.path.join(REPO, rel), os.path.join(wt, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+    for rel in git("ls-files", "-d").splitlines():  # apagados na pasta de trabalho
+        p = os.path.join(wt, rel)
+        if os.path.exists(p):
+            os.remove(p)
+
+
+def run_one(wt: str, mut: list, pattern: str, full: bool) -> tuple[str, str]:
+    path, old, new = mut
+    full_path = os.path.join(wt, path)
+    src = open(full_path, encoding="utf-8").read()
+    if old not in src:
+        return "NÃO APLICADA", ""
+    open(full_path, "w", encoding="utf-8", newline="\n").write(src.replace(old, new, 1))
+    try:
+        cmd = ["go", "test", "./test/differential/", "-run", pattern, "-count=1", "-timeout", "60m"]
+        if not full:
+            cmd.append("-short")
+        out = subprocess.run(cmd, cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+    finally:
+        open(full_path, "w", encoding="utf-8", newline="\n").write(src)
+    if "\nFAIL" in out or out.startswith("FAIL"):
+        why = next((l.strip() for l in out.splitlines() if "original" in l or "emulador" in l), "")
+        return "DETECTADA", why[:160]
+    return "NÃO DETECTADA", ""
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("muts")
+    ap.add_argument("pattern")
+    ap.add_argument("--full", action="store_true", help="roda o teste completo (sem -short)")
+    ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2 - 1))
+    ap.add_argument("--dir", default=os.path.join(os.path.dirname(REPO), "tibia-go-mut"))
+    a = ap.parse_args()
+    muts = json.load(open(a.muts, encoding="utf-8"))
+    n = max(1, min(a.workers, len(muts)))
+    wts = [os.path.join(a.dir, f"w{i}") for i in range(n)]
+    t0 = time.time()
+    git("worktree", "prune")  # cópias apagadas à mão
+    for wt in wts:
+        sync(wt)
+    free: queue.Queue[str] = queue.Queue()
+    for wt in wts:
+        free.put(wt)
+
+    def task(i: int) -> tuple[int, str, str]:
+        wt = free.get()
+        try:
+            status, why = run_one(wt, muts[i], a.pattern, a.full)
+        finally:
+            free.put(wt)
+        return i, status, why
+
+    results: dict[int, tuple[str, str]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=n) as ex:
+        for i, status, why in ex.map(task, range(len(muts))):
+            results[i] = (status, why)
+            old = muts[i][1].strip().splitlines()[0][:90]
+            print(f"{status}: {old}" + (f"  [{why}]" if why else ""), flush=True)
+    surv = [muts[i] for i in range(len(muts)) if results[i][0] != "DETECTADA"]
+    det = len(muts) - len(surv)
+    stem = a.muts[:-5] if a.muts.endswith(".json") else a.muts
+    json.dump(surv, open(stem + ".surv.json", "w", encoding="utf-8"), ensure_ascii=False)
+    print(f"== {det} de {len(muts)} detectadas; {len(surv)} em {stem}.surv.json; "
+          f"{n} cópias, {time.time() - t0:.0f} s", flush=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
