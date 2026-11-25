@@ -92,6 +92,89 @@ def _load_players(m: "Machine") -> int:
     return _record(m, "loadPlayers", {"min": lo})
 
 
+def _rows(m: "Machine", method: str, cap: int) -> list:
+    return (m.libc.qm_data.get(method) or [])[:max(cap, 0)]
+
+
+def _write_names(m: "Machine", base: int, k: int, name: str) -> None:
+    m.write(base + 30 * k, name.encode("latin-1")[:29].ljust(30, b"\0"))
+
+
+def _id_owner_name_price(method: str) -> Callable:
+    """finishAuctions / transferHouses(int& n, u16* ids, u32* chars,
+    char (*names)[30], int* prices): as linhas de qm_data[method]
+    ([id, personagem, nome, preço])."""
+    def impl(m: "Machine") -> int:
+        count_p, ids, chars, names, prices = (m.arg(i) for i in range(1, 6))
+        cap = _s32(m.read_u32(count_p))
+        rows = _rows(m, method, cap)
+        for k, (hid, char, name, price) in enumerate(rows):
+            m.write(ids + 2 * k, struct.pack("<H", hid))
+            m.write_u32(chars + 4 * k, char & 0xFFFFFFFF)
+            _write_names(m, names, k, name)
+            m.write_u32(prices + 4 * k, price & 0xFFFFFFFF)
+        m.write_u32(count_p, len(rows))
+        return _record(m, method, {"capacity": cap})
+    return impl
+
+
+def _evict_free_accounts(m: "Machine") -> int:
+    # evictFreeAccounts(int& n, u16* ids, u32* owners): [id, dono]
+    count_p, ids, owners = m.arg(1), m.arg(2), m.arg(3)
+    cap = _s32(m.read_u32(count_p))
+    rows = _rows(m, "evictFreeAccounts", cap)
+    for k, (hid, owner) in enumerate(rows):
+        m.write(ids + 2 * k, struct.pack("<H", hid))
+        m.write_u32(owners + 4 * k, owner & 0xFFFFFFFF)
+    m.write_u32(count_p, len(rows))
+    return _record(m, "evictFreeAccounts", {"capacity": cap})
+
+
+def _ids_only(method: str) -> Callable:
+    # evictDeletedCharacters / getAuctions(int& n, u16* ids): os IDs de qm_data[method]
+    def impl(m: "Machine") -> int:
+        count_p, ids = m.arg(1), m.arg(2)
+        cap = _s32(m.read_u32(count_p))
+        rows = _rows(m, method, cap)
+        for k, hid in enumerate(rows):
+            m.write(ids + 2 * k, struct.pack("<H", hid))
+        m.write_u32(count_p, len(rows))
+        return _record(m, method, {"capacity": cap})
+    return impl
+
+
+def _evict_ex_guildleaders(m: "Machine") -> int:
+    """evictExGuildleaders(int k, int& n, u16* ids, u32* owners): recebe k
+    casas de guilda com o dono; devolve em ids os IDs de
+    qm_data["evictExGuildleaders"] que estão entre elas, no máximo n."""
+    k, count_p, ids, owners = _s32(m.arg(1)), m.arg(2), m.arg(3), m.arg(4)
+    cap = _s32(m.read_u32(count_p))
+    given = [[struct.unpack("<H", m.read(ids + 2 * i, 2))[0], m.read_u32(owners + 4 * i)] for i in range(max(k, 0))]
+    want = set(m.libc.qm_data.get("evictExGuildleaders") or [])
+    rows = [hid for hid, _ in given if hid in want][:max(cap, 0)]
+    for i, hid in enumerate(rows):
+        m.write(ids + 2 * i, struct.pack("<H", hid))
+    m.write_u32(count_p, len(rows))
+    return _record(m, "evictExGuildleaders", {"houses": given, "capacity": cap})
+
+
+def _simple(method: str, *names: str) -> Callable:
+    # métodos de um só pedido (u16 casa, u32 personagem, int…): registram os argumentos
+    def impl(m: "Machine") -> int:
+        args = {}
+        for i, n in enumerate(names):
+            v = m.arg(1 + i)
+            if n == "house":
+                v &= 0xFFFF
+            elif n == "banish":
+                v &= 0xFF
+            elif n == "paidUntil":
+                v = _s32(v)
+            args[n] = v
+        return _record(m, method, args)
+    return impl
+
+
 def overrides() -> dict[str, Callable]:
     return {
         "_ZN23TQueryManagerConnectionC1Ei": _ctor,
@@ -101,4 +184,16 @@ def overrides() -> dict[str, Callable]:
         "_ZN23TQueryManagerConnection12insertHousesEiPtPPcPiS2_S3_S3_S3_S3_PA30_cPb": _insert_houses,
         "_ZN23TQueryManagerConnection14getHouseOwnersERiPtPmPA30_cPi": _get_house_owners,
         "_ZN23TQueryManagerConnection11loadPlayersEmRiPA30_cPm": _load_players,
+        "_ZN23TQueryManagerConnection14finishAuctionsERiPtPmPA30_cPi": _id_owner_name_price("finishAuctions"),
+        "_ZN23TQueryManagerConnection14transferHousesERiPtPmPA30_cPi": _id_owner_name_price("transferHouses"),
+        "_ZN23TQueryManagerConnection17evictFreeAccountsERiPtPm": _evict_free_accounts,
+        "_ZN23TQueryManagerConnection22evictDeletedCharactersERiPt": _ids_only("evictDeletedCharacters"),
+        "_ZN23TQueryManagerConnection11getAuctionsERiPt": _ids_only("getAuctions"),
+        "_ZN23TQueryManagerConnection19evictExGuildleadersEiRiPtPm": _evict_ex_guildleaders,
+        "_ZN23TQueryManagerConnection19excludeFromAuctionsEmb": _simple("excludeFromAuctions", "char", "banish"),
+        "_ZN23TQueryManagerConnection19cancelHouseTransferEt": _simple("cancelHouseTransfer", "house"),
+        "_ZN23TQueryManagerConnection12startAuctionEt": _simple("startAuction", "house"),
+        "_ZN23TQueryManagerConnection16insertHouseOwnerEtmi": _simple("insertHouseOwner", "house", "owner", "paidUntil"),
+        "_ZN23TQueryManagerConnection16updateHouseOwnerEtmi": _simple("updateHouseOwner", "house", "owner", "paidUntil"),
+        "_ZN23TQueryManagerConnection16deleteHouseOwnerEt": _simple("deleteHouseOwner", "house"),
     }

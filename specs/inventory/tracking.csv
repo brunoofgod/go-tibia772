@@ -592,14 +592,14 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08062010,houses.c,MayOpenDoor,364,rename,game/domain/house,Registry.MayOpenDoor,verified,"L2 fatia 2 de casas (50 mundos, 10.000 operações)"
 0x08062180,houses.c,ShowNameDoor,616,rename,game/domain/house,Registry.ShowNameDoor,verified,"L2 fatia 2 de casas (50 mundos, 10.000 operações)"
 0x080623f0,houses.c,ChangeNameDoor,552,rename,game/domain/house,Registry.ChangeNameDoor,verified,"Change (operate.c) injetado; L2 fatia 2 de casas (50 mundos, 10.000 operações)"
-0x08062620,houses.c,DeleteCoins,376,,,,todo,
-0x080627a0,houses.c,DeleteMoney,596,,,,todo,
+0x08062620,houses.c,DeleteCoins,376,rename,game/application/housing,Money.DeleteCoins,verified,recomeça do primeiro objeto depois de apagar; L2 fatia 4 (100 mundos)
+0x080627a0,houses.c,DeleteMoney,596,rename,game/application/housing,Money.DeleteMoney,verified,QUIRK: troco de 10.000 não é posto; L2 fatia 4 (100 mundos)
 0x08062a00,houses.c,CleanField,721,rename,game/domain/house,Registry.CleanField,verified,"QUIRK: container fixo fica, conteúdo vai; L2 fatia 3 (50 mundos, 2.000 operações)"
 0x08062ce0,houses.c,CleanHouse,905,rename,game/application/housing,Cleanup.CleanHouse,verified,"QUIRK: varredura de -max-1 a +max; erro do depot deixa armário e slot travado; L2 fatia 3 (50 mundos, 2.000 operações)"
 0x08063070,houses.c,ClearHouse,39,rename,game/domain/house,House.Clear,verified,"L2 fatia 3 (50 mundos, 2.000 operações)"
-0x080630a0,houses.c,FinishAuctions,1723,,,,todo,
-0x08063760,houses.c,CollectRents,5065,,,,todo,
-0x08064b30,houses.c,StartAuctions,1511,,,,todo,
+0x080630a0,houses.c,FinishAuctions,1723,rename,game/application/housing,Rents.FinishAuctions,verified,QUIRK: exclusão de toda casa com dono e PaidUntil 0; L2 fatia 4 (100 mundos)
+0x08063760,houses.c,CollectRents,5065,rename,game/application/housing,Rents.CollectRents,verified,QUIRK: despejo por aluguel não sai do banco; L2 fatia 4 (100 mundos)
+0x08064b30,houses.c,StartAuctions,1511,rename,game/application/housing,Rents.StartAuctions,verified,QUIRK: casa sem dono diferente é tirada e atualizada; L2 fatia 4 (100 mundos)
 0x08065120,houses.c,PrepareHouseCleanup,13,rename,game/application/housing,Cleanup.PrepareCleanup,verified,"L2 fatia 3 (50 mundos, 2.000 operações)"
 0x08065130,houses.c,FinishHouseCleanup,210,rename,game/application/housing,Cleanup.FinishCleanup,verified,"QUIRK: sem slot para no meio sem zerar a lista; L2 fatia 3 (50 mundos, 2.000 operações)"
 0x08065210,houses.c,CleanHouseField,922,rename,game/application/housing,Cleanup.CleanHouseField,verified,"L2 fatia 3 (50 mundos, 2.000 operações)"
@@ -607,7 +607,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08065790,houses.c,LoadHouses,3135,rename,game/interfaces/persistence/housefile,LoadHouses,verified,"QUIRK: insertHouses recebe o centro; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x080663d0,houses.c,LoadOwners,2110,rename,game/interfaces/persistence/housefile,LoadOwners,verified,"getHouseOwners pela porta; UseObjects pela porta BedUser; L2 fatia 2 de casas (50 mundos, 10.000 operações)"
 0x08066c10,houses.c,SaveOwners,798,rename,game/interfaces/persistence/housefile,SaveOwners,verified,"L2 fatia 2 de casas (50 mundos, 10.000 operações)"
-0x08066f30,houses.c,InitHouses,203,,,,todo,
+0x08066f30,houses.c,InitHouses,203,rename,game/interfaces/persistence/housefile,InitHouses,verified,RESULT vira Cannot initialize houses; L2 fatia 4 (100 mundos)
 0x08067000,houses.c,ExitHouses,79,rename,game/interfaces/persistence/housefile,ExitHouses,verified,"L2 fatia 2 de casas (50 mundos, 10.000 operações)"
 0x08067050,houses.c,__tcf_0,25,drop,,,verified,atexit: delete[] de vetor; GC
 0x08067070,houses.c,__tcf_1,144,drop,,,verified,atexit: delete[] do vetor de casas; GC
@@ -617,7 +617,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080671e0,houses.c,vector<THouseArea>::operator(),764,merge,game/domain/house,Registry.Areas,verified,"vector<THouseArea> vira slice; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x080674e0,houses.c,vector<THouse>::operator(),1839,merge,game/domain/house,Registry.Houses,verified,"vector<THouse> vira slice; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08067c10,houses.c,vector<THouseGuest>::operator(),1517,merge,game/domain/house,House.Subowners,verified,"vector<THouseGuest> vira []string; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
-0x08068200,houses.c,vector<THelpDepot>::operator(),831,,,,todo,
+0x08068200,houses.c,vector<THelpDepot>::operator(),831,merge,game/application/housing,Cleanup.help,verified,"vector<THelpDepot> vira slice; L2 fatia 3 de casas (50 mundos, 2.000 operações)"
 0x0806dee0,info.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
 0x0806df00,info.c,GetName,506,rename,game/domain/objectinfo,Info.Name,verified,não confere se o objeto existe; L2 fatia 1 (10.000 consultas)
 0x0806e100,info.c,GetInfo,79,rename,game/domain/objectinfo,Info.Description,verified,L2 fatia 1 (10.000 consultas)

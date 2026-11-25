@@ -1,13 +1,13 @@
 # Módulo original: `houses.c` (casas)
 
-- **Status da spec:** em andamento, **47 funções, 31 KB**. O módulo depende de jogadores, do QueryManager e do mapa, então é portado em fatias:
+- **Status da spec:** **feito** (2026-11-25), **47 funções, 31 KB: 47 de 47 `verified`**. O módulo depende de jogadores, do QueryManager e do mapa, então é portado em fatias:
 
 | Fatia | Conteúdo | Status |
 |---|---|---|
 | **1. Modelo, arquivos e consultas** | `THouse`, `THouseArea`, os vetores, `LoadHouseAreas`, `LoadHouses` (com `insertHouses`), `GetHouseArea`, `GetHouse`, `CheckAccessRight`, `IsOwner`, `IsSubowner`, `IsGuest`, `IsInvited`, `GetHouseName`, `GetHouseOwner`, `GetExitPosition` | **feita** (2026-11-24) |
 | **2. Donos, listas e portas** | `LoadOwners`, `SaveOwners`, `ExitHouses`, `ShowSubownerList`/`ShowGuestList`, `ChangeSubowners`/`ChangeGuests`, `MayOpenDoor`, `ShowNameDoor`, `ChangeNameDoor` | **feita** (2026-11-24) |
 | **3. Limpeza e expulsão** | `KickGuest`(×2), `KickGuests`, `CleanField`, `CleanHouse`, `ClearHouse`, `CleanHouseField` (libera o `PatchSector` de `map.c`), `PrepareHouseCleanup`, `FinishHouseCleanup` | **feita** (2026-11-25) |
-| 4. Leilões e aluguéis | `DeleteCoins`, `DeleteMoney`, `FinishAuctions`, `CollectRents`, `StartAuctions`, `InitHouses` | a fazer; depende do QueryManager e de `CountObjects`/`CalculateChange` (`info.c`) |
+| **4. Leilões e aluguéis** | `DeleteCoins`, `DeleteMoney`, `FinishAuctions`, `CollectRents`, `StartAuctions`, `InitHouses` | **feita** (2026-11-25) |
 
 - **Destinos Go:**
   - [`internal/game/domain/house`](../../internal/game/domain/house): `Registry` (as áreas e as casas), `House`, `Area`, `Visitor` e as consultas;
@@ -15,7 +15,7 @@
   - [`internal/game/application/port`](../../internal/game/application/port): `HouseDirectory` (o banco de casas do QueryManager) e `BedUser`;
   - [`internal/game/domain/result`](../../internal/game/domain/result): o enum `RESULT`, que essas funções lançam;
   - [`internal/game/application/housing`](../../internal/game/application/housing): `Kicker` (expulsão) e `Cleanup` (limpeza com os depots dos donos), da fatia 3.
-- **Prova:** fatia 1 em [`test/differential/houses_test.go`](../../test/differential/houses_test.go); fatia 2 em [`test/differential/houseowners_test.go`](../../test/differential/houseowners_test.go); fatia 3 em [`test/differential/housecleanup_test.go`](../../test/differential/housecleanup_test.go).
+- **Prova:** fatia 1 em [`test/differential/houses_test.go`](../../test/differential/houses_test.go); fatia 2 em [`test/differential/houseowners_test.go`](../../test/differential/houseowners_test.go); fatia 3 em [`test/differential/housecleanup_test.go`](../../test/differential/housecleanup_test.go); fatia 4 em [`test/differential/houserents_test.go`](../../test/differential/houserents_test.go).
 
 ## 1. Fatia 1: modelo, arquivos e consultas
 
@@ -200,3 +200,73 @@ Subowners = {"Cip"}
 | HOU-3 | **50 mundos com 40 operações** cada (2.000 no total). Casas com donos, subdonos, convidados e depots (às vezes inválidos), o centro junto de um campo da casa (às vezes na borda da varredura), `MaxHouseX/Y` pequenos. Mobília dentro e em volta: o que se leva, fixos, fixos que se levam, containers com coisas dentro, portas com texto e `Editor`, camas e quadros pendurados ao sul e a leste. Jogadores dentro e fora, alguns em camas, alguns com `ENTER_HOUSES`, ID repetido e NULL. Operações: as três expulsões (com `Move` e a cama às vezes falhando), `CleanHouse` com e sem os dados do dono, `ClearHouse`, `Prepare`/`CleanHouseField`/`Finish`. Compara a exceção, os logs, as chamadas (`Move`, `GraphicalEffect`, `TFindCreatures`, `UseObjects`, `Change`, `Create`), o mapa (hash, setores e, nas limpezas, cada objeto), as casas, os slots do pool e o `HelpDepot` | L2 | pass |
 | Cobertura | O que falta são ramos inalcançáveis no L2: pool cheio ("Kann keinen Slot … zuweisen"), `SaveDepot` falhando depois de um `LoadDepot` que passou (as mesmas checagens), um erro de cama que não é `RESULT` e um armário inexistente em `CleanField` | L2 | pass |
 | Mutação | 36 mutações: os efeitos, a cama (primeira, com texto, erro), o `Move`, `self`, cada recusa, os direitos em `KickGuests`, a área de busca, `ClearHouse`, o `Editor`, as flags de `CleanField`, os vizinhos das paredes, as bordas da varredura, o armário (tipo e ponto de partida), o soltar do slot, a busca e a reutilização do depot auxiliar, `Finish` e `Prepare`. **34 de 34 não equivalentes detectadas**; 13 só depois de reforçar o gerador (centro junto da casa, campo na borda, fixo que se leva, quadros em cada vizinho, mais depots inválidos e direitos) e de comparar cada objeto. Equivalentes: varrer só o andar 7 (o mapa sintético só tem ele) e parar no primeiro depot auxiliar (nunca há dois iguais) | L2 | pass |
+
+## 4. Fatia 4: dinheiro, leilões e aluguéis
+
+- **Destinos Go:** `housing.Money` (`DeleteCoins`, `DeleteMoney`), `housing.Rents` (`FinishAuctions`, `CollectRents`, `StartAuctions`), `housefile.InitHouses`; a porta `port.HouseAuctions` (12 métodos do QueryManager).
+- **Prova:** [`test/differential/houserents_test.go`](../../test/differential/houserents_test.go).
+
+### Dinheiro
+- **`DeleteCoins(con, tipo, n)`:** tira `n` moedas do tipo de `con` e dos containers dentro dele, e devolve quanto faltou.
+  - **Pilha maior que o que falta:** diminui com `Change` (operate.c, injetado).
+  - **As outras pilhas:** são apagadas, e a busca recomeça do primeiro objeto.
+- **`DeleteMoney(con, valor)`:** conta as moedas de cada valor e calcula quantas usar (`CalculateChange`). Tira as positivas e põe o troco das negativas (`SetObject` + `ChangeObject`), menos o de 10.000, que nunca é posto.
+
+### `FinishAuctions`
+Para cada leilão terminado (`finishAuctions`):
+1. **Log:** registra o resultado e a linha de SQL "bei Reset: INSERT INTO HouseAssignments …", com o nome do mundo escapado (`AddSlashes`).
+2. **Checagens:** casa inexistente ou que já tem dono é erro.
+3. **Depot do vencedor:** é carregado num armário no ponto de partida de novatos.
+4. **Com dinheiro para o aluguel mais o lance:**
+   - paga (`DeleteMoney`) e recebe uma carta de boas-vindas;
+   - o depot é gravado;
+   - vira dono, com `LastTransition` = agora e `PaidUntil` = agora + 30 dias.
+5. **Sem o dinheiro:** vira dono com `PaidUntil` 0, sem gravar o depot.
+6. **No fim:** toda casa com dono e `PaidUntil` 0 tem o dono excluído dos leilões (`excludeFromAuctions(…, true)`) e é esvaziada (`ClearHouse`).
+
+### `CollectRents`
+1. **Transferências (`transferHouses`):**
+   - **Com novo dono e preço:** o comprador paga do depot dele. Sem o dinheiro, recebe uma carta, o depot é gravado e a transferência é cancelada (`cancelHouseTransfer`). Com o dinheiro, o vendedor recebe as moedas no depot dele: as de 10.000 em pilhas de até 100, depois as de 100 e as de 1.
+   - **Sem novo dono:** a casa é limpa (`CleanHouse`).
+   - **Em todos os casos:** o dono sai e a casa vai para o novo dono (`LastTransition` = agora), com a linha de SQL "UPDATE HouseOwners …".
+2. **Despejos:** contas que deixaram de ser pagas (`evictFreeAccounts`, só se o dono ainda é o mesmo), personagens apagados (`evictDeletedCharacters`) e ex-líderes de guilda (`evictExGuildleaders`, sobre as casas de guilda com dono). Cada despejo limpa e esvazia a casa.
+3. **Saída do banco:** as casas que mudaram nas etapas 1 e 2 (`Help` 1) saem de `HouseOwners` (`deleteHouseOwner`).
+4. **Aluguel:** para cada casa com dono e `PaidUntil` vencido, o prazo é `max(PaidUntil + 7 dias, PaymentExtension)`.
+   - **Com o aluguel no depot:** paga, e o `PaidUntil` anda 30 dias.
+   - **Sem o aluguel, dentro do prazo:** uma carta de aviso com os dias que faltam, `(prazo − agora − 3600) / 86400 + 1`, com "day" no singular para 1.
+   - **Depois do prazo:** o dono é excluído dos leilões (`excludeFromAuctions(…, false)`), e a casa é limpa (com os dados já carregados) e esvaziada.
+
+### `StartAuctions`
+1. **Leilões novos:** as casas que já estão em leilão (`getAuctions`) ficam marcadas. As outras sem dono e que podem ser leiloadas entram em leilão (`startAuction`), com a linha de SQL "DELETE FROM Auctions …".
+2. **Comparação com o banco:** a lista de donos do banco (`getHouseOwners`) é comparada com a do jogo.
+3. **Acerto:**
+   - casa sem dono que está no banco sai (`deleteHouseOwner`);
+   - casa com dono que não está entra (`insertHouseOwner`);
+   - casa cujo dono ou `PaidUntil` difere é atualizada (`updateHouseOwner`).
+
+### `InitHouses`
+Faz `LoadHouseAreas`, `LoadHouses`, `LoadOwners`, `FinishAuctions`, `CollectRents` e `StartAuctions`, nessa ordem. Um `RESULT` (o −1 de um depot) vira "InitHouses: Exception %d." e a exceção "Cannot initialize houses"; os erros dos arquivos passam direto.
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| A exclusão e a limpeza do fim valem para toda casa com dono e `PaidUntil` 0, não só para as deste leilão | `FinishAuctions` |
+| O vencedor sem dinheiro vira dono por um instante (com o nome) e depois sai | `FinishAuctions` |
+| O troco em moedas de 10.000 não é posto | `DeleteMoney` |
+| A casa transferida a outro não é limpa, e o `PaidUntil` dela não muda | `CollectRents` |
+| Um erro ao consultar os ex-líderes de guilda só é registrado; os outros erros do QueryManager param tudo e apagam o armário | `CollectRents` |
+| O despejo por aluguel não marca a casa para sair do banco | `CollectRents` |
+| O vencimento conta como vencido em `PaidUntil` igual a agora | `CollectRents` |
+| Uma casa sem dono que difere no banco é tirada e depois "atualizada" com o dono 0 | `StartAuctions` |
+| O `ExcludeFromAuctions` com erro só é registrado; o `cancelHouseTransfer` nem é conferido | `FinishAuctions`, `CollectRents` |
+
+### Emulador
+- **QueryManager falso:** ganhou os 12 métodos, que devolvem as linhas de `Client.QMData` e registram cada chamada no stream `qm`.
+- **`ErrDepot`:** passou a ser o `RESULT` `ERROR` (−1), que é o que `LoadDepot`/`SaveDepot` lançam (`_ZTI6RESULT`).
+
+### Verificação
+| ID | Cenário | Tipo | Status |
+|---|---|---|---|
+| HOU-4 | **100 mundos** (25 de cada: `FinishAuctions`, `CollectRents`, `StartAuctions` e `InitHouses` inteiro), mais `DeleteMoney` e `DeleteCoins` direto num baú com moedas soltas e em sacolas. As casas têm donos, aluguéis, vencimentos (incluindo os limites de 1 dia e de agora), casas de guilda, casas que não vão a leilão e depots às vezes inválidos. Os depots de oito personagens têm moedas (das três, soltas e em sacolas). O QueryManager devolve leilões, transferências (preço 0, negativo e alto), despejos, leilões correntes e donos (iguais, diferentes e uma casa inexistente), com falhas aleatórias. Compara a exceção, os logs, o `Log` de casas (com as linhas de SQL), as chamadas ao QueryManager, cada objeto do mapa, as cartas (textos dinâmicos), as casas (com `Help`), o pool e os depots | L2 | pass |
+| Cobertura | O que falta são ramos inalcançáveis no L2: pool cheio, `SaveDepot` falhando depois de um `LoadDepot` que passou, cartas com mais de 499 bytes e os erros de arquivo dentro do `InitHouses` (testados nas fatias 1–2) | L2 | pass |
+| Mutação | 40 mutações: o `Change` da pilha maior, o recomeço da busca, as moedas de 100 e o troco, os 30 e os 7 dias, o texto e o tipo da carta, o nome do mundo no SQL, a casa com dono, o aluguel somado ao lance, `LastTransition`, o vencedor sem dinheiro, a exclusão do fim (banido ou não), a marca de saída do banco, o dono na conta não paga, as casas de guilda e o tamanho da consulta, o vencimento, o preço 0, o dinheiro exato do comprador, o `cancelHouseTransfer`, o pagamento ao vendedor (o valor, as pilhas de 100 e a moeda de 1), a limpeza sem novo dono, o prazo (o `max`, o `<`, a hora a menos e o "day"), a limpeza com os dados já carregados, o `NoAuction`, a comparação do banco, a casa sem dono que sai e a que é atualizada, e o RESULT do `InitHouses`. **39 de 39 não equivalentes detectadas**; 21 só no modo completo, 8 delas depois de reforçar o gerador (o dinheiro exato de cada depot nos preços e aluguéis, compradores com dinheiro no depot da casa, vencimentos no limite e inquilinos sem dinheiro). Equivalente: `Help == 1` e `Help != 0` na saída do banco (o `Help` só vale 0 ou 1 ali) | L2 | pass |

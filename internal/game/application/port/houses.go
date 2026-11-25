@@ -81,3 +81,52 @@ type HousePlayers interface {
 	// origin: GraphicalEffect(Object, int) @0x080946f0 (operate.c)
 	GraphicalEffect(obj world.Object, effect int32)
 }
+
+// AuctionResult é um leilão de casa que terminou: quem ganhou e o lance.
+type AuctionResult struct {
+	HouseID     uint16
+	CharacterID uint32
+	Name        string
+	Price       int32
+}
+
+// HouseTransfer é uma casa que o dono deixou (NewOwner 0) ou passou a
+// outro personagem por Price.
+type HouseTransfer struct {
+	HouseID  uint16
+	NewOwner uint32
+	Name     string
+	Price    int32
+}
+
+// HouseEviction é uma casa e o dono dela, para os despejos.
+type HouseEviction struct {
+	HouseID uint16
+	OwnerID uint32
+}
+
+// HouseAuctions são os leilões, as transferências e os despejos de casas
+// no QueryManager. Cada método devolve erro se a consulta falhou; as
+// listas trazem no máximo capacity entradas.
+//
+// origin: TQueryManagerConnection (query.c), métodos de leilões e aluguéis
+type HouseAuctions interface {
+	FinishAuctions(capacity int) ([]AuctionResult, error)
+	// ExcludeFromAuctions impede o personagem de dar lances (banish: por
+	// não ter pago um leilão ganho).
+	ExcludeFromAuctions(character uint32, banish bool) error
+	TransferHouses(capacity int) ([]HouseTransfer, error)
+	CancelHouseTransfer(house uint16) error
+	// EvictFreeAccounts devolve as casas de contas que deixaram de ser
+	// premium, com o dono que o banco conhece.
+	EvictFreeAccounts(capacity int) ([]HouseEviction, error)
+	EvictDeletedCharacters(capacity int) ([]uint16, error)
+	// EvictExGuildleaders devolve, das casas de guilda dadas, as dos donos
+	// que não lideram mais a guilda.
+	EvictExGuildleaders(houses []HouseEviction, capacity int) ([]uint16, error)
+	GetAuctions(capacity int) ([]uint16, error)
+	StartAuction(house uint16) error
+	InsertHouseOwner(house uint16, owner uint32, paidUntil int32) error
+	UpdateHouseOwner(house uint16, owner uint32, paidUntil int32) error
+	DeleteHouseOwner(house uint16) error
+}

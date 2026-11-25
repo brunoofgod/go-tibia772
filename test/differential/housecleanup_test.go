@@ -143,7 +143,12 @@ func cleanupCalls(t *testing.T, o emuclient.Result) []string {
 
 func newCleanupWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *cleanupWorld {
 	t.Helper()
-	ow := newOwnersWorldMap(t, emu, r, cleanupMapDat, cleanupSrv)
+	return newCleanupWorldSrv(t, emu, r, cleanupSrv)
+}
+
+func newCleanupWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *cleanupWorld {
+	t.Helper()
+	ow := newOwnersWorldMap(t, emu, r, cleanupMapDat, srv)
 	for _, fn := range []string{"_ZN9Semaphore4downEv", "_ZN9Semaphore2upEv"} {
 		if err := emu.Noop(fn); err != nil {
 			t.Fatal(err)

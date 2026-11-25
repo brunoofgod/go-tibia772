@@ -1,17 +1,17 @@
 package player
 
 import (
-	"errors"
 	"fmt"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 	"github.com/brunoofgod/go-tibia772/internal/kernel/stream"
 )
 
-// ErrDepot é a falha de LoadDepot ou SaveDepot (o original lança -1,
-// depois de registrar o motivo).
-var ErrDepot = errors.New("depot")
+// ErrDepot é a falha de LoadDepot ou SaveDepot: o original lança o RESULT
+// ERROR (-1), depois de registrar o motivo.
+var ErrDepot error = result.Error
 
 // depotBufferSize é o tamanho inicial do buffer de SaveDepot.
 const depotBufferSize = 0x4000
