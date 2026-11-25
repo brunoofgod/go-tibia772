@@ -51,6 +51,11 @@ def _find_next(m: "Machine") -> int:
     return ids[k] if k < len(ids) else 0
 
 
+def _get_creature_obj(m: "Machine") -> int:
+    # GetCreature(Object) (crmain.c): o TCreature de qm_data["GetCreature"] ({objeto: endereço}), ou NULL.
+    return (m.libc.qm_data.get("GetCreature") or {}).get(str(m.read_u32(m.arg(0))), 0)
+
+
 def _get_player(m: "Machine") -> int:
     # GetPlayer(unsigned long) (crplayer.c): o TPlayer de qm_data["GetPlayer"] ({id: endereço}).
     return (m.libc.qm_data.get("GetPlayer") or {}).get(str(m.arg(0)), 0)
@@ -152,6 +157,7 @@ STUBS: dict[str, Callable] = {
     "_ZN14TFindCreaturesC1Eiiiii": _find_creatures,
     "_ZN14TFindCreatures7getNextEv": _find_next,
     "_Z9GetPlayerm": _get_player,
+    "_Z11GetCreature6Object": _get_creature_obj,
     "_Z4Movem6ObjectS_ibS_": _move,
     "_Z15GraphicalEffect6Objecti": _graphical_effect,
 }
