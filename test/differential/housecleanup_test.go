@@ -70,6 +70,7 @@ type cleanupWorld struct {
 	guestAt map[*port.HouseGuest]uint32 // endereço do TPlayer no emulador
 	// slotsDue liga a comparação de todos os objetos (limpezas e fim do mundo).
 	slotsDue bool
+	hooks    []world.Point // onde há algo pendurado na parede
 }
 
 // fakePlayers são as criaturas do lado Go, iguais aos stubs do emulador.
@@ -261,6 +262,9 @@ func (w *cleanupWorld) furnishHouses(r *rand.Rand) {
 		obj := w.place(x, y, z, tp)
 		if obj == world.None {
 			continue
+		}
+		if tp == 122 || tp == 123 {
+			w.hooks = append(w.hooks, world.Point{X: x, Y: y, Z: z})
 		}
 		switch tp {
 		case 118, 105:

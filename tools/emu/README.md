@@ -74,3 +74,4 @@ python -m unittest discover -s tools/emu/tests -t tools/emu
 go test ./tools/emu/...
 ```
 Sem `TIBIA_GAME_BIN`, só rodam os testes que não precisam do binário (glibc e printf). É o que acontece no CI.
+- **`rename`** no FakeOS: move o arquivo; `OS({"rename_errno": n})` força a falha.

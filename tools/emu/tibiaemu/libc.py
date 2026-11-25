@@ -62,6 +62,7 @@ class FakeOS:
         self.streams: dict[int, list] = {}        # filebuf* -> [caminho, posição] (libstdcxx.py)
         self.env: dict[bytes, bytes] = {}         # variáveis de ambiente (getenv)
         self.open_dirs: dict[int, list[bytes]] = {}  # DIR* -> nomes restantes
+        self.rename_errno: int | None = None      # força rename() a falhar com este errno
 
 
 class LibcState:
@@ -550,6 +551,21 @@ def _unlink(m: "Machine") -> int:
     return 0
 
 
+def _rename(m: "Machine") -> int:
+    """rename(old, new): move o arquivo (substitui new). Com rename_errno,
+    falha com esse errno; sem old, ENOENT."""
+    fs = m.libc.os
+    old, new = m.read_cstr(m.arg(0)), m.read_cstr(m.arg(1))
+    if fs.rename_errno is not None:
+        m.libc.set_errno(fs.rename_errno)
+        return 0xFFFFFFFF
+    if old not in fs.files:
+        m.libc.set_errno(ENOENT)
+        return 0xFFFFFFFF
+    fs.files[new] = fs.files.pop(old)
+    return 0
+
+
 def _opendir(m: "Machine") -> int:
     fs, path = m.libc.os, m.read_cstr(m.arg(0))
     if path not in fs.dirs:
@@ -827,6 +843,7 @@ def default_stubs() -> dict[str, Callable]:
         "fclose": _fclose,
         "putc": _putc,
         "unlink": _unlink,
+        "rename": _rename,
         "fwrite": _fwrite,
         "fread": _fread,
         "fseek": _fseek,

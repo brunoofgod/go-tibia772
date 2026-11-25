@@ -9,7 +9,7 @@
 | **3. Manipulação de objetos** | `PlaceObject`, `CutObject`, `MoveObject`, `MergeObjects`, `SplitObject`, `ChangeObject`, `CopyObject`, `AppendObject`, `SetObject`, `DestroyObject`, `DeleteObject` e as consultas de container e de campo (`GetMapContainer`, `GetFirstObject`…) | **feita** (2026-11-24) |
 | **4. Consultas do mapa e map.dat** | `IsOnMap`, `CoordinateFlag`, `IsPremiumArea`, `IsProtectionZone`, `IsNoLogoutField`, casas, depots, marcas, posições iniciais, `ReadMapConfig` | **feita** (2026-11-24) |
 | **5. Setores em disco** | `LoadSector`/`SaveSector`, `LoadMap`/`SaveMap`, `RefreshSector`, `LoadObjects`/`SaveObjects`, `InitMap`, `ExitMap` | **feita** (2026-11-24) |
-| 6. Patch de setores | `PatchSector` (depende de `CleanHouseField`, de `houses.c`) | a fazer |
+| **6. Patch de setores** | `PatchSector` (com `CleanHouseField`, de `houses.c`) | **feita** (2026-11-25) |
 
 - **Destinos Go (fatia 1):**
   - [`internal/game/domain/world`](../../internal/game/domain/world): `Store` (objetos, hash, setores, troca), `Object`, `Record`, `Sector`;
@@ -196,7 +196,7 @@ Os valores numéricos e as marcas voltam ao padrão a cada leitura, mas os **dep
   - [`persistence/sectorfile`](../../internal/game/interfaces/persistence/sectorfile): os arquivos `.sec` (`LoadSector`, `SaveSector`), o mapa inteiro (`Map.Load`, `Map.Save`) e `Map.Exit`;
   - [`item.InstanceAttributeByName`](../../internal/game/domain/item/catalog.go): os nomes dos atributos nos arquivos.
 - **Prova:** [`test/differential/sectorfile_test.go`](../../test/differential/sectorfile_test.go).
-- **Fica para a fatia 6:** `PatchSector`, que chama `CleanHouseField` do módulo de casas (`houses.c`), ainda não portado. O caminho `skip` de `LoadObjects` do script só é usado por ele.
+- **Fatia 6:** `PatchSector`, que chama `CleanHouseField` do módulo de casas, ficou para depois da fatia 3 de `houses.c` (ver a seção 7). O caminho `skip` de `LoadObjects` do script só é usado por ele.
 
 ### Arquivo de setor (`MAPPATH/xxxx-yyyy-zz.sec`)
 Um script com um campo por linha:
@@ -270,3 +270,53 @@ Num setor com a flag `Refresh`, para cada campo dos dados apaga tudo o que não 
 | MAP-5d | O **mapa real do tarball**: 9.873 setores e 8.878.707 objetos carregados sem nenhum log e regravados **idênticos byte a byte** | manual, local | pass |
 | Mutação | 19 mutações: posições do corpo, `CronChange` com 0, atributos depois do conteúdo, criaturas no `SaveObjects` e no refresh, atributo inicial, `CronInfo` na gravação, OR das flags, o retorno de `single`, ordem x-y do campo, brancos do `sscanf`, setor vazio, campo sem nada, o erro relançado, o formato do nome, a contagem de setores, separadores e o `first` da conversão para texto. **19 de 19 detectadas**; 3 só depois de reforçar o gerador (atributo depois do `Content`, refresh em campo com criatura e `SaveObjects` único de container) | L2 | pass |
 | Emulador | Teste Python do `catch` de `LoadSector`. A suíte diferencial anterior inteira passa com o desempilhamento | L1 | pass |
+
+## 7. Fatia 6: patch de setores
+
+- **Destinos Go:** `sectorfile.Map.PatchSector` (com `OrigPath` e `Rename` no `Map`); `world.Store.ClearField` e `SetFieldFlag`.
+- **Prova:** [`test/differential/patchsector_test.go`](../../test/differential/patchsector_test.go), no mundo de casas da fatia 3 de `houses.c` (casas, pool de jogadores e depots).
+
+### `PatchSector(sx, sy, sz, fullSector, script, saveHouses)` @0x0805dcf0, 4.947 bytes
+Aplica um patch (no formato do arquivo de setor) ao setor com o jogo rodando, e atualiza o mapa original (ORIGMAP).
+
+1. **Setor:** se não existe, "Lege Sektor %d/%d/%d neu an." e `InitSector`.
+2. **Campos do patch:** cada `x-y:` marca o campo como "no patch".
+   - **Campo de casa:** é da casa (`IsHouse`), ou tem algo pendurado virado para um campo de casa:
+     - `HOOKSOUTH`: (x−1, y+1), (x, y+1), (x+1, y+1);
+     - `HOOKEAST`: (x+1, y−1), (x+1, y), (x+1, y+1).
+   - **Com `saveHouses`:** o campo de casa fica como está.
+   - **Sem `saveHouses`:** as coisas do campo de casa vão para o depot do dono (`CleanHouseField`), e o campo é trocado.
+   - **Troca:** apaga tudo o que não é criatura, sempre a partir do primeiro objeto, e zera as flags do campo; o campo fica marcado como "trocado".
+   - **`Refresh`, `NoLogout`, `ProtectionZone`:** ligam a flag do setor sempre, e a do campo só se ele não é uma casa preservada.
+   - **`Content=`:** os objetos são criados no campo; numa casa preservada, só são lidos.
+3. **`fullSector`:** os campos que não estavam no patch também passam pela troca (ou pela preservação de casa).
+4. **ORIGMAP:** grava `ORIGMAPPATH/xxxx-yyyy-zz.sec~`:
+   - **Cabeçalho:** o mesmo do `SaveSector`.
+   - **Cópia:** se o setor já existia, copia do arquivo antigo os campos que não foram trocados, com flags e conteúdo como estavam.
+   - **Campos trocados:** escreve-os a partir do mapa (como `SaveSector`).
+   - **Troca do arquivo:** apaga o antigo (se havia) e renomeia o `.sec~`. Se o rename falha, registra o erro com o errno e lança "cannot patch ORIGMAP".
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| As flags do patch ligam a flag do setor mesmo num campo de casa preservado | `PatchSector` |
+| Na cópia do ORIGMAP, um campo que só tem flags fica sem quebra de linha (o original só quebra depois de `Content=`), e o campo seguinte continua na mesma linha | cópia do ORIGMAP |
+| O `Content=` do arquivo antigo é lido mesmo num campo trocado, que não é copiado | cópia do ORIGMAP |
+| O erro do rename mostra o retorno (−1) e o nome do `.sec~` | ORIGMAP |
+| Um erro de script no patch para no meio: o que já foi trocado fica, e o ORIGMAP não é tocado; um erro de `CleanHouseField` (depot) passa direto | `PatchSector` |
+| Sem o arquivo antigo de um setor que existe, o erro de abertura passa direto (o mapa já foi trocado) | ORIGMAP |
+
+### Não reproduzido
+- **Campo acima de 31:** um `x-y` com x ou y acima de 31 (no patch ou no ORIGMAP) escreve fora das tabelas do original. Aqui é um erro de script ("next map point expected").
+- **Setor fora da matriz:** o original registra o erro de `matrix3d` e usa o primeiro setor da matriz.
+
+### Emulador
+- **`rename`:** o FakeOS move o arquivo; `rename_errno` força a falha.
+- **`TReadScriptFile`:** o teste monta o léxico do patch na memória do emulador (construtor, `open`, destrutor) e passa a referência ao `PatchSector`.
+
+### Verificação
+| ID | Cenário | Tipo | Status |
+|---|---|---|---|
+| MAP-6 | **40 mundos com 10 patches** (400 no total) sobre o mundo de casas, com ORIGMAP para os setores que existem (às vezes faltando ou com erro), criaturas nos campos e quadros pendurados. Patches com campos repetidos, flags, conteúdo aninhado, campos com algo pendurado virado para casas, `fullSector` e `saveHouses` aleatórios, um setor novo e erros (sem coordenada, flag desconhecida, separador inválido, número solto, tipo inexistente), e o rename às vezes falhando. `PrepareHouseCleanup`/`FinishHouseCleanup` em volta. Compara exceção, logs, prints, as chamadas (`Create`…), cada objeto do mapa, as casas, o pool, os depots auxiliares e os arquivos (o ORIGMAP byte a byte) | L2 | pass |
+| Cobertura | 100% de `PatchSector`, a não ser o campo acima de 31 (não reproduzido) | L2 | pass |
+| Mutação | 22 mutações: os vizinhos das paredes (sul e leste), a casa limpa e a preservada, a marca de campo trocado e de campo no patch, a flag do setor e a do campo, o conteúdo numa casa preservada, a coordenada, `fullSector`, o arquivo antigo (abrir e apagar), a mensagem e a exceção do rename, a cópia só dos campos não trocados, a quebra de linha depois de `Content=`, só os campos trocados do mapa, o cabeçalho, as flags zeradas na troca e as criaturas preservadas. **21 de 21 não equivalentes detectadas**; 3 só no modo completo, uma delas depois de pôr um ORIGMAP velho de um setor que ainda não existe. Equivalente: o nível do print "Lege Sektor" (o L2 compara o texto na saída, não o nível) | L2 | pass |

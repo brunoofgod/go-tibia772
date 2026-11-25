@@ -30,6 +30,12 @@ type Map struct {
 	Remove func(path string)
 	Log    world.Log
 	Types  *item.Catalog
+	// OrigPath é o diretório do mapa original (ORIGMAPPATH), que
+	// PatchSector atualiza.
+	OrigPath string
+	// Rename troca o nome de um arquivo (rename); o erro vai para
+	// Env.Describe.
+	Rename func(oldPath, newPath string) error
 }
 
 func (m *Map) errorf(format string, args ...any) { m.Log.Error(fmt.Sprintf(format, args...)) }
@@ -222,7 +228,7 @@ func (m *Map) SaveSector(st *world.Store, name string, x, y, z int32) {
 		w.WriteNumber(z)
 		w.WriteLn()
 		w.WriteLn()
-		empty := m.writeFields(st, w, sec, x, y, z)
+		empty := m.writeFields(st, w, sec, x, y, z, nil)
 		w.Close()
 		if empty {
 			m.errorf("SaveSector: Sektor %d/%d/%d ist leer.\n", x, y, z)
@@ -236,11 +242,15 @@ func (m *Map) SaveSector(st *world.Store, name string, x, y, z int32) {
 	w.Destroy()
 }
 
-// writeFields grava os campos do setor e informa se não havia nenhum.
-func (m *Map) writeFields(st *world.Store, w *script.Writer, sec *world.Sector, x, y, z int32) bool {
+// writeFields grava os campos do setor (só os de only, se não é nil) e
+// informa se não havia nenhum.
+func (m *Map) writeFields(st *world.Store, w *script.Writer, sec *world.Sector, x, y, z int32, only *[world.SectorSize][world.SectorSize]bool) bool {
 	empty := true
 	for fx := int32(0); fx < world.SectorSize; fx++ {
 		for fy := int32(0); fy < world.SectorSize; fy++ {
+			if only != nil && !only[fx][fy] {
+				continue
+			}
 			first := st.FirstObject(x*world.SectorSize+fx, y*world.SectorSize+fy, z)
 			flags := st.MapContainerFlags(sec.MapCon[fx][fy])
 			if first == world.None && flags == 0 {

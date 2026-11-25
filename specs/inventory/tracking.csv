@@ -893,7 +893,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0805d530,map.c,SaveSector,1095,rename,game/interfaces/persistence/sectorfile,Map.SaveSector,verified,"setor vazio apaga o arquivo; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805d980,map.c,SaveMap,288,rename,game/interfaces/persistence/sectorfile,Map.Save,verified,"sem SavingMap (uma goroutine só); L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805daa0,map.c,RefreshSector,591,rename,game/domain/world,Store.RefreshSector,verified,"L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
-0x0805dcf0,map.c,PatchSector,4947,,,,todo,
+0x0805dcf0,map.c,PatchSector,4947,rename,game/interfaces/persistence/sectorfile,Map.PatchSector,verified,QUIRK: flag do setor mesmo em casa preservada; não reproduzido: campo acima de 31; L2 fatia 6 (400 patches)
 0x0805f050,map.c,ReadMapConfig,2062,rename,game/interfaces/persistence/mapconfig,Read,verified,"depots se acumulam entre leituras; QUIRK: chave desconhecida não consome o valor; L2 fatia 4 (400 map.dat, 8.000 consultas)"
 0x0805f860,map.c,InitMap,642,merge,game/domain/world,NewStore,verified,"InitMap = mapconfig.Read + world.NewStore + sectorfile.Map.Load; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"
 0x0805faf0,map.c,ExitMap,600,rename,game/interfaces/persistence/sectorfile,Map.Exit,verified,"a memória fica para o GC; L2 fatia 5 (250 mapas, 4.375 operações; mapa real regravado idêntico)"

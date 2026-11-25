@@ -222,6 +222,38 @@ func (s *Store) MarkField(sx, sy, sz, fx, fy int32, f byte) {
 	s.access(sec.MapCon[fx][fy]).Attributes[3] |= uint32(f) << 8
 }
 
+// SetFieldFlag liga a flag f só no campo fx/fy (0..31) do setor, sem
+// marcar o setor.
+func (s *Store) SetFieldFlag(sx, sy, sz, fx, fy int32, f byte) {
+	sec := *s.sectors.at(sx, sy, sz)
+	s.access(sec.MapCon[fx][fy]).Attributes[3] |= uint32(f) << 8
+}
+
+// ClearField apaga do campo fx/fy (0..31) do setor tudo o que não é
+// criatura e zera as flags do campo.
+//
+// origin: PatchSector @0x0805dcf0 (map.c), o campo que o patch substitui
+func (s *Store) ClearField(sx, sy, sz, fx, fy int32) {
+	s.deleteNonCreatures(sx*SectorSize+fx, sy*SectorSize+fy, sz)
+	sec := *s.sectors.at(sx, sy, sz)
+	s.access(sec.MapCon[fx][fy]).Attributes[3] &^= 0xff00
+}
+
+// deleteNonCreatures apaga do campo tudo o que não é criatura, sempre a
+// partir do primeiro objeto.
+func (s *Store) deleteNonCreatures(x, y, z int32) {
+	for {
+		obj := s.FirstObject(x, y, z)
+		for obj != None && s.Type(obj).IsCreature() {
+			obj = s.access(obj).Next
+		}
+		if obj == None {
+			return
+		}
+		s.Delete(obj)
+	}
+}
+
 // RefreshSector renova os campos de um setor marcado com Refresh: para
 // cada campo em r (byte x, byte y e a lista de objetos), apaga o que não é
 // criatura e cria os objetos lidos. Um setor sem Refresh fica como está.
@@ -250,16 +282,7 @@ func (s *Store) refreshFields(sx, sy, sz int32, r stream.Reader) error {
 			return err
 		}
 		x, y := sx*SectorSize+int32(bx), sy*SectorSize+int32(by)
-		for {
-			obj := s.FirstObject(x, y, sz)
-			for obj != None && s.Type(obj).IsCreature() {
-				obj = s.access(obj).Next
-			}
-			if obj == None {
-				break
-			}
-			s.Delete(obj)
-		}
+		s.deleteNonCreatures(x, y, sz)
 		if err := s.LoadObjects(r, s.MapContainer(x, y, sz)); err != nil {
 			return err
 		}

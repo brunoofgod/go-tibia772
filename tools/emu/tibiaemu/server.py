@@ -28,7 +28,7 @@ Textos são Latin-1: cada caractere do JSON é um byte (U+0000–U+00FF).
   qm_set    results? {nome: n}, data? {nome: [...]}   resultados e dados dos stubs
   stub      fn                       instala o stub de gamestubs.py para fn
   os_set    files?, dirs?, env?, clear?, stat_errno?, fopen_fail?, fclose_errno?,
-            pipe_fail?, fork_result?, close_errno?, fread_errno?, fopen_fail_write?, write_limit?,
+            pipe_fail?, fork_result?, close_errno?, fread_errno?, fopen_fail_write?, rename_errno?, write_limit?,
             errno?                               configura o FakeOS
   os_get                             -> files, writes, execs, dup2s
   read_global  name, size?           -> hex, u32, i32
@@ -234,7 +234,7 @@ class Session:
             else:
                 fs.env[enc(k)] = enc(v)
         for k in ("stat_errno", "fopen_fail", "fclose_errno", "pipe_fail", "fork_result", "close_errno",
-                  "fread_errno", "fopen_fail_write"):
+                  "fread_errno", "fopen_fail_write", "rename_errno"):
             if k in req:
                 setattr(fs, k, req[k])
         if "write_limit" in req:  # {caminho: bytes}; substitui os limites anteriores
