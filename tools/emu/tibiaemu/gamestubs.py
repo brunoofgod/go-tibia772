@@ -179,6 +179,92 @@ def _check_combat_values(m: "Machine") -> None:
     _record(m, "CheckCombatValues", {"combat": m.arg(0)})
 
 
+def _ret_sret(m: "Machine", value: int) -> object:
+    """Devolve um Object (ou ObjectType) por valor: arg 0 é onde fica o
+    retorno, e quem é chamado desempilha esse ponteiro (ret $4)."""
+    from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
+    from .machine import NO_RETURN
+    ret = m.arg(0)
+    m.write_u32(ret, value & 0xFFFFFFFF)
+    esp = m.uc.reg_read(UC_X86_REG_ESP)
+    m.uc.reg_write(UC_X86_REG_EAX, ret)
+    m.uc.reg_write(UC_X86_REG_EIP, m.read_u32(esp))
+    m.uc.reg_write(UC_X86_REG_ESP, esp + 8)
+    return NO_RETURN
+
+
+def _i32(v: int) -> int:
+    return v - (1 << 32) if v & 0x80000000 else v
+
+
+def _get_creature_id(m: "Machine") -> int:
+    # GetCreature(unsigned long) (crmain.c): o TCreature de qm_data["GetCreatureID"] ({id: endereço}), ou NULL.
+    return (m.libc.qm_data.get("GetCreatureID") or {}).get(str(m.arg(0)), 0)
+
+
+def _damage(m: "Machine") -> None:
+    # TCreature::Damage(TCreature* attacker, int amount, int type) (crcombat.c): this é a vítima.
+    _record(m, "Damage", {"cr": m.arg(0), "attacker": m.arg(1), "amount": _i32(m.arg(2)), "type": m.arg(3)})
+
+
+def _objects(m: "Machine") -> dict:
+    # qm_data["Objects"]: {objeto: [próximo, [flags], {atributo: valor}]}
+    return m.libc.qm_data.get("Objects") or {}
+
+
+def _get_first_object(m: "Machine") -> object:
+    """GetFirstObject(int x, int y, int z) (map.c): o primeiro objeto de
+    qm_data["FirstObject"] ({"x,y,z": objeto}), ou 0 (NONE)."""
+    key = f"{_i32(m.arg(1))},{_i32(m.arg(2))},{_i32(m.arg(3))}"
+    return _ret_sret(m, (m.libc.qm_data.get("FirstObject") or {}).get(key, 0))
+
+
+def _get_next_object(m: "Machine") -> object:
+    # Object::getNextObject() (map.c): this (arg 1) é o objeto, por referência.
+    o = _objects(m).get(str(m.read_u32(m.arg(1))))
+    return _ret_sret(m, o[0] if o else 0)
+
+
+def _get_object_type(m: "Machine") -> object:
+    # Object::getObjectType() (map.c): o tipo falso é o próprio objeto.
+    return _ret_sret(m, m.read_u32(m.arg(1)))
+
+
+def _get_flag(m: "Machine") -> int:
+    # ObjectType::getFlag(FLAG) (objects.c): this é o tipo falso (o objeto).
+    o = _objects(m).get(str(m.read_u32(m.arg(0))))
+    return 1 if o and m.arg(1) in o[1] else 0
+
+
+def _get_type_attribute(m: "Machine") -> int:
+    # ObjectType::getAttribute(TYPEATTRIBUTE) (objects.c).
+    o = _objects(m).get(str(m.read_u32(m.arg(0))))
+    return (o[2].get(str(m.arg(1)), 0) if o else 0) & 0xFFFFFFFF
+
+
+def _is_protection_zone(m: "Machine") -> int:
+    # IsProtectionZone(int x, int y, int z) (map.c): as posições de qm_data["ProtectionZone"].
+    key = f"{_i32(m.arg(0))},{_i32(m.arg(1))},{_i32(m.arg(2))}"
+    return 1 if key in (m.libc.qm_data.get("ProtectionZone") or []) else 0
+
+
+def _get_active_profession(m: "Machine") -> int:
+    # TPlayer::GetActiveProfession() (crplayer.c): de qm_data["Profession"] ({jogador: profissão}).
+    return (m.libc.qm_data.get("Profession") or {}).get(str(m.arg(0)), 0) & 0xFF
+
+
+def _notify_all_creatures(m: "Machine") -> None:
+    # NotifyAllCreatures(Object obj, int type, Object old) (crmain.c): os objetos chegam por referência.
+    _record(m, "NotifyAllCreatures", {"obj": m.read_u32(m.arg(0)), "type": m.arg(1), "old": m.read_u32(m.arg(2))})
+
+
+def _skill_data_at(m: "Machine") -> int:
+    """vector<TSkillData>::operator()(int i) (crmain.c): no lugar do vetor
+    o teste põe o endereço de um arranjo de TSkillData (28 bytes cada),
+    a partir do índice 1."""
+    return (m.read_u32(m.arg(0)) + 28 * (_i32(m.arg(1)) - 1)) & 0xFFFFFFFF
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -199,4 +285,15 @@ STUBS: dict[str, Callable] = {
     "_Z11SendMessageP11TConnectioniPcz": _send_message,
     "_Z23AnnounceChangedCreaturemi": _announce_changed_creature,
     "_ZN7TCombat17CheckCombatValuesEv": _check_combat_values,
+    "_Z11GetCreaturem": _get_creature_id,
+    "_ZN9TCreature6DamageEPS_ii": _damage,
+    "_Z14GetFirstObjectiii": _get_first_object,
+    "_ZN6Object13getNextObjectEv": _get_next_object,
+    "_ZN6Object13getObjectTypeEv": _get_object_type,
+    "_ZN10ObjectType7getFlagE4FLAG": _get_flag,
+    "_ZN10ObjectType12getAttributeE13TYPEATTRIBUTE": _get_type_attribute,
+    "_Z16IsProtectionZoneiii": _is_protection_zone,
+    "_ZN7TPlayer19GetActiveProfessionEv": _get_active_profession,
+    "_Z18NotifyAllCreatures6ObjectiS_": _notify_all_creatures,
+    "_ZN6vectorI10TSkillDataEclEi": _skill_data_at,
 }

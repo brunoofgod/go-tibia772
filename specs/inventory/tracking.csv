@@ -459,7 +459,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080afca0,crplayer.c,"store<TPlayerIndexInternalNode,100>::getFreeItem",233,,,,todo,
 0x080afd90,crplayer.c,"list<storeunit<TPlayerIndexLeafNode, 100> >::append",125,,,,todo,
 0x080afe10,crplayer.c,"list<storeunit<TPlayerIndexInternalNode, 100> >::append",125,,,,todo,
-0x080c71c0,crskill.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
+0x080c71c0,crskill.c,__static_initialization_and_destruction_0,32,drop,,,verified,construtor global de crskill.c (só o NONE)
 0x080c71e0,crskill.c,GetSkillByName,817,rename,game/domain/skill,GetSkillByName,verified,"nome exato, ou -1; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080c7520,crskill.c,TSkillBase::TSkillBase,46,merge,game/domain/skill,Base,verified,"zero value; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080c7550,crskill.c,TSkillBase::TSkillBase,46,merge,game/domain/skill,Base,verified,"zero value; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
@@ -469,7 +469,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c7670,crskill.c,TSkillBase::SetTimer,141,rename,game/domain/skill,Base.SetTimer,verified,"L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080c7700,crskill.c,TSkillBase::ProcessSkills,115,rename,game/domain/skill,Base.ProcessSkills,verified,"L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080c7780,crskill.c,TSkillBase::NewSkill,2011,rename,game/domain/skill,Base.NewSkill,verified,"a classe vira Kind; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
-0x080c7f60,crskill.c,TSkillBase::SetSkills,182,,,,todo,
+0x080c7f60,crskill.c,TSkillBase::SetSkills,182,rename,game/domain/skill,Base.SetSkills,verified,"QUIRK: NextLevel vira também o Delta; MaxCount zera sem mexer em Cycle; L2 fatia 2 de skills (250 mundos, 50.000 operações)"
 0x080c8020,crskill.c,TSkill::TSkill,132,rename,game/domain/skill,New,verified,"inline em NewSkill; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080c80b0,crskill.c,TSkill::TSkill,132,rename,game/domain/skill,New,verified,"inline em NewSkill; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080c8140,crskill.c,TSkill::~TSkill,53,merge,game/domain/skill,Skill.destroy,verified,"L2 fatia 1 de skills (80 mundos, 12.000 operações)"
@@ -503,27 +503,27 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c94f0,crskill.c,TSkillProbe::ProbeValue,213,rename,game/domain/skill,Skill.probeValue,verified,"L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080c95d0,crskill.c,TSkillProbe::ChangeSkill,521,rename,game/domain/skill,Skill.probeChangeSkill,verified,"QUIRK: sempre a curva geométrica; x87 estendido; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080c97e0,crskill.c,TSkillAdd::Advance,36,rename,game/domain/skill,Skill.addAdvance,verified,"L2 fatia 1 de skills (80 mundos, 12.000 operações)"
-0x080c9810,crskill.c,TSkillPoison::Reset,113,,,,todo,
-0x080c9890,crskill.c,TSkillPoison::SetTimer,122,,,,todo,
-0x080c9910,crskill.c,TSkillPoison::Process,145,,,,todo,
-0x080c99b0,crskill.c,TSkillPoison::Event,286,,,,todo,
-0x080c9ad0,crskill.c,TSkillBurning::Event,286,,,,todo,
-0x080c9bf0,crskill.c,TSkillEnergy::Event,286,,,,todo,
-0x080c9d10,crskill.c,TSkillFed::Event,379,,,,todo,
-0x080c9e90,crskill.c,TSkillIllusion::Event,161,,,,todo,
-0x080c9f40,crskill.c,TSkillIllusion::SetTimer,145,,,,todo,
-0x080c9fe0,crskill.c,TSkillLight::Event,48,,,,todo,
-0x080ca010,crskill.c,TSkillLight::SetTimer,145,,,,todo,
-0x080ca0b0,crskill.c,TSkillHitpoints::Set,135,,,,todo,
-0x080ca140,crskill.c,TSkillMana::Set,63,,,,todo,
-0x080ca180,crskill.c,TSkillSoulpoints::Set,63,,,,todo,
-0x080ca1c0,crskill.c,TSkillSoulpoints::Event,85,,,,todo,
-0x080ca220,crskill.c,TSkillGoStrength::SetTimer,173,,,,todo,
-0x080ca2d0,crskill.c,TSkillGoStrength::Event,119,,,,todo,
-0x080ca350,crskill.c,TSkillCarryStrength::Set,63,,,,todo,
-0x080ca390,crskill.c,InitCrskill,5,,,,todo,
-0x080ca3a0,crskill.c,ExitCrskill,5,,,,todo,
-0x080ca3b0,crskill.c,_GLOBAL__I__Z14GetSkillByNamePc,30,drop,,,todo,gerado pelo compilador
+0x080c9810,crskill.c,TSkillPoison::Reset,113,rename,game/domain/skill,Skill.poisonReset,verified,"virtual Reset: FactorPercent 50; L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080c9890,crskill.c,TSkillPoison::SetTimer,122,rename,game/domain/skill,Skill.poisonSetTimer,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080c9910,crskill.c,TSkillPoison::Process,145,rename,game/domain/skill,Skill.poisonProcess,verified,"o produto Cycle·FactorPercent em int32; L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080c99b0,crskill.c,TSkillPoison::Event,286,rename,game/domain/skill,Skill.poisonEvent,verified,"o mapa vira Owner.OnAvoidField; L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080c9ad0,crskill.c,TSkillBurning::Event,286,rename,game/domain/skill,Skill.burningEvent,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080c9bf0,crskill.c,TSkillEnergy::Event,286,rename,game/domain/skill,Skill.energyEvent,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080c9d10,crskill.c,TSkillFed::Event,379,rename,game/domain/skill,Skill.fedEvent,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080c9e90,crskill.c,TSkillIllusion::Event,161,rename,game/domain/skill,Skill.illusionEvent,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080c9f40,crskill.c,TSkillIllusion::SetTimer,145,rename,game/domain/skill,Skill.illusionSetTimer,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080c9fe0,crskill.c,TSkillLight::Event,48,rename,game/domain/skill,Skill.lightEvent,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080ca010,crskill.c,TSkillLight::SetTimer,145,rename,game/domain/skill,Skill.lightSetTimer,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080ca0b0,crskill.c,TSkillHitpoints::Set,135,rename,game/domain/skill,Skill.hitpointsSet,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080ca140,crskill.c,TSkillMana::Set,63,merge,game/domain/skill,Skill.dataSet,verified,"o mesmo de alma e capacidade; L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080ca180,crskill.c,TSkillSoulpoints::Set,63,merge,game/domain/skill,Skill.dataSet,verified,"o mesmo de mana e capacidade; L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080ca1c0,crskill.c,TSkillSoulpoints::Event,85,rename,game/domain/skill,Skill.soulEvent,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080ca220,crskill.c,TSkillGoStrength::SetTimer,173,rename,game/domain/skill,Skill.goSetTimer,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080ca2d0,crskill.c,TSkillGoStrength::Event,119,rename,game/domain/skill,Skill.goEvent,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080ca350,crskill.c,TSkillCarryStrength::Set,63,merge,game/domain/skill,Skill.dataSet,verified,"o mesmo de mana e alma; L2 fatia 2 de skills (250 mundos, 50.000 operações)"
+0x080ca390,crskill.c,InitCrskill,5,drop,,,verified,vazia
+0x080ca3a0,crskill.c,ExitCrskill,5,drop,,,verified,vazia
+0x080ca3b0,crskill.c,_GLOBAL__I__Z14GetSkillByNamePc,30,drop,,,verified,construtor global de crskill.c (só o NONE)
 0x080ca3d0,crskill.c,TSkillLevel::~TSkillLevel,53,merge,game/domain/skill,Skill.destroy,verified,"o mesmo destrutor de TSkill; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080ca410,crskill.c,TSkillLevel::~TSkillLevel,60,merge,game/domain/skill,Skill.destroy,verified,"o mesmo destrutor de TSkill; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080ca450,crskill.c,TSkillProbe::~TSkillProbe,53,merge,game/domain/skill,Skill.destroy,verified,"o mesmo destrutor de TSkill; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
@@ -560,7 +560,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080caac0,crskill.c,TSkill::TimerValue,11,rename,game/domain/skill,Skill.TimerValue,verified,"L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080caad0,crskill.c,TSkillAdd::~TSkillAdd,60,merge,game/domain/skill,Skill.destroy,verified,"o mesmo destrutor de TSkill; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080cab10,crskill.c,TSkillAdd::~TSkillAdd,53,merge,game/domain/skill,Skill.destroy,verified,"o mesmo destrutor de TSkill; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
-0x080cab50,crskill.c,TSkillSoulpoints::TimerValue,23,,,,todo,
+0x080cab50,crskill.c,TSkillSoulpoints::TimerValue,23,rename,game/domain/skill,Skill.soulTimerValue,verified,"L2 fatia 2 de skills (250 mundos, 50.000 operações)"
 0x080cab70,crskill.c,__cmath_power<double>,61,rename,game/domain/skill,xPower,verified,"x87 estendido em big.Float; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x0806c020,dbfuncs.c,__static_initialization_and_destruction_0,32,drop,,,verified,construtor global de dbfuncs.c (sem estado)
 0x0806c040,dbfuncs.c,TOutfit::load,138,rename,game/interfaces/persistence/characterfile,readOutfit,verified,TOutfit::load; L2 (1.000 arquivos .usr)

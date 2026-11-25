@@ -5,9 +5,9 @@
 // Módulo game, camada domain (1: entidades e regras puras).
 //
 // Origem no binário original: crskill.c. O mapeamento função a função está
-// em specs/inventory/tracking.csv. As classes TSkill, TSkillLevel,
-// TSkillProbe e TSkillAdd viram um único Skill com um Kind; os métodos
-// virtuais escolhem o comportamento pelo Kind.
+// em specs/inventory/tracking.csv. Todas as classes (TSkill, TSkillLevel,
+// TSkillProbe, TSkillAdd, TSkillPoison...) viram um único Skill com um
+// Kind; os métodos virtuais escolhem o comportamento pelo Kind.
 package skill
 
 import (
@@ -60,6 +60,7 @@ const (
 	NrAxe        = 10
 	NrFist       = 11
 	NrFishing    = 13
+	NrSoulpoints = 22
 	Count        = 25 // tamanho de TSkillBase::Skills
 )
 
@@ -75,6 +76,18 @@ type Owner interface {
 	SendMessage(mode int, text string) // SendMessage(Connection, mode, ...)
 	AnnounceChanged(kind int)          // AnnounceChangedCreature(ID, kind)
 	CheckCombatValues()                // TCombat::CheckCombatValues
+	Dead() bool                        // IsDead
+	InProtectionZone() bool            // IsProtectionZone na posição
+	Profession() uint8                 // TPlayer::GetActiveProfession (só jogadores)
+	InWorld() bool                     // GetCreature(ID) não é NULL
+	// Damage é TCreature::Damage(GetCreature(origem), amount, damageType),
+	// com a origem do dano desse tipo (veneno, fogo ou energia).
+	Damage(damageType, amount int32)
+	// OnAvoidField diz se há no chão do dono um objeto AVOID cujo
+	// AVOIDDAMAGETYPES é damageType.
+	OnAvoidField(damageType int32) bool
+	ResetOutfit()                // Outfit = OrgOutfit
+	NotifyAllCreatures(kind int) // NotifyAllCreatures(CrObject, kind, NONE)
 }
 
 // Log recebe as mensagens do error() do original.
@@ -122,13 +135,22 @@ func (s *Skill) masterName(alt string) string {
 // origin: TSkill::TSkill(int, TCreature*) @0x080c80b0 (crskill.c)
 func New(kind Kind, nr uint16, master Owner, log Log) *Skill {
 	s := &Skill{Kind: kind, Nr: nr, Master: master, Log: log}
-	s.Reset()
+	s.reset()
 	return s
 }
 
 // Reset volta aos valores iniciais (o número e o dono ficam).
-// origin: TSkill::Reset @0x080c8200 (crskill.c)
 func (s *Skill) Reset() {
+	if s.Kind == Poison {
+		s.poisonReset()
+		return
+	}
+	s.reset()
+}
+
+// reset é o Reset de TSkill (o construtor chama este, não o virtual).
+// origin: TSkill::Reset @0x080c8200 (crskill.c)
+func (s *Skill) reset() {
 	s.Act, s.Max, s.Min, s.DAct, s.MDAct = 0, 0x7fffffff, 0, 0, 0
 	s.FactorPercent, s.LastLevel, s.NextLevel, s.Exp, s.Delta = 1000, 0, 0x7fffffff, 0, 0x7fffffff
 	s.Cycle, s.MaxCycle, s.Count, s.MaxCount, s.AddLevel = 0, 0, 0, 0, 0
@@ -194,7 +216,14 @@ func (s *Skill) SetMDAct(v int32) {
 // Set põe o valor, no máximo Max.
 // origin: TSkill::Set @0x080c8570 (crskill.c)
 func (s *Skill) Set(v int32) {
-	s.Act = min(v, s.Max)
+	switch s.Kind {
+	case Hitpoints:
+		s.hitpointsSet(v)
+	case Mana, Soulpoints, CarryStrength:
+		s.dataSet(v)
+	default:
+		s.Act = min(v, s.Max)
+	}
 }
 
 // Change soma d ao valor (pelo Set virtual) e corta em Max.
@@ -211,6 +240,9 @@ func (s *Skill) Check() { s.Act = min(s.Act, s.Max) }
 // Process é um passo do temporizador; true quando ele acabou (sai da lista).
 // origin: TSkill::Process @0x080c85f0 (crskill.c)
 func (s *Skill) Process() bool {
+	if s.Kind == Poison {
+		return s.poisonProcess()
+	}
 	if s.Cycle == 0 {
 		if s.isPlayer() {
 			s.Master.CheckState()
@@ -234,8 +266,17 @@ func (s *Skill) Process() bool {
 // SetTimer liga o temporizador; false se não deve entrar na lista.
 // origin: TSkill::SetTimer @0x080c8660 (crskill.c)
 func (s *Skill) SetTimer(cycle, count, maxCount, extra int32) bool {
-	if s.Kind == Probe {
+	switch s.Kind {
+	case Probe:
 		return s.probeSetTimer(cycle, count, maxCount)
+	case Poison:
+		return s.poisonSetTimer(cycle, count, maxCount, extra)
+	case Illusion:
+		return s.illusionSetTimer(cycle, count, maxCount)
+	case Light:
+		return s.lightSetTimer(cycle, count, maxCount)
+	case GoStrength:
+		return s.goSetTimer(cycle, count, maxCount)
 	}
 	s.Cycle, s.Count, s.MaxCount = cycle, count, maxCount
 	if s.isPlayer() {
@@ -256,13 +297,35 @@ func (s *Skill) DelTimer() bool {
 
 // TimerValue é o valor mostrado do temporizador.
 // origin: TSkill::TimerValue @0x080caac0 (crskill.c)
-func (s *Skill) TimerValue() int32 { return s.Cycle }
+func (s *Skill) TimerValue() int32 {
+	if s.Kind == Soulpoints {
+		return s.soulTimerValue()
+	}
+	return s.Cycle
+}
 
 // Event é chamado a cada mudança de Cycle.
 // origin: TSkill::Event @0x080c8410 (crskill.c)
 func (s *Skill) Event(step int32) {
-	if s.Kind == Probe {
+	switch s.Kind {
+	case Probe:
 		s.probeEvent()
+	case Poison:
+		s.poisonEvent(step)
+	case Burning:
+		s.burningEvent()
+	case Energy:
+		s.energyEvent()
+	case Fed:
+		s.fedEvent()
+	case Illusion:
+		s.illusionEvent()
+	case Light:
+		s.lightEvent()
+	case Soulpoints:
+		s.soulEvent()
+	case GoStrength:
+		s.goEvent()
 	}
 }
 

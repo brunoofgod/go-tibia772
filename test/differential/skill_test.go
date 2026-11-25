@@ -23,6 +23,14 @@ const (
 	crName   = 0x214 // Name
 	crType   = 0x28c // tipo (0 = jogador)
 	crConn   = 0x318 // Connection
+	crOrgOut = 0x254 // OrgOutfit (8 bytes)
+	crOutfit = 0x25c // Outfit (8 bytes)
+	crPos    = 0x270 // posX, posY, posZ
+	crDead   = 0x290 // IsDead
+	crFire   = 0x2c4 // origem do fogo
+	crPoison = 0x2c8 // origem do veneno
+	crEnergy = 0x2cc // origem da energia
+	crObject = 0x2d0 // CrObject
 	skSize   = 72    // sizeof(TSkill)
 	sbSize   = 204   // sizeof(TSkillBase)
 )
@@ -70,7 +78,17 @@ type skillOwner struct {
 	name   string
 	id     uint32
 	conn   uint32
+	// o ambiente (escrito também na criatura do emulador)
+	dead      bool
+	pos       [3]int32
+	prof      uint8
+	origin    map[int32]uint32 // tipo de dano → ID de quem causou
+	outfit    [2]uint32
+	orgOutfit [2]uint32
+	obj       uint32 // CrObject
 }
+
+func (o *skillOwner) posKey() string { return fmt.Sprintf("%d,%d,%d", o.pos[0], o.pos[1], o.pos[2]) }
 
 func (o *skillOwner) Skills() *skill.Base { return o.base }
 func (o *skillOwner) IsPlayer() bool      { return o.player }
@@ -85,6 +103,36 @@ func (o *skillOwner) AnnounceChanged(kind int) {
 	o.w.rec("AnnounceChangedCreature id=%d kind=%d", o.id, kind)
 }
 func (o *skillOwner) CheckCombatValues() { o.w.rec("CheckCombatValues combat=%d", o.addr+crCombat) }
+func (o *skillOwner) Dead() bool         { return o.dead }
+func (o *skillOwner) InProtectionZone() bool {
+	return o.w.pz[o.posKey()]
+}
+func (o *skillOwner) Profession() uint8 { return o.prof }
+func (o *skillOwner) InWorld() bool     { return o.w.creatures[o.id] != 0 }
+func (o *skillOwner) Damage(damageType, amount int32) {
+	o.w.rec("Damage cr=%d attacker=%d amount=%d type=%d", o.addr, o.w.creatures[o.origin[damageType]], amount, damageType)
+}
+func (o *skillOwner) OnAvoidField(damageType int32) bool {
+	for id := o.w.first[o.posKey()]; id != 0; id = o.w.objects[id].next {
+		f := o.w.objects[id]
+		if f.avoid && f.damage == damageType {
+			return true
+		}
+	}
+	return false
+}
+func (o *skillOwner) ResetOutfit() { o.outfit = o.orgOutfit }
+func (o *skillOwner) NotifyAllCreatures(kind int) {
+	o.w.rec("NotifyAllCreatures obj=%d type=%d old=0", o.obj, kind)
+}
+
+// fieldObject é um objeto falso no chão (os stubs do mapa e dos tipos).
+type fieldObject struct {
+	next   uint32
+	avoid  bool  // a flag AVOID
+	other  bool  // outra flag qualquer
+	damage int32 // AVOIDDAMAGETYPES
+}
 
 // owner é o Master dos skills (nil sem dono).
 func (o *skillOwner) owner() skill.Owner {
@@ -103,6 +151,11 @@ type skillWorld struct {
 	calls  []string
 	owners []*skillOwner
 	addr   map[*skill.Skill]uint32
+	// o ambiente dos stubs: criaturas no mundo, zonas de proteção e objetos
+	creatures map[uint32]uint32 // ID → endereço
+	pz        map[string]bool
+	first     map[string]uint32 // posição → primeiro objeto
+	objects   map[uint32]fieldObject
 }
 
 func (w *skillWorld) rec(format string, args ...any) {
@@ -132,6 +185,10 @@ func origCalls(t *testing.T, o emuclient.Result) []string {
 			out = append(out, fmt.Sprintf("AnnounceChangedCreature id=%d kind=%d", n("id"), n("kind")))
 		case "CheckCombatValues":
 			out = append(out, fmt.Sprintf("CheckCombatValues combat=%d", n("combat")))
+		case "Damage":
+			out = append(out, fmt.Sprintf("Damage cr=%d attacker=%d amount=%d type=%d", n("cr"), n("attacker"), n("amount"), n("type")))
+		case "NotifyAllCreatures":
+			out = append(out, fmt.Sprintf("NotifyAllCreatures obj=%d type=%d old=%d", n("obj"), n("type"), n("old")))
 		default:
 			t.Fatalf("chamada inesperada: %s", x[1])
 		}
@@ -271,6 +328,9 @@ func newSkillWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand, seed uint3
 			w.newSkill(o, nr)
 		}
 		w.owners = append(w.owners, o)
+	}
+	w.randomEnv()
+	for _, o := range w.owners {
 		for _, s := range o.base.Skills { // AddLevel, Max etc. de todos
 			w.load(s)
 		}
@@ -279,21 +339,130 @@ func newSkillWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand, seed uint3
 	return w
 }
 
+// skillPositions são as posições sorteadas para as criaturas.
+var skillPositions = [][3]int32{{100, 100, 7}, {101, 100, 7}, {32000, 31000, 0}, {5, 9, 15}}
+
+// randomEnv sorteia o ambiente: as criaturas no mundo, as zonas de
+// proteção, os objetos no chão e o estado de cada dono.
+func (w *skillWorld) randomEnv() {
+	r := w.r
+	w.creatures, w.pz, w.first, w.objects = map[uint32]uint32{}, map[string]bool{}, map[string]uint32{}, map[uint32]fieldObject{}
+	for _, o := range w.owners {
+		if r.IntN(4) != 0 {
+			w.creatures[o.id] = o.addr
+		}
+	}
+	next := uint32(1000)
+	for _, p := range skillPositions {
+		key := fmt.Sprintf("%d,%d,%d", p[0], p[1], p[2])
+		w.pz[key] = r.IntN(3) == 0
+		prev := uint32(0)
+		for n := r.IntN(4); n > 0; n-- {
+			next++
+			w.objects[next] = fieldObject{avoid: r.IntN(3) != 0, other: r.IntN(2) == 0,
+				damage: []int32{2, 4, 8, 0, 6, 1, 16}[r.IntN(7)]}
+			if prev == 0 {
+				w.first[key] = next
+			} else {
+				f := w.objects[prev]
+				f.next = next
+				w.objects[prev] = f
+			}
+			prev = next
+		}
+	}
+	for _, o := range w.owners {
+		w.randomOwnerEnv(o)
+	}
+	w.pushEnv()
+}
+
+// randomOwnerEnv sorteia o estado do dono e o escreve na criatura.
+func (w *skillWorld) randomOwnerEnv(o *skillOwner) {
+	r := w.r
+	o.dead = r.IntN(5) == 0
+	o.pos = skillPositions[r.IntN(len(skillPositions))]
+	o.prof = []uint8{0, 1, 2, 3, 4, 11, 12, 13, 14, 5, 10, 15, 200}[r.IntN(13)]
+	o.origin = map[int32]uint32{}
+	for _, d := range []int32{skill.DamagePoison, skill.DamageFire, skill.DamageEnergy} {
+		o.origin[d] = []uint32{0, o.id, w.owners[r.IntN(len(w.owners))].id, 0x40009999}[r.IntN(4)]
+	}
+	o.outfit = [2]uint32{r.Uint32(), r.Uint32()}
+	o.orgOutfit = [2]uint32{r.Uint32(), r.Uint32()}
+	o.obj = r.Uint32()
+	set := func(off uint32, v uint32) { w.write(o.addr+off, le32(int32(v))) }
+	set(crOrgOut, o.orgOutfit[0])
+	set(crOrgOut+4, o.orgOutfit[1])
+	set(crOutfit, o.outfit[0])
+	set(crOutfit+4, o.outfit[1])
+	for i, v := range o.pos {
+		set(crPos+4*uint32(i), uint32(v))
+	}
+	dead := []byte{0}
+	if o.dead {
+		dead[0] = 1
+	}
+	w.write(o.addr+crDead, dead)
+	set(crFire, o.origin[skill.DamageFire])
+	set(crPoison, o.origin[skill.DamagePoison])
+	set(crEnergy, o.origin[skill.DamageEnergy])
+	set(crObject, o.obj)
+}
+
+// pushEnv manda o ambiente para os stubs do original.
+func (w *skillWorld) pushEnv() {
+	creatures := map[string]any{}
+	for id, a := range w.creatures {
+		creatures[fmt.Sprint(id)] = a
+	}
+	pz := []string{}
+	for k, v := range w.pz {
+		if v {
+			pz = append(pz, k)
+		}
+	}
+	first := map[string]any{}
+	for k, v := range w.first {
+		first[k] = v
+	}
+	objects := map[string]any{}
+	for id, f := range w.objects {
+		flags := []int{}
+		if f.avoid {
+			flags = append(flags, 36)
+		}
+		if f.other {
+			flags = append(flags, 5)
+		}
+		objects[fmt.Sprint(id)] = []any{f.next, flags, map[string]any{"16": f.damage, "3": 77}}
+	}
+	prof := map[string]any{}
+	for _, o := range w.owners {
+		prof[fmt.Sprint(o.addr)] = o.prof
+	}
+	if err := w.emu.QMData(map[string]any{"GetCreatureID": creatures, "ProtectionZone": pz, "FirstObject": first,
+		"Objects": objects, "Profession": prof}); err != nil {
+		w.t.Fatal(err)
+	}
+}
+
+// compareOutfit confere a roupa (a ilusão a devolve).
+func (w *skillWorld) compareOutfit(where string, o *skillOwner) {
+	w.t.Helper()
+	b := w.read(o.addr+crOutfit, 8)
+	if g := [2]uint32{binary.LittleEndian.Uint32(b), binary.LittleEndian.Uint32(b[4:])}; g != o.outfit {
+		w.t.Fatalf("%s: Outfit Go %v, original %v", where, o.outfit, g)
+	}
+}
+
 func skillWord(r *rand.Rand) string {
 	return []string{"", " Grim", " of Venore", "ä"}[r.IntN(4)]
 }
 
-// slice1 diz se todos os métodos virtuais da classe já estão portados (as
-// outras sobrescrevem Set, SetTimer, Event etc., que são da fatia 2).
-func slice1(k skill.Kind) bool { return k == skill.Plain || k == skill.Level || k == skill.Probe }
-
-// setFree diz se Set é o de TSkill.
-func setFree(k skill.Kind) bool {
-	switch k {
-	case skill.Hitpoints, skill.Mana, skill.CarryStrength, skill.Soulpoints:
-		return false
-	}
-	return true
+// timerExtra é o 4º argumento de SetTimer (a porcentagem do veneno).
+func (w *skillWorld) timerExtra() int32 {
+	r := w.r
+	return []int32{-1, 0, 9, 10, 11, 50, 999, 1000, 1001, -2, r.Int32()}[r.IntN(11)]
 }
 
 // virt chama o método virtual off do objeto s no original.
@@ -417,7 +586,7 @@ func (w *skillWorld) load(s *skill.Skill) {
 	}
 	max := []int32{math.MaxInt32, act + r.Int32N(50), act, 0}[r.IntN(4)]
 	cycle, count, maxCount := int32(0), int32(0), int32(0)
-	if slice1(s.Kind) && r.IntN(3) == 0 {
+	if r.IntN(3) == 0 {
 		cycle, count, maxCount = r.Int32N(12)-4, r.Int32N(3), r.Int32N(3)
 	}
 	args := []int32{act, max, min, r.Int32N(5) - 2, r.Int32N(5) - 2, cycle, r.Int32N(30), count, maxCount,
@@ -441,8 +610,11 @@ func (w *skillWorld) step(i int) {
 	t, r := w.t, w.r
 	o := w.owners[r.IntN(len(w.owners))]
 	nr := uint16(r.IntN(skill.Count))
-	if r.IntN(3) != 0 { // mais nível e skills de luta
+	switch r.IntN(3) {
+	case 0: // nível e skills de luta
 		nr = []uint16{0, 0, 1, 6, 7, 8, 9, 10, 11, 13, 12, 20}[r.IntN(12)]
+	case 1: // os especiais
+		nr = []uint16{2, 3, 4, 5, 14, 14, 14, 15, 16, 16, 17, 17, 18, 19, 22, 22}[r.IntN(16)]
 	}
 	s := o.base.Skills[nr]
 	k := s.Kind
@@ -463,7 +635,7 @@ func (w *skillWorld) step(i int) {
 		}
 		w.same(where+" "+what, res)
 	}
-	switch op := r.IntN(30); {
+	switch op := r.IntN(32); {
 	case op < 4:
 		w.load(s)
 	case op == 4:
@@ -479,7 +651,7 @@ func (w *skillWorld) step(i int) {
 			}
 		}
 		w.same(where+" Save", res)
-	case op == 5 && k != skill.Poison:
+	case op == 5:
 		res := w.virt(s, vReset)
 		s.Reset()
 		w.same(where+" Reset", res)
@@ -496,12 +668,12 @@ func (w *skillWorld) step(i int) {
 		res := call(t, w.emu, "_ZN6TSkill8SetMDActEi", w.addr[s], v)
 		s.SetMDAct(v)
 		w.same(where+" SetMDAct", res)
-	case op == 9 && setFree(k):
+	case op == 9:
 		v := w.level(s)
 		res := w.virt(s, vSet, v)
 		s.Set(v)
 		w.same(fmt.Sprintf("%s Set(%d)", where, v), res)
-	case op == 10 && setFree(k):
+	case op == 10:
 		d := r.Int32N(11) - 5
 		if k != skill.Level && k != skill.Probe && r.IntN(4) == 0 {
 			d = r.Int32()
@@ -513,17 +685,33 @@ func (w *skillWorld) step(i int) {
 		res := call(t, w.emu, "_ZN6TSkill5CheckEv", w.addr[s])
 		s.Check()
 		w.same(where+" Check", res)
-	case op == 12 && slice1(k):
+	case op == 12:
+		if k == skill.Poison && r.IntN(3) == 0 { // Cycle grande: o produto com FactorPercent estoura
+			s.Cycle = []int32{r.Int32(), -r.Int32(), 1 << 22, 7}[r.IntN(4)]
+			w.write(w.addr[s]+52, le32(s.Cycle))
+		}
 		checkB("Process", s.Process(), w.virt(s, vProcess))
-	case op == 13 && slice1(k):
-		a, b, c, d := r.Int32N(12)-4, r.Int32N(4), r.Int32N(4), r.Int32()
+	case op == 13:
+		a, b, c, d := r.Int32N(12)-4, r.Int32N(4), r.Int32N(4), w.timerExtra()
 		checkB(fmt.Sprintf("SetTimer(%d,%d,%d)", a, b, c), s.SetTimer(a, b, c, d), w.virt(s, vSetTimer, a, b, c, d))
 	case op == 14:
 		checkB("DelTimer", s.DelTimer(), w.virt(s, vDelTimer))
-	case op == 15 && k != skill.Soulpoints:
+	case op == 15:
 		checkI("TimerValue", s.TimerValue(), w.virt(s, vTimerValue))
-	case op == 16 && slice1(k):
-		n := r.Int32N(3) - 1
+	case op == 16:
+		n := []int32{-1, 0, 1, r.Int32N(200) - 100, math.MinInt32, math.MaxInt32}[r.IntN(6)]
+		if k == skill.Fed { // os intervalos da regeneração: Cycle qualquer e todas as profissões
+			s.Cycle = r.Int32N(80) - 10
+			w.write(w.addr[s]+52, le32(s.Cycle))
+			if r.IntN(4) != 0 {
+				o.prof = []uint8{0, 1, 2, 2, 3, 4, 11, 12, 12, 13, 14, 5, 200}[r.IntN(13)]
+				w.pushEnv()
+			}
+			if o.dead && r.IntN(2) == 0 {
+				o.dead = false
+				w.write(o.addr+crDead, []byte{0})
+			}
+		}
 		res := w.virt(s, vEvent, n)
 		s.Event(n)
 		w.same(where+" Event", res)
@@ -603,10 +791,7 @@ func (w *skillWorld) step(i int) {
 		if r.IntN(10) == 0 {
 			n = uint16(skill.Count + r.IntN(3))
 		}
-		if n < skill.Count && !slice1(o.base.Skills[n].Kind) {
-			return
-		}
-		a, b, c, d := r.Int32N(12)-4, r.Int32N(4), r.Int32N(4), r.Int32()
+		a, b, c, d := r.Int32N(12)-4, r.Int32N(4), r.Int32N(4), w.timerExtra()
 		res := call(t, w.emu, "_ZN10TSkillBase8SetTimerEtiiii", o.addr+crBase, uint32(n), a, b, c, d)
 		checkB(fmt.Sprintf("TSkillBase::SetTimer(%d,%d,%d,%d)", n, a, b, c), o.base.SetTimer(n, a, b, c, d), res)
 	case op == 27:
@@ -621,6 +806,17 @@ func (w *skillWorld) step(i int) {
 		res := call(t, w.emu, "_ZN10TSkillBase13ProcessSkillsEv", o.addr+crBase)
 		o.base.ProcessSkills()
 		w.same(where+" ProcessSkills", res)
+		w.compareOwner(where, o)
+	case op == 30: // muda o ambiente
+		if r.IntN(3) == 0 {
+			w.randomEnv()
+		} else {
+			w.randomOwnerEnv(o)
+			w.pushEnv()
+		}
+	case op == 31:
+		w.setSkills(where, o)
+		w.compareOwner(where, o)
 	case op == 29:
 		n := nr
 		if r.IntN(10) == 0 {
@@ -632,9 +828,90 @@ func (w *skillWorld) step(i int) {
 	}
 	w.compareBase(where, o)
 	w.compareSkill(where, o, o.base.Skills[nr])
-	if k == skill.Level { // o Jump do nível mexe em vida, mana, velocidade e capacidade
-		for _, n := range []int{skill.NrHitpoints, skill.NrMana, skill.NrGoStrength, skill.NrCarry} {
+	// o Jump do nível mexe em vida, mana, velocidade e capacidade; a fome,
+	// em vida e mana; a alma, no skill 22
+	if k == skill.Level || k == skill.Fed || k == skill.Soulpoints {
+		for _, n := range []int{skill.NrHitpoints, skill.NrMana, skill.NrGoStrength, skill.NrCarry, skill.NrSoulpoints} {
 			w.compareSkill(where, o, o.base.Skills[n])
+		}
+	}
+	if k == skill.Illusion {
+		w.compareOutfit(where, o)
+	}
+}
+
+// compareOwner confere todos os skills e a roupa do dono.
+func (w *skillWorld) compareOwner(where string, o *skillOwner) {
+	w.t.Helper()
+	w.compareBase(where, o)
+	for _, s := range o.base.Skills {
+		w.compareSkill(where, o, s)
+	}
+	w.compareOutfit(where, o)
+}
+
+// skillRaces são os skills de raça do teste.
+type skillRaces map[int32][]skill.SkillData
+
+func (r skillRaces) SkillData(race int32) []skill.SkillData { return r[race] }
+
+// setSkills sorteia os skills de uma raça e chama SetSkills dos dois lados.
+func (w *skillWorld) setSkills(where string, o *skillOwner) {
+	t, r := w.t, w.r
+	race := []int32{0, 1, 511, 512, -1, math.MinInt32, 1 + r.Int32N(511), 1 + r.Int32N(511)}[r.IntN(8)]
+	var data []skill.SkillData
+	for n := r.IntN(5); n > 0; n-- {
+		data = append(data, skill.SkillData{Nr: r.Int32N(skill.Count), Actual: r.Int32N(120),
+			Minimum: []int32{0, 10, 1}[r.IntN(3)], Maximum: []int32{math.MaxInt32, 150, 50}[r.IntN(3)],
+			NextLevel:     []int32{50, 100, 1000, 1 + r.Int32N(5000)}[r.IntN(4)],
+			FactorPercent: []int32{1000, 1100, 1050, 1500, 2000}[r.IntN(5)], AddLevel: r.Int32N(30)})
+	}
+	if uint32(race-1) <= 0x1fe {
+		buf := make([]byte, 28*len(data)+4)
+		for i, d := range data {
+			for j, v := range []int32{d.Nr, d.Actual, d.Minimum, d.Maximum, d.NextLevel, d.FactorPercent, d.AddLevel} {
+				binary.LittleEndian.PutUint32(buf[28*i+4*j:], uint32(v))
+			}
+		}
+		addr, err := w.emu.Alloc(len(buf), buf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rd := uint32(0x81c4768) + uint32(race)*0x150 // RaceData[race] + 8
+		w.write(rd+0x70, le32(int32(len(data))))     // Skills
+		w.write(rd+0x74, le32(int32(addr)))          // Skill (o stub de operator() lê daqui)
+	}
+	res := call(t, w.emu, "_ZN10TSkillBase9SetSkillsEi", o.addr+crBase, race)
+	ok := o.base.SetSkills(race, skillRaces{race: data})
+	if (res.EAX&0xff != 0) != ok {
+		t.Fatalf("%s SetSkills(%d): Go %v, original %d", where, race, ok, res.EAX)
+	}
+	w.same(fmt.Sprintf("%s SetSkills(%d)", where, race), res)
+}
+
+// fedSweep roda o Event da fome em cada profissão e em cada Cycle de -12
+// a 30, no jogador e no monstro vivos e fora da zona de proteção.
+func (w *skillWorld) fedSweep() {
+	for _, o := range w.owners[:2] {
+		if o.dead {
+			o.dead = false
+			w.write(o.addr+crDead, []byte{0})
+		}
+		w.pz[o.posKey()] = false
+		for _, prof := range []uint8{0, 1, 2, 3, 4, 5, 10, 11, 12, 13, 14, 15} {
+			o.prof = prof
+			w.pushEnv()
+			s := o.base.Skills[14]
+			for c := int32(-12); c <= 30; c++ {
+				s.Cycle = c
+				w.write(w.addr[s]+52, le32(c))
+				where := fmt.Sprintf("fome %s profissão %d Cycle %d", []string{"jogador", "monstro"}[w.ownerIndex(o)], prof, c)
+				res := w.virt(s, vEvent, int32(-1))
+				s.Event(-1)
+				w.same(where, res)
+				w.compareSkill(where, o, o.base.Skills[skill.NrHitpoints])
+				w.compareSkill(where, o, o.base.Skills[skill.NrMana])
+			}
 		}
 	}
 }
@@ -660,7 +937,10 @@ func TestSkillsAgainstOriginal(t *testing.T) {
 	r := rand.New(rand.NewPCG(77, 78))
 	for _, fn := range []string{"_ZN7TPlayer10CheckStateEv", "_Z14SendPlayerDataP11TConnection",
 		"_Z16SendPlayerSkillsP11TConnection", "_Z11SendMessageP11TConnectioniPcz", "_Z23AnnounceChangedCreaturemi",
-		"_ZN7TCombat17CheckCombatValuesEv"} {
+		"_ZN7TCombat17CheckCombatValuesEv", "_Z11GetCreaturem", "_ZN9TCreature6DamageEPS_ii", "_Z14GetFirstObjectiii",
+		"_ZN6Object13getNextObjectEv", "_ZN6Object13getObjectTypeEv", "_ZN10ObjectType7getFlagE4FLAG",
+		"_ZN10ObjectType12getAttributeE13TYPEATTRIBUTE", "_Z16IsProtectionZoneiii", "_ZN7TPlayer19GetActiveProfessionEv",
+		"_Z18NotifyAllCreatures6ObjectiS_", "_ZN6vectorI10TSkillDataEclEi"} {
 		if err := emu.Stub(fn); err != nil {
 			t.Fatal(err)
 		}
@@ -680,7 +960,7 @@ func TestSkillsAgainstOriginal(t *testing.T) {
 	})
 
 	t.Run("Skills", func(t *testing.T) {
-		worlds, steps := 80, 150
+		worlds, steps := 250, 200
 		if testing.Short() {
 			worlds = 8
 		}
@@ -688,6 +968,9 @@ func TestSkillsAgainstOriginal(t *testing.T) {
 			w := newSkillWorld(t, emu, r, r.Uint32())
 			for i := 0; i < steps; i++ {
 				w.step(i)
+			}
+			if k < 3 {
+				w.fedSweep()
 			}
 			w.compareAll(fmt.Sprintf("mundo %d", k))
 			for _, o := range w.owners {

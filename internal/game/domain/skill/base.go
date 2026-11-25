@@ -142,3 +142,31 @@ func GetSkillByName(name string) int {
 	}
 	return -1
 }
+
+// SkillData é um skill da raça (TSkillData).
+type SkillData struct {
+	Nr, Actual, Minimum, Maximum, NextLevel, FactorPercent, AddLevel int32
+}
+
+// Races dá os skills de cada raça (RaceData[race].Skill, de 1 a Skills).
+type Races interface {
+	SkillData(race int32) []SkillData
+}
+
+// SetSkills põe os valores da raça nos skills; false se a raça não existe.
+// QUIRK: NextLevel também vira o Delta, e MaxCount é zerado sem mexer em
+// Cycle e Count.
+// origin: TSkillBase::SetSkills @0x080c7f60 (crskill.c)
+func (b *Base) SetSkills(race int32, races Races) bool {
+	if uint32(race-1) > 0x1fe {
+		b.errorf("TSkillBase::SetSkills: Ung\xfcltige Rassennummer %d.\n", race)
+		return false
+	}
+	for _, d := range races.SkillData(race) {
+		s := b.Skills[d.Nr]
+		s.Act, s.Min, s.LastLevel, s.Max = d.Actual, d.Minimum, 0, d.Maximum
+		s.NextLevel, s.Delta, s.FactorPercent = d.NextLevel, d.NextLevel, d.FactorPercent
+		s.MaxCount, s.AddLevel = 0, d.AddLevel
+	}
+	return true
+}
