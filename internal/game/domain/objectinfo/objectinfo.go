@@ -13,6 +13,7 @@ import (
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
+	"github.com/brunoofgod/go-tibia772/internal/kernel"
 	"github.com/brunoofgod/go-tibia772/internal/kernel/text"
 )
 
@@ -32,6 +33,11 @@ type Info struct {
 	CreatureName func(obj world.Object) (name string, ok bool)
 	// Creature é GetCreature(id) (crmain.c): nil se a criatura não existe.
 	Creature func(id uint32) *Creature
+	// IsPlayerObject diz se o objeto de criatura é de um jogador
+	// (GetCreature(obj) existe e é TPlayer).
+	IsPlayerObject func(obj world.Object) bool
+	// Rand é o rand() do original (random de utils.c).
+	Rand kernel.RandomSource
 }
 
 func (n Info) errorf(format string, args ...any) { n.Log.Error(fmt.Sprintf(format, args...)) }

@@ -6,7 +6,8 @@
 |---|---|---|
 | **1. Objetos, peso e dinheiro** | `GetName`, `GetInfo`, `GetWeight`, `GetRowWeight`, `GetCompleteWeight`, `GetObjectCreatureID`, `GetObjectBodyPosition`, `GetObjectRNum`, `GetLiquidName`, `GetLiquidColor`, `ObjectDistance`, `GetTopObject`, `CountObjectsInContainer`, `CountObjects` (×2), `CountMoney`, `CalculateChange`, `GetHeight` | **feita** (2026-11-25) |
 | **2. Inventário e acesso** | `GetBodyContainer`, `GetBodyObject`, `GetContainer`, `GetObject`, `GetRowObject`, `GetInventoryObject`, `CountInventoryObjects`, `CountInventoryMoney`, `GetInventoryWeight`, `ObjectInRange`, `ObjectAccessible` | **feita** (2026-11-27) |
-| 3. Campos e movimento | `JumpPossible`, `FieldPossible`, `SearchFreeField`, `SearchLoginField`, `SearchSpawnField`, `SearchFlightField`, `SearchSummonField`, `ThrowPossible`, `GetCreatureLight` | a fazer; depende de criaturas |
+| **3a. Campos e arremesso** | `JumpPossible`, `FieldPossible`, `SearchFreeField`, `SearchLoginField`, `SearchSummonField`, `ThrowPossible` | **feita** (2026-11-27) |
+| 3b. Spawn, fuga e luz | `SearchSpawnField`, `SearchFlightField`, `GetCreatureLight`, `matrix<int>`, `RandomShuffle<int>` | a fazer; depende de criaturas |
 | 4. Direitos | `CheckRight`, `CheckBanishmentRight`, `GetBanishmentReason` | a fazer; depende do `TPlayer` |
 
 - **Destinos Go:** [`internal/game/domain/objectinfo`](../../internal/game/domain/objectinfo): `Info` (as consultas sobre o `world.Store` e o catálogo) e `Creature` (a parte da criatura que o inventário usa, por `Info.Creature`, o `GetCreature(id)` injetado).
@@ -96,3 +97,31 @@ As criaturas ainda não estão portadas: `Info.Creature(id)` é o `GetCreature(i
 | INF-3 | **60 mundos com 300 consultas** (18.000) sobre o mapa sintético da fatia 1, com paredes `HOOKSOUTH`/`HOOKEAST`, quadros `HANG` e dois disfarces (um com o alvo inválido). Cada criatura posta tem um `TCreature` falso: jogador ou não, às vezes sem objeto ou com um objeto que não existe, numa posição perto do corpo (às vezes noutro andar), com janelas abertas em sacolas e baús. As 11 funções com posições do corpo, janelas e inválidas, IDs de criaturas que existem, que não existem e 0, tipos com e sem líquido, chave e disfarce, valores sorteados, `rnum` −1, 0 e outros, objetos NONE e inexistentes e alcances de −1 a 5. Compara o retorno, os erros e, no fim, o mapa | L2 | pass |
 | Cobertura (fatia 2) | 100% de `inventory.go` | L2 | pass |
 | Mutação (fatia 2) | 55 mutações: as faixas de posição e de janela, o objeto ausente, só jogadores, o índice da janela e do corpo, o objeto inexistente, o `GetFirstContainerObject` de `GetBodyObject`, o 0xffff, o disfarce, o y 0, o código inválido e os seus argumentos, o `rnum` (−1, a janela, `GetTopObject` sem mover), as duas comparações de tipo, a recursão de `GetRowObject` (condição, só `CONTAINER`, a recursiva), o líquido e a chave, as duas fases de `GetInventoryObject`, os erros e a conferência do objeto da contagem e do dinheiro, o peso, as três condições de `ObjectInRange`, o dono (o tipo 99, a mesma criatura, outra), o `HANG`, os dois ganchos e os seus quatro limites e a criatura ausente. **54 de 54 não equivalentes detectadas**, uma depois de sortear também a criatura 0. Equivalente: `CountInventoryObjects` com `value` 0 (o quirk acima) | L2 | pass |
+
+## 3. Fatia 3a: campos e arremesso
+
+| Original | Go | O que faz |
+|---|---|---|
+| `JumpPossible(x, y, z, avoidPlayers)` | `Info.JumpPossible` | o campo tem chão (`BANK`) e nada `UNPASS` e `UNMOVE`; com `avoidPlayers`, nenhum jogador (`GetCreature(obj)` de tipo jogador, por `Info.IsPlayerObject`) |
+| `FieldPossible(x, y, z, moveType)` | `Info.FieldPossible` | o objeto de baixo é chão e nada, fora as criaturas, é `UNPASS` ou `UNLAY`; com `moveType` 4 ou 5, nem criatura `UNPASS` |
+| `SearchFreeField(&x, &y, &z, max, house, jump)` | `Info.SearchFreeField` | em espiral a partir de x/y (direita, cima, esquerda, baixo, um anel por volta, até `max`): o primeiro campo livre (com `jump`, o de `JumpPossible` sem jogadores; senão chão sem `UNPASS`, e com `AVOID` só se há `BED`) que a casa aceita (0xffff qualquer, 0 fora das casas, outra só ela) |
+| `SearchLoginField(&x, &y, &z, max, player)` | `Info.SearchLoginField` | `SearchFreeField` com a casa do campo; um jogador não entra num campo sem logout e então procura, na mesma espiral, um campo com chão, sem criatura, sem `UNPASS`+`UNMOVE` (e, de um não jogador, sem `AVOID`+`UNMOVE`), sem logout e da mesma casa |
+| `SearchSummonField(&x, &y, &z, dist)` | `Info.SearchSummonField` | entre os campos a até `dist`, o de maior `random(0, 99)` que é chão sem `UNPASS` nem `AVOID`, fora da zona de proteção e das casas, e que `ThrowPossible` alcança |
+| `ThrowPossible(fx, fy, fz, tx, ty, tz, power)` | `Info.ThrowPossible` | sobe até `power` andares (sem passar de um teto, o chão do andar de cima); a cada altura até `min(fz, tz)`, segue a linha reta até o primeiro `UNTHROW`, cai até o primeiro chão (de 14 para baixo) e tem de parar exatamente no alvo; um gancho `HOOKEAST`/`HOOKSOUTH` no ponto de partida não deixa jogar para trás dele |
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| Num campo com `AVOID`, `SearchFreeField` só aceita o campo se há uma `BED` | `SearchFreeField` |
+| A segunda busca de `SearchLoginField` começa no campo que a primeira achou (x/y já mudaram) | `SearchLoginField` |
+| Cada campo de `SearchSummonField` tira o número antes de ser conferido e só é conferido se o número passa do melhor | `SearchSummonField` |
+| `JumpPossible` não confere o chão de baixo: qualquer objeto `BANK` do campo serve | `JumpPossible` |
+| A linha de `ThrowPossible` divide com truncamento; o ponto de queda é o último antes do `UNTHROW` | `ThrowPossible` |
+| Acima do andar 14 o objeto não cai | `ThrowPossible` |
+
+### Verificação
+| ID | Cenário | Tipo | Status |
+|---|---|---|---|
+| INF-4 | **30 mundos com 600 consultas** (18.000) num mapa de dois setores em três andares (5–7): chão com densidade sorteada (às vezes dois chãos no mesmo campo), campos sem chão com fogo, mesas e paredes mágicas, tetos nos andares 6 e 5, paredes `UNPASS`/`UNMOVE`/`UNTHROW`, pedras, fogo e veneno (`AVOID`), camas, mesas (`UNLAY`), ganchos, criaturas (jogadores, monstros e sem `TCreature`), flags de campo (zona de proteção, sem logout) e duas casas, às vezes coladas e com campos sem logout. As seis funções nos pontos da área, nas bordas, fora do mapa e noutros andares, com distâncias de −1 a 4, as casas 0xffff, 0, as do mapa e uma que não existe, `moveType` de 0 a 6, o `rand()` semeado igual e arremessos perto e longe, do topo (andar mínimo 0) e de perto do andar 14. Compara o retorno, o x/y/z devolvido, os erros e, no fim, o mapa | L2 | pass |
+| Cobertura (fatia 3a) | 100% de `fields.go` | L2 | pass |
+| Mutação (fatia 3a) | 66 mutações: cada condição de `JumpPossible` e `FieldPossible`, cada direção e o fim da espiral, as três regras de campo e as três de casa de `SearchFreeField`, a casa, o logout e cada flag da segunda busca de `SearchLoginField`, o melhor, o sorteio e cada condição de `SearchSummonField`, e em `ThrowPossible` o andar mínimo, o teto, o limite das alturas, o mesmo campo, os passos, os ganchos, a linha, o ponto de queda, o limite 14, a queda e a chegada. **61 de 61 não equivalentes detectadas**, três depois de reforçar o gerador (dois chãos num campo, casas coladas com campos sem logout, arremessos perto). Equivalentes: `dist++` na espiral (ali `dx` já é `dist+1`), `houseID != 0` e `house == 0` nas casas (um campo de casa nunca tem `HouseID` 0), `minZ > tz+1` (com `minZ` = `tz+1` o laço já não roda) e o arredondamento do y de queda (a chegada só é possível no fim da linha, onde a conta é exata) | L2 | pass |

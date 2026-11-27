@@ -647,14 +647,14 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0806fce0,info.c,CountInventoryMoney,143,rename,game/domain/objectinfo,Info.InventoryMoney,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
 0x0806fd70,info.c,CalculateChange,495,rename,game/domain/objectinfo,Info.Change,verified,L2 fatia 1 (10.000 consultas)
 0x0806ff60,info.c,GetHeight,199,rename,game/domain/objectinfo,Info.Height,verified,L2 fatia 1 (10.000 consultas)
-0x08070030,info.c,JumpPossible,337,,,,todo,
-0x08070190,info.c,FieldPossible,399,,,,todo,
-0x08070320,info.c,SearchFreeField,675,,,,todo,
-0x080705d0,info.c,SearchLoginField,892,,,,todo,
+0x08070030,info.c,JumpPossible,337,rename,game/domain/objectinfo,Info.JumpPossible,verified,"L2 fatia 3a de info (30 mundos, 18.000 consultas)"
+0x08070190,info.c,FieldPossible,399,rename,game/domain/objectinfo,Info.FieldPossible,verified,"L2 fatia 3a de info (30 mundos, 18.000 consultas)"
+0x08070320,info.c,SearchFreeField,675,rename,game/domain/objectinfo,Info.SearchFreeField,verified,"QUIRK: AVOID só com BED; L2 fatia 3a de info (30 mundos, 18.000 consultas)"
+0x080705d0,info.c,SearchLoginField,892,rename,game/domain/objectinfo,Info.SearchLoginField,verified,"QUIRK: a segunda busca começa no campo da primeira; L2 fatia 3a de info (30 mundos, 18.000 consultas)"
 0x08070950,info.c,SearchSpawnField,1850,,,,todo,
 0x08071090,info.c,SearchFlightField,638,,,,todo,
-0x08071310,info.c,SearchSummonField,526,,,,todo,
-0x08071520,info.c,ThrowPossible,772,,,,todo,
+0x08071310,info.c,SearchSummonField,526,rename,game/domain/objectinfo,Info.SearchSummonField,verified,"QUIRK: sorteia antes de conferir; L2 fatia 3a de info (30 mundos, 18.000 consultas)"
+0x08071520,info.c,ThrowPossible,772,rename,game/domain/objectinfo,Info.ThrowPossible,verified,"L2 fatia 3a de info (30 mundos, 18.000 consultas)"
 0x08071830,info.c,GetCreatureLight,667,,,,todo,
 0x08071ad0,info.c,GetInventoryWeight,89,rename,game/domain/objectinfo,Info.InventoryWeight,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
 0x08071b30,info.c,CheckRight,118,,,,todo,
