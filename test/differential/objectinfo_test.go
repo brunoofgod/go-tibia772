@@ -87,6 +87,8 @@ type infoWorld struct {
 	objs     []world.Object // tudo o que foi posto
 	creature map[world.Object]string
 	fields   [][3]int32
+	crIDs    map[world.Object]uint32 // o ID de cada criatura posta
+	crByObj  map[string]any          // o QMData de GetCreature(Object)
 }
 
 func (w *infoWorld) objArg(o world.Object) any { return emuclient.Bytes(le32(int32(o))) }
@@ -131,7 +133,13 @@ func (w *infoWorld) item(r *rand.Rand, con world.Object, depth int) {
 
 func newInfoWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *infoWorld {
 	t.Helper()
-	w := &infoWorld{houseWorld: newHouseWorld(t, emu, infoSrv), creature: map[world.Object]string{}}
+	return newInfoWorldSrv(t, emu, r, infoSrv)
+}
+
+func newInfoWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *infoWorld {
+	t.Helper()
+	w := &infoWorld{houseWorld: newHouseWorld(t, emu, srv), creature: map[world.Object]string{},
+		crIDs: map[world.Object]uint32{}}
 	if err := emu.Stub("_Z11GetCreature6Object"); err != nil {
 		t.Fatal(err)
 	}
@@ -169,6 +177,7 @@ func newInfoWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *infoWorld 
 			}
 			w.same("SetObject", o)
 			w.objs = append(w.objs, cr)
+			w.crIDs[cr] = id
 			for k := r.IntN(4); k > 0; k-- {
 				body := w.add(cr, int32(1+r.IntN(10)))
 				for j := r.IntN(3); j > 0; j-- {
@@ -192,6 +201,7 @@ func newInfoWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *infoWorld 
 	if err := emu.QMData(map[string]any{"GetCreature": creatures}); err != nil {
 		t.Fatal(err)
 	}
+	w.crByObj = creatures
 	return w
 }
 

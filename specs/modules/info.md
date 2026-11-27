@@ -5,12 +5,12 @@
 | Fatia | Conteúdo | Status |
 |---|---|---|
 | **1. Objetos, peso e dinheiro** | `GetName`, `GetInfo`, `GetWeight`, `GetRowWeight`, `GetCompleteWeight`, `GetObjectCreatureID`, `GetObjectBodyPosition`, `GetObjectRNum`, `GetLiquidName`, `GetLiquidColor`, `ObjectDistance`, `GetTopObject`, `CountObjectsInContainer`, `CountObjects` (×2), `CountMoney`, `CalculateChange`, `GetHeight` | **feita** (2026-11-25) |
-| 2. Inventário e acesso | `GetBodyContainer`, `GetBodyObject`, `GetContainer`, `GetObject`, `GetRowObject`, `GetInventoryObject`, `CountInventoryObjects`, `CountInventoryMoney`, `GetInventoryWeight`, `ObjectInRange`, `ObjectAccessible` | a fazer; depende de criaturas (`TCreature`) |
+| **2. Inventário e acesso** | `GetBodyContainer`, `GetBodyObject`, `GetContainer`, `GetObject`, `GetRowObject`, `GetInventoryObject`, `CountInventoryObjects`, `CountInventoryMoney`, `GetInventoryWeight`, `ObjectInRange`, `ObjectAccessible` | **feita** (2026-11-27) |
 | 3. Campos e movimento | `JumpPossible`, `FieldPossible`, `SearchFreeField`, `SearchLoginField`, `SearchSpawnField`, `SearchFlightField`, `SearchSummonField`, `ThrowPossible`, `GetCreatureLight` | a fazer; depende de criaturas |
 | 4. Direitos | `CheckRight`, `CheckBanishmentRight`, `GetBanishmentReason` | a fazer; depende do `TPlayer` |
 
-- **Destinos Go:** [`internal/game/domain/objectinfo`](../../internal/game/domain/objectinfo): `Info` (as consultas sobre o `world.Store` e o catálogo).
-- **Prova:** [`test/differential/objectinfo_test.go`](../../test/differential/objectinfo_test.go).
+- **Destinos Go:** [`internal/game/domain/objectinfo`](../../internal/game/domain/objectinfo): `Info` (as consultas sobre o `world.Store` e o catálogo) e `Creature` (a parte da criatura que o inventário usa, por `Info.Creature`, o `GetCreature(id)` injetado).
+- **Prova:** [`test/differential/objectinfo_test.go`](../../test/differential/objectinfo_test.go) e [`test/differential/inventory_test.go`](../../test/differential/inventory_test.go).
 
 ## 1. Fatia 1: objetos, peso e dinheiro
 
@@ -56,3 +56,43 @@
 | INF-1 | **50 mundos com 200 consultas** (10.000). Campos com chão, tapetes, poças com líquido, pilhas com altura, arcos, moedas de três valores, recipientes com líquido, chaves com número, sacolas e baús aninhados, corpos de peso fixo e criaturas (com e sem `TCreature`, uma com nome longo) com coisas no corpo. Cada função com objetos postos, NONE, inexistentes e containers do mapa, contagens por tipo, líquido e chave, listas de campos, e o troco com valores aleatórios, exatos e nas fronteiras de cada moeda. Compara o retorno, as saídas por referência, os logs e os prints, e o mapa no fim | L2 | pass |
 | Cobertura | 97,9%: faltam um objeto fora do container dele, andares diferentes (o mapa sintético só tem o andar 7) e o erro "Fehlerhafte Berechnung", que a conta do troco nunca dispara | L2 | pass |
 | Mutação | 31 mutações: o corte do nome, os dois líquidos e o " of ", o plural, os pesos fixos, cumulativo, `count` −1, container e baú, a subida até o mapa e até o corpo, as cores e os nomes dos líquidos, a distância, o último objeto e as flags do topo, `move`, a contagem recursiva (o `value` 0, líquido, chave, cumulativo), as moedas e os containers do dinheiro, cada comparação do troco e a altura. **29 de 29 não equivalentes detectadas**; 6 só depois de reforçar o gerador (contagem negativa e o troco nas fronteiras). Equivalentes: com moedas de 10.000 ou de 100 exatamente iguais ao quociente, `<` e `<=` dão o mesmo resto | L2 | pass |
+
+## 2. Fatia 2: inventário e acesso
+
+As criaturas ainda não estão portadas: `Info.Creature(id)` é o `GetCreature(id)` de crmain.c e devolve um `objectinfo.Creature` com o objeto da criatura (`CrObject`), se é jogador, o nome, a posição e as 16 janelas abertas (`TPlayer.OpenContainer`, que `TPlayer::GetOpenContainer` lê; as posições 64–79 nunca saem da faixa dele).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `GetBodyContainer(cr, pos)` | `Info.BodyContainer` | o container da posição do corpo (1–10: o filho `pos−1` do objeto da criatura) ou a janela aberta (64–79, só jogadores); outra posição, criatura que não existe ou não jogador com janela é erro; criatura sem objeto dá NONE sem erro |
+| `GetBodyObject(cr, pos)` | `Info.BodyObject` | o primeiro objeto do container do corpo (1–10) |
+| `GetContainer(cr, x, y, z)` | `Info.Container` | x 0xffff é `GetBodyContainer(cr, y)`; senão o container do campo |
+| `GetObject(cr, x, y, z, rnum, type)` | `Info.Object` | no corpo (x 0xffff, y 1–10), numa janela (y 64–79, o `rnum`-ésimo objeto) ou no campo (`rnum` −1 é o de cima, `GetTopObject`; senão o primeiro cujo tipo mostrado é `type`); com `type` diferente de 0, o tipo mostrado tem de ser `type` |
+| `GetRowObject(obj, type, value, recurse)` | `Info.RowObject` | o primeiro objeto do tipo na fila (com `recurse`, dentro dos containers antes); recipiente com o líquido `value`, chave com o número `value` |
+| `GetInventoryObject(cr, type, value)` | `Info.InventoryObject` | procura primeiro dentro dos containers que a criatura veste, depois nas posições do corpo |
+| `CountInventoryObjects(cr, type, value)` | `Info.CountInventory` | `CountObjects` do que a criatura carrega |
+| `CountInventoryMoney(cr)` | `Info.InventoryMoney` | `CountMoney` do que a criatura carrega |
+| `GetInventoryWeight(cr)` | `Info.InventoryWeight` | `GetRowWeight` do que a criatura carrega |
+| `ObjectInRange(cr, obj, range)` | `Info.InRange` | a até `range` campos em x e em y, no mesmo andar |
+| `ObjectAccessible(cr, obj, range)` | `Info.Accessible` | o que a criatura carrega, sempre; o de outra, nunca; um objeto `HANG` num campo com `HOOKSOUTH` só de baixo (y de `y` a `y+range`) e com `HOOKEAST` só da direita (x de `x` a `x+range`); depois, `ObjectInRange` |
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| No campo, `rnum` só importa se é −1; com `type` 0 e outro `rnum`, procura um objeto do tipo 0 e não acha | `GetObject` |
+| O tipo comparado é o mostrado (o `DISGUISETARGET` de um `DISGUISE`); um alvo inválido dá o erro de `setTypeID` a cada comparação | `GetObject` |
+| y negativo com x 0xffff não é "ContainerCode" inválido: vai a `GetBodyObject`, que dá o erro de posição | `GetObject` |
+| Um objeto de criatura (tipo 99) não tem dono: com a criatura 0, tudo o que está no chão é acessível | `ObjectAccessible` |
+| `CountInventoryObjects` passa `value` ao `CountObjects` das posições do corpo, que o perde ao entrar nos containers: o líquido e o número da chave não contam | `CountInventoryObjects` |
+| `GetInventoryWeight` não confere o objeto da criatura (NONE dá o erro de `GetFirstContainerObject`); a contagem e o dinheiro conferem | inventário |
+| Com o objeto da criatura inexistente, `GetBodyContainer` dá o erro e segue para `GetContainerObject`, que dá o seu | `GetBodyContainer` |
+
+### Emulador
+- `GetCreature(unsigned long)` é o stub de `QMData({"GetCreatureID": …})`; as criaturas falsas têm `CrObject`, tipo, nome, posição e `OpenContainer`, e `TPlayer::GetOpenContainer` roda o original.
+- O mundo novo do teste reinicia o emulador, então o stub é instalado a cada mundo.
+
+### Verificação
+| ID | Cenário | Tipo | Status |
+|---|---|---|---|
+| INF-3 | **60 mundos com 300 consultas** (18.000) sobre o mapa sintético da fatia 1, com paredes `HOOKSOUTH`/`HOOKEAST`, quadros `HANG` e dois disfarces (um com o alvo inválido). Cada criatura posta tem um `TCreature` falso: jogador ou não, às vezes sem objeto ou com um objeto que não existe, numa posição perto do corpo (às vezes noutro andar), com janelas abertas em sacolas e baús. As 11 funções com posições do corpo, janelas e inválidas, IDs de criaturas que existem, que não existem e 0, tipos com e sem líquido, chave e disfarce, valores sorteados, `rnum` −1, 0 e outros, objetos NONE e inexistentes e alcances de −1 a 5. Compara o retorno, os erros e, no fim, o mapa | L2 | pass |
+| Cobertura (fatia 2) | 100% de `inventory.go` | L2 | pass |
+| Mutação (fatia 2) | 55 mutações: as faixas de posição e de janela, o objeto ausente, só jogadores, o índice da janela e do corpo, o objeto inexistente, o `GetFirstContainerObject` de `GetBodyObject`, o 0xffff, o disfarce, o y 0, o código inválido e os seus argumentos, o `rnum` (−1, a janela, `GetTopObject` sem mover), as duas comparações de tipo, a recursão de `GetRowObject` (condição, só `CONTAINER`, a recursiva), o líquido e a chave, as duas fases de `GetInventoryObject`, os erros e a conferência do objeto da contagem e do dinheiro, o peso, as três condições de `ObjectInRange`, o dono (o tipo 99, a mesma criatura, outra), o `HANG`, os dois ganchos e os seus quatro limites e a criatura ausente. **54 de 54 não equivalentes detectadas**, uma depois de sortear também a criatura 0. Equivalente: `CountInventoryObjects` com `value` 0 (o quirk acima) | L2 | pass |

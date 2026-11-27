@@ -627,24 +627,24 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0806e490,info.c,GetObjectCreatureID,134,rename,game/domain/objectinfo,Info.CreatureID,verified,L2 fatia 1 (10.000 consultas)
 0x0806e520,info.c,GetObjectBodyPosition,161,rename,game/domain/objectinfo,Info.BodyPosition,verified,L2 fatia 1 (10.000 consultas)
 0x0806e5d0,info.c,GetObjectRNum,212,rename,game/domain/objectinfo,Info.RNum,verified,L2 fatia 1 (10.000 consultas)
-0x0806e6b0,info.c,ObjectInRange,213,,,,todo,
-0x0806e790,info.c,ObjectAccessible,695,,,,todo,
+0x0806e6b0,info.c,ObjectInRange,213,rename,game/domain/objectinfo,Info.InRange,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
+0x0806e790,info.c,ObjectAccessible,695,rename,game/domain/objectinfo,Info.Accessible,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
 0x0806ea50,info.c,GetLiquidName,143,rename,game/domain/objectinfo,Info.LiquidName,verified,L2 fatia 1 (10.000 consultas)
 0x0806eae0,info.c,GetLiquidColor,105,rename,game/domain/objectinfo,Info.LiquidColor,verified,L2 fatia 1 (10.000 consultas)
 0x0806eb50,info.c,ObjectDistance,219,rename,game/domain/objectinfo,Info.Distance,verified,L2 fatia 1 (10.000 consultas)
-0x0806ec30,info.c,GetBodyContainer,284,,,,todo,
-0x0806ed50,info.c,GetBodyObject,127,,,,todo,
+0x0806ec30,info.c,GetBodyContainer,284,rename,game/domain/objectinfo,Info.BodyContainer,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
+0x0806ed50,info.c,GetBodyObject,127,rename,game/domain/objectinfo,Info.BodyObject,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
 0x0806edd0,info.c,GetTopObject,353,rename,game/domain/objectinfo,Info.TopObject,verified,QUIRK: o último objeto vale sempre; L2 fatia 1 (10.000 consultas)
-0x0806ef40,info.c,GetContainer,85,,,,todo,
-0x0806efa0,info.c,GetObject,840,,,,todo,
-0x0806f2f0,info.c,GetRowObject,427,,,,todo,
-0x0806f4a0,info.c,GetInventoryObject,661,,,,todo,
+0x0806ef40,info.c,GetContainer,85,rename,game/domain/objectinfo,Info.Container,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
+0x0806efa0,info.c,GetObject,840,rename,game/domain/objectinfo,Info.Object,verified,"QUIRK: no campo, rnum só importa se é -1; o tipo comparado é o mostrado; L2 fatia 2 de info (60 mundos, 18.000 consultas)"
+0x0806f2f0,info.c,GetRowObject,427,rename,game/domain/objectinfo,Info.RowObject,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
+0x0806f4a0,info.c,GetInventoryObject,661,rename,game/domain/objectinfo,Info.InventoryObject,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
 0x0806f740,info.c,CountObjectsInContainer,138,rename,game/domain/objectinfo,Info.CountInContainer,verified,L2 fatia 1 (10.000 consultas)
 0x0806f7d0,info.c,CountObjects,199,rename,game/domain/objectinfo,Info.CountAll,verified,"só containers, não baús; L2 fatia 1 (10.000 consultas)"
 0x0806f8a0,info.c,CountObjects,466,rename,game/domain/objectinfo,Info.Count,verified,QUIRK: value 0 dentro dos containers; L2 fatia 1 (10.000 consultas)
-0x0806fa80,info.c,CountInventoryObjects,192,,,,todo,
+0x0806fa80,info.c,CountInventoryObjects,192,rename,game/domain/objectinfo,Info.CountInventory,verified,"QUIRK: value se perde nos containers do corpo; L2 fatia 2 de info (60 mundos, 18.000 consultas)"
 0x0806fb40,info.c,CountMoney,412,rename,game/domain/objectinfo,Info.Money,verified,L2 fatia 1 (10.000 consultas)
-0x0806fce0,info.c,CountInventoryMoney,143,,,,todo,
+0x0806fce0,info.c,CountInventoryMoney,143,rename,game/domain/objectinfo,Info.InventoryMoney,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
 0x0806fd70,info.c,CalculateChange,495,rename,game/domain/objectinfo,Info.Change,verified,L2 fatia 1 (10.000 consultas)
 0x0806ff60,info.c,GetHeight,199,rename,game/domain/objectinfo,Info.Height,verified,L2 fatia 1 (10.000 consultas)
 0x08070030,info.c,JumpPossible,337,,,,todo,
@@ -656,7 +656,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08071310,info.c,SearchSummonField,526,,,,todo,
 0x08071520,info.c,ThrowPossible,772,,,,todo,
 0x08071830,info.c,GetCreatureLight,667,,,,todo,
-0x08071ad0,info.c,GetInventoryWeight,89,,,,todo,
+0x08071ad0,info.c,GetInventoryWeight,89,rename,game/domain/objectinfo,Info.InventoryWeight,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
 0x08071b30,info.c,CheckRight,118,,,,todo,
 0x08071bb0,info.c,CheckBanishmentRight,952,,,,todo,
 0x08071f70,info.c,GetBanishmentReason,321,,,,todo,

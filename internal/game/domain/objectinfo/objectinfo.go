@@ -1,10 +1,11 @@
 // Package objectinfo: o que o jogo pergunta sobre os objetos do mapa:
-// nome, peso, onde estão, quantos há de um tipo, quanto dinheiro, o troco.
+// nome, peso, onde estão, quantos há de um tipo, quanto dinheiro, o troco,
+// o que uma criatura carrega e o que ela alcança.
 //
 // Módulo game, camada domain (1: entidades e regras puras).
 //
-// Origem no binário original: info.c (a parte que não depende de
-// criaturas). O mapeamento função a função está em specs/inventory/tracking.csv.
+// Origem no binário original: info.c (as criaturas entram por
+// Info.Creature). O mapeamento função a função está em specs/inventory/tracking.csv.
 package objectinfo
 
 import (
@@ -29,6 +30,8 @@ type Info struct {
 	// CreatureName devolve o nome da criatura do objeto (GetCreature de
 	// crmain.c, que ainda não existe aqui); ok = false se ela não existe.
 	CreatureName func(obj world.Object) (name string, ok bool)
+	// Creature é GetCreature(id) (crmain.c): nil se a criatura não existe.
+	Creature func(id uint32) *Creature
 }
 
 func (n Info) errorf(format string, args ...any) { n.Log.Error(fmt.Sprintf(format, args...)) }
