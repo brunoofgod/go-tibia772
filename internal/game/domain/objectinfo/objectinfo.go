@@ -1,6 +1,7 @@
 // Package objectinfo: o que o jogo pergunta sobre os objetos do mapa:
 // nome, peso, onde estão, quantos há de um tipo, quanto dinheiro, o troco,
-// o que uma criatura carrega e o que ela alcança.
+// o que uma criatura carrega e o que ela alcança, campos livres, arremesso,
+// spawn, fuga, luz e os direitos dos jogadores.
 //
 // Módulo game, camada domain (1: entidades e regras puras).
 //
@@ -38,6 +39,9 @@ type Info struct {
 	IsPlayerObject func(obj world.Object) bool
 	// Rand é o rand() do original (random de utils.c).
 	Rand kernel.RandomSource
+	// PlayerRights é GetPlayer(id) (crplayer.c, com o erro de uma criatura
+	// que não é jogador) e o TPlayer.Rights dele; nil sem jogador.
+	PlayerRights func(id uint32) *[NumRightBytes]byte
 }
 
 func (n Info) errorf(format string, args ...any) { n.Log.Error(fmt.Sprintf(format, args...)) }

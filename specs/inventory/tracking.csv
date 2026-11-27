@@ -618,7 +618,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080674e0,houses.c,vector<THouse>::operator(),1839,merge,game/domain/house,Registry.Houses,verified,"vector<THouse> vira slice; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08067c10,houses.c,vector<THouseGuest>::operator(),1517,merge,game/domain/house,House.Subowners,verified,"vector<THouseGuest> vira []string; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08068200,houses.c,vector<THelpDepot>::operator(),831,merge,game/application/housing,Cleanup.help,verified,"vector<THelpDepot> vira slice; L2 fatia 3 de casas (50 mundos, 2.000 operações)"
-0x0806dee0,info.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
+0x0806dee0,info.c,__static_initialization_and_destruction_0,32,merge,game/domain/world,None,verified,"construtor global de info.c: o NONE é o zero value"
 0x0806df00,info.c,GetName,506,rename,game/domain/objectinfo,Info.Name,verified,não confere se o objeto existe; L2 fatia 1 (10.000 consultas)
 0x0806e100,info.c,GetInfo,79,rename,game/domain/objectinfo,Info.Description,verified,L2 fatia 1 (10.000 consultas)
 0x0806e150,info.c,GetWeight,396,rename,game/domain/objectinfo,Info.Weight,verified,QUIRK: corpos 2904/3458/3510/4311 com peso fixo; L2 fatia 1 (10.000 consultas)
@@ -657,12 +657,12 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08071520,info.c,ThrowPossible,772,rename,game/domain/objectinfo,Info.ThrowPossible,verified,"L2 fatia 3a de info (30 mundos, 18.000 consultas)"
 0x08071830,info.c,GetCreatureLight,667,rename,game/domain/objectinfo,Info.CreatureLight,verified,"L2 fatia 3b de info (24 mundos, 12.000 consultas)"
 0x08071ad0,info.c,GetInventoryWeight,89,rename,game/domain/objectinfo,Info.InventoryWeight,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
-0x08071b30,info.c,CheckRight,118,,,,todo,
-0x08071bb0,info.c,CheckBanishmentRight,952,,,,todo,
-0x08071f70,info.c,GetBanishmentReason,321,,,,todo,
-0x080720c0,info.c,InitInfo,5,,,,todo,
-0x080720d0,info.c,ExitInfo,5,,,,todo,
-0x080720e0,info.c,_GLOBAL__I__Z7GetName6Object,30,drop,,,todo,gerado pelo compilador
+0x08071b30,info.c,CheckRight,118,rename,game/domain/objectinfo,Info.CheckRight,verified,"L2 fatia 4 de info (100 mundos, 30.000 consultas)"
+0x08071bb0,info.c,CheckBanishmentRight,952,rename,game/domain/objectinfo,Info.CheckBanishmentRight,verified,"QUIRK: o relatório vale também para o motivo 29; L2 fatia 4 de info (100 mundos, 30.000 consultas)"
+0x08071f70,info.c,GetBanishmentReason,321,rename,game/domain/objectinfo,Info.BanishmentReason,verified,"L2 fatia 4 de info (100 mundos, 30.000 consultas)"
+0x080720c0,info.c,InitInfo,5,drop,,,verified,vazia
+0x080720d0,info.c,ExitInfo,5,drop,,,verified,vazia
+0x080720e0,info.c,_GLOBAL__I__Z7GetName6Object,30,drop,,,verified,construtor global de info.c (só o NONE)
 0x08072100,info.c,matrix<int>::matrix,169,rename,game/domain/objectinfo,newMatrix,verified,"só pela busca de spawn; L2 fatia 3b de info (24 mundos, 12.000 consultas)"
 0x080721b0,info.c,RandomShuffle<int>,92,rename,game/domain/objectinfo,randomShuffle,verified,"só pela busca de fuga; L2 fatia 3b de info (24 mundos, 12.000 consultas)"
 0x0807e510,magic.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador

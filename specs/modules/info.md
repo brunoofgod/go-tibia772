@@ -1,6 +1,6 @@
 # Módulo original: `info.c` (informações sobre objetos e criaturas)
 
-- **Status da spec:** em andamento, **47 funções** (faltam os direitos). O módulo responde perguntas do jogo sobre objetos (nome, peso, onde estão, quantos há), dinheiro, campos livres para criaturas e direitos dos jogadores. É portado em fatias:
+- **Status da spec:** **completa**, **47 funções**, todas `verified`. O módulo responde perguntas do jogo sobre objetos (nome, peso, onde estão, quantos há), dinheiro, campos livres para criaturas e direitos dos jogadores. É portado em fatias:
 
 | Fatia | Conteúdo | Status |
 |---|---|---|
@@ -8,7 +8,7 @@
 | **2. Inventário e acesso** | `GetBodyContainer`, `GetBodyObject`, `GetContainer`, `GetObject`, `GetRowObject`, `GetInventoryObject`, `CountInventoryObjects`, `CountInventoryMoney`, `GetInventoryWeight`, `ObjectInRange`, `ObjectAccessible` | **feita** (2026-11-27) |
 | **3a. Campos e arremesso** | `JumpPossible`, `FieldPossible`, `SearchFreeField`, `SearchLoginField`, `SearchSummonField`, `ThrowPossible` | **feita** (2026-11-27) |
 | **3b. Spawn, fuga e luz** | `SearchSpawnField`, `SearchFlightField`, `GetCreatureLight`, `matrix<int>`, `RandomShuffle<int>` | **feita** (2026-11-27) |
-| 4. Direitos | `CheckRight`, `CheckBanishmentRight`, `GetBanishmentReason` | a fazer; depende do `TPlayer` |
+| **4. Direitos** | `CheckRight`, `CheckBanishmentRight`, `GetBanishmentReason`, `InitInfo`/`ExitInfo` | **feita** (2026-11-27) |
 
 - **Destinos Go:** [`internal/game/domain/objectinfo`](../../internal/game/domain/objectinfo): `Info` (as consultas sobre o `world.Store` e o catálogo) e `Creature` (a parte da criatura que o inventário usa, por `Info.Creature`, o `GetCreature(id)` injetado).
 - **Prova:** [`test/differential/objectinfo_test.go`](../../test/differential/objectinfo_test.go) e [`test/differential/inventory_test.go`](../../test/differential/inventory_test.go).
@@ -156,3 +156,28 @@ O `objectinfo.Creature` ganha o skill de luz (`Skills[SKILL_SHINING]`, um `skill
 | INF-5 | **24 mundos com 500 consultas** (12.000), em 3 pedaços paralelos, no mapa da fatia 3a com posições do corpo e tochas, velas, lâmpadas e uma pedra escura (`LIGHT` com brilho 0) e uma corda. Cada criatura posta tem um `TCreature` falso: jogador ou não, às vezes noutro andar ou sem objeto, com o skill de luz (`Cycle` de −2 a 10) ou sem ele, com ou sem `ILLUMINATE` (e outro bit no mesmo byte), e com metade dos campos vizinhos aceitos pelo `MovePossible`. `SearchSpawnField` com `dist` de −4 a 4 e `INT_MIN`, jogador ou não, dentro e na beira das casas; `SearchFlightField` entre criaturas que existem ou não; `GetCreatureLight`. O `rand()` é semeado igual. Compara o retorno, o x/y/z, as chamadas a `MovePossible`, os erros e, no fim, o mapa | L2 | pass |
 | Cobertura (fatia 3b) | 100% de `spawn.go`, menos o erro de tamanho da matriz e o buffer nulo de `RandomShuffle`, que nenhum chamador alcança | L2 | pass |
 | Mutação (fatia 3b) | 64 mutações: o índice e o limite da matriz, `RandomShuffle` (a faixa do sorteio, o laço), cada flag do campo de spawn (criatura, `UNPASS`+`UNMOVE`, `UNPASS` movível, `AVOID`+`UNMOVE` e o jogador), a primeira onda, o valor inicial e o centro da matriz, o melhor inicial, a onda conferida, a casa, a zona de proteção, a expansão (a condição, os limites, a troca e o custo), o `expanded`, o sem-logout, o bônus de 100, o sorteio igual, o fim das ondas, x/y trocados; na fuga, os passos de cada direção, os andares, as quatro condições da direção oposta, as oito das retas e diagonais, os dois embaralhamentos, o z e o sinal de dx; na luz, o `TimerValue`, o `ILLUMINATE` (o jogador e o 7), as três componentes iniciais, as 10 posições, o `LIGHT`, o brilho, as três componentes e a cor final. **59 de 59 não equivalentes detectadas**, três depois de reforçar o gerador (o corpo com as 10 posições em ordem, `ILLUMINATE` também em monstros, mais obstáculos e distâncias até 6), e uma que deixa o Go num laço sem fim, pega pelo novo `--timeout` do `tools/mutate`. Equivalentes: a matriz guardada transposta (é quadrada), `>` no lugar de `>=` no limite do índice (nunca é igual ao tamanho), a primeira onda com `dist > 0` (com 0 só há o centro), a troca da distância só quando a nova é maior (a distância tem a paridade de x+y) e o z do perseguidor (os dois estão no mesmo andar) | L2 | pass |
+
+## 5. Fatia 4: direitos
+
+`Info.PlayerRights(id)` é o `GetPlayer(id)` de crplayer.c (já portado em `player.List.ByID`, com o erro de uma criatura que não é jogador) e o `TPlayer.Rights` (12 bytes, 96 bits) do jogador.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `CheckRight(id, right)` | `Info.CheckRight` | o bit `right` de `Rights`; sem jogador ou com `right` fora de 0–95 é erro e dá falso |
+| `CheckBanishmentRight(id, reason, action)` | `Info.CheckBanishmentRight` | o gamemaster precisa do direito do motivo (`reason`+18) e dos da ação: 0 `NOTATION`; 1 `NAMELOCK` (só motivo de nome, 0–8); 2 `BANISHMENT` (só os outros); 3 `NAMELOCK` e `BANISHMENT` (nome); 4 `BANISHMENT` e `FINAL_WARNING` (não nome); 5 os três (nome); 6 `STATEMENT_REPORT` (motivos 9–27 e o 29); motivo fora de 0–31 ou ação fora de 0–6 é erro |
+| `GetBanishmentReason(reason)` | `Info.BanishmentReason` | o nome do motivo 0–31 (os nomes de `RIGHT` de 18 a 49); outro é erro e dá "" |
+| `InitInfo` / `ExitInfo` | — | vazias |
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| O relatório das falas vale para os motivos 9–27 e também para o 29 (`DESTRUCTIVE_BEHAVIOUR`), mas não para o 28 (`KILLING_EXCESSIVE_UNJUSTIFIED`), o 30 e o 31 | `CheckBanishmentRight` |
+| `CheckRight` aceita os bits 82–95, que não têm nome | `CheckRight` |
+| As mensagens de erro imprimem o ID com `%ld`: acima de 2³¹ sai negativo | `CheckBanishmentRight` |
+
+### Verificação
+| ID | Cenário | Tipo | Status |
+|---|---|---|---|
+| INF-6 | **100 mundos com 300 consultas** (30.000): de 2 a 9 criaturas (jogadores e monstros, IDs abaixo e acima de 2³¹) com todos os direitos, nenhum ou sorteados (com os de punição mais vezes), e IDs que não existem; `CheckRight` com direitos de −4 a 99, `CheckBanishmentRight` com motivos de −2 a 33 e ações de −1 a 7, `GetBanishmentReason` de −2 a 33 e extremos. Compara o retorno, o texto e os erros (inclusive o de `GetPlayer`) | L2 | pass |
+| Cobertura (fatia 4) | 100% de `rights.go` | L2 | pass |
+| Mutação (fatia 4) | 38 mutações: os cinco direitos de ação, o primeiro direito de motivo, o tamanho de `Rights`, a ordem e o texto dos nomes, cada erro e limite de `CheckRight` (sem jogador, negativo, fora dos 12 bytes), a ordem dos bits, cada limite e erro de `CheckBanishmentRight` (o `%ld`), o direito do motivo, os limites dos motivos de nome, cada ação e cada direito conferido nela, os limites do relatório e o motivo 29, o limite e o texto padrão de `GetBanishmentReason`. **38 de 38 detectadas**, uma depois de pôr IDs acima de 2³¹ | L2 | pass |
