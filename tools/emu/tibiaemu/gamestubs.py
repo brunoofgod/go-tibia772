@@ -305,6 +305,15 @@ def _get_dynamic_string(m: "Machine") -> int:
     return m.cstring((m.libc.qm_data.get("DynamicString") or {}).get(str(m.arg(0)), ""))
 
 
+def _move_possible(m: "Machine") -> int:
+    """TCreature::MovePossible(int x, int y, int z, bool, bool) (virtual):
+    registra e devolve 1 para os campos de qm_data["MovePossible"]
+    (["x,y,z", ...])."""
+    x, y, z = _i32(m.arg(1)), _i32(m.arg(2)), _i32(m.arg(3))
+    _record(m, "MovePossible", {"cr": m.arg(0), "x": x, "y": y, "z": z, "execute": m.arg(4) & 0xFF, "jump": m.arg(5) & 0xFF})
+    return 1 if f"{x},{y},{z}" in (m.libc.qm_data.get("MovePossible") or []) else 0
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -342,4 +351,5 @@ STUBS: dict[str, Callable] = {
     "_Z8SendTalkP11TConnectionmPciS1_i": _send_talk,
     "_Z15PlayerlistOrderiPcPiS0_": _playerlist_order,
     "_Z16GetDynamicStringm": _get_dynamic_string,
+    "_ZN7TPlayer12MovePossibleEiiibb": _move_possible,
 }

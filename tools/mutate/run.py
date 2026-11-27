@@ -1,7 +1,7 @@
 """Mutação em paralelo: aplica cada mutação numa cópia do repositório
 (git worktree), roda o teste diferencial e restaura.
 
-uso: python tools/mutate/run.py <mutações.json> <padrão -run> [--full] [--workers N] [--dir D]
+uso: python tools/mutate/run.py <mutações.json> <padrão -run> [--full] [--workers N] [--dir D] [--timeout 60m]
 
 <mutações.json> é uma lista de [arquivo, trecho, troca]: o arquivo é
 relativo ao repositório, e o trecho é trocado na primeira ocorrência.
@@ -52,7 +52,7 @@ def sync(wt: str) -> None:
             os.remove(p)
 
 
-def run_one(wt: str, mut: list, pattern: str, full: bool) -> tuple[str, str]:
+def run_one(wt: str, mut: list, pattern: str, full: bool, timeout: str) -> tuple[str, str]:
     path, old, new = mut
     full_path = os.path.join(wt, path)
     src = open(full_path, encoding="utf-8").read()
@@ -60,14 +60,14 @@ def run_one(wt: str, mut: list, pattern: str, full: bool) -> tuple[str, str]:
         return "NÃO APLICADA", ""
     open(full_path, "w", encoding="utf-8", newline="\n").write(src.replace(old, new, 1))
     try:
-        cmd = ["go", "test", "./test/differential/", "-run", pattern, "-count=1", "-timeout", "60m"]
+        cmd = ["go", "test", "./test/differential/", "-run", pattern, "-count=1", "-timeout", timeout]
         if not full:
             cmd.append("-short")
         out = subprocess.run(cmd, cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
     finally:
         open(full_path, "w", encoding="utf-8", newline="\n").write(src)
     if "\nFAIL" in out or out.startswith("FAIL"):
-        why = next((l.strip() for l in out.splitlines() if "original" in l or "emulador" in l), "")
+        why = next((l.strip() for l in out.splitlines() if "original" in l or "emulador" in l or "timed out" in l), "")
         return "DETECTADA", why[:160]
     return "NÃO DETECTADA", ""
 
@@ -77,6 +77,8 @@ def main() -> None:
     ap.add_argument("muts")
     ap.add_argument("pattern")
     ap.add_argument("--full", action="store_true", help="roda o teste completo (sem -short)")
+    ap.add_argument("--timeout", default="60m",
+                    help="tempo máximo de cada teste (go test -timeout); um mutante que não termina conta como detectado")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2 - 1))
     ap.add_argument("--dir", default=os.path.join(os.path.dirname(REPO), "tibia-go-mut"))
     a = ap.parse_args()
@@ -94,7 +96,7 @@ def main() -> None:
     def task(i: int) -> tuple[int, str, str]:
         wt = free.get()
         try:
-            status, why = run_one(wt, muts[i], a.pattern, a.full)
+            status, why = run_one(wt, muts[i], a.pattern, a.full, a.timeout)
         finally:
             free.put(wt)
         return i, status, why

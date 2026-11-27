@@ -68,6 +68,8 @@ type fieldsWorld struct {
 	houses  []uint16
 	rects   [][4]int32 // x0, y0, x1, y1 de cada casa
 	seed    uint32
+	crIDs   map[world.Object]uint32 // o ID de cada criatura posta
+	crByObj map[string]any          // o QMData de GetCreature(Object)
 }
 
 func (w *fieldsWorld) obj(o world.Object) any { return emuclient.Bytes(le32(int32(o))) }
@@ -98,7 +100,13 @@ func (w *fieldsWorld) flags(x, y, z int32, f byte) {
 
 func newFieldsWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *fieldsWorld {
 	t.Helper()
-	w := &fieldsWorld{mapWorld: newMapWorldFromMapDat(t, emu, fieldsMapDat, fieldsSrv), players: map[world.Object]bool{}}
+	return newFieldsWorldSrv(t, emu, r, fieldsSrv)
+}
+
+func newFieldsWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *fieldsWorld {
+	t.Helper()
+	w := &fieldsWorld{mapWorld: newMapWorldFromMapDat(t, emu, fieldsMapDat, srv), players: map[world.Object]bool{},
+		crIDs: map[world.Object]uint32{}}
 	for _, s := range [][3]int32{{1000, 1000, 5}, {1001, 1000, 5}, {1000, 1000, 6}, {1001, 1000, 6}, {1000, 1000, 7}, {1001, 1000, 7}} {
 		o := call(t, emu, "_Z10InitSectoriii", s[0], s[1], s[2])
 		w.st.InitSector(s[0], s[1], s[2])
@@ -116,6 +124,10 @@ func newFieldsWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *fieldsWo
 	w.houses = []uint16{uint16(1 + r.IntN(50)), uint16(60 + r.IntN(50))}
 	creatures := map[string]any{}
 	density := 70 + r.IntN(30) // % de campos com chão
+	walls := 3                 // chance (em 3) de cada objeto extra
+	if r.IntN(3) == 0 {
+		walls = 1 // mundo com muitos obstáculos: os caminhos desviam
+	}
 	for x := int32(fldX0); x <= fldX1; x++ {
 		for y := int32(fldY0); y <= fldY1; y++ {
 			if r.IntN(100) < density {
@@ -136,7 +148,7 @@ func newFieldsWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *fieldsWo
 				continue
 			}
 			for k := r.IntN(3); k > 0; k-- {
-				if r.IntN(3) != 0 {
+				if r.IntN(walls) != 0 {
 					continue
 				}
 				w.put(x, y, 7, []int32{4500, 4501, 4502, 4503, 4504, 4505, 4506, 4507, 4508, 111, 112}[r.IntN(11)], 0)
@@ -144,6 +156,7 @@ func newFieldsWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *fieldsWo
 			if r.IntN(18) == 0 { // uma criatura
 				id := uint32(1 + r.IntN(1000))
 				cr := w.put(x, y, 7, 99, id)
+				w.crIDs[cr] = id
 				if r.IntN(4) != 0 {
 					player := r.IntN(2) == 0
 					w.players[cr] = player
@@ -186,6 +199,7 @@ func newFieldsWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *fieldsWo
 	if err := emu.QMData(map[string]any{"GetCreature": creatures}); err != nil {
 		t.Fatal(err)
 	}
+	w.crByObj = creatures
 	return w
 }
 

@@ -651,11 +651,11 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08070190,info.c,FieldPossible,399,rename,game/domain/objectinfo,Info.FieldPossible,verified,"L2 fatia 3a de info (30 mundos, 18.000 consultas)"
 0x08070320,info.c,SearchFreeField,675,rename,game/domain/objectinfo,Info.SearchFreeField,verified,"QUIRK: AVOID só com BED; L2 fatia 3a de info (30 mundos, 18.000 consultas)"
 0x080705d0,info.c,SearchLoginField,892,rename,game/domain/objectinfo,Info.SearchLoginField,verified,"QUIRK: a segunda busca começa no campo da primeira; L2 fatia 3a de info (30 mundos, 18.000 consultas)"
-0x08070950,info.c,SearchSpawnField,1850,,,,todo,
-0x08071090,info.c,SearchFlightField,638,,,,todo,
+0x08070950,info.c,SearchSpawnField,1850,rename,game/domain/objectinfo,Info.SearchSpawnField,verified,"ondas de distância numa matriz; L2 fatia 3b de info (24 mundos, 12.000 consultas)"
+0x08071090,info.c,SearchFlightField,638,rename,game/domain/objectinfo,Info.SearchFlightField,verified,"QUIRK: sem saída, x/y ficam na última tentativa; L2 fatia 3b de info (24 mundos, 12.000 consultas)"
 0x08071310,info.c,SearchSummonField,526,rename,game/domain/objectinfo,Info.SearchSummonField,verified,"QUIRK: sorteia antes de conferir; L2 fatia 3a de info (30 mundos, 18.000 consultas)"
 0x08071520,info.c,ThrowPossible,772,rename,game/domain/objectinfo,Info.ThrowPossible,verified,"L2 fatia 3a de info (30 mundos, 18.000 consultas)"
-0x08071830,info.c,GetCreatureLight,667,,,,todo,
+0x08071830,info.c,GetCreatureLight,667,rename,game/domain/objectinfo,Info.CreatureLight,verified,"L2 fatia 3b de info (24 mundos, 12.000 consultas)"
 0x08071ad0,info.c,GetInventoryWeight,89,rename,game/domain/objectinfo,Info.InventoryWeight,verified,"L2 fatia 2 de info (60 mundos, 18.000 consultas)"
 0x08071b30,info.c,CheckRight,118,,,,todo,
 0x08071bb0,info.c,CheckBanishmentRight,952,,,,todo,
@@ -663,8 +663,8 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080720c0,info.c,InitInfo,5,,,,todo,
 0x080720d0,info.c,ExitInfo,5,,,,todo,
 0x080720e0,info.c,_GLOBAL__I__Z7GetName6Object,30,drop,,,todo,gerado pelo compilador
-0x08072100,info.c,matrix<int>::matrix,169,,,,todo,
-0x080721b0,info.c,RandomShuffle<int>,92,,,,todo,
+0x08072100,info.c,matrix<int>::matrix,169,rename,game/domain/objectinfo,newMatrix,verified,"só pela busca de spawn; L2 fatia 3b de info (24 mundos, 12.000 consultas)"
+0x080721b0,info.c,RandomShuffle<int>,92,rename,game/domain/objectinfo,randomShuffle,verified,"só pela busca de fuga; L2 fatia 3b de info (24 mundos, 12.000 consultas)"
 0x0807e510,magic.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
 0x0807e530,magic.c,Direction,139,,,,todo,
 0x0807e5c0,magic.c,CheckSpellbook,171,,,,todo,

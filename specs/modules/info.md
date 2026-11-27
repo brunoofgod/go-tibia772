@@ -1,13 +1,13 @@
 # Módulo original: `info.c` (informações sobre objetos e criaturas)
 
-- **Status da spec:** em andamento, **47 funções**. O módulo responde perguntas do jogo sobre objetos (nome, peso, onde estão, quantos há), dinheiro, campos livres para criaturas e direitos dos jogadores. É portado em fatias:
+- **Status da spec:** em andamento, **47 funções** (faltam os direitos). O módulo responde perguntas do jogo sobre objetos (nome, peso, onde estão, quantos há), dinheiro, campos livres para criaturas e direitos dos jogadores. É portado em fatias:
 
 | Fatia | Conteúdo | Status |
 |---|---|---|
 | **1. Objetos, peso e dinheiro** | `GetName`, `GetInfo`, `GetWeight`, `GetRowWeight`, `GetCompleteWeight`, `GetObjectCreatureID`, `GetObjectBodyPosition`, `GetObjectRNum`, `GetLiquidName`, `GetLiquidColor`, `ObjectDistance`, `GetTopObject`, `CountObjectsInContainer`, `CountObjects` (×2), `CountMoney`, `CalculateChange`, `GetHeight` | **feita** (2026-11-25) |
 | **2. Inventário e acesso** | `GetBodyContainer`, `GetBodyObject`, `GetContainer`, `GetObject`, `GetRowObject`, `GetInventoryObject`, `CountInventoryObjects`, `CountInventoryMoney`, `GetInventoryWeight`, `ObjectInRange`, `ObjectAccessible` | **feita** (2026-11-27) |
 | **3a. Campos e arremesso** | `JumpPossible`, `FieldPossible`, `SearchFreeField`, `SearchLoginField`, `SearchSummonField`, `ThrowPossible` | **feita** (2026-11-27) |
-| 3b. Spawn, fuga e luz | `SearchSpawnField`, `SearchFlightField`, `GetCreatureLight`, `matrix<int>`, `RandomShuffle<int>` | a fazer; depende de criaturas |
+| **3b. Spawn, fuga e luz** | `SearchSpawnField`, `SearchFlightField`, `GetCreatureLight`, `matrix<int>`, `RandomShuffle<int>` | **feita** (2026-11-27) |
 | 4. Direitos | `CheckRight`, `CheckBanishmentRight`, `GetBanishmentReason` | a fazer; depende do `TPlayer` |
 
 - **Destinos Go:** [`internal/game/domain/objectinfo`](../../internal/game/domain/objectinfo): `Info` (as consultas sobre o `world.Store` e o catálogo) e `Creature` (a parte da criatura que o inventário usa, por `Info.Creature`, o `GetCreature(id)` injetado).
@@ -122,6 +122,37 @@ As criaturas ainda não estão portadas: `Info.Creature(id)` é o `GetCreature(i
 ### Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
-| INF-4 | **30 mundos com 600 consultas** (18.000) num mapa de dois setores em três andares (5–7): chão com densidade sorteada (às vezes dois chãos no mesmo campo), campos sem chão com fogo, mesas e paredes mágicas, tetos nos andares 6 e 5, paredes `UNPASS`/`UNMOVE`/`UNTHROW`, pedras, fogo e veneno (`AVOID`), camas, mesas (`UNLAY`), ganchos, criaturas (jogadores, monstros e sem `TCreature`), flags de campo (zona de proteção, sem logout) e duas casas, às vezes coladas e com campos sem logout. As seis funções nos pontos da área, nas bordas, fora do mapa e noutros andares, com distâncias de −1 a 4, as casas 0xffff, 0, as do mapa e uma que não existe, `moveType` de 0 a 6, o `rand()` semeado igual e arremessos perto e longe, do topo (andar mínimo 0) e de perto do andar 14. Compara o retorno, o x/y/z devolvido, os erros e, no fim, o mapa | L2 | pass |
+| INF-4 | **30 mundos com 600 consultas** (18.000) num mapa de dois setores em três andares (5–7): chão com densidade sorteada (às vezes dois chãos no mesmo campo; um em cada três mundos com muitos obstáculos), campos sem chão com fogo, mesas e paredes mágicas, tetos nos andares 6 e 5, paredes `UNPASS`/`UNMOVE`/`UNTHROW`, pedras, fogo e veneno (`AVOID`), camas, mesas (`UNLAY`), ganchos, criaturas (jogadores, monstros e sem `TCreature`), flags de campo (zona de proteção, sem logout) e duas casas, às vezes coladas e com campos sem logout. As seis funções nos pontos da área, nas bordas, fora do mapa e noutros andares, com distâncias de −1 a 4, as casas 0xffff, 0, as do mapa e uma que não existe, `moveType` de 0 a 6, o `rand()` semeado igual e arremessos perto e longe, do topo (andar mínimo 0) e de perto do andar 14. Compara o retorno, o x/y/z devolvido, os erros e, no fim, o mapa | L2 | pass |
 | Cobertura (fatia 3a) | 100% de `fields.go` | L2 | pass |
 | Mutação (fatia 3a) | 66 mutações: cada condição de `JumpPossible` e `FieldPossible`, cada direção e o fim da espiral, as três regras de campo e as três de casa de `SearchFreeField`, a casa, o logout e cada flag da segunda busca de `SearchLoginField`, o melhor, o sorteio e cada condição de `SearchSummonField`, e em `ThrowPossible` o andar mínimo, o teto, o limite das alturas, o mesmo campo, os passos, os ganchos, a linha, o ponto de queda, o limite 14, a queda e a chegada. **61 de 61 não equivalentes detectadas**, três depois de reforçar o gerador (dois chãos num campo, casas coladas com campos sem logout, arremessos perto). Equivalentes: `dist++` na espiral (ali `dx` já é `dist+1`), `houseID != 0` e `house == 0` nas casas (um campo de casa nunca tem `HouseID` 0), `minZ > tz+1` (com `minZ` = `tz+1` o laço já não roda) e o arredondamento do y de queda (a chegada só é possível no fim da linha, onde a conta é exata) | L2 | pass |
+
+## 4. Fatia 3b: spawn, fuga e luz
+
+O `objectinfo.Creature` ganha o skill de luz (`Skills[SKILL_SHINING]`, um `skill.Skill`), o direito `ILLUMINATE` e o `MovePossible` virtual da criatura.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `matrix<int>::matrix(xmin, xmax, ymin, ymax)` | `newMatrix` | a matriz da busca; uma faixa vazia é erro e vira tamanho 1; um índice fora dela é erro e dá o primeiro elemento |
+| `RandomShuffle<int>(buf, n)` | `randomShuffle` | troca cada posição i com `random(i, n−1)` |
+| `SearchSpawnField(&x, &y, &z, dist, player)` | `Info.SearchSpawnField` | ondas de distância numa matriz de `−|dist|` a `|dist|` (diagonal custa 2), passando só por campos com chão e sem `UNPASS`+`UNMOVE` nem `AVOID`+`UNMOVE` (o centro sempre expande); em cada onda, entre os campos sem criatura, ganha o maior `random(0, 99)`, com 100 a mais sem nada `UNPASS` ou `AVOID`; fora das casas (ou na casa do centro), da zona de proteção (não jogador) e dos campos sem logout (jogador); com `dist` negativo, todas as ondas antes de escolher |
+| `SearchFlightField(fleeing, pursuer, &x, &y, &z)` | `Info.SearchFlightField` | as direções de fuga: a oposta ao perseguidor, as quatro retas que não se aproximam (embaralhadas) e as quatro diagonais (embaralhadas); a primeira que o `MovePossible` virtual da criatura aceita |
+| `GetCreatureLight(id, &brightness, &color)` | `Info.CreatureLight` | o brilho é o maior entre o `TimerValue` do skill de luz, 7 com `ILLUMINATE` e o dos objetos `LIGHT` das posições do corpo; a cor é a média, pesada pelo brilho, das componentes (6 níveis de vermelho, verde e azul, a luz própria como 5·brilho em cada uma) |
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| A distância de um vizinho é trocada sempre que é maior que a onda atual, mesmo que a nova seja maior que a antiga; isso nunca acontece, porque a distância de um campo tem a paridade de x+y (reto custa 1, diagonal 2) | `SearchSpawnField` |
+| `|dist|` de `INT_MIN` dá a volta: a matriz tem um campo e o centro é um índice inválido (erro, e o 0 vai para o único elemento) | `SearchSpawnField` |
+| Sem saída, x/y ficam na última direção tentada e z no andar do fugitivo | `SearchFlightField` |
+| `ILLUMINATE` é lido direto de `TPlayer.Rights` depois de um `GetPlayer` que não pode falhar (o erro é o de `CheckRight`) | `GetCreatureLight` |
+| Um objeto `LIGHT` com brilho 0 não muda nada; a luz própria entra na cor como branco (5 em cada componente) | `GetCreatureLight` |
+
+### Emulador
+- `TPlayer::MovePossible` tem stub (registra e aceita os campos de `QMData({"MovePossible": ["x,y,z", …]})`); as criaturas falsas têm uma vtable cujo slot 3 aponta para ele, um `TSkillLight` nativo em `Skills[15]` e o byte 9 de `Rights`.
+
+### Verificação
+| ID | Cenário | Tipo | Status |
+|---|---|---|---|
+| INF-5 | **24 mundos com 500 consultas** (12.000), em 3 pedaços paralelos, no mapa da fatia 3a com posições do corpo e tochas, velas, lâmpadas e uma pedra escura (`LIGHT` com brilho 0) e uma corda. Cada criatura posta tem um `TCreature` falso: jogador ou não, às vezes noutro andar ou sem objeto, com o skill de luz (`Cycle` de −2 a 10) ou sem ele, com ou sem `ILLUMINATE` (e outro bit no mesmo byte), e com metade dos campos vizinhos aceitos pelo `MovePossible`. `SearchSpawnField` com `dist` de −4 a 4 e `INT_MIN`, jogador ou não, dentro e na beira das casas; `SearchFlightField` entre criaturas que existem ou não; `GetCreatureLight`. O `rand()` é semeado igual. Compara o retorno, o x/y/z, as chamadas a `MovePossible`, os erros e, no fim, o mapa | L2 | pass |
+| Cobertura (fatia 3b) | 100% de `spawn.go`, menos o erro de tamanho da matriz e o buffer nulo de `RandomShuffle`, que nenhum chamador alcança | L2 | pass |
+| Mutação (fatia 3b) | 64 mutações: o índice e o limite da matriz, `RandomShuffle` (a faixa do sorteio, o laço), cada flag do campo de spawn (criatura, `UNPASS`+`UNMOVE`, `UNPASS` movível, `AVOID`+`UNMOVE` e o jogador), a primeira onda, o valor inicial e o centro da matriz, o melhor inicial, a onda conferida, a casa, a zona de proteção, a expansão (a condição, os limites, a troca e o custo), o `expanded`, o sem-logout, o bônus de 100, o sorteio igual, o fim das ondas, x/y trocados; na fuga, os passos de cada direção, os andares, as quatro condições da direção oposta, as oito das retas e diagonais, os dois embaralhamentos, o z e o sinal de dx; na luz, o `TimerValue`, o `ILLUMINATE` (o jogador e o 7), as três componentes iniciais, as 10 posições, o `LIGHT`, o brilho, as três componentes e a cor final. **59 de 59 não equivalentes detectadas**, três depois de reforçar o gerador (o corpo com as 10 posições em ordem, `ILLUMINATE` também em monstros, mais obstáculos e distâncias até 6), e uma que deixa o Go num laço sem fim, pega pelo novo `--timeout` do `tools/mutate`. Equivalentes: a matriz guardada transposta (é quadrada), `>` no lugar de `>=` no limite do índice (nunca é igual ao tamanho), a primeira onda com `dist > 0` (com 0 só há o centro), a troca da distância só quando a nova é maior (a distância tem a paridade de x+y) e o z do perseguidor (os dois estão no mesmo andar) | L2 | pass |

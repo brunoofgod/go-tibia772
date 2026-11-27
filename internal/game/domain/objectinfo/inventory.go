@@ -2,6 +2,7 @@ package objectinfo
 
 import (
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/skill"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 )
 
@@ -13,6 +14,11 @@ type Creature struct {
 	Name           string
 	X, Y, Z        int32
 	OpenContainers [16]world.Object // TPlayer.OpenContainer (GetOpenContainer)
+	Shining        *skill.Skill     // o skill de luz (Skills[SKILL_SHINING]); nil sem ele
+	Illuminate     bool             // o direito ILLUMINATE do jogador
+	// MovePossible é o virtual TCreature::MovePossible(x, y, z, false,
+	// false) da criatura.
+	MovePossible func(x, y, z int32) bool
 }
 
 // As posições de GetBodyContainer: o corpo (1–10) e as janelas abertas de
