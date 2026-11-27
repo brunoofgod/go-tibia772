@@ -155,6 +155,7 @@ func (w *depotWorld) setDepot(addr uint32, nr int, data []byte) {
 }
 
 func TestDepotsAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(121, 122))
 	worlds := max(cases(t)/100, 10)

@@ -518,6 +518,7 @@ func (w *sectorWorld) saveObject(r *rand.Rand, where string) {
 }
 
 func TestSectorFilesAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	emu.MaxInstructions = 4_000_000_000
 	n := cases(t) / 40

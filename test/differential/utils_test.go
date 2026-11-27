@@ -31,6 +31,7 @@ func errText(err error) string {
 }
 
 func TestCoordinatesAndValAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	n := cases(t)
 	r := rand.New(rand.NewPCG(11, 12))
@@ -79,6 +80,7 @@ func TestCoordinatesAndValAgainstOriginal(t *testing.T) {
 }
 
 func TestRandomAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	n := cases(t)
 	r := rand.New(rand.NewPCG(13, 14))
@@ -142,6 +144,7 @@ func randomBytes(r *rand.Rand, n int) []byte {
 }
 
 func TestReadBufferAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	n := cases(t)
 	r := rand.New(rand.NewPCG(15, 16))
@@ -294,6 +297,7 @@ func writeOp(t *testing.T, r *rand.Rand, emu *emuclient.Client, obj emuObject, p
 }
 
 func TestWriteBufferAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	n := cases(t)
 	r := rand.New(rand.NewPCG(17, 18))
@@ -327,6 +331,7 @@ func TestWriteBufferAgainstOriginal(t *testing.T) {
 }
 
 func TestDynamicWriteBufferAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	n := cases(t)
 	r := rand.New(rand.NewPCG(19, 20))
@@ -364,6 +369,7 @@ type memFile struct {
 func (m memFile) Close() error { return m.closeErr }
 
 func TestLoggingAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(21, 22))
 	if err := emu.Restore("_Z5errorPcz"); err != nil { // usa o error() original
@@ -480,6 +486,7 @@ func TestLoggingAgainstOriginal(t *testing.T) {
 }
 
 func TestFilesAndMailAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(23, 24))
 

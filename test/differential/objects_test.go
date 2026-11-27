@@ -284,6 +284,7 @@ func objectsEnv(files map[string]string, logs *logSink) script.Env {
 }
 
 func TestObjectTypesAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(51, 52))
 	cases, opsPer := 80, 200

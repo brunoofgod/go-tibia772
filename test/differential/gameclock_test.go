@@ -72,6 +72,7 @@ func call(t *testing.T, emu *emuclient.Client, fn string, args ...any) emuclient
 }
 
 func TestGameclockAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	n := cases(t)
 	r := rand.New(rand.NewPCG(1, 2))

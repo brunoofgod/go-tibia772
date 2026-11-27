@@ -598,6 +598,7 @@ func (w *houseWorld) queries(r *rand.Rand, where string, n int) {
 }
 
 func TestHousesAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	emu.MaxInstructions = 2_000_000_000
 	defer func() { emu.MaxInstructions = 0 }()

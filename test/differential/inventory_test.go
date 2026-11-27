@@ -267,6 +267,7 @@ func (w *invWorld) opInv(r *rand.Rand, where string) {
 }
 
 func TestInventoryAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(171, 172))
 	worlds := 60

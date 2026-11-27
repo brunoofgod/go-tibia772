@@ -407,6 +407,7 @@ func (w *rentWorld) sameRents(where string, err error, o emuclient.Result) {
 }
 
 func TestHouseRentsAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(161, 162))
 	worlds := max(cases(t)/100, 8)

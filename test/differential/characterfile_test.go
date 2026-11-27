@@ -321,6 +321,7 @@ func randomData(r *rand.Rand, id uint32) *player.Data {
 }
 
 func TestCharacterFilesAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	w := newUsrWorld(t, emu)
 	r := rand.New(rand.NewPCG(101, 102))

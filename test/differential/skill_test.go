@@ -933,6 +933,7 @@ func b2i(b bool) int32 {
 }
 
 func TestSkillsAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(77, 78))
 	for _, fn := range []string{"_ZN7TPlayer10CheckStateEv", "_Z14SendPlayerDataP11TConnection",

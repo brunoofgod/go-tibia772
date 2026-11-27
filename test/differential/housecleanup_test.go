@@ -577,6 +577,7 @@ func (w *cleanupWorld) slotOf(d *player.Data) int {
 }
 
 func TestHouseCleanupAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(131, 132))
 	worlds := max(cases(t)/200, 6)

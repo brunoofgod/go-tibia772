@@ -166,6 +166,7 @@ func (w *patchWorld) patch(r *rand.Rand, where string) {
 }
 
 func TestPatchSectorAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(141, 142))
 	worlds := max(cases(t)/250, 6)

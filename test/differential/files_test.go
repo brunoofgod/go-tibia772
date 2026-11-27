@@ -232,6 +232,7 @@ func randomMsg(r *rand.Rand) string {
 const binFileSize = 0x100c
 
 func TestBinaryFilesAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(41, 42))
 	scenarios, opsPer := 700, 40
@@ -398,6 +399,7 @@ func TestBinaryFilesAgainstOriginal(t *testing.T) {
 const wsfSize = 0x1008
 
 func TestScriptWriterAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(43, 44))
 	scenarios, opsPer := 500, 50
@@ -496,6 +498,7 @@ func TestScriptWriterAgainstOriginal(t *testing.T) {
 // SaveFile com cada falha, inclusive só a criação da cópia (fopen_fail_write),
 // que não cabe no teste acima: o original deixa o arquivo de origem aberto.
 func TestSaveFileAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(45, 46))
 	n := 400

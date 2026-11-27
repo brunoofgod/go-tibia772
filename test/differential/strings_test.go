@@ -53,6 +53,7 @@ func sameErrors(t *testing.T, what string, original []string, goErrs ...error) {
 }
 
 func TestCharsAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(5, 6))
 	values := make([]int32, 0, 3000)
@@ -134,6 +135,7 @@ func randomCount(r *rand.Rand) int32 {
 }
 
 func TestStringsAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	n := cases(t)
 	r := rand.New(rand.NewPCG(7, 8))
@@ -286,6 +288,7 @@ func TestStringsAgainstOriginal(t *testing.T) {
 }
 
 func TestDynamicStringsAgainstOriginal(t *testing.T) {
+	t.Parallel()                     // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t) // processo novo: tabela original vazia
 	n := cases(t)
 	r := rand.New(rand.NewPCG(9, 10))
@@ -373,6 +376,7 @@ func TestDynamicStringsAgainstOriginal(t *testing.T) {
 }
 
 func TestMudincStringsAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	n := cases(t)
 	r := rand.New(rand.NewPCG(25, 26))

@@ -130,6 +130,7 @@ func sameMapConfig(t *testing.T, where string, got, want world.Config) {
 }
 
 func TestReadMapConfigAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(81, 82))
 	n := 400
@@ -176,6 +177,7 @@ func TestReadMapConfigAgainstOriginal(t *testing.T) {
 }
 
 func TestMapQueriesAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	emu.MaxInstructions = 2_000_000_000
 	defer func() { emu.MaxInstructions = 0 }()

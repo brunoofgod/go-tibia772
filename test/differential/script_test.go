@@ -150,6 +150,7 @@ func readRSF(t *testing.T, emu *emuclient.Client, obj uint32) rsfState {
 }
 
 func TestScriptReaderAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(27, 28))
 	scripts, opsPerScript := 900, 80

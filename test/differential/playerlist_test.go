@@ -649,6 +649,7 @@ func (w *plWorld) identify(where string) {
 }
 
 func TestPlayerListAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	for _, fn := range []string{"_Z10CheckRightm5RIGHT", "_Z11GetCreaturem", "_Z16SendCloseRequestP11TConnection",
 		"_Z13SendBuddyDataP11TConnectionmPcb", "_Z15SendBuddyStatusP11TConnectionmb", "_Z8SendTalkP11TConnectionmPciS1_i",

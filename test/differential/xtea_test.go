@@ -59,6 +59,7 @@ func randomBlock(r *rand.Rand) []byte {
 }
 
 func TestXTEAAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	n := cases(t)
 	r := rand.New(rand.NewPCG(3, 4))

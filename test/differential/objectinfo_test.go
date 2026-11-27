@@ -367,6 +367,7 @@ func (w *infoWorld) op(r *rand.Rand, where string) {
 }
 
 func TestObjectInfoAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(151, 152))
 	worlds := max(cases(t)/200, 6)

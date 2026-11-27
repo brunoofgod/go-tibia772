@@ -538,6 +538,7 @@ func (w *poolWorld) sameAll(where string) {
 }
 
 func TestPlayerPoolAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(111, 112))
 	worlds := max(cases(t)/200, 5) // ao menos um mundo de cada modo
@@ -646,6 +647,7 @@ func indexNames(r *rand.Rand, n int) []string {
 const leafLimit = 10
 
 func TestPlayerIndexAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(113, 114))
 	n := cases(t) / 25
@@ -775,6 +777,7 @@ func sameLog(t *testing.T, where string, log *mapLog, o emuclient.Result) {
 }
 
 func TestProfessionNameAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	log := &mapLog{}
 	for prof := int32(-3); prof <= 17; prof++ {

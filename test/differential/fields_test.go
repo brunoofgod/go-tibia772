@@ -298,6 +298,7 @@ func (w *fieldsWorld) op(r *rand.Rand, where string) {
 }
 
 func TestFieldsAgainstOriginal(t *testing.T) {
+	t.Parallel() // cada teste tem o próprio emulador
 	emu := emuclient.StartFromEnv(t)
 	r := rand.New(rand.NewPCG(181, 182))
 	worlds := 30
