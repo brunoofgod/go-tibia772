@@ -314,6 +314,31 @@ def _move_possible(m: "Machine") -> int:
     return 1 if f"{x},{y},{z}" in (m.libc.qm_data.get("MovePossible") or []) else 0
 
 
+def _block_logout(m: "Machine") -> None:
+    # TCreature::BlockLogout(int delay, bool pz) (crmain.c): this é a criatura.
+    _record(m, "BlockLogout", {"cr": m.arg(0), "delay": _i32(m.arg(1)), "pz": m.arg(2) & 0xFF})
+
+
+def _is_invited_to_party(m: "Machine") -> int:
+    """IsInvitedToParty(unsigned long guest, unsigned long host) (operate.c):
+    registra e devolve 1 para os pares "guest:host" de qm_data["Invited"]."""
+    _record(m, "IsInvitedToParty", {"guest": m.arg(0), "host": m.arg(1)})
+    return 1 if f"{m.arg(0)}:{m.arg(1)}" in (m.libc.qm_data.get("Invited") or []) else 0
+
+
+def _increment_newbies_online(m: "Machine") -> None:
+    # IncrementNewbiesOnline() (shm.c).
+    _record(m, "IncrementNewbiesOnline", {})
+
+
+def _print_level(m: "Machine") -> None:
+    """print(int level, char* fmt, ...) (utils.c), no lugar do original
+    quando o teste quer ver o nível: registra nível e texto formatado."""
+    from .libc import format_c
+    text = format_c(m, m.read_cstr(m.arg(1)), m.uc_esp() + 12)
+    _record(m, "print", {"level": _i32(m.arg(0)), "text": text.decode("latin-1")})
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -352,4 +377,8 @@ STUBS: dict[str, Callable] = {
     "_Z15PlayerlistOrderiPcPiS0_": _playerlist_order,
     "_Z16GetDynamicStringm": _get_dynamic_string,
     "_ZN7TPlayer12MovePossibleEiiibb": _move_possible,
+    "_ZN9TCreature11BlockLogoutEib": _block_logout,
+    "_Z16IsInvitedToPartymm": _is_invited_to_party,
+    "_Z22IncrementNewbiesOnlinev": _increment_newbies_online,
+    "_Z5printiPcz": _print_level,
 }

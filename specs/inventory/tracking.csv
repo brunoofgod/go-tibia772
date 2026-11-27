@@ -401,51 +401,51 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080ab840,crplayer.c,TPlayer::SaveData,630,,,,todo,
 0x080abac0,crplayer.c,TPlayer::LoadInventory,807,,,,todo,
 0x080abdf0,crplayer.c,TPlayer::SaveInventory,470,,,,todo,
-0x080abfd0,crplayer.c,TPlayer::StartCoordinates,54,,,,todo,
+0x080abfd0,crplayer.c,TPlayer::StartCoordinates,54,rename,game/domain/player,Player.StartCoordinates,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080ac010,crplayer.c,TPlayer::TakeOver,1087,,,,todo,
 0x080ac450,crplayer.c,TPlayer::Death,902,,,,todo,
-0x080ac7e0,crplayer.c,TPlayer::AttackStimulus,48,,,,todo,
-0x080ac810,crplayer.c,TPlayer::DamageStimulus,37,,,,todo,
+0x080ac7e0,crplayer.c,TPlayer::AttackStimulus,48,rename,game/domain/player,Player.AttackStimulus,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080ac810,crplayer.c,TPlayer::DamageStimulus,37,rename,game/domain/player,Player.DamageStimulus,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080ac840,crplayer.c,TPlayer::IdleStimulus,149,,,,todo,
-0x080ac8e0,crplayer.c,TPlayer::SetOpenContainer,176,,,,todo,
-0x080ac990,crplayer.c,TPlayer::GetOpenContainer,67,,,,todo,
+0x080ac8e0,crplayer.c,TPlayer::SetOpenContainer,176,rename,game/domain/player,Player.SetOpenContainer,verified,"QUIRK: o erro de janela inválida imprime lixo da pilha (não testado); L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080ac990,crplayer.c,TPlayer::GetOpenContainer,67,rename,game/domain/player,Player.OpenContainer,verified,"QUIRK: o erro de janela inválida imprime lixo da pilha (não testado); L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080ac9e0,crplayer.c,TPlayer::CloseAllContainers,141,,,,todo,
 0x080aca70,crplayer.c,TPlayer::InspectTrade,350,,,,todo,
 0x080acbd0,crplayer.c,TPlayer::AcceptTrade,2571,,,,todo,
 0x080ad5e0,crplayer.c,TPlayer::RejectTrade,217,,,,todo,
-0x080ad6c0,crplayer.c,TPlayer::ClearProfession,50,,,,todo,
+0x080ad6c0,crplayer.c,TPlayer::ClearProfession,50,rename,game/domain/player,Player.ClearProfession,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080ad700,crplayer.c,TPlayer::SetProfession,1149,,,,todo,
-0x080adb80,crplayer.c,TPlayer::GetRealProfession,15,,,,todo,
-0x080adb90,crplayer.c,TPlayer::GetEffectiveProfession,24,,,,todo,
-0x080adbb0,crplayer.c,TPlayer::GetActiveProfession,73,,,,todo,
-0x080adc00,crplayer.c,TPlayer::GetActivePromotion,68,,,,todo,
-0x080adc50,crplayer.c,TPlayer::SpellKnown,58,,,,todo,
-0x080adc90,crplayer.c,TPlayer::LearnSpell,63,,,,todo,
-0x080adcd0,crplayer.c,TPlayer::GetQuestValue,108,,,,todo,
-0x080add40,crplayer.c,TPlayer::SetQuestValue,114,,,,todo,
-0x080addc0,crplayer.c,TPlayer::CheckOutfit,250,,,,todo,
+0x080adb80,crplayer.c,TPlayer::GetRealProfession,15,rename,game/domain/player,Player.RealProfession,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080adb90,crplayer.c,TPlayer::GetEffectiveProfession,24,rename,game/domain/player,Player.EffectiveProfession,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080adbb0,crplayer.c,TPlayer::GetActiveProfession,73,rename,game/domain/player,Player.ActiveProfession,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080adc00,crplayer.c,TPlayer::GetActivePromotion,68,rename,game/domain/player,Player.ActivePromotion,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080adc50,crplayer.c,TPlayer::SpellKnown,58,rename,game/domain/player,Player.SpellKnown,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080adc90,crplayer.c,TPlayer::LearnSpell,63,rename,game/domain/player,Player.LearnSpell,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080adcd0,crplayer.c,TPlayer::GetQuestValue,108,rename,game/domain/player,Player.QuestValue,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080add40,crplayer.c,TPlayer::SetQuestValue,114,rename,game/domain/player,Player.SetQuestValue,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080addc0,crplayer.c,TPlayer::CheckOutfit,250,rename,game/domain/player,Player.CheckOutfit,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080adec0,crplayer.c,TPlayer::CheckState,248,,,,todo,
 0x080adfc0,crplayer.c,TPlayer::MovePossible,489,,,,todo,
 0x080ae1b0,crplayer.c,TPlayer::AddBuddy,714,,,,todo,
 0x080ae480,crplayer.c,TPlayer::RemoveBuddy,207,,,,todo,
 0x080ae550,crplayer.c,TPlayer::SendBuddies,355,,,,todo,
 0x080ae6c0,crplayer.c,TPlayer::Regenerate,709,,,,todo,
-0x080ae990,crplayer.c,TPlayer::IsAttacker,177,,,,todo,
-0x080aea50,crplayer.c,TPlayer::IsAggressor,75,,,,todo,
-0x080aeaa0,crplayer.c,TPlayer::IsAttackJustified,331,,,,todo,
+0x080ae990,crplayer.c,TPlayer::IsAttacker,177,rename,game/domain/player,Player.IsAttacker,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080aea50,crplayer.c,TPlayer::IsAggressor,75,rename,game/domain/player,Player.IsAggressor,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080aeaa0,crplayer.c,TPlayer::IsAttackJustified,331,rename,game/domain/player,Player.IsAttackJustified,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080aebf0,crplayer.c,TPlayer::RecordAttack,570,,,,todo,
 0x080aee30,crplayer.c,TPlayer::RecordMurder,501,,,,todo,
-0x080af030,crplayer.c,TPlayer::CheckPlayerkilling,183,,,,todo,
+0x080af030,crplayer.c,TPlayer::CheckPlayerkilling,183,rename,game/domain/player,Player.CheckPlayerkilling,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080af0f0,crplayer.c,TPlayer::ClearAttacker,296,,,,todo,
 0x080af220,crplayer.c,TPlayer::ClearPlayerkillingMarks,591,,,,todo,
-0x080af470,crplayer.c,TPlayer::GetPlayerkillingMark,215,,,,todo,
-0x080af550,crplayer.c,TPlayer::GetPartyLeader,52,,,,todo,
-0x080af590,crplayer.c,TPlayer::JoinParty,25,,,,todo,
-0x080af5b0,crplayer.c,TPlayer::LeaveParty,20,,,,todo,
-0x080af5d0,crplayer.c,TPlayer::GetPartyMark,272,,,,todo,
-0x080af6e0,crplayer.c,TPlayer::RecordTalk,96,,,,todo,
-0x080af740,crplayer.c,TPlayer::RecordMessage,143,,,,todo,
-0x080af7d0,crplayer.c,TPlayer::CheckForMuting,33,,,,todo,
+0x080af470,crplayer.c,TPlayer::GetPlayerkillingMark,215,rename,game/domain/player,Player.PlayerkillingMark,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080af550,crplayer.c,TPlayer::GetPartyLeader,52,rename,game/domain/player,Player.PartyLeaderOf,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080af590,crplayer.c,TPlayer::JoinParty,25,rename,game/domain/player,Player.JoinParty,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080af5b0,crplayer.c,TPlayer::LeaveParty,20,rename,game/domain/player,Player.LeaveParty,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080af5d0,crplayer.c,TPlayer::GetPartyMark,272,rename,game/domain/player,Player.PartyMark,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080af6e0,crplayer.c,TPlayer::RecordTalk,96,rename,game/domain/player,Player.RecordTalk,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080af740,crplayer.c,TPlayer::RecordMessage,143,rename,game/domain/player,Player.RecordMessage,verified,"QUIRK: usa o último lugar livre; L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
+0x080af7d0,crplayer.c,TPlayer::CheckForMuting,33,rename,game/domain/player,Player.CheckForMuting,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080af800,crplayer.c,InitPlayer,85,,,,todo,
 0x080af860,crplayer.c,ExitPlayer,27,,,,todo,
 0x080af880,crplayer.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
@@ -618,7 +618,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080674e0,houses.c,vector<THouse>::operator(),1839,merge,game/domain/house,Registry.Houses,verified,"vector<THouse> vira slice; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08067c10,houses.c,vector<THouseGuest>::operator(),1517,merge,game/domain/house,House.Subowners,verified,"vector<THouseGuest> vira []string; L2 fatia 1 de casas (60 mundos, 18.000 consultas)"
 0x08068200,houses.c,vector<THelpDepot>::operator(),831,merge,game/application/housing,Cleanup.help,verified,"vector<THelpDepot> vira slice; L2 fatia 3 de casas (50 mundos, 2.000 operações)"
-0x0806dee0,info.c,__static_initialization_and_destruction_0,32,merge,game/domain/world,None,verified,"construtor global de info.c: o NONE é o zero value"
+0x0806dee0,info.c,__static_initialization_and_destruction_0,32,merge,game/domain/world,None,verified,construtor global de info.c: o NONE é o zero value
 0x0806df00,info.c,GetName,506,rename,game/domain/objectinfo,Info.Name,verified,não confere se o objeto existe; L2 fatia 1 (10.000 consultas)
 0x0806e100,info.c,GetInfo,79,rename,game/domain/objectinfo,Info.Description,verified,L2 fatia 1 (10.000 consultas)
 0x0806e150,info.c,GetWeight,396,rename,game/domain/objectinfo,Info.Weight,verified,QUIRK: corpos 2904/3458/3510/4311 com peso fixo; L2 fatia 1 (10.000 consultas)
