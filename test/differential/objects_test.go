@@ -6,6 +6,7 @@ import (
 	"io"
 	"math/rand/v2"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
@@ -284,85 +285,86 @@ func objectsEnv(files map[string]string, logs *logSink) script.Env {
 }
 
 func TestObjectTypesAgainstOriginal(t *testing.T) {
-	t.Parallel() // cada teste tem o próprio emulador
-	emu := emuclient.StartFromEnv(t)
-	r := rand.New(rand.NewPCG(51, 52))
+	t.Parallel()
 	cases, opsPer := 80, 200
 	if testing.Short() {
 		cases, opsPer = 12, 80
 	}
-	fresh := true
-	var initialHeader []byte
-	var touched []int32
-	ops, loadErrors := 0, 0
-	for c := 0; c < cases; c++ {
-		if fresh {
-			if err := emu.Reset(); err != nil {
-				t.Fatal(err)
-			}
-			call(t, emu, "_GLOBAL__I_FlagNames")
-			h, err := emu.ReadGlobalBytes("ObjectTypes", 368)
-			if err != nil {
-				t.Fatal(err)
-			}
-			initialHeader, touched, fresh = h, nil, false
-		} else { // volta ao estado do início sem recriar o emulador
-			if err := emu.WriteGlobalBytes("ObjectTypes", initialHeader); err != nil {
-				t.Fatal(err)
-			}
-			data := binary.LittleEndian.Uint32(initialHeader[vecData:])
-			for _, id := range touched {
-				if id >= 0 && id <= 5000 {
-					if err := writeMem(emu, data+uint32(id)*otSize, make([]byte, otSize)); err != nil {
-						t.Fatal(err)
+	var ops, loadErrors atomic.Int64
+	all := inShards(t, 2, cases, 51, 52, func(t *testing.T, emu *emuclient.Client, r *rand.Rand, lo, hi int) {
+		fresh := true
+		var initialHeader []byte
+		var touched []int32
+		for c := lo; c < hi; c++ {
+			if fresh {
+				if err := emu.Reset(); err != nil {
+					t.Fatal(err)
+				}
+				call(t, emu, "_GLOBAL__I_FlagNames")
+				h, err := emu.ReadGlobalBytes("ObjectTypes", 368)
+				if err != nil {
+					t.Fatal(err)
+				}
+				initialHeader, touched, fresh = h, nil, false
+			} else { // volta ao estado do início sem recriar o emulador
+				if err := emu.WriteGlobalBytes("ObjectTypes", initialHeader); err != nil {
+					t.Fatal(err)
+				}
+				data := binary.LittleEndian.Uint32(initialHeader[vecData:])
+				for _, id := range touched {
+					if id >= 0 && id <= 5000 {
+						if err := writeMem(emu, data+uint32(id)*otSize, make([]byte, otSize)); err != nil {
+							t.Fatal(err)
+						}
 					}
 				}
+				if err := emu.WriteGlobalBytes("SpecialObjects", make([]byte, 200)); err != nil {
+					t.Fatal(err)
+				}
 			}
-			if err := emu.WriteGlobalBytes("SpecialObjects", make([]byte, 200)); err != nil {
+			ids := randomTypeIDs(r)
+			touched = ids
+			files := map[string]string{"/d/objects.srv": randomObjectsSrv(r, ids, errKindFor(c)), "/d/conversion.lst": randomConversionList(r, ids)}
+			if err := emu.OS(map[string]any{"clear": true, "files": memFiles(files).hex(), "fopen_fail": false, "fclose_errno": nil}); err != nil {
 				t.Fatal(err)
 			}
-		}
-		ids := randomTypeIDs(r)
-		touched = ids
-		files := map[string]string{"/d/objects.srv": randomObjectsSrv(r, ids, errKindFor(c)), "/d/conversion.lst": randomConversionList(r, ids)}
-		if err := emu.OS(map[string]any{"clear": true, "files": memFiles(files).hex(), "fopen_fail": false, "fclose_errno": nil}); err != nil {
-			t.Fatal(err)
-		}
-		if err := emu.WriteGlobalBytes("DATAPATH", []byte("/d\x00")); err != nil {
-			t.Fatal(err)
-		}
-		logs := &logSink{}
-		cat := item.NewCatalog(logs)
-		env := objectsEnv(files, logs)
-		where := fmt.Sprintf("caso %d", c)
+			if err := emu.WriteGlobalBytes("DATAPATH", []byte("/d\x00")); err != nil {
+				t.Fatal(err)
+			}
+			logs := &logSink{}
+			cat := item.NewCatalog(logs)
+			env := objectsEnv(files, logs)
+			where := fmt.Sprintf("caso %d", c)
 
-		o := call(t, emu, "_Z11LoadObjectsv")
-		gerr := objecttypes.LoadObjects(env, "/d", cat)
-		if errText(gerr) != o.ThrownText() {
-			t.Fatalf("%s LoadObjects: erro Go %q, original %q\n%s", where, errText(gerr), o.ThrownText(), files["/d/objects.srv"])
-		}
-		sameMsgs(t, where+" LoadObjects", logs, o)
-		if gerr != nil {
-			loadErrors++
-		}
-		logs.msgs = nil
-		o = call(t, emu, "_Z18LoadConversionListv")
-		gerr = objecttypes.LoadConversionList(env, "/d", cat)
-		if errText(gerr) != o.ThrownText() {
-			t.Fatalf("%s LoadConversionList: erro Go %q, original %q\n%s", where, errText(gerr), o.ThrownText(), files["/d/conversion.lst"])
-		}
-		sameMsgs(t, where+" LoadConversionList", logs, o)
+			o := call(t, emu, "_Z11LoadObjectsv")
+			gerr := objecttypes.LoadObjects(env, "/d", cat)
+			if errText(gerr) != o.ThrownText() {
+				t.Fatalf("%s LoadObjects: erro Go %q, original %q\n%s", where, errText(gerr), o.ThrownText(), files["/d/objects.srv"])
+			}
+			sameMsgs(t, where+" LoadObjects", logs, o)
+			if gerr != nil {
+				loadErrors.Add(1)
+			}
+			logs.msgs = nil
+			o = call(t, emu, "_Z18LoadConversionListv")
+			gerr = objecttypes.LoadConversionList(env, "/d", cat)
+			if errText(gerr) != o.ThrownText() {
+				t.Fatalf("%s LoadConversionList: erro Go %q, original %q\n%s", where, errText(gerr), o.ThrownText(), files["/d/conversion.lst"])
+			}
+			sameMsgs(t, where+" LoadConversionList", logs, o)
 
-		compareCatalog(t, emu, cat, where)
-		ops += compareQueries(t, r, emu, cat, logs, where, opsPer, ids)
+			compareCatalog(t, emu, cat, where)
+			ops.Add(int64(compareQueries(t, r, emu, cat, logs, where, opsPer, ids)))
 
-		if lo, hi := cat.Range(); lo != 0 || hi != 5000 {
-			fresh = true // o vetor foi realocado: recria o emulador no próximo caso
+			if lo, hi := cat.Range(); lo != 0 || hi != 5000 {
+				fresh = true // o vetor foi realocado: recria o emulador no próximo caso
+			}
 		}
-	}
-	t.Logf("%d casos (%d com erro em LoadObjects), %d consultas comparadas", cases, loadErrors, ops)
-	if !testing.Short() && (loadErrors < cases/8 || loadErrors > cases/2) {
-		t.Fatalf("distribuição ruim de erros: %d de %d", loadErrors, cases)
+	})
+	le := int(loadErrors.Load())
+	t.Logf("%d casos (%d com erro em LoadObjects), %d consultas comparadas", cases, le, ops.Load())
+	if all && !testing.Short() && (le < cases/8 || le > cases/2) {
+		t.Fatalf("distribuição ruim de erros: %d de %d", le, cases)
 	}
 }
 

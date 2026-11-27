@@ -407,76 +407,76 @@ func (w *rentWorld) sameRents(where string, err error, o emuclient.Result) {
 }
 
 func TestHouseRentsAgainstOriginal(t *testing.T) {
-	t.Parallel() // cada teste tem o próprio emulador
-	emu := emuclient.StartFromEnv(t)
-	r := rand.New(rand.NewPCG(161, 162))
+	t.Parallel()
 	worlds := max(cases(t)/100, 8)
-	for k := 0; k < worlds; k++ {
-		w := newRentWorld(t, emu, r)
-		for i := range w.reg.Houses {
-			w.setLists(r, i)
-		}
-		w.setDepotNr(r)
-		w.reg.MaxHouseX, w.reg.MaxHouseY = int32(3+r.IntN(4)), int32(3+r.IntN(4))
-		if err := emu.WriteGlobalU32("MaxHouseX", uint32(w.reg.MaxHouseX)); err != nil {
-			t.Fatal(err)
-		}
-		if err := emu.WriteGlobalU32("MaxHouseY", uint32(w.reg.MaxHouseY)); err != nil {
-			t.Fatal(err)
-		}
-		w.centerHouses(r)
-		w.furnishHouses(r)
-		for id := uint32(1); id <= 8; id++ {
-			if r.IntN(3) != 0 {
-				w.giveMoney(r, id, int32(r.IntN(3)))
+	inShards(t, 2, worlds, 161, 162, func(t *testing.T, emu *emuclient.Client, r *rand.Rand, lo, hi int) {
+		for k := lo; k < hi; k++ {
+			w := newRentWorld(t, emu, r)
+			for i := range w.reg.Houses {
+				w.setLists(r, i)
 			}
-		}
-		w.setRents(r)
-		w.setQM(r)
-		where := fmt.Sprintf("mundo %d", k)
-		switch k % 4 {
-		case 0:
-			err := w.rents.FinishAuctions()
-			w.sameRents(where+" FinishAuctions", err, call(t, emu, "_Z14FinishAuctionsv"))
-		case 1:
-			err := w.rents.CollectRents()
-			w.sameRents(where+" CollectRents", err, call(t, emu, "_Z12CollectRentsv"))
-		case 2:
-			w.rents.StartAuctions()
-			w.sameRents(where+" StartAuctions", nil, call(t, emu, "_Z13StartAuctionsv"))
-		default: // tudo, como no início do jogo (as casas são carregadas de novo)
-			w.quietQM()
-			err := housefile.InitHouses(w.fs, "/d", w.reg, w.st, ownersDirectory{w.qm, w.qma}, w.calls, w.rents)
-			o := call(t, emu, "_Z10InitHousesv")
-			w.qm.got = nil
-			w.sameRents(where+" InitHouses", err, o)
-		}
-		// as moedas: DeleteMoney direto num baú
-		box := w.place(32010, 32040, 7, 100)
-		for n := r.IntN(5); n > 0; n-- {
-			c := w.appendTo(box, []int32{143, 144, 145, 100}[r.IntN(4)])
-			if w.st.Type(c).HasFlag(item.FlagCumulative) {
-				w.setAttr(c, item.InstanceAmount, uint32(1+r.IntN(100)))
-			} else { // moedas dentro da sacola
-				for j := r.IntN(3); j > 0; j-- {
-					in := w.appendTo(c, []int32{143, 144, 145}[r.IntN(3)])
-					w.setAttr(in, item.InstanceAmount, uint32(1+r.IntN(100)))
+			w.setDepotNr(r)
+			w.reg.MaxHouseX, w.reg.MaxHouseY = int32(3+r.IntN(4)), int32(3+r.IntN(4))
+			if err := emu.WriteGlobalU32("MaxHouseX", uint32(w.reg.MaxHouseX)); err != nil {
+				t.Fatal(err)
+			}
+			if err := emu.WriteGlobalU32("MaxHouseY", uint32(w.reg.MaxHouseY)); err != nil {
+				t.Fatal(err)
+			}
+			w.centerHouses(r)
+			w.furnishHouses(r)
+			for id := uint32(1); id <= 8; id++ {
+				if r.IntN(3) != 0 {
+					w.giveMoney(r, id, int32(r.IntN(3)))
 				}
 			}
+			w.setRents(r)
+			w.setQM(r)
+			where := fmt.Sprintf("mundo %d", k)
+			switch k % 4 {
+			case 0:
+				err := w.rents.FinishAuctions()
+				w.sameRents(where+" FinishAuctions", err, call(t, emu, "_Z14FinishAuctionsv"))
+			case 1:
+				err := w.rents.CollectRents()
+				w.sameRents(where+" CollectRents", err, call(t, emu, "_Z12CollectRentsv"))
+			case 2:
+				w.rents.StartAuctions()
+				w.sameRents(where+" StartAuctions", nil, call(t, emu, "_Z13StartAuctionsv"))
+			default: // tudo, como no início do jogo (as casas são carregadas de novo)
+				w.quietQM()
+				err := housefile.InitHouses(w.fs, "/d", w.reg, w.st, ownersDirectory{w.qm, w.qma}, w.calls, w.rents)
+				o := call(t, emu, "_Z10InitHousesv")
+				w.qm.got = nil
+				w.sameRents(where+" InitHouses", err, o)
+			}
+			// as moedas: DeleteMoney direto num baú
+			box := w.place(32010, 32040, 7, 100)
+			for n := r.IntN(5); n > 0; n-- {
+				c := w.appendTo(box, []int32{143, 144, 145, 100}[r.IntN(4)])
+				if w.st.Type(c).HasFlag(item.FlagCumulative) {
+					w.setAttr(c, item.InstanceAmount, uint32(1+r.IntN(100)))
+				} else { // moedas dentro da sacola
+					for j := r.IntN(3); j > 0; j-- {
+						in := w.appendTo(c, []int32{143, 144, 145}[r.IntN(3)])
+						w.setAttr(in, item.InstanceAmount, uint32(1+r.IntN(100)))
+					}
+				}
+			}
+			amount := int32(r.IntN(30000))
+			w.money.DeleteMoney(box, amount)
+			w.sameRents(fmt.Sprintf("%s DeleteMoney(%d)", where, amount), nil, call(t, emu, "_Z11DeleteMoney6Objecti", w.objArg(box), int(amount)))
+			tp := []int32{143, 144, 145}[r.IntN(3)]
+			n := int32(r.IntN(150))
+			got := w.money.DeleteCoins(box, w.cat.Type(tp), n)
+			o := call(t, emu, "_Z11DeleteCoins6Object10ObjectTypei", w.objArg(box), emuclient.Bytes(le32(tp)), int(n))
+			if int32(o.EAX) != got {
+				t.Fatalf("%s DeleteCoins(%d, %d): Go %d, original %d", where, tp, n, got, int32(o.EAX))
+			}
+			w.sameRents(where+" DeleteCoins", nil, o)
+			_ = world.None
 		}
-		amount := int32(r.IntN(30000))
-		w.money.DeleteMoney(box, amount)
-		w.sameRents(fmt.Sprintf("%s DeleteMoney(%d)", where, amount), nil, call(t, emu, "_Z11DeleteMoney6Objecti", w.objArg(box), int(amount)))
-		tp := []int32{143, 144, 145}[r.IntN(3)]
-		n := int32(r.IntN(150))
-		got := w.money.DeleteCoins(box, w.cat.Type(tp), n)
-		o := call(t, emu, "_Z11DeleteCoins6Object10ObjectTypei", w.objArg(box), emuclient.Bytes(le32(tp)), int(n))
-		if int32(o.EAX) != got {
-			t.Fatalf("%s DeleteCoins(%d, %d): Go %d, original %d", where, tp, n, got, int32(o.EAX))
-		}
-		w.sameRents(where+" DeleteCoins", nil, o)
-		_ = world.None
-	}
+	})
 	t.Logf("%d mundos", worlds)
 }
 

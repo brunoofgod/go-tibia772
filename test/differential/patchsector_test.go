@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"testing"
 
@@ -166,41 +167,41 @@ func (w *patchWorld) patch(r *rand.Rand, where string) {
 }
 
 func TestPatchSectorAgainstOriginal(t *testing.T) {
-	t.Parallel() // cada teste tem o próprio emulador
-	emu := emuclient.StartFromEnv(t)
-	r := rand.New(rand.NewPCG(141, 142))
+	t.Parallel()
 	worlds := max(cases(t)/250, 6)
-	ops := 0
-	for k := 0; k < worlds; k++ {
-		w := newPatchWorld(t, emu, r)
-		for i := range w.reg.Houses {
-			w.setLists(r, i)
-		}
-		w.setDepotNr(r)
-		w.furnishHouses(r)
-		for n := 3 + r.IntN(6); n > 0; n-- { // criaturas: o patch não as apaga
-			w.place(32000+int32(r.IntN(64)), 32000+int32(r.IntN(64)), 7, 99)
-		}
-		for n := 0; n < 10; n++ {
-			where := fmt.Sprintf("mundo %d patch %d", k, n)
-			if r.IntN(3) == 0 {
-				w.cl.PrepareCleanup()
-				w.sameAll(where+" Prepare", nil, call(t, emu, "_Z19PrepareHouseCleanupv"))
+	var ops atomic.Int64
+	inShards(t, 3, worlds, 141, 142, func(t *testing.T, emu *emuclient.Client, r *rand.Rand, lo, hi int) {
+		for k := lo; k < hi; k++ {
+			w := newPatchWorld(t, emu, r)
+			for i := range w.reg.Houses {
+				w.setLists(r, i)
 			}
-			w.patch(r, where)
-			if r.IntN(2) == 0 {
-				err := w.cl.FinishCleanup()
-				w.slotsDue = true
-				w.sameAll(where+" Finish", err, call(t, emu, "_Z18FinishHouseCleanupv"))
-				w.unlockAll(where)
-				w.slotsDue = false
+			w.setDepotNr(r)
+			w.furnishHouses(r)
+			for n := 3 + r.IntN(6); n > 0; n-- { // criaturas: o patch não as apaga
+				w.place(32000+int32(r.IntN(64)), 32000+int32(r.IntN(64)), 7, 99)
 			}
-			if r.IntN(3) == 0 {
-				w.furnishHouses(r)
+			for n := 0; n < 10; n++ {
+				where := fmt.Sprintf("mundo %d patch %d", k, n)
+				if r.IntN(3) == 0 {
+					w.cl.PrepareCleanup()
+					w.sameAll(where+" Prepare", nil, call(t, emu, "_Z19PrepareHouseCleanupv"))
+				}
+				w.patch(r, where)
+				if r.IntN(2) == 0 {
+					err := w.cl.FinishCleanup()
+					w.slotsDue = true
+					w.sameAll(where+" Finish", err, call(t, emu, "_Z18FinishHouseCleanupv"))
+					w.unlockAll(where)
+					w.slotsDue = false
+				}
+				if r.IntN(3) == 0 {
+					w.furnishHouses(r)
+				}
+				ops.Add(1)
 			}
-			ops++
+			w.compareSlots(fmt.Sprintf("mundo %d fim", k))
 		}
-		w.compareSlots(fmt.Sprintf("mundo %d fim", k))
-	}
-	t.Logf("%d mundos, %d patches", worlds, ops)
+	})
+	t.Logf("%d mundos, %d patches", worlds, ops.Load())
 }

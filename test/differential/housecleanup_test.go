@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/application/housing"
@@ -577,35 +578,35 @@ func (w *cleanupWorld) slotOf(d *player.Data) int {
 }
 
 func TestHouseCleanupAgainstOriginal(t *testing.T) {
-	t.Parallel() // cada teste tem o próprio emulador
-	emu := emuclient.StartFromEnv(t)
-	r := rand.New(rand.NewPCG(131, 132))
+	t.Parallel()
 	worlds := max(cases(t)/200, 6)
-	ops := 0
-	for k := 0; k < worlds; k++ {
-		w := newCleanupWorld(t, emu, r)
-		for i := range w.reg.Houses {
-			w.setLists(r, i)
+	var ops atomic.Int64
+	inShards(t, 4, worlds, 131, 132, func(t *testing.T, emu *emuclient.Client, r *rand.Rand, lo, hi int) {
+		for k := lo; k < hi; k++ {
+			w := newCleanupWorld(t, emu, r)
+			for i := range w.reg.Houses {
+				w.setLists(r, i)
+			}
+			w.setDepotNr(r)
+			// distâncias pequenas: CleanHouse varre 16 andares desse retângulo
+			w.reg.MaxHouseX, w.reg.MaxHouseY = int32(3+r.IntN(6)), int32(3+r.IntN(6))
+			if err := emu.WriteGlobalU32("MaxHouseX", uint32(w.reg.MaxHouseX)); err != nil {
+				t.Fatal(err)
+			}
+			if err := emu.WriteGlobalU32("MaxHouseY", uint32(w.reg.MaxHouseY)); err != nil {
+				t.Fatal(err)
+			}
+			w.centerHouses(r)
+			w.furnishHouses(r)
+			w.newGuests(r)
+			w.setPlayers(r)
+			for n := 0; n < 40; n++ {
+				w.op(r, fmt.Sprintf("mundo %d op %d", k, n))
+				w.slotsDue = false
+				ops.Add(1)
+			}
+			w.compareSlots(fmt.Sprintf("mundo %d fim", k))
 		}
-		w.setDepotNr(r)
-		// distâncias pequenas: CleanHouse varre 16 andares desse retângulo
-		w.reg.MaxHouseX, w.reg.MaxHouseY = int32(3+r.IntN(6)), int32(3+r.IntN(6))
-		if err := emu.WriteGlobalU32("MaxHouseX", uint32(w.reg.MaxHouseX)); err != nil {
-			t.Fatal(err)
-		}
-		if err := emu.WriteGlobalU32("MaxHouseY", uint32(w.reg.MaxHouseY)); err != nil {
-			t.Fatal(err)
-		}
-		w.centerHouses(r)
-		w.furnishHouses(r)
-		w.newGuests(r)
-		w.setPlayers(r)
-		for n := 0; n < 40; n++ {
-			w.op(r, fmt.Sprintf("mundo %d op %d", k, n))
-			w.slotsDue = false
-			ops++
-		}
-		w.compareSlots(fmt.Sprintf("mundo %d fim", k))
-	}
-	t.Logf("%d mundos, %d operações", worlds, ops)
+	})
+	t.Logf("%d mundos, %d operações", worlds, ops.Load())
 }

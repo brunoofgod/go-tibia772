@@ -6,6 +6,7 @@ import (
 	"math/rand/v2"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
@@ -518,59 +519,59 @@ func (w *sectorWorld) saveObject(r *rand.Rand, where string) {
 }
 
 func TestSectorFilesAgainstOriginal(t *testing.T) {
-	t.Parallel() // cada teste tem o próprio emulador
-	emu := emuclient.StartFromEnv(t)
-	emu.MaxInstructions = 4_000_000_000
-	n := cases(t) / 40
-	r := rand.New(rand.NewPCG(51, 52))
-	loaded, failed, ops := 0, 0, 0
-	for sc := 0; sc < max(n, 20); sc++ {
-		c := randomSectorCase(r, sc%25 == 7)
-		where := fmt.Sprintf("caso %d", sc)
-		w, err := newSectorWorld(t, emu, c)
-		if err != nil {
-			failed++
-			continue
-		}
-		loaded++
-		w.compareAll(where + " InitMap")
-		for k := 0; k < 25; k++ {
-			if r.IntN(2) == 0 {
-				w.refresh(r, fmt.Sprintf("%s op %d", where, k))
-			} else {
-				w.saveObject(r, fmt.Sprintf("%s op %d", where, k))
+	t.Parallel()
+	n := max(cases(t)/40, 20)
+	var loaded, failed, ops atomic.Int64
+	inShards(t, 3, n, 51, 52, func(t *testing.T, emu *emuclient.Client, r *rand.Rand, lo, hi int) {
+		emu.MaxInstructions = 4_000_000_000
+		for sc := lo; sc < hi; sc++ {
+			c := randomSectorCase(r, sc%25 == 7)
+			where := fmt.Sprintf("caso %d", sc)
+			w, err := newSectorWorld(t, emu, c)
+			if err != nil {
+				failed.Add(1)
+				continue
 			}
-			ops++
-		}
-		w.compareAll(where + " ops")
-		if r.IntN(2) == 0 {
-			f := faults{}
-			switch r.IntN(6) {
-			case 0:
-				f.fcloseErrno = 5
-			case 1:
-				w.m.createFail = true
-				if err := emu.OS(map[string]any{"fopen_fail_write": true}); err != nil {
+			loaded.Add(1)
+			w.compareAll(where + " InitMap")
+			for k := 0; k < 25; k++ {
+				if r.IntN(2) == 0 {
+					w.refresh(r, fmt.Sprintf("%s op %d", where, k))
+				} else {
+					w.saveObject(r, fmt.Sprintf("%s op %d", where, k))
+				}
+				ops.Add(1)
+			}
+			w.compareAll(where + " ops")
+			if r.IntN(2) == 0 {
+				f := faults{}
+				switch r.IntN(6) {
+				case 0:
+					f.fcloseErrno = 5
+				case 1:
+					w.m.createFail = true
+					if err := emu.OS(map[string]any{"fopen_fail_write": true}); err != nil {
+						t.Fatal(err)
+					}
+				}
+				f.apply(t, emu, w.m)
+				w.mp.Save(w.st)
+				w.same(where+" SaveMap", call(t, emu, "_Z7SaveMapv"))
+				w.compareCounter(where + " SaveMap")
+				w.m.createFail = false
+				if err := emu.OS(map[string]any{"fopen_fail_write": false}); err != nil {
 					t.Fatal(err)
 				}
+				faults{}.apply(t, emu, w.m)
 			}
-			f.apply(t, emu, w.m)
-			w.mp.Save(w.st)
-			w.same(where+" SaveMap", call(t, emu, "_Z7SaveMapv"))
-			w.compareCounter(where + " SaveMap")
-			w.m.createFail = false
-			if err := emu.OS(map[string]any{"fopen_fail_write": false}); err != nil {
-				t.Fatal(err)
+			save := r.IntN(2) == 0
+			w.mp.Exit(w.st, save)
+			flag := 0
+			if save {
+				flag = 1
 			}
-			faults{}.apply(t, emu, w.m)
+			w.same(where+" ExitMap", call(t, emu, "_Z7ExitMapb", flag))
 		}
-		save := r.IntN(2) == 0
-		w.mp.Exit(w.st, save)
-		flag := 0
-		if save {
-			flag = 1
-		}
-		w.same(where+" ExitMap", call(t, emu, "_Z7ExitMapb", flag))
-	}
-	t.Logf("%d mapas carregados, %d com erro, %d operações", loaded, failed, ops)
+	})
+	t.Logf("%d mapas carregados, %d com erro, %d operações", loaded.Load(), failed.Load(), ops.Load())
 }

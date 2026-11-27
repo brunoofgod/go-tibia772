@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/application/players"
@@ -538,35 +539,35 @@ func (w *poolWorld) sameAll(where string) {
 }
 
 func TestPlayerPoolAgainstOriginal(t *testing.T) {
-	t.Parallel() // cada teste tem o próprio emulador
-	emu := emuclient.StartFromEnv(t)
-	r := rand.New(rand.NewPCG(111, 112))
+	t.Parallel()
 	worlds := max(cases(t)/200, 5) // ao menos um mundo de cada modo
-	ops := 0
-	for k := 0; k < worlds; k++ {
-		w := newPoolWorld(t, emu, r)
-		mode := []string{"sparse", "sparse", "clean", "dirty", "blocked"}[k%5]
-		w.fill(r, mode)
-		where := fmt.Sprintf("mundo %d (%s)", k, mode)
-		for n := 0; n < 80; n++ {
-			w.op(r, fmt.Sprintf("%s op %d", where, n))
-			ops++
-		}
-		if k%3 == 0 {
-			w.pool.Init()
-			before := w.headers()
-			w.same(where+" Init", call(t, emu, "_Z14InitPlayerPoolv"), before)
-			for n := 0; n < 5; n++ {
-				w.op(r, fmt.Sprintf("%s depois do Init op %d", where, n))
-				ops++
+	var ops atomic.Int64
+	inShards(t, 3, worlds, 111, 112, func(t *testing.T, emu *emuclient.Client, r *rand.Rand, lo, hi int) {
+		for k := lo; k < hi; k++ {
+			w := newPoolWorld(t, emu, r)
+			mode := []string{"sparse", "sparse", "clean", "dirty", "blocked"}[k%5]
+			w.fill(r, mode)
+			where := fmt.Sprintf("mundo %d (%s)", k, mode)
+			for n := 0; n < 80; n++ {
+				w.op(r, fmt.Sprintf("%s op %d", where, n))
+				ops.Add(1)
 			}
+			if k%3 == 0 {
+				w.pool.Init()
+				before := w.headers()
+				w.same(where+" Init", call(t, emu, "_Z14InitPlayerPoolv"), before)
+				for n := 0; n < 5; n++ {
+					w.op(r, fmt.Sprintf("%s depois do Init op %d", where, n))
+					ops.Add(1)
+				}
+			}
+			if mode == "sparse" { // cheio, o original passa do limite de instruções
+				w.exit(r, where)
+			}
+			w.sameAll(where + " fim")
 		}
-		if mode == "sparse" { // cheio, o original passa do limite de instruções
-			w.exit(r, where)
-		}
-		w.sameAll(where + " fim")
-	}
-	t.Logf("%d mundos, %d operações", worlds, ops)
+	})
+	t.Logf("%d mundos, %d operações", worlds, ops.Load())
 }
 
 // ---------------------------------------------------------------- índice

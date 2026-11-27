@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
@@ -77,24 +78,25 @@ func randomMapStoreCase(r *rand.Rand, sc int) mapStoreCase {
 }
 
 func TestMapObjectStoreAgainstOriginal(t *testing.T) {
-	t.Parallel() // cada teste tem o próprio emulador
-	emu := emuclient.StartFromEnv(t)
-	emu.MaxInstructions = 2_000_000_000
-	defer func() { emu.MaxInstructions = 0 }()
-	r := rand.New(rand.NewPCG(61, 62))
+	t.Parallel()
 	scenarios, opsPer := 9, 900
 	if testing.Short() {
 		scenarios, opsPer = 3, 250
 	}
-	ops, swaps := 0, 0
-	for sc := 0; sc < scenarios; sc++ {
-		c := randomMapStoreCase(r, sc)
-		where := fmt.Sprintf("cenário %d (hash %d, %d setores)", sc, c.cfg.HashTableSize, c.sectorsToInit)
-		swaps += runMapStoreScenario(t, r, emu, c, where, opsPer, &ops)
-	}
-	t.Logf("%d operações em %d cenários, %d setores trocados", ops, scenarios, swaps)
-	if !testing.Short() && swaps < 20 {
-		t.Fatalf("só %d trocas de setor: o gerador não está enchendo os blocos", swaps)
+	var ops, swaps atomic.Int64
+	all := inShards(t, 3, scenarios, 61, 62, func(t *testing.T, emu *emuclient.Client, r *rand.Rand, lo, hi int) {
+		emu.MaxInstructions = 2_000_000_000
+		for sc := lo; sc < hi; sc++ {
+			c := randomMapStoreCase(r, sc)
+			where := fmt.Sprintf("cenário %d (hash %d, %d setores)", sc, c.cfg.HashTableSize, c.sectorsToInit)
+			n := 0
+			swaps.Add(int64(runMapStoreScenario(t, r, emu, c, where, opsPer, &n)))
+			ops.Add(int64(n))
+		}
+	})
+	t.Logf("%d operações em %d cenários, %d setores trocados", ops.Load(), scenarios, swaps.Load())
+	if all && !testing.Short() && swaps.Load() < 20 {
+		t.Fatalf("só %d trocas de setor: o gerador não está enchendo os blocos", swaps.Load())
 	}
 }
 
