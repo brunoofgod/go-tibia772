@@ -3,6 +3,7 @@ package player
 import (
 	"fmt"
 
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/objectinfo"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
@@ -116,43 +117,21 @@ type Env interface {
 //
 // origin: TPlayer (crplayer.c), 3.560 bytes
 type Player struct {
-	Env Env
-	Log Log
+	creature.Creature // TCreature
+	Env               Env
+	Log               Log
 
-	// de TCreature
-	ID         uint32
-	Name       string
-	Profession uint8 // com a promoção somada de 10
-	Sex        int32 // 1 = masculino
-	IsDead     bool
-	OrgOutfit  Outfit
-	Outfit     Outfit
-	Start      world.Point
-	Position   world.Point
-	Race       int32
-	Direction  int32
-	Skills     *skill.Base  // TSkillBase
-	Object     world.Object // CrObject: o objeto da criatura no mapa
-	Connected  bool         // Connection não é NULL
-	IPAddress  string       // de TPlayer
-	Guild      string
-	Rank       string
-	Title      string
-	Rights     [NumRights]byte
+	IPAddress string
+	Guild     string
+	Rank      string
+	Title     string
+	Rights    [NumRights]byte
 
 	Request                     uint32 // o pedido a um gamemaster (0: nenhum)
 	RequestTimestamp            uint32
 	RequestProcessingGamemaster uint32
 
-	EarliestYellRound           uint32
-	EarliestTradeChannelRound   uint32
-	EarliestSpellTime           uint32
-	EarliestMultiuseTime        uint32
-	EarliestLogoutRound         uint32 // o ícone de luta
-	EarliestProtectionZoneRound uint32 // quando pode entrar numa zona de proteção
-	LoggingOut, LogoutAllowed   bool
-	AttackDest                  uint32 // de TCombat: quem ele ataca
-	OldState                    int32  // o último estado mandado ao cliente
+	OldState int32 // o último estado mandado ao cliente
 
 	Data           *Data // PlayerData
 	SpellList      [NumSpells]bool

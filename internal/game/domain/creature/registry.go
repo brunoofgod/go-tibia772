@@ -3,6 +3,7 @@ package creature
 import (
 	"fmt"
 
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/skill"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 )
 
@@ -29,17 +30,51 @@ const hashSize = 1000
 // origin: IsCreaturePlayer @0x0809df90 (crmain.c)
 func IsPlayerID(id uint32) bool { return id < FirstNonplayerID }
 
-// Creature é a parte de TCreature que o registro usa.
+// Creature é TCreature: a criatura base de jogadores, monstros e NPCs (a
+// parte portada; o combate e as tarefas ainda vêm do Env).
 //
-// origin: TCreature (crmain.c)
+// origin: TCreature (crmain.c), 796 bytes
 type Creature struct {
-	ID       uint32
-	Type     Type
-	Position world.Point
+	ID uint32
 	// NextChainCreature: o ID da próxima criatura da cadeia do bloco (0 no
 	// fim).
-	NextChain uint32
-	nextHash  *Creature // NextHashEntry
+	NextChain  uint32
+	nextHash   *Creature // NextHashEntry
+	Name       string
+	Murderer   string
+	OrgOutfit  Outfit
+	Outfit     Outfit
+	Start      world.Point
+	Position   world.Point
+	Sex        int32 // 1 = masculino
+	Race       int32
+	Direction  int32
+	Radius     int32
+	Type       Type
+	IsDead     bool
+	Profession uint8 // com a promoção somada de 10
+	Connected  bool  // Connection não é NULL
+	// LoseInventory: 0 nada, 1 só a mochila, 2 tudo (o padrão).
+	LoseInventory               int32
+	LoggingOut, LogoutAllowed   bool
+	EarliestLogoutRound         uint32 // o ícone de luta
+	EarliestProtectionZoneRound uint32 // quando pode entrar numa zona de proteção
+	EarliestYellRound           uint32
+	EarliestTradeChannelRound   uint32
+	EarliestSpellTime           uint32
+	EarliestMultiuseTime        uint32
+	EarliestWalkTime            uint32
+	LifeEndRound                uint32
+	SummonedCreatures           int32
+	FireDamageOrigin            uint32
+	PoisonDamageOrigin          uint32
+	EnergyDamageOrigin          uint32
+	Object                      world.Object // CrObject: o objeto da criatura no mapa
+	ActToDo, NrToDo             int32
+	NextWakeup                  uint32
+	Stop, LockToDo              bool
+	AttackDest                  uint32 // de TCombat: quem ela ataca
+	Skills                      *skill.Base
 }
 
 // chains é FirstChainCreature: o ID da primeira criatura de cada bloco de
@@ -61,6 +96,7 @@ type Registry struct {
 	List   []*Creature // CreatureList, até FirstFreeCreature
 	NextID uint32      // NextCreatureID
 	chains chains
+	ToDo   Queue // ToDoQueue: as tarefas das criaturas, pela hora (ms)
 	Store  *world.Store
 	Log    Log
 }

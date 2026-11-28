@@ -424,13 +424,15 @@ def _send_close_trade(m: "Machine") -> None:
 
 def _recorder(name: str, *fields: tuple[str, str]) -> Callable:
     """Um stub que só registra a chamada: cada campo é (nome, tipo), com o
-    tipo "u32", "i32", "ref" (u32 por referência) ou "str" (char*)."""
+    tipo "u32", "i32", "u8" (bool), "ref" (u32 por referência) ou "str" (char*)."""
     def stub(m: "Machine") -> None:
         args = {}
         for i, (n, kind) in enumerate(fields):
             v = m.arg(i)
             if kind == "i32":
                 v = _i32(v)
+            elif kind == "u8":
+                v &= 0xFF
             elif kind == "ref":
                 v = m.read_u32(v)
             elif kind == "str":
@@ -477,6 +479,34 @@ def _kill_statistics_order(m: "Machine") -> None:
     players = [_i32(m.read_u32(m.arg(2) + 4 * i)) for i in range(n)]
     creatures = [_i32(m.read_u32(m.arg(3) + 4 * i)) for i in range(n)]
     _record(m, "KillStatisticsOrder", {"names": names, "players": players, "creatures": creatures})
+
+
+def _flag(name: str) -> Callable:
+    """Um stub sem argumentos que devolve o próximo de qm_data[name + "Seq"]
+    (sem lista, qm_results[name]); registra a chamada."""
+    def stub(m: "Machine") -> int:
+        return _seq(m, name + "Seq", _record(m, name, {})) & 0xFF
+    return stub
+
+
+def _creature_delete(m: "Machine") -> None:
+    """TCreature::~TCreature (o delete virtual): registra e tira a criatura
+    de CreatureList como DelInCrList (a última vai para o lugar), para que
+    ProcessCreatures siga como no jogo."""
+    cr = m.arg(0)
+    _record(m, "DeleteCreature", {"cr": cr})
+    sym = {n.split("@")[0]: a for n, a in m.image.symbols.items()}
+    lst, n = sym["CreatureList"], m.read_u32(sym["FirstFreeCreature"])
+    entry, start = m.read_u32(lst + 28), m.read_u32(lst + 8)  # vector: entry[i - start]
+
+    def at(i: int) -> int:
+        return entry + 4 * (i - start)
+    for i in range(n):
+        if m.read_u32(at(i)) == cr:
+            m.write_u32(at(i), m.read_u32(at(n - 1)))
+            m.write_u32(at(n - 1), 0)
+            m.write_u32(sym["FirstFreeCreature"], n - 1)
+            break
 
 
 STUBS: dict[str, Callable] = {
@@ -556,4 +586,10 @@ STUBS: dict[str, Callable] = {
     "_Z17SendBodyInventoryP11TConnectionm": _recorder("SendBodyInventory", ("conn", "u32"), ("char", "u32")),
     "_Z12SendAmbienteP11TConnection": _recorder("SendAmbiente", ("conn", "u32")),
     "_Z19KillStatisticsOrderiPcPiS0_": _kill_statistics_order,
+    "_ZN11TConnection6LogoutEib": _recorder("ConnectionLogout", ("conn", "u32"), ("delay", "i32"), ("flag", "u8")),
+    "_Z11LagDetectedv": _flag("LagDetected"),
+    "_Z10GameEndingv": _flag("GameEnding"),
+    "_ZN7TPlayer23ClearPlayerkillingMarksEv": _recorder("ClearPlayerkillingMarks", ("cr", "u32")),
+    "_ZN9TCreature7ExecuteEv": _recorder("Execute", ("cr", "u32")),
+    "_ZN9TCreatureD0Ev": _creature_delete,
 }

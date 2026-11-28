@@ -56,7 +56,12 @@ func (l crLog) Error(s string) { l.w.errs = append(l.w.errs, s) }
 
 func newCrWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *crWorld {
 	t.Helper()
-	w := &crWorld{mapWorld: newMapWorldFromMapDat(t, emu, housesMapDat, mapObjectsSrv), addr: map[*creature.Creature]uint32{},
+	return newCrWorldSrv(t, emu, r, mapObjectsSrv)
+}
+
+func newCrWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *crWorld {
+	t.Helper()
+	w := &crWorld{mapWorld: newMapWorldFromMapDat(t, emu, housesMapDat, srv), addr: map[*creature.Creature]uint32{},
 		byAddr: map[uint32]*creature.Creature{}, inHash: map[*creature.Creature]bool{}, inChain: map[*creature.Creature]bool{},
 		dup: map[*creature.Creature]bool{}}
 	call(t, emu, "_GLOBAL__I_HashList")

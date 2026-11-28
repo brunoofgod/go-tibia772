@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/objectinfo"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
@@ -275,8 +276,8 @@ func newTPWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string
 	pool := append(append([]uint32{}, ids...), 0x40000100, 0x40000200, 0)
 	creatures := map[string]any{}
 	for _, id := range ids {
-		p := &player.Player{Env: w, Log: w.plog, ID: id, Name: plNames[r.IntN(len(plNames))],
-			Profession: []uint8{0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14}[r.IntN(11)], Sex: int32(r.IntN(2)), IsDead: r.IntN(6) == 0,
+		p := &player.Player{Env: w, Log: w.plog, Creature: creature.Creature{ID: id, Name: plNames[r.IntN(len(plNames))],
+			Profession: []uint8{0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14}[r.IntN(11)], Sex: int32(r.IntN(2)), IsDead: r.IntN(6) == 0},
 			Data: &player.Data{}}
 		p.OrgOutfit = player.Outfit{ID: []int32{75, 128, 131, 134, 135, 136, 142, 143, 1, 266}[r.IntN(10)],
 			Colors: [4]byte{byte(r.IntN(133)), byte(r.IntN(133)), byte(r.IntN(133)), byte(r.IntN(133))}}
