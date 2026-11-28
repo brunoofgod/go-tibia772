@@ -991,15 +991,15 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08056180,objects.c,_GLOBAL__I_FlagNames,30,merge,game/domain/item,NewCatalog,verified,"construtor global de objects.c; L2 (80 casos, 16.000 consultas)"
 0x080561a0,objects.c,vector<TObjectType>::operator(),1126,rename,game/domain/item,Catalog.at,verified,"cresce para baixo e para cima como o vector do original; L2 (80 casos, 16.000 consultas)"
 0x0808df60,operate.c,__static_initialization_and_destruction_0,855,drop,,,todo,gerado pelo compilador
-0x0808e2c0,operate.c,AnnounceMovingCreature,319,,,,todo,
-0x0808e400,operate.c,AnnounceChangedCreature,296,,,,todo,
-0x0808e530,operate.c,AnnounceChangedField,415,,,,todo,
-0x0808e6d0,operate.c,AnnounceChangedContainer,348,,,,todo,
-0x0808e830,operate.c,AnnounceChangedInventory,239,,,,todo,
-0x0808e920,operate.c,AnnounceChangedObject,233,,,,todo,
-0x0808ea10,operate.c,AnnounceGraphicalEffect,203,,,,todo,
-0x0808eae0,operate.c,AnnounceTextualEffect,210,,,,todo,
-0x0808ebc0,operate.c,AnnounceMissile,382,,,,todo,
+0x0808e2c0,operate.c,AnnounceMovingCreature,319,rename,game/application/itemaction,Operator.AnnounceMovingCreature,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x0808e400,operate.c,AnnounceChangedCreature,296,rename,game/application/itemaction,Operator.AnnounceChangedCreature,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x0808e530,operate.c,AnnounceChangedField,415,rename,game/application/itemaction,Operator.AnnounceChangedField,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x0808e6d0,operate.c,AnnounceChangedContainer,348,rename,game/application/itemaction,Operator.AnnounceChangedContainer,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x0808e830,operate.c,AnnounceChangedInventory,239,rename,game/application/itemaction,Operator.AnnounceChangedInventory,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x0808e920,operate.c,AnnounceChangedObject,233,rename,game/application/itemaction,Operator.AnnounceChangedObject,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x0808ea10,operate.c,AnnounceGraphicalEffect,203,rename,game/application/itemaction,Operator.AnnounceGraphicalEffect,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x0808eae0,operate.c,AnnounceTextualEffect,210,rename,game/application/itemaction,Operator.AnnounceTextualEffect,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x0808ebc0,operate.c,AnnounceMissile,382,rename,game/application/itemaction,Operator.AnnounceMissile,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x0808ed40,operate.c,CheckTopMoveObject,712,,,,todo,
 0x0808f010,operate.c,CheckTopUseObject,664,,,,todo,
 0x0808f2b0,operate.c,CheckTopMultiuseObject,616,,,,todo,
@@ -1013,12 +1013,12 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080909e0,operate.c,CheckInventoryPlace,1240,,,,todo,
 0x08090ec0,operate.c,CheckWeight,459,,,,todo,
 0x08091090,operate.c,CheckWeight,376,,,,todo,
-0x08091210,operate.c,NotifyCreature,176,,,,todo,
-0x080912c0,operate.c,NotifyCreature,150,,,,todo,
-0x08091360,operate.c,NotifyAllCreatures,818,,,,todo,
-0x080916a0,operate.c,NotifyTrades,532,,,,todo,
-0x080918c0,operate.c,NotifyDepot,306,,,,todo,
-0x08091a00,operate.c,CloseContainer,485,,,,todo,
+0x08091210,operate.c,NotifyCreature,176,rename,game/application/itemaction,Operator.NotifyCreature,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x080912c0,operate.c,NotifyCreature,150,rename,game/application/itemaction,Operator.NotifyCreatureType,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x08091360,operate.c,NotifyAllCreatures,818,rename,game/application/itemaction,Operator.NotifyAllCreatures,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x080916a0,operate.c,NotifyTrades,532,rename,game/application/itemaction,Operator.NotifyTrades,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x080918c0,operate.c,NotifyDepot,306,rename,game/application/itemaction,Operator.NotifyDepot,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x08091a00,operate.c,CloseContainer,485,rename,game/application/itemaction,Operator.CloseContainer,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x08091bf0,operate.c,Create,1880,,,,todo,
 0x08092350,operate.c,Copy,1016,,,,todo,
 0x08092750,operate.c,Move,2526,,,,todo,
@@ -1027,10 +1027,10 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08093f50,operate.c,Change,536,,,,todo,
 0x08094170,operate.c,Delete,952,,,,todo,
 0x08094530,operate.c,Empty,424,,,,todo,
-0x080946e0,operate.c,GraphicalEffect,9,,,,todo,
-0x080946f0,operate.c,GraphicalEffect,103,,,,todo,
-0x08094760,operate.c,TextualEffect,231,,,,todo,
-0x08094850,operate.c,Missile,214,,,,todo,
+0x080946e0,operate.c,GraphicalEffect,9,rename,game/application/itemaction,Operator.GraphicalEffectAt,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x080946f0,operate.c,GraphicalEffect,103,rename,game/application/itemaction,Operator.GraphicalEffect,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x08094760,operate.c,TextualEffect,231,rename,game/application/itemaction,Operator.TextualEffect,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
+0x08094850,operate.c,Missile,214,rename,game/application/itemaction,Operator.Missile,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x08094930,operate.c,Look,5800,,,,todo,
 0x08095fe0,operate.c,Talk,4264,,,,todo,
 0x08097090,operate.c,Use,2136,,,,todo,

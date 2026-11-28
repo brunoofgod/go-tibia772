@@ -155,6 +155,7 @@ type Player struct {
 
 	AccountID       uint32
 	Depot           world.Object  // o depot aberto (NONE: nenhum)
+	DepotSpace      int32         // o espaço livre no depot aberto
 	ConstructError  result.Result // o RESULT que o construtor pegou (NOERROR: entrou)
 	TutorActivities int32
 

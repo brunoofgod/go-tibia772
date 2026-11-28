@@ -690,6 +690,23 @@ def _party_leader(m: "Machine") -> int:
     return (m.libc.qm_data.get("PartyLeader") or {}).get(str(m.arg(0)), 0)
 
 
+def _is_visible(m: "Machine") -> int:
+    """TConnection::IsVisible(int x, int y, int z) (communication.c):
+    registra; com qm_data["VisibleSeed"] = s, vê o campo se (conexão + 31x
+    + 17y + 7z + s) % 4 != 0 (o teste faz a mesma conta)."""
+    conn, x, y, z = m.arg(0), _i32(m.arg(1)), _i32(m.arg(2)), _i32(m.arg(3))
+    _record(m, "IsVisible", {"conn": conn, "x": x, "y": y, "z": z})
+    s = m.libc.qm_data.get("VisibleSeed", 0)
+    return 1 if (conn + 31 * x + 17 * y + 7 * z + s) % 4 != 0 else 0
+
+
+def _inspect_trade(m: "Machine") -> object:
+    """Object TPlayer::InspectTrade(bool own, int pos) (crplayer.c): registra
+    e devolve qm_data["Trade"][endereço] (NONE sem ele)."""
+    _record(m, "InspectTrade", {"cr": m.arg(1), "own": m.arg(2) & 0xFF, "pos": _i32(m.arg(3))})
+    return _return_object(m, (m.libc.qm_data.get("Trade") or {}).get(str(m.arg(1)), 0))
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -814,4 +831,26 @@ STUBS: dict[str, Callable] = {
     "_Z13ExitNonplayerv": _recorder("ExitNonplayer"),
     "_Z19WriteKillStatisticsv": _recorder("WriteKillStatistics"),
     "_Z19CharacterDeathOrderP9TCreatureimPcb": _recorder("CharacterDeathOrder", ("cr", "u32"), ("level", "i32"), ("killer", "u32"), ("remark", "str"), ("unjustified", "u8")),
+    # os envios dos anúncios (operate.c)
+    "_Z16SendMoveCreatureP11TConnectionmiii": _recorder("SendMoveCreature", ("conn", "u32"), ("id", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32")),
+    "_Z18SendCreatureHealthP11TConnectionm": _recorder("SendCreatureHealth", ("conn", "u32"), ("id", "u32")),
+    "_Z17SendCreatureLightP11TConnectionm": _recorder("SendCreatureLight", ("conn", "u32"), ("id", "u32")),
+    "_Z18SendCreatureOutfitP11TConnectionm": _recorder("SendCreatureOutfit", ("conn", "u32"), ("id", "u32")),
+    "_Z17SendCreatureSpeedP11TConnectionm": _recorder("SendCreatureSpeed", ("conn", "u32"), ("id", "u32")),
+    "_Z17SendCreaturePartyP11TConnectionm": _recorder("SendCreatureParty", ("conn", "u32"), ("id", "u32")),
+    "_Z12SendAddFieldP11TConnectioniii6Object": _recorder("SendAddField", ("conn", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("obj", "ref")),
+    "_Z15SendChangeFieldP11TConnectioniii6Object": _recorder("SendChangeField", ("conn", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("obj", "ref")),
+    "_Z15SendDeleteFieldP11TConnectioniii6Object": _recorder("SendDeleteField", ("conn", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("obj", "ref")),
+    "_Z21SendCreateInContainerP11TConnectioni6Object": _recorder("SendCreateInContainer", ("conn", "u32"), ("window", "i32"), ("obj", "ref")),
+    "_Z21SendChangeInContainerP11TConnectioni6Object": _recorder("SendChangeInContainer", ("conn", "u32"), ("window", "i32"), ("obj", "ref")),
+    "_Z21SendDeleteInContainerP11TConnectioni6Object": _recorder("SendDeleteInContainer", ("conn", "u32"), ("window", "i32"), ("obj", "ref")),
+    "_Z19SendDeleteInventoryP11TConnectioni": _recorder("SendDeleteInventory", ("conn", "u32"), ("pos", "i32")),
+    "_Z19SendGraphicalEffectP11TConnectioniiii": _recorder("SendGraphicalEffect", ("conn", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("effect", "i32")),
+    "_Z17SendTextualEffectP11TConnectioniiiiPc": _recorder("SendTextualEffect", ("conn", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("color", "i32"), ("text", "str")),
+    "_Z17SendMissileEffectP11TConnectioniiiiiii": _recorder("SendMissileEffect", ("conn", "u32"), ("x1", "i32"), ("y1", "i32"), ("z1", "i32"), ("x2", "i32"), ("y2", "i32"), ("z2", "i32"), ("missile", "i32")),
+    "_Z13SendContainerP11TConnectioni": _recorder("SendContainer", ("conn", "u32"), ("window", "i32")),
+    "_ZN11TConnection9IsVisibleEiii": _is_visible,
+    "_ZN7TPlayer12InspectTradeEbi": _inspect_trade,
+    "_ZN7TPlayer11RejectTradeEv": _recorder("RejectTrade", ("cr", "u32")),
+    "_ZN9TCreature20CreatureMoveStimulusEmi": _recorder("CreatureMoveStimulus", ("cr", "u32"), ("id", "u32"), ("kind", "i32")),
 }

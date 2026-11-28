@@ -9,13 +9,15 @@ import (
 )
 
 // KnownCreature é uma entrada da lista das conexões que conhecem a
-// criatura (communication.c): o estado (0: livre) e a criatura.
+// criatura (communication.c): o estado (0: livre, 2: fora da vista), a
+// criatura e a conexão.
 //
 // origin: TKnownCreature (communication.c)
 type KnownCreature struct {
 	State      int32
 	CreatureID uint32
 	Next       *KnownCreature
+	Conn       any // a TConnection (opaca)
 }
 
 // DeathEnv é o que o destrutor pede ao resto do jogo: o que ainda não foi
