@@ -53,13 +53,14 @@ const (
 type tpLog struct {
 	w      *tpWorld
 	errors []string
+	logs   []string // Log(arquivo, texto): "arquivo: texto"
 }
 
 func (l *tpLog) Error(s string) { l.errors = append(l.errors, s) }
 func (l *tpLog) Print(level int32, text string) {
 	l.w.rec(map[string]any{"fn": "print", "level": level, "text": fromLatin1(text)})
 }
-func (l *tpLog) Log(file, text string) { l.w.t.Fatalf("Log inesperado: %s %s", file, text) }
+func (l *tpLog) Log(file, text string) { l.logs = append(l.logs, file+": "+text) }
 
 type tpWorld struct {
 	*mapWorld
@@ -88,6 +89,13 @@ type tpWorld struct {
 	moveSeq   []result.Result
 	placeSeq  []result.Result
 	useCode   result.Result // o de UseObjects
+
+	// a fatia 3e (ciclo de vida)
+	pool         *player.Pool
+	ips          map[uint32]string // GetIPAddress de cada conexão
+	houseInvited map[string]bool   // IsInvited: "casa:ID"
+	attackSeq    []result.Result   // o que ToDoAttack e ToDoStart lançam
+	startSeq     []result.Result
 }
 
 func (w *tpWorld) rec(m map[string]any) { w.calls = append(w.calls, canon(m)) }
@@ -445,9 +453,13 @@ func (w *tpWorld) sameAll(where string, p *player.Player, o emuclient.Result) {
 	if o.Thrown != nil || o.Exit != nil {
 		t.Fatalf("%s: o original lançou %v / saiu %v", where, o.Thrown, o.Exit)
 	}
-	var calls []string
+	var calls, logs []string
 	var out strings.Builder
 	for _, x := range o.Output {
+		if file, ok := strings.CutPrefix(x[0], "log:"); ok {
+			logs = append(logs, file+": "+x[1])
+			continue
+		}
 		switch x[0] {
 		case "call":
 			var m map[string]any
@@ -468,7 +480,10 @@ func (w *tpWorld) sameAll(where string, p *player.Player, o emuclient.Result) {
 	if out.String() != "" {
 		t.Fatalf("%s: stdout inesperado %q", where, out.String())
 	}
-	w.calls, w.plog.errors = nil, nil
+	if strings.Join(logs, "") != strings.Join(w.plog.logs, "") {
+		t.Fatalf("%s: Log Go %q, original %q", where, w.plog.logs, logs)
+	}
+	w.calls, w.plog.errors, w.plog.logs = nil, nil, nil
 	b, err := w.emu.Read(w.addr[p], tpSize)
 	if err != nil {
 		t.Fatal(err)

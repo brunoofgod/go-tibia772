@@ -75,6 +75,40 @@ type Env interface {
 	UseObjects(cr uint32, a, b world.Object) result.Result // moveuse.c
 	SendSetInventory(p *Player, pos int32, obj world.Object)
 	SendCloseTrade(p *Player)
+
+	// A lista de jogadores e as contagens (shm.c).
+	PlayerList() *[]*Player // PlayerList, até FirstFreePlayer
+	PlayerMutex() Locker    // PlayerMutex
+	SetInCrList(p *Player)  // TCreature::SetInCrList (crmain.c)
+	// NotifyBuddies é o NotifyBuddies(id, name, online) da lista.
+	NotifyBuddies(id uint32, name string, online bool)
+	IncrementPlayersOnline()
+	DecrementPlayersOnline()
+	// Os pedidos aos gamemasters (crplayer.c e communication.c).
+	SendFinishRequest(gm *Player, name string)
+	DeleteGamemasterRequest(name string)
+	CloseProcessedRequests(gm uint32)
+	// A lista de tarefas e o combate da criatura (crmain.c, crcombat.c):
+	// os que lançam devolvem o RESULT.
+	ToDoAttack(p *Player) result.Result
+	ToDoStart(p *Player) result.Result
+	ToDoClear(p *Player)
+	ToDoWait(p *Player, ms int32)
+	StopAttack(p *Player) // TCombat::StopAttack(0)
+	DistributeExperience(p *Player, exp int32)
+	CreatureDeath(p *Player)                // TCreature::Death
+	IsInvited(house uint16, p *Player) bool // houses.c, sem limite de tempo
+	// A conexão nova já associada a p (TakeOver): EnterGame e o IP dela.
+	EnterGame(p *Player)
+	IPAddress(p *Player) string
+	ConnectionDie(p *Player) // TConnection::Die
+	Pool() *Pool             // PlayerDataPool
+	LeaveAllChannels(id uint32)
+	SendInitGame(p *Player)
+	SendRights(p *Player)
+	SendFullScreen(p *Player)
+	SendBodyInventory(p *Player)
+	SendAmbiente(p *Player)
 }
 
 // Player é o TPlayer (a parte portada: vocação, magias, quests, roupa,
@@ -101,13 +135,24 @@ type Player struct {
 	Object     world.Object // CrObject: o objeto da criatura no mapa
 	Connected  bool         // Connection não é NULL
 	IPAddress  string       // de TPlayer
+	Guild      string
+	Rank       string
+	Title      string
+	Rights     [NumRights]byte
+
+	Request                     uint32 // o pedido a um gamemaster (0: nenhum)
+	RequestTimestamp            uint32
+	RequestProcessingGamemaster uint32
 
 	EarliestYellRound           uint32
 	EarliestTradeChannelRound   uint32
 	EarliestSpellTime           uint32
 	EarliestMultiuseTime        uint32
-	EarliestProtectionZoneRound uint32
-	OldState                    int32 // o último estado mandado ao cliente
+	EarliestLogoutRound         uint32 // o ícone de luta
+	EarliestProtectionZoneRound uint32 // quando pode entrar numa zona de proteção
+	LoggingOut, LogoutAllowed   bool
+	AttackDest                  uint32 // de TCombat: quem ele ataca
+	OldState                    int32  // o último estado mandado ao cliente
 
 	Data           *Data // PlayerData
 	SpellList      [NumSpells]bool
@@ -583,7 +628,7 @@ func (p *Player) CheckState() {
 	} else if md >= 1 {
 		st |= StateHasted
 	}
-	if p.EarliestProtectionZoneRound > p.Env.Round() {
+	if p.EarliestLogoutRound > p.Env.Round() {
 		st |= StateInFight
 	}
 	if st != p.OldState {

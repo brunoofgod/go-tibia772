@@ -28,6 +28,14 @@ type tpPKWorld struct {
 func newTPPKWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tpPKWorld {
 	t.Helper()
 	w := &tpPKWorld{tpWorld: newTPWorld(t, emu, r)}
+	w.setup(r, true)
+	return w
+}
+
+// setup põe a lista de jogadores (com NULL só se allowNull), o índice, o
+// que cada cliente conhece e as listas VIP.
+func (w *tpPKWorld) setup(r *rand.Rand, allowNull bool) {
+	t, emu := w.t, w.emu
 	w.known = map[string]int32{}
 	for _, fn := range []string{"_ZN11TConnection13KnownCreatureEmb", "_Z17SendCreatureSkullP11TConnectionm",
 		"_Z15PunishmentOrderP9TCreaturePcS1_iiS1_iP6vectorI18TReportedStatementEmb", "_Z13AddBuddyOrderP9TCreaturem",
@@ -39,7 +47,7 @@ func newTPPKWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tpPKWorld 
 	}
 	call(t, emu, "_GLOBAL__I_PlayerList") // PlayerList e as stores do índice
 	// a lista de jogadores (às vezes com NULL)
-	w.hasNull = r.IntN(6) == 0
+	w.hasNull = r.IntN(6) == 0 && allowNull
 	for _, p := range w.players {
 		if w.hasNull && r.IntN(3) == 0 {
 			w.list = append(w.list, nil)
@@ -113,7 +121,6 @@ func newTPPKWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tpPKWorld 
 		}
 		w.writeBuddies(p)
 	}
-	return w
 }
 
 // pushQM manda os dados dos stubs (com as linhas do banco para o índice).

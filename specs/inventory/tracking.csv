@@ -394,19 +394,19 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080aa510,crplayer.c,TPlayer::~TPlayer,1225,,,,todo,
 0x080aa9e0,crplayer.c,TPlayer::~TPlayer,1225,,,,todo,
 0x080aaeb0,crplayer.c,TPlayer::~TPlayer,1225,,,,todo,
-0x080ab380,crplayer.c,TPlayer::SetInList,139,,,,todo,
-0x080ab410,crplayer.c,TPlayer::DelInList,226,,,,todo,
-0x080ab500,crplayer.c,TPlayer::ClearConnection,144,,,,todo,
+0x080ab380,crplayer.c,TPlayer::SetInList,139,rename,game/domain/player,Player.SetInList,verified,"L2 fatia 3e de jogadores (60 mundos, 12.000 operações)"
+0x080ab410,crplayer.c,TPlayer::DelInList,226,rename,game/domain/player,Player.DelInList,verified,"L2 fatia 3e de jogadores (60 mundos, 12.000 operações)"
+0x080ab500,crplayer.c,TPlayer::ClearConnection,144,rename,game/domain/player,Player.ClearConnection,verified,"L2 fatia 3e de jogadores (60 mundos, 12.000 operações)"
 0x080ab590,crplayer.c,TPlayer::LoadData,675,rename,game/domain/player,Player.LoadData,verified,"QUIRK: partida e posição só se o x não é 0; L2 fatia 3b de jogadores (40 mundos, 6.000 operações)"
 0x080ab840,crplayer.c,TPlayer::SaveData,630,rename,game/domain/player,Player.SaveData,verified,"L2 fatia 3b de jogadores (40 mundos, 6.000 operações)"
 0x080abac0,crplayer.c,TPlayer::LoadInventory,807,rename,game/domain/player,Player.LoadInventory,verified,"L2 fatia 3d de jogadores (60 mundos, 12.000 operações)"
 0x080abdf0,crplayer.c,TPlayer::SaveInventory,470,rename,game/domain/player,Player.SaveInventory,verified,"L2 fatia 3d de jogadores (60 mundos, 12.000 operações)"
 0x080abfd0,crplayer.c,TPlayer::StartCoordinates,54,rename,game/domain/player,Player.StartCoordinates,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
-0x080ac010,crplayer.c,TPlayer::TakeOver,1087,,,,todo,
-0x080ac450,crplayer.c,TPlayer::Death,902,,,,todo,
+0x080ac010,crplayer.c,TPlayer::TakeOver,1087,rename,game/domain/player,Player.TakeOver,verified,"QUIRK: o nome vem do slot, mesmo vazio; L2 fatia 3e de jogadores (60 mundos, 12.000 operações)"
+0x080ac450,crplayer.c,TPlayer::Death,902,rename,game/domain/player,Player.Death,verified,"L2 fatia 3e de jogadores (60 mundos, 12.000 operações)"
 0x080ac7e0,crplayer.c,TPlayer::AttackStimulus,48,rename,game/domain/player,Player.AttackStimulus,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080ac810,crplayer.c,TPlayer::DamageStimulus,37,rename,game/domain/player,Player.DamageStimulus,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
-0x080ac840,crplayer.c,TPlayer::IdleStimulus,149,,,,todo,
+0x080ac840,crplayer.c,TPlayer::IdleStimulus,149,rename,game/domain/player,Player.IdleStimulus,verified,"L2 fatia 3e de jogadores (60 mundos, 12.000 operações)"
 0x080ac8e0,crplayer.c,TPlayer::SetOpenContainer,176,rename,game/domain/player,Player.SetOpenContainer,verified,"QUIRK: o erro de janela inválida imprime lixo da pilha (não testado); L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080ac990,crplayer.c,TPlayer::GetOpenContainer,67,rename,game/domain/player,Player.OpenContainer,verified,"QUIRK: o erro de janela inválida imprime lixo da pilha (não testado); L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080ac9e0,crplayer.c,TPlayer::CloseAllContainers,141,rename,game/domain/player,Player.CloseAllContainers,verified,"L2 fatia 3c de jogadores (60 mundos, 12.000 operações)"
@@ -425,7 +425,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080add40,crplayer.c,TPlayer::SetQuestValue,114,rename,game/domain/player,Player.SetQuestValue,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080addc0,crplayer.c,TPlayer::CheckOutfit,250,rename,game/domain/player,Player.CheckOutfit,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080adec0,crplayer.c,TPlayer::CheckState,248,rename,game/domain/player,Player.CheckState,verified,"QUIRK: bêbado é o temporizador com valor 0; L2 fatia 3b de jogadores (40 mundos, 6.000 operações)"
-0x080adfc0,crplayer.c,TPlayer::MovePossible,489,,,,todo,
+0x080adfc0,crplayer.c,TPlayer::MovePossible,489,rename,game/domain/player,Player.MovePossible,verified,"o RESULT lançado vira o segundo retorno; L2 fatia 3e de jogadores (60 mundos, 12.000 operações)"
 0x080ae1b0,crplayer.c,TPlayer::AddBuddy,714,rename,game/domain/player,Player.AddBuddy,verified,"QUIRK: o canal dos gamemasters não tira o limite de 20; L2 fatia 3c de jogadores (60 mundos, 12.000 operações)"
 0x080ae480,crplayer.c,TPlayer::RemoveBuddy,207,rename,game/domain/player,Player.RemoveBuddy,verified,"L2 fatia 3c de jogadores (60 mundos, 12.000 operações)"
 0x080ae550,crplayer.c,TPlayer::SendBuddies,355,rename,game/domain/player,Player.SendBuddies,verified,"L2 fatia 3c de jogadores (60 mundos, 12.000 operações)"

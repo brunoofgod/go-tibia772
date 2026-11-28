@@ -42,11 +42,14 @@ def sync(wt: str) -> None:
         git("worktree", "add", "--detach", wt, head)
     git("checkout", "--detach", "--force", head, cwd=wt)
     git("clean", "-fdq", cwd=wt)
-    for rel in git("ls-files", "-m", "-o", "--exclude-standard").splitlines():
+    # mudados ou novos em relação ao HEAD (no índice ou não) e os não rastreados
+    changed = git("diff", "--name-only", "--diff-filter=d", "HEAD").splitlines()
+    changed += git("ls-files", "-o", "--exclude-standard").splitlines()
+    for rel in changed:
         src, dst = os.path.join(REPO, rel), os.path.join(wt, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(src, dst)
-    for rel in git("ls-files", "-d").splitlines():  # apagados na pasta de trabalho
+    for rel in git("diff", "--name-only", "--diff-filter=D", "HEAD").splitlines():  # apagados
         p = os.path.join(wt, rel)
         if os.path.exists(p):
             os.remove(p)

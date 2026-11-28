@@ -422,6 +422,53 @@ def _send_close_trade(m: "Machine") -> None:
     _record(m, "SendCloseTrade", {"conn": m.arg(0)})
 
 
+def _recorder(name: str, *fields: tuple[str, str]) -> Callable:
+    """Um stub que só registra a chamada: cada campo é (nome, tipo), com o
+    tipo "u32", "i32", "ref" (u32 por referência) ou "str" (char*)."""
+    def stub(m: "Machine") -> None:
+        args = {}
+        for i, (n, kind) in enumerate(fields):
+            v = m.arg(i)
+            if kind == "i32":
+                v = _i32(v)
+            elif kind == "ref":
+                v = m.read_u32(v)
+            elif kind == "str":
+                v = m.read_cstr(v).decode("latin-1")
+            args[n] = v
+        _record(m, name, args)
+    return stub
+
+
+def _throwing(name: str) -> Callable:
+    """Um stub de método sem argumentos (this) que registra a chamada e lança
+    o próximo RESULT de qm_data[name + "Seq"] (0: não lança)."""
+    def stub(m: "Machine") -> object:
+        _record(m, name, {"cr": m.arg(0)})
+        code = _seq(m, name + "Seq", 0)
+        return _throw_result(m, code) if code != 0 else None
+    return stub
+
+
+def _is_invited(m: "Machine") -> int:
+    """IsInvited(unsigned short house, TPlayer*, int) (houses.c): 1 para os
+    pares "casa:ID" de qm_data["HouseInvited"]."""
+    house, cid = m.arg(0) & 0xFFFF, m.read_u32(m.arg(1) + 0x208)
+    _record(m, "IsInvited", {"house": house, "char": cid, "time": _i32(m.arg(2))})
+    return 1 if f"{house}:{cid}" in (m.libc.qm_data.get("HouseInvited") or []) else 0
+
+
+def _get_ip_address(m: "Machine") -> int:
+    """TConnection::GetIPAddress() (communication.c): o texto de
+    qm_data["IP"][conexão], numa cópia na memória do emulador."""
+    conn = m.arg(0)
+    _record(m, "GetIPAddress", {"conn": conn})
+    ip = ((m.libc.qm_data.get("IP") or {}).get(str(conn), "")).encode("latin-1") + b"\0"
+    a = m.malloc(len(ip))
+    m.write(a, ip)
+    return a
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -476,4 +523,26 @@ STUBS: dict[str, Callable] = {
     "_Z19CheckInventoryPlace10ObjectType6ObjectS0_": _check_inventory_place,
     "_Z16SendSetInventoryP11TConnectioni6Object": _send_set_inventory,
     "_Z14SendCloseTradeP11TConnection": _send_close_trade,
+    "_ZN9TCreature11SetInCrListEv": _recorder("SetInCrList", ("cr", "u32")),
+    "_Z22IncrementPlayersOnlinev": _recorder("IncrementPlayersOnline"),
+    "_Z22DecrementPlayersOnlinev": _recorder("DecrementPlayersOnline"),
+    "_Z17SendFinishRequestP11TConnectionPc": _recorder("SendFinishRequest", ("conn", "u32"), ("name", "str")),
+    "_Z23DeleteGamemasterRequestPc": _recorder("DeleteGamemasterRequest", ("name", "str")),
+    "_ZN9TCreature10ToDoAttackEv": _throwing("ToDoAttack"),
+    "_ZN9TCreature9ToDoStartEv": _throwing("ToDoStart"),
+    "_ZN9TCreature9ToDoClearEv": _recorder("ToDoClear", ("cr", "u32")),
+    "_ZN9TCreature8ToDoWaitEi": _recorder("ToDoWait", ("cr", "u32"), ("ms", "i32")),
+    "_ZN7TCombat10StopAttackEi": _recorder("StopAttack", ("combat", "u32"), ("delay", "i32")),
+    "_ZN7TCombat26DistributeExperiencePointsEm": _recorder("DistributeExperiencePoints", ("combat", "u32"), ("exp", "u32")),
+    "_ZN9TCreature5DeathEv": _recorder("CreatureDeath", ("cr", "u32")),
+    "_Z9IsInvitedtP7TPlayeri": _is_invited,
+    "_ZN11TConnection9EnterGameEv": _recorder("EnterGame", ("conn", "u32")),
+    "_ZN11TConnection12GetIPAddressEv": _get_ip_address,
+    "_ZN11TConnection3DieEv": _recorder("Die", ("conn", "u32")),
+    "_Z16LeaveAllChannelsm": _recorder("LeaveAllChannels", ("char", "u32")),
+    "_Z12SendInitGameP11TConnectionm": _recorder("SendInitGame", ("conn", "u32"), ("char", "u32")),
+    "_Z10SendRightsP11TConnection": _recorder("SendRights", ("conn", "u32")),
+    "_Z14SendFullScreenP11TConnection": _recorder("SendFullScreen", ("conn", "u32")),
+    "_Z17SendBodyInventoryP11TConnectionm": _recorder("SendBodyInventory", ("conn", "u32"), ("char", "u32")),
+    "_Z12SendAmbienteP11TConnection": _recorder("SendAmbiente", ("conn", "u32")),
 }

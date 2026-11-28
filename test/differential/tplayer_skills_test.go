@@ -15,18 +15,18 @@ import (
 
 // Mais campos do TPlayer e da TPlayerData para a fatia 3b.
 const (
-	tpSkillBase = 0x4
-	tpPos       = 0x270
-	tpRace      = 0x280
-	tpDirection = 0x284
-	tpPZRound   = 0x29c
-	tpEarliest  = 0x2a4 // Yell, TradeChannel, Spell, Multiuse
-	tpConn      = 0x318
-	tpOldState  = 0x3bc
-	pdEarliest  = 0x1d10 // Yell, TradeChannel, Spell, Multiuse
-	pdTalkFull  = 0x1d20
-	pdMuteEnd   = 0x1d24
-	pdMutings   = 0x1dc8
+	tpSkillBase   = 0x4
+	tpPos         = 0x270
+	tpRace        = 0x280
+	tpDirection   = 0x284
+	tpLogoutRound = 0x29c
+	tpEarliest    = 0x2a4 // Yell, TradeChannel, Spell, Multiuse
+	tpConn        = 0x318
+	tpOldState    = 0x3bc
+	pdEarliest    = 0x1d10 // Yell, TradeChannel, Spell, Multiuse
+	pdTalkFull    = 0x1d20
+	pdMuteEnd     = 0x1d24
+	pdMutings     = 0x1dc8
 )
 
 type tpSkillWorld struct {
@@ -57,8 +57,8 @@ func newTPSkillWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv s
 			w.conn[p] = 0x7000 + uint32(len(w.conn))*16
 			w.write(a+tpConn, le32(int32(w.conn[p])))
 		}
-		p.EarliestProtectionZoneRound = w.round - 5 + r.Uint32N(10)
-		w.write(a+tpPZRound, le32(int32(p.EarliestProtectionZoneRound)))
+		p.EarliestLogoutRound = w.round - 5 + r.Uint32N(10)
+		w.write(a+tpLogoutRound, le32(int32(p.EarliestLogoutRound)))
 		p.OldState = r.Int32N(4)
 		w.write(a+tpOldState, le32(p.OldState))
 		p.Skills = &skill.Base{Log: w.plog}
@@ -327,8 +327,8 @@ func (w *tpSkillWorld) op(r *rand.Rand, where string) {
 		}
 	case 5:
 		if r.IntN(3) == 0 {
-			p.EarliestProtectionZoneRound = w.round - 2 + r.Uint32N(4)
-			w.write(a+tpPZRound, le32(int32(p.EarliestProtectionZoneRound)))
+			p.EarliestLogoutRound = w.round - 2 + r.Uint32N(4)
+			w.write(a+tpLogoutRound, le32(int32(p.EarliestLogoutRound)))
 		}
 		o := call(t, w.emu, "_ZN7TPlayer10CheckStateEv", a)
 		p.CheckState()
