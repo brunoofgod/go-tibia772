@@ -34,9 +34,18 @@ Flags = {Cumulative, Take}
 `
 
 // mapLog junta error() e print() do lado Go, como o emulador os captura.
-type mapLog struct{ errors, prints []string }
+type mapLog struct {
+	errors, prints []string
+	to             *[]string // se não nil, os erros vão para lá (na ordem dos outros)
+}
 
-func (l *mapLog) Error(s string)             { l.errors = append(l.errors, s) }
+func (l *mapLog) Error(s string) {
+	if l.to != nil {
+		*l.to = append(*l.to, s)
+		return
+	}
+	l.errors = append(l.errors, s)
+}
 func (l *mapLog) Print(_ int32, text string) { l.prints = append(l.prints, text) }
 
 type mapStoreCase struct {

@@ -8,7 +8,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/objectinfo"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 	"github.com/brunoofgod/go-tibia772/tools/emu/emuclient"
 )
@@ -78,6 +80,14 @@ type tpWorld struct {
 	ms        uint32
 	worldType int32
 	objs      []world.Object // caixas, baús, moedas e um que não existe
+
+	// a fatia 3d (inventário e trocas)
+	info      *objectinfo.Info
+	createRet []world.Object  // o que cada Create devolve
+	createSeq []result.Result // o resultado de cada Create, Move e CheckInventoryPlace
+	moveSeq   []result.Result
+	placeSeq  []result.Result
+	useCode   result.Result // o de UseObjects
 }
 
 func (w *tpWorld) rec(m map[string]any) { w.calls = append(w.calls, canon(m)) }
@@ -213,7 +223,12 @@ func randIDs(r *rand.Rand, pool []uint32) []uint32 {
 
 func newTPWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tpWorld {
 	t.Helper()
-	w := &tpWorld{mapWorld: newMapWorldFromMapDat(t, emu, housesMapDat, mapObjectsSrv), r: r,
+	return newTPWorldSrv(t, emu, r, mapObjectsSrv)
+}
+
+func newTPWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *tpWorld {
+	t.Helper()
+	w := &tpWorld{mapWorld: newMapWorldFromMapDat(t, emu, housesMapDat, srv), r: r,
 		addr: map[*player.Player]uint32{}, conn: map[*player.Player]uint32{}, byID: map[uint32]*player.Player{}, monsters: map[uint32]bool{},
 		rights: map[string]bool{}, invited: map[string]bool{}}
 	w.plog = &tpLog{w: w}

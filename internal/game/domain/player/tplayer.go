@@ -4,6 +4,8 @@ import (
 	"fmt"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/objectinfo"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/skill"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 )
@@ -59,6 +61,20 @@ type Env interface {
 	RemoveBuddyOrder(p *Player, id uint32) // writer.c
 	// PunishmentOrder é a punição automática (writer.c), sem gamemaster.
 	PunishmentOrder(name, ip string, reason, action int32, comment string)
+
+	// Objects responde sobre os objetos e o corpo das criaturas (info.c).
+	Objects() *objectinfo.Info
+	// Create cria um objeto do tipo t em con (operate.c): o objeto, ou o
+	// RESULT que o original lança.
+	Create(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result)
+	// Move é o Move(cr, obj, dest, count, true, ignore) de operate.c.
+	Move(cr uint32, obj, dest world.Object, count int32, ignore world.Object) result.Result
+	// CheckInventoryPlace confere se um objeto do tipo t cabe em con
+	// (operate.c), sem contar ignore.
+	CheckInventoryPlace(t item.ObjectType, con, ignore world.Object) result.Result
+	UseObjects(cr uint32, a, b world.Object) result.Result // moveuse.c
+	SendSetInventory(p *Player, pos int32, obj world.Object)
+	SendCloseTrade(p *Player)
 }
 
 // Player é o TPlayer (a parte portada: vocação, magias, quests, roupa,
@@ -81,9 +97,10 @@ type Player struct {
 	Position   world.Point
 	Race       int32
 	Direction  int32
-	Skills     *skill.Base // TSkillBase
-	Connected  bool        // Connection não é NULL
-	IPAddress  string      // de TPlayer
+	Skills     *skill.Base  // TSkillBase
+	Object     world.Object // CrObject: o objeto da criatura no mapa
+	Connected  bool         // Connection não é NULL
+	IPAddress  string       // de TPlayer
 
 	EarliestYellRound           uint32
 	EarliestTradeChannelRound   uint32
@@ -96,6 +113,10 @@ type Player struct {
 	SpellList      [NumSpells]bool
 	QuestValues    [NumQuests]int32
 	OpenContainers [NumOpenContainers]world.Object
+
+	TradeObject   world.Object // o que o jogador oferece (NONE: sem troca)
+	TradePartner  uint32
+	TradeAccepted bool
 
 	AttackedPlayers       []uint32
 	Aggressor             bool

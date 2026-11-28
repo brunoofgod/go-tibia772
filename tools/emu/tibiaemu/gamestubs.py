@@ -20,6 +20,13 @@ def _record(m: "Machine", name: str, args: dict) -> int:
     return m.libc.qm_results.get(name, 0)
 
 
+def _seq(m: "Machine", name: str, default: int) -> int:
+    """O próximo valor de qm_data[name] (uma lista consumida a cada
+    chamada); sem lista, ou com ela vazia, default."""
+    seq = m.libc.qm_data.get(name)
+    return seq.pop(0) if seq else default
+
+
 def _kick_guests(m: "Machine") -> None:
     # KickGuests(unsigned short): expulsa quem não é mais convidado (houses.c).
     _record(m, "KickGuests", {"house": m.arg(0) & 0xFFFF})
@@ -67,6 +74,7 @@ def _move(m: "Machine") -> object:
     diferente de 0 é lançado como RESULT."""
     code = _record(m, "Move", {"cr": m.arg(0), "obj": m.read_u32(m.arg(1)), "dest": m.read_u32(m.arg(2)),
                                "count": m.arg(3) - (1 << 32) if m.arg(3) & 0x80000000 else m.arg(3)})
+    code = _seq(m, "MoveSeq", code)  # um resultado por chamada, se houver
     return _throw_result(m, code) if code != 0 else None
 
 
@@ -114,14 +122,16 @@ def _create(m: "Machine") -> object:
     (operate.c). Devolve Object por valor: arg 0 é onde fica o retorno, e
     quem é chamado desempilha esse ponteiro (ret $4). con e type chegam por
     referência. Um resultado diferente de 0 é lançado como RESULT; senão
-    devolve NONE."""
+    devolve o próximo de qm_data["CreateRet"] (ou NONE). qm_data["CreateSeq"]
+    dá um resultado por chamada."""
     from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
     from .machine import NO_RETURN
     ret = m.arg(0)
     code = _record(m, "Create", {"con": m.read_u32(m.arg(1)), "type": m.read_u32(m.arg(2)), "value": m.arg(3)})
+    code = _seq(m, "CreateSeq", code)
     if code != 0:
         return _throw_result(m, code)
-    m.write_u32(ret, 0)
+    m.write_u32(ret, _seq(m, "CreateRet", 0))
     esp = m.uc.reg_read(UC_X86_REG_ESP)
     m.uc.reg_write(UC_X86_REG_EAX, ret)
     m.uc.reg_write(UC_X86_REG_EIP, m.read_u32(esp))
@@ -391,6 +401,27 @@ def _send_close_container(m: "Machine") -> None:
     _record(m, "SendCloseContainer", {"conn": m.arg(0), "window": _i32(m.arg(1))})
 
 
+def _check_inventory_place(m: "Machine") -> object:
+    """CheckInventoryPlace(ObjectType, Object con, Object ignore) (operate.c):
+    os três chegam por referência. qm_data["CheckInventoryPlaceSeq"] dá o
+    resultado de cada chamada (senão qm_results); um diferente de 0 é
+    lançado como RESULT."""
+    code = _record(m, "CheckInventoryPlace", {"type": m.read_u32(m.arg(0)), "con": m.read_u32(m.arg(1)),
+                                              "ignore": m.read_u32(m.arg(2))})
+    code = _seq(m, "CheckInventoryPlaceSeq", code)
+    return _throw_result(m, code) if code != 0 else None
+
+
+def _send_set_inventory(m: "Machine") -> None:
+    # SendSetInventory(TConnection*, int pos, Object) (sending.c): o objeto chega por referência.
+    _record(m, "SendSetInventory", {"conn": m.arg(0), "pos": _i32(m.arg(1)), "obj": m.read_u32(m.arg(2))})
+
+
+def _send_close_trade(m: "Machine") -> None:
+    # SendCloseTrade(TConnection*) (sending.c).
+    _record(m, "SendCloseTrade", {"conn": m.arg(0)})
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -442,4 +473,7 @@ STUBS: dict[str, Callable] = {
     "_Z16RemoveBuddyOrderP9TCreaturem": _remove_buddy_order,
     "_Z10SendResultP11TConnection6RESULT": _send_result,
     "_Z18SendCloseContainerP11TConnectioni": _send_close_container,
+    "_Z19CheckInventoryPlace10ObjectType6ObjectS0_": _check_inventory_place,
+    "_Z16SendSetInventoryP11TConnectioni6Object": _send_set_inventory,
+    "_Z14SendCloseTradeP11TConnection": _send_close_trade,
 }

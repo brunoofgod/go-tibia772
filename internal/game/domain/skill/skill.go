@@ -60,6 +60,7 @@ const (
 	NrAxe        = 10
 	NrFist       = 11
 	NrFishing    = 13
+	NrFed        = 14
 	NrSoulpoints = 22
 	Count        = 25 // tamanho de TSkillBase::Skills
 )

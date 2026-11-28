@@ -37,7 +37,12 @@ type tpSkillWorld struct {
 
 func newTPSkillWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tpSkillWorld {
 	t.Helper()
-	w := &tpSkillWorld{tpWorld: newTPWorld(t, emu, r), skAddr: map[*skill.Skill]uint32{}, races: skillRaces{}}
+	return newTPSkillWorldSrv(t, emu, r, mapObjectsSrv)
+}
+
+func newTPSkillWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *tpSkillWorld {
+	t.Helper()
+	w := &tpSkillWorld{tpWorld: newTPWorldSrv(t, emu, r, srv), skAddr: map[*skill.Skill]uint32{}, races: skillRaces{}}
 	for _, fn := range []string{"_Z14SendPlayerDataP11TConnection", "_Z16SendPlayerSkillsP11TConnection",
 		"_Z11SendMessageP11TConnectioniPcz", "_Z23AnnounceChangedCreaturemi", "_Z15SendPlayerStateP11TConnectionh",
 		"_Z22DecrementNewbiesOnlinev", "_ZN6vectorI10TSkillDataEclEi"} {
