@@ -469,6 +469,16 @@ def _get_ip_address(m: "Machine") -> int:
     return a
 
 
+def _kill_statistics_order(m: "Machine") -> None:
+    """KillStatisticsOrder(int n, char* names, int* players, int* creatures)
+    (writer.c): os n nomes (de 30 bytes) e as duas contagens."""
+    n = _i32(m.arg(0))
+    names = [m.read_cstr(m.arg(1) + 30 * i).decode("latin-1") for i in range(n)]
+    players = [_i32(m.read_u32(m.arg(2) + 4 * i)) for i in range(n)]
+    creatures = [_i32(m.read_u32(m.arg(3) + 4 * i)) for i in range(n)]
+    _record(m, "KillStatisticsOrder", {"names": names, "players": players, "creatures": creatures})
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -545,4 +555,5 @@ STUBS: dict[str, Callable] = {
     "_Z14SendFullScreenP11TConnection": _recorder("SendFullScreen", ("conn", "u32")),
     "_Z17SendBodyInventoryP11TConnectionm": _recorder("SendBodyInventory", ("conn", "u32"), ("char", "u32")),
     "_Z12SendAmbienteP11TConnection": _recorder("SendAmbiente", ("conn", "u32")),
+    "_Z19KillStatisticsOrderiPcPiS0_": _kill_statistics_order,
 }

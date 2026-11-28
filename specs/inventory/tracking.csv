@@ -181,36 +181,36 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c7180,crcombat.c,TCombat::ActivateLearning,19,,,,todo,
 0x080c71a0,crcombat.c,_GLOBAL__I__ZN7TCombatC2Ev,30,drop,,,todo,gerado pelo compilador
 0x0809dc20,crmain.c,__static_initialization_and_destruction_0,751,drop,,,todo,gerado pelo compilador
-0x0809df10,crmain.c,GetCreature,86,,,,todo,
-0x0809df70,crmain.c,GetCreature,28,,,,todo,
-0x0809df90,crmain.c,IsCreaturePlayer,17,,,,todo,
+0x0809df10,crmain.c,GetCreature,86,rename,game/domain/creature,Registry.Get / GetByObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809df70,crmain.c,GetCreature,28,rename,game/domain/creature,Registry.Get / GetByObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809df90,crmain.c,IsCreaturePlayer,17,rename,game/domain/creature,IsPlayerID,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
 0x0809dfb0,crmain.c,ProcessSkills,97,,,,todo,
 0x0809e020,crmain.c,ProcessCreatures,518,,,,todo,
 0x0809e230,crmain.c,MoveCreatures,150,,,,todo,
-0x0809e2d0,crmain.c,DeleteChainCreature,345,,,,todo,
-0x0809e430,crmain.c,InsertChainCreature,355,,,,todo,
-0x0809e5a0,crmain.c,MoveChainCreature,167,,,,todo,
-0x0809e650,crmain.c,TFindCreatures::TFindCreatures,126,,,,todo,
-0x0809e6d0,crmain.c,TFindCreatures::TFindCreatures,126,,,,todo,
-0x0809e750,crmain.c,TFindCreatures::TFindCreatures,149,,,,todo,
-0x0809e7f0,crmain.c,TFindCreatures::TFindCreatures,149,,,,todo,
-0x0809e890,crmain.c,TFindCreatures::TFindCreatures,195,,,,todo,
-0x0809e960,crmain.c,TFindCreatures::TFindCreatures,195,,,,todo,
-0x0809ea30,crmain.c,TFindCreatures::initSearch,126,,,,todo,
-0x0809eab0,crmain.c,TFindCreatures::getNext,498,,,,todo,
-0x0809ecb0,crmain.c,InitKillStatistics,40,,,,todo,
-0x0809ece0,crmain.c,WriteKillStatistics,363,,,,todo,
-0x0809ee50,crmain.c,AddKillStatistics,115,,,,todo,
-0x0809eed0,crmain.c,ExitKillStatistics,9,,,,todo,
+0x0809e2d0,crmain.c,DeleteChainCreature,345,rename,game/domain/creature,Registry.DeleteChain,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809e430,crmain.c,InsertChainCreature,355,rename,game/domain/creature,Registry.InsertChain,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809e5a0,crmain.c,MoveChainCreature,167,rename,game/domain/creature,Registry.MoveChain,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809e650,crmain.c,TFindCreatures::TFindCreatures,126,rename,game/domain/creature,Registry.FindAround / FindNear / FindNearObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809e6d0,crmain.c,TFindCreatures::TFindCreatures,126,rename,game/domain/creature,Registry.FindAround / FindNear / FindNearObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809e750,crmain.c,TFindCreatures::TFindCreatures,149,rename,game/domain/creature,Registry.FindAround / FindNear / FindNearObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809e7f0,crmain.c,TFindCreatures::TFindCreatures,149,rename,game/domain/creature,Registry.FindAround / FindNear / FindNearObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809e890,crmain.c,TFindCreatures::TFindCreatures,195,rename,game/domain/creature,Registry.FindAround / FindNear / FindNearObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809e960,crmain.c,TFindCreatures::TFindCreatures,195,rename,game/domain/creature,Registry.FindAround / FindNear / FindNearObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809ea30,crmain.c,TFindCreatures::initSearch,126,rename,game/domain/creature,Find.InitSearch,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809eab0,crmain.c,TFindCreatures::getNext,498,rename,game/domain/creature,Find.Next,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809ecb0,crmain.c,InitKillStatistics,40,rename,game/domain/creature,KillStatistics.Init,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809ece0,crmain.c,WriteKillStatistics,363,rename,game/domain/creature,KillStatistics.Write,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809ee50,crmain.c,AddKillStatistics,115,rename,game/domain/creature,KillStatistics.Add,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x0809eed0,crmain.c,ExitKillStatistics,9,rename,game/domain/creature,KillStatistics.Write,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
 0x0809eee0,crmain.c,TCreature::TCreature,466,,,,todo,
 0x0809f0c0,crmain.c,TCreature::TCreature,466,,,,todo,
 0x0809f2a0,crmain.c,TCreature::~TCreature,1725,,,,todo,
 0x0809f960,crmain.c,TCreature::~TCreature,1725,,,,todo,
 0x080a0020,crmain.c,TCreature::~TCreature,1725,,,,todo,
-0x080a06e0,crmain.c,TCreature::SetID,253,,,,todo,
-0x080a07e0,crmain.c,TCreature::DelID,177,,,,todo,
-0x080a08a0,crmain.c,TCreature::SetInCrList,42,,,,todo,
-0x080a08d0,crmain.c,TCreature::DelInCrList,149,,,,todo,
+0x080a06e0,crmain.c,TCreature::SetID,253,rename,game/domain/creature,Registry.SetID,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x080a07e0,crmain.c,TCreature::DelID,177,rename,game/domain/creature,Registry.DelID,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x080a08a0,crmain.c,TCreature::SetInCrList,42,rename,game/domain/creature,Registry.SetInCrList,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
+0x080a08d0,crmain.c,TCreature::DelInCrList,149,rename,game/domain/creature,Registry.DelInCrList,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
 0x080a0970,crmain.c,TCreature::StartLogout,131,,,,todo,
 0x080a0a00,crmain.c,TCreature::LogoutPossible,129,,,,todo,
 0x080a0a90,crmain.c,TCreature::BlockLogout,221,,,,todo,
@@ -264,7 +264,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080a62d0,crmain.c,vector<TSpellData>::operator(),1272,,,,todo,
 0x080a67d0,crmain.c,"priority_queue<long unsigned int,TAttackWave*>::insert",258,,,,todo,
 0x080a68e0,crmain.c,"priority_queue<long unsigned int,TAttackWave*>::deleteMin",340,,,,todo,
-0x080a6a40,crmain.c,matrix<long unsigned int>::matrix,174,,,,todo,
+0x080a6a40,crmain.c,matrix<long unsigned int>::matrix,174,rename,game/domain/creature,NewRegistry,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
 0x080a6af0,crmain.c,"vector<priority_queue_entry<long unsigned int, long unsigned int> >::operator()",575,,,,todo,
 0x080a6d30,crmain.c,"vector<priority_queue_entry<long unsigned int, TAttackWave*> >::operator()",575,,,,todo,
 0x080afe90,crnonpl.c,__static_initialization_and_destruction_0,338,drop,,,todo,gerado pelo compilador
