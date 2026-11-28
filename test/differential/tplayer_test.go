@@ -97,6 +97,12 @@ type tpWorld struct {
 	houseInvited map[string]bool   // IsInvited: "casa:ID"
 	attackSeq    []result.Result   // o que ToDoAttack e ToDoStart lançam
 	startSeq     []result.Result
+
+	// a fatia 3f (login e logout)
+	skillRaceData skillRaces             // os skills das raças (os de tpSkillWorld)
+	exits         map[uint16]world.Point // GetExitPosition
+	onMapSeq      []result.Result        // o que SetOnMap lança
+	qmExtra       map[string]any         // mais QMData (somado por pushQM)
 }
 
 func (w *tpWorld) rec(m map[string]any) { w.calls = append(w.calls, canon(m)) }

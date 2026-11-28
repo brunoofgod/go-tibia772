@@ -2,6 +2,7 @@ package player
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
@@ -97,8 +98,9 @@ type Env interface {
 	ToDoWait(p *Player, ms int32)
 	StopAttack(p *Player) // TCombat::StopAttack(0)
 	DistributeExperience(p *Player, exp int32)
-	CreatureDeath(p *Player)                // TCreature::Death
-	IsInvited(house uint16, p *Player) bool // houses.c, sem limite de tempo
+	CreatureDeath(p *Player) // TCreature::Death
+	// IsInvited diz se p é convidado da casa desde since (houses.c).
+	IsInvited(house uint16, p *Player, since int32) bool
 	// A conexão nova já associada a p (TakeOver): EnterGame e o IP dela.
 	EnterGame(p *Player)
 	IPAddress(p *Player) string
@@ -110,6 +112,24 @@ type Env interface {
 	SendFullScreen(p *Player)
 	SendBodyInventory(p *Player)
 	SendAmbiente(p *Player)
+
+	// O login e o logout (o construtor e o destrutor).
+	Races() skill.Races                            // RaceData (crmain.c), para LoadData
+	SendMails(d *Data)                             // mail.c
+	SetID(p *Player, id uint32)                    // TCreature::SetID (crmain.c)
+	ExitPosition(house uint16) (world.Point, bool) // GetExitPosition (houses.c)
+	// SetOnMap põe a criatura no mapa (cract.c): o RESULT que o original
+	// lança, ou NOERROR.
+	SetOnMap(p *Player) result.Result
+	GraphicalEffect(obj world.Object, effect int32)  // GraphicalEffect(Object, int)
+	GraphicalEffectAt(pos world.Point, effect int32) // GraphicalEffect(x, y, z, int)
+	NotifyChangeInventory(p *Player)                 // TCreature::NotifyChangeInventory (cract.c)
+	SendOutfit(p *Player)                            // sending.c
+	// LocalTime é o localtime() do servidor, para o strftime do original.
+	LocalTime(t int64) time.Time
+	LogoutOrder(p *Player)     // writer.c
+	LeaveParty(id uint32)      // LeaveParty(id, true)
+	DestroyCreature(p *Player) // TCreature::~TCreature (crmain.c)
 }
 
 // Player é o TPlayer (a parte portada: vocação, magias, quests, roupa,
@@ -132,6 +152,11 @@ type Player struct {
 	RequestProcessingGamemaster uint32
 
 	OldState int32 // o último estado mandado ao cliente
+
+	AccountID       uint32
+	Depot           world.Object  // o depot aberto (NONE: nenhum)
+	ConstructError  result.Result // o RESULT que o construtor pegou (NOERROR: entrou)
+	TutorActivities int32
 
 	Data           *Data // PlayerData
 	SpellList      [NumSpells]bool

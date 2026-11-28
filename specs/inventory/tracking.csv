@@ -389,11 +389,11 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080a8ef0,crplayer.c,PlayerExists,49,rename,game/domain/player,Index.Exists,verified,"L2 (400 índices, 60.000 consultas)"
 0x080a8f30,crplayer.c,GetCharacterID,52,rename,game/domain/player,Index.CharacterID,verified,"L2 (400 índices, 60.000 consultas)"
 0x080a8f70,crplayer.c,GetCharacterName,64,rename,game/domain/player,Index.CharacterName,verified,"'Unknown' se não existe; L2 (400 índices, 60.000 consultas)"
-0x080a8fb0,crplayer.c,TPlayer::TPlayer,2725,,,,todo,
-0x080a9a60,crplayer.c,TPlayer::TPlayer,2725,,,,todo,
-0x080aa510,crplayer.c,TPlayer::~TPlayer,1225,,,,todo,
-0x080aa9e0,crplayer.c,TPlayer::~TPlayer,1225,,,,todo,
-0x080aaeb0,crplayer.c,TPlayer::~TPlayer,1225,,,,todo,
+0x080a8fb0,crplayer.c,TPlayer::TPlayer,2725,rename,game/domain/player,Player.Construct,verified,"L2 fatia 3f de jogadores (40 mundos, 2.400 operações)"
+0x080a9a60,crplayer.c,TPlayer::TPlayer,2725,rename,game/domain/player,Player.Construct,verified,"L2 fatia 3f de jogadores (40 mundos, 2.400 operações)"
+0x080aa510,crplayer.c,TPlayer::~TPlayer,1225,rename,game/domain/player,Player.Destroy,verified,"L2 fatia 3f de jogadores (40 mundos, 2.400 operações)"
+0x080aa9e0,crplayer.c,TPlayer::~TPlayer,1225,rename,game/domain/player,Player.Destroy,verified,"L2 fatia 3f de jogadores (40 mundos, 2.400 operações)"
+0x080aaeb0,crplayer.c,TPlayer::~TPlayer,1225,rename,game/domain/player,Player.Destroy,verified,"L2 fatia 3f de jogadores (40 mundos, 2.400 operações)"
 0x080ab380,crplayer.c,TPlayer::SetInList,139,rename,game/domain/player,Player.SetInList,verified,"L2 fatia 3e de jogadores (60 mundos, 12.000 operações)"
 0x080ab410,crplayer.c,TPlayer::DelInList,226,rename,game/domain/player,Player.DelInList,verified,"L2 fatia 3e de jogadores (60 mundos, 12.000 operações)"
 0x080ab500,crplayer.c,TPlayer::ClearConnection,144,rename,game/domain/player,Player.ClearConnection,verified,"L2 fatia 3e de jogadores (60 mundos, 12.000 operações)"
@@ -446,19 +446,19 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080af6e0,crplayer.c,TPlayer::RecordTalk,96,rename,game/domain/player,Player.RecordTalk,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080af740,crplayer.c,TPlayer::RecordMessage,143,rename,game/domain/player,Player.RecordMessage,verified,"QUIRK: usa o último lugar livre; L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080af7d0,crplayer.c,TPlayer::CheckForMuting,33,rename,game/domain/player,Player.CheckForMuting,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
-0x080af800,crplayer.c,InitPlayer,85,,,,todo,
-0x080af860,crplayer.c,ExitPlayer,27,,,,todo,
+0x080af800,crplayer.c,InitPlayer,85,rename,game/application/players,Module.Init,verified,L2 (12 mundos)
+0x080af860,crplayer.c,ExitPlayer,27,rename,game/application/players,Module.Exit,verified,L2 (12 mundos)
 0x080af880,crplayer.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
 0x080af8a0,crplayer.c,__tcf_1,16,drop,,,todo,gerado pelo compilador
 0x080af8b0,crplayer.c,__tcf_2,16,drop,,,todo,gerado pelo compilador
 0x080af8c0,crplayer.c,__tcf_3,100,drop,,,todo,gerado pelo compilador
 0x080af930,crplayer.c,__tcf_4,100,drop,,,todo,gerado pelo compilador
 0x080af9a0,crplayer.c,_GLOBAL__I_PlayerList,30,drop,,,todo,gerado pelo compilador
-0x080af9c0,crplayer.c,vector<TPlayer*>::operator(),472,,,,todo,
-0x080afba0,crplayer.c,"store<TPlayerIndexLeafNode,100>::getFreeItem",250,,,,todo,
-0x080afca0,crplayer.c,"store<TPlayerIndexInternalNode,100>::getFreeItem",233,,,,todo,
-0x080afd90,crplayer.c,"list<storeunit<TPlayerIndexLeafNode, 100> >::append",125,,,,todo,
-0x080afe10,crplayer.c,"list<storeunit<TPlayerIndexInternalNode, 100> >::append",125,,,,todo,
+0x080af9c0,crplayer.c,vector<TPlayer*>::operator(),472,merge,game/domain/player,Env.PlayerList,verified,vector<TPlayer*> vira slice; L2 fatias 3e e 3f de jogadores
+0x080afba0,crplayer.c,"store<TPlayerIndexLeafNode,100>::getFreeItem",250,merge,game/domain/player,Index,verified,"os nós do índice viram valores Go (sem store); L2 (400 índices, 60.000 consultas)"
+0x080afca0,crplayer.c,"store<TPlayerIndexInternalNode,100>::getFreeItem",233,merge,game/domain/player,Index,verified,"os nós do índice viram valores Go (sem store); L2 (400 índices, 60.000 consultas)"
+0x080afd90,crplayer.c,"list<storeunit<TPlayerIndexLeafNode, 100> >::append",125,merge,game/domain/player,Index,verified,"os nós do índice viram valores Go (sem store); L2 (400 índices, 60.000 consultas)"
+0x080afe10,crplayer.c,"list<storeunit<TPlayerIndexInternalNode, 100> >::append",125,merge,game/domain/player,Index,verified,"os nós do índice viram valores Go (sem store); L2 (400 índices, 60.000 consultas)"
 0x080c71c0,crskill.c,__static_initialization_and_destruction_0,32,drop,,,verified,construtor global de crskill.c (só o NONE)
 0x080c71e0,crskill.c,GetSkillByName,817,rename,game/domain/skill,GetSkillByName,verified,"nome exato, ou -1; L2 fatia 1 de skills (80 mundos, 12.000 operações)"
 0x080c7520,crskill.c,TSkillBase::TSkillBase,46,merge,game/domain/skill,Base,verified,"zero value; L2 fatia 1 de skills (80 mundos, 12.000 operações)"

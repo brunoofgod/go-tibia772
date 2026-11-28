@@ -43,6 +43,7 @@ func newTPSkillWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tpSkill
 func newTPSkillWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *tpSkillWorld {
 	t.Helper()
 	w := &tpSkillWorld{tpWorld: newTPWorldSrv(t, emu, r, srv), skAddr: map[*skill.Skill]uint32{}, races: skillRaces{}}
+	w.skillRaceData = w.races
 	for _, fn := range []string{"_Z14SendPlayerDataP11TConnection", "_Z16SendPlayerSkillsP11TConnection",
 		"_Z11SendMessageP11TConnectioniPcz", "_Z23AnnounceChangedCreaturemi", "_Z15SendPlayerStateP11TConnectionh",
 		"_Z22DecrementNewbiesOnlinev", "_ZN6vectorI10TSkillDataEclEi"} {
@@ -214,7 +215,17 @@ func (w *tpSkillWorld) load(where string, p *player.Player) {
 	put(pdMutings, uint32(d.NumberOfMutings))
 	w.write(w.u32(a+tpData), b)
 	p.Data = d
-	if uint32(d.Race-1) <= 0x1fe { // os skills da raça
+	w.raceSkills(d.Race)
+	o := call(t, w.emu, "_ZN7TPlayer8LoadDataEv", a)
+	p.LoadData(w.races)
+	w.sameAll(where+" LoadData", p, o)
+	w.compareSkills(where+" LoadData", p)
+}
+
+// raceSkills sorteia os skills da raça (de 1 a 511) nos dois lados.
+func (w *tpSkillWorld) raceSkills(race int32) {
+	t, r := w.t, w.r
+	if uint32(race-1) <= 0x1fe { // os skills da raça
 		var data []skill.SkillData
 		for n := r.IntN(3); n > 0; n-- {
 			data = append(data, skill.SkillData{Nr: r.Int32N(23), Actual: r.Int32N(50), Minimum: r.Int32N(3),
@@ -231,15 +242,11 @@ func (w *tpSkillWorld) load(where string, p *player.Player) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		rd := uint32(0x81c4768) + uint32(d.Race)*0x150
+		rd := uint32(0x81c4768) + uint32(race)*0x150
 		w.write(rd+0x70, le32(int32(len(data))))
 		w.write(rd+0x74, le32(int32(addr)))
-		w.races[d.Race] = data
+		w.races[race] = data
 	}
-	o := call(t, w.emu, "_ZN7TPlayer8LoadDataEv", a)
-	p.LoadData(w.races)
-	w.sameAll(where+" LoadData", p, o)
-	w.compareSkills(where+" LoadData", p)
 }
 
 // sameData confere a TPlayerData gravada por SaveData.

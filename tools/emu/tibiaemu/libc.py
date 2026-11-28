@@ -74,6 +74,8 @@ class LibcState:
         self.output: list[tuple[str, bytes]] = []  # (stream, bytes) de printf/fprintf/puts
         self.errno_addr = m.ext_object("errno", 4)
         self.tm_addr = m.ext_object("localtime.tm", 44)
+        self.tz_name = "UTC"  # o tm_zone de localtime() (o %Z de strftime)
+        self.tz_name_addr = m.ext_object("localtime.zone", 16)
         self.strerror_addr = m.ext_object("strerror.buf", 128)
         self.stdout_obj = m.ext_object("stdout", 160)
         self.stderr_obj = m.ext_object("stderr", 160)
@@ -206,9 +208,44 @@ def _localtime(m: "Machine") -> int:
     d = _dt.datetime.fromtimestamp(t, tz)
     tt = d.timetuple()
     fields = (d.second, d.minute, d.hour, d.day, d.month - 1, d.year - 1900,
-              (d.weekday() + 1) % 7, tt.tm_yday - 1, 0, m.libc.tz_offset_s, 0)
+              (d.weekday() + 1) % 7, tt.tm_yday - 1, 0, m.libc.tz_offset_s, m.libc.tz_name_addr)
+    m.write(m.libc.tz_name_addr, m.libc.tz_name.encode("latin-1")[:15] + b"\0")
     m.write(m.libc.tm_addr, struct.pack("<9iiI", *fields))
     return m.libc.tm_addr
+
+
+_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+_DAYS = ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+
+
+def _strftime(m: "Machine") -> int:
+    """strftime(char* s, size_t max, const char* fmt, const struct tm*), no
+    locale C: %d %e %m %y %Y %H %M %S %X %b %a %Z %%. Devolve 0 (e o
+    conteúdo de s indefinido) se o texto e o 0 final não cabem em max."""
+    dst, size, fmt, tp = m.arg(0), m.arg(1), m.read_cstr(m.arg(2)), m.arg(3)
+    sec, mi, hour, mday, mon, year, wday = struct.unpack("<7i", m.read(tp, 28))
+    zone = m.read_u32(tp + 40)
+    conv = {b"d": b"%02d" % mday, b"e": b"%2d" % mday, b"m": b"%02d" % (mon + 1), b"y": b"%02d" % ((year + 1900) % 100),
+            b"Y": b"%d" % (year + 1900), b"H": b"%02d" % hour, b"M": b"%02d" % mi, b"S": b"%02d" % sec,
+            b"X": b"%02d:%02d:%02d" % (hour, mi, sec), b"b": _MONTHS[mon].encode(), b"a": _DAYS[wday].encode(),
+            b"Z": m.read_cstr(zone) if zone else b"", b"%": b"%"}
+    out = bytearray()
+    i = 0
+    while i < len(fmt):
+        c = fmt[i:i + 1]
+        if c == b"%" and i + 1 < len(fmt):
+            k = fmt[i + 1:i + 2]
+            if k not in conv:
+                raise NotImplementedError(f"strftime %{k!r}")
+            out += conv[k]
+            i += 2
+            continue
+        out += c
+        i += 1
+    if len(out) + 1 > size:
+        return 0
+    m.write(dst, bytes(out) + b"\0")
+    return len(out)
 
 
 def _memcpy(m: "Machine") -> int:
@@ -794,6 +831,7 @@ def default_stubs() -> dict[str, Callable]:
     return libstdcxx.stubs() | {
         "time": _time,
         "localtime": _localtime,
+        "strftime": _strftime,
         "memcpy": _memcpy,
         "memmove": _memcpy,  # _memcpy lê antes de escrever: seguro para sobreposição
         "memset": _memset,

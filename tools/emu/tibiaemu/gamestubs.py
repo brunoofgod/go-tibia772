@@ -509,6 +509,18 @@ def _creature_delete(m: "Machine") -> None:
             break
 
 
+def _exit_position(m: "Machine") -> None:
+    """GetExitPosition(unsigned short house, int& x, int& y, int& z)
+    (houses.c): a saída de qm_data["ExitPosition"][casa] ([x, y, z]); sem
+    ela, as coordenadas ficam como estão."""
+    house = m.arg(0) & 0xFFFF
+    _record(m, "GetExitPosition", {"house": house})
+    pos = (m.libc.qm_data.get("ExitPosition") or {}).get(str(house))
+    if pos is not None:
+        for i, v in enumerate(pos):
+            m.write_u32(m.arg(1 + i), v & 0xFFFFFFFF)
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -592,4 +604,12 @@ STUBS: dict[str, Callable] = {
     "_ZN7TPlayer23ClearPlayerkillingMarksEv": _recorder("ClearPlayerkillingMarks", ("cr", "u32")),
     "_ZN9TCreature7ExecuteEv": _recorder("Execute", ("cr", "u32")),
     "_ZN9TCreatureD0Ev": _creature_delete,
+    "_ZN9TCreature8SetOnMapEv": _throwing("SetOnMap"),
+    "_ZN9TCreature21NotifyChangeInventoryEv": _recorder("NotifyChangeInventory", ("cr", "u32")),
+    "_Z10SendOutfitP11TConnection": _recorder("SendOutfit", ("conn", "u32")),
+    "_Z11LogoutOrderP7TPlayer": _recorder("LogoutOrder", ("cr", "u32")),
+    "_Z10LeavePartymb": _recorder("LeaveParty", ("char", "u32"), ("flag", "u8")),
+    "_Z15GraphicalEffectiiii": _recorder("GraphicalEffectAt", ("x", "i32"), ("y", "i32"), ("z", "i32"), ("effect", "i32")),
+    "_ZN9TCreatureD2Ev": _recorder("DestroyCreature", ("cr", "u32")),
+    "_Z15GetExitPositiontRiS_S_": _exit_position,
 }

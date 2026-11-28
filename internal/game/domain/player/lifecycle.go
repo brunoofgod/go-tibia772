@@ -2,6 +2,7 @@ package player
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
@@ -132,7 +133,7 @@ func (p *Player) MovePossible(x, y, z int32, execute, jump bool) (bool, result.R
 		return false, result.EnterProtectionZone
 	}
 	house := st.HouseID(x, y, z)
-	if house == 0 || p.Env.IsInvited(house, p) || p.Env.CheckRight(p.ID, RightEnterHouses) {
+	if house == 0 || p.Env.IsInvited(house, p, math.MaxInt32) || p.Env.CheckRight(p.ID, RightEnterHouses) {
 		return true, result.NoError
 	}
 	return false, result.NotInvited

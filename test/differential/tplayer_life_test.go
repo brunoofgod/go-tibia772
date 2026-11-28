@@ -116,8 +116,8 @@ func (w *tpWorld) DistributeExperience(p *player.Player, exp int32) {
 func (w *tpWorld) CreatureDeath(p *player.Player) {
 	w.rec(map[string]any{"fn": "CreatureDeath", "cr": w.addr[p]})
 }
-func (w *tpWorld) IsInvited(house uint16, p *player.Player) bool {
-	w.rec(map[string]any{"fn": "IsInvited", "house": house, "char": p.ID, "time": int32(0x7fffffff)})
+func (w *tpWorld) IsInvited(house uint16, p *player.Player, since int32) bool {
+	w.rec(map[string]any{"fn": "IsInvited", "house": house, "char": p.ID, "time": since})
 	return w.houseInvited[fmt.Sprintf("%d:%d", house, p.ID)]
 }
 func (w *tpWorld) EnterGame(p *player.Player) {
@@ -383,6 +383,9 @@ func (w *tlWorld) pushQM() {
 	}
 	d := map[string]any{"CheckRight": rights, "GetCreatureID": w.creatures, "Invited": invited, "Known": known,
 		"HouseInvited": houses, "IP": ips, "GetCreature": w.crObj, "ToDoAttackSeq": ints(w.attackSeq), "ToDoStartSeq": ints(w.startSeq)}
+	for k, v := range w.qmExtra {
+		d[k] = v
+	}
 	if err := w.emu.QMData(d); err != nil {
 		w.t.Fatal(err)
 	}
