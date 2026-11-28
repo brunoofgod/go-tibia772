@@ -232,15 +232,15 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080a2700,crmain.c,GetRaceUnpushable,63,rename,game/domain/creature,Races.Unpushable,verified,L2 fatia 1 de crmain (240 casos)
 0x080a2740,crmain.c,LoadRace,4936,rename,game/interfaces/persistence/monsterscript,Races.Load,verified,QUIRK: chave desconhecida não consome o valor; L2 fatia 1 de crmain (240 casos)
 0x080a3a90,crmain.c,LoadRaces,259,rename,game/interfaces/persistence/monsterscript,Races.LoadAll,verified,L2 fatia 1 de crmain (240 casos)
-0x080a3ba0,crmain.c,TAttackWave::TAttackWave,130,,,,todo,
-0x080a3c30,crmain.c,TAttackWave::TAttackWave,130,,,,todo,
-0x080a3cc0,crmain.c,TAttackWave::~TAttackWave,58,,,,todo,
-0x080a3d00,crmain.c,TAttackWave::~TAttackWave,58,,,,todo,
-0x080a3d40,crmain.c,LoadMonsterRaid,2312,,,,todo,
-0x080a4650,crmain.c,LoadMonsterRaids,995,,,,todo,
-0x080a4a40,crmain.c,ProcessMonsterRaids,1707,,,,todo,
-0x080a50f0,crmain.c,InitCr,254,,,,todo,
-0x080a51f0,crmain.c,ExitCr,74,,,,todo,
+0x080a3ba0,crmain.c,TAttackWave::TAttackWave,130,rename,game/domain/creature,NewAttackWave,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
+0x080a3c30,crmain.c,TAttackWave::TAttackWave,130,rename,game/domain/creature,NewAttackWave,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
+0x080a3cc0,crmain.c,TAttackWave::~TAttackWave,58,rename,game/domain/creature,AttackWave.Destroy,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
+0x080a3d00,crmain.c,TAttackWave::~TAttackWave,58,rename,game/domain/creature,AttackWave.Destroy,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
+0x080a3d40,crmain.c,LoadMonsterRaid,2312,rename,game/interfaces/persistence/monsterscript,Raids.Load,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
+0x080a4650,crmain.c,LoadMonsterRaids,995,rename,game/interfaces/persistence/monsterscript,Raids.LoadAll,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
+0x080a4a40,crmain.c,ProcessMonsterRaids,1707,rename,game/domain/creature,Registry.ProcessRaids,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
+0x080a50f0,crmain.c,InitCr,254,rename,game/application/creatures,Module.Init,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
+0x080a51f0,crmain.c,ExitCr,74,rename,game/application/creatures,Module.Exit,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
 0x080a5240,crmain.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
 0x080a5260,crmain.c,__tcf_1,145,drop,,,todo,gerado pelo compilador
 0x080a5300,crmain.c,__tcf_2,57,drop,,,todo,gerado pelo compilador
@@ -252,21 +252,21 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080a53d0,crmain.c,TCreature::DamageStimulus,5,rename,game/domain/creature,Creature.DamageStimulus,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
 0x080a53e0,crmain.c,TCreature::IdleStimulus,5,rename,game/domain/creature,Creature.IdleStimulus,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
 0x080a53f0,crmain.c,TCreature::AttackStimulus,5,rename,game/domain/creature,Creature.AttackStimulus,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
-0x080a5400,crmain.c,vector<TCreature*>::operator(),472,,,,todo,
+0x080a5400,crmain.c,vector<TCreature*>::operator(),472,merge,game/domain/creature,Registry.List,verified,o vector vira slice; L2 das fatias de crmain
 0x080a55e0,crmain.c,"priority_queue<long unsigned int,long unsigned int>::deleteMin",340,rename,game/domain/creature,Queue.DeleteMin,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
-0x080a5740,crmain.c,vector<TToDoEntry>::vector,160,,,,todo,
-0x080a57e0,crmain.c,vector<TSkillData>::vector,160,,,,todo,
-0x080a5880,crmain.c,vector<long unsigned int>::vector,176,,,,todo,
-0x080a5930,crmain.c,vector<TItemData>::vector,238,,,,todo,
-0x080a5a20,crmain.c,vector<TSpellData>::vector,160,,,,todo,
-0x080a5ac0,crmain.c,vector<TSkillData>::operator(),1077,,,,todo,
-0x080a5f00,crmain.c,vector<TItemData>::operator(),976,,,,todo,
-0x080a62d0,crmain.c,vector<TSpellData>::operator(),1272,,,,todo,
-0x080a67d0,crmain.c,"priority_queue<long unsigned int,TAttackWave*>::insert",258,,,,todo,
-0x080a68e0,crmain.c,"priority_queue<long unsigned int,TAttackWave*>::deleteMin",340,,,,todo,
+0x080a5740,crmain.c,vector<TToDoEntry>::vector,160,merge,game/domain/creature,Queue,verified,o vector vira slice; L2 das fatias de crmain
+0x080a57e0,crmain.c,vector<TSkillData>::vector,160,merge,game/domain/creature,Race.Skills,verified,o vector vira slice; L2 das fatias de crmain
+0x080a5880,crmain.c,vector<long unsigned int>::vector,176,merge,game/domain/creature,Race.Talks,verified,o vector vira slice; L2 das fatias de crmain
+0x080a5930,crmain.c,vector<TItemData>::vector,238,merge,game/domain/creature,Race.Items,verified,o vector vira slice; L2 das fatias de crmain
+0x080a5a20,crmain.c,vector<TSpellData>::vector,160,merge,game/domain/creature,Race.Spells,verified,o vector vira slice; L2 das fatias de crmain
+0x080a5ac0,crmain.c,vector<TSkillData>::operator(),1077,merge,game/domain/creature,Race.Skills,verified,o vector vira slice; L2 das fatias de crmain
+0x080a5f00,crmain.c,vector<TItemData>::operator(),976,merge,game/domain/creature,Race.Items,verified,o vector vira slice; L2 das fatias de crmain
+0x080a62d0,crmain.c,vector<TSpellData>::operator(),1272,merge,game/domain/creature,Race.Spells,verified,o vector vira slice; L2 das fatias de crmain
+0x080a67d0,crmain.c,"priority_queue<long unsigned int,TAttackWave*>::insert",258,rename,game/domain/creature,Heap.Insert,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
+0x080a68e0,crmain.c,"priority_queue<long unsigned int,TAttackWave*>::deleteMin",340,rename,game/domain/creature,Heap.DeleteMin,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
 0x080a6a40,crmain.c,matrix<long unsigned int>::matrix,174,rename,game/domain/creature,NewRegistry,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
-0x080a6af0,crmain.c,"vector<priority_queue_entry<long unsigned int, long unsigned int> >::operator()",575,,,,todo,
-0x080a6d30,crmain.c,"vector<priority_queue_entry<long unsigned int, TAttackWave*> >::operator()",575,,,,todo,
+0x080a6af0,crmain.c,"vector<priority_queue_entry<long unsigned int, long unsigned int> >::operator()",575,merge,game/domain/creature,Heap,verified,o vector vira slice; L2 das fatias de crmain
+0x080a6d30,crmain.c,"vector<priority_queue_entry<long unsigned int, TAttackWave*> >::operator()",575,merge,game/domain/creature,Heap,verified,o vector vira slice; L2 das fatias de crmain
 0x080afe90,crnonpl.c,__static_initialization_and_destruction_0,338,drop,,,todo,gerado pelo compilador
 0x080afff0,crnonpl.c,NewNode,40,,,,todo,
 0x080b0020,crnonpl.c,NewNode,48,,,,todo,

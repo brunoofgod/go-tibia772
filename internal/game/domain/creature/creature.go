@@ -220,55 +220,6 @@ func (c *Creature) DamageStimulus(id uint32, damage, kind int32) {}
 func (c *Creature) IdleStimulus()                                {}
 func (c *Creature) AttackStimulus(id uint32)                     {}
 
-// QueueEntry é uma entrada da fila de tarefas: a hora (ms) e o ID.
-type QueueEntry struct{ Key, Data uint32 }
-
-// Queue é ToDoQueue: um heap binário de mínimo, de 1 a N.
-//
-// origin: priority_queue<unsigned long, unsigned long> (crmain.c)
-type Queue struct {
-	Entries []QueueEntry // Entries[0] não é usada
-	N       int
-}
-
-func (q *Queue) at(i int) *QueueEntry {
-	for len(q.Entries) <= i {
-		q.Entries = append(q.Entries, QueueEntry{})
-	}
-	return &q.Entries[i]
-}
-
-// DeleteMin tira a primeira entrada.
-//
-// QUIRK: a descida usa a contagem de antes, que ainda inclui a última
-// entrada (já copiada para o topo).
-//
-// origin: priority_queue<unsigned long, unsigned long>::deleteMin @0x080a55e0 (crmain.c)
-func (q *Queue) DeleteMin(log Log) {
-	if q.N == 0 {
-		log.Error("priority_queue::deleteMin: Warteschlange ist leer.\n")
-		return
-	}
-	if q.N > 1 {
-		*q.at(1) = *q.at(q.N)
-		for i := 1; ; {
-			c := 2 * i
-			if c > q.N {
-				break
-			}
-			if c < q.N && q.at(c+1).Key < q.at(c).Key {
-				c++
-			}
-			if q.at(i).Key <= q.at(c).Key {
-				break
-			}
-			*q.at(i), *q.at(c) = *q.at(c), *q.at(i)
-			i = c
-		}
-	}
-	q.N--
-}
-
 // ProcessSkills roda os temporizadores de cada criatura que tem algum.
 // origin: ProcessSkills @0x0809dfb0 (crmain.c)
 func (r *Registry) ProcessSkills() {

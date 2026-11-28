@@ -142,11 +142,14 @@ def _get_body_object(m: "Machine") -> object:
 
 
 def _random(m: "Machine") -> int:
-    """random(int min, int max) (utils.c): registra e devolve o próximo de
-    qm_data["RandomSeq"] (sem ele, min)."""
+    """random(int min, int max) (utils.c): registra e devolve o próximo v de
+    qm_data["RandomSeq"] posto na faixa (min + v % (max-min+1); com max <
+    min, min); sem ele, min."""
     lo, hi = _i32(m.arg(0)), _i32(m.arg(1))
     _record(m, "random", {"min": lo, "max": hi})
-    return _seq(m, "RandomSeq", lo) & 0xFFFFFFFF
+    v = _seq(m, "RandomSeq", 0)
+    v = lo + v % (hi - lo + 1) if hi >= lo else lo
+    return v & 0xFFFFFFFF
 
 
 def _delay_thread(m: "Machine") -> None:
@@ -496,6 +499,16 @@ def _throwing(name: str) -> Callable:
     return stub
 
 
+def _throwing_noarg(name: str) -> Callable:
+    """Um stub de função sem argumentos que registra a chamada e lança o
+    próximo RESULT de qm_data[name + "Seq"] (0: não lança)."""
+    def stub(m: "Machine") -> object:
+        _record(m, name, {})
+        code = _seq(m, name + "Seq", 0)
+        return _throw_result(m, code) if code != 0 else None
+    return stub
+
+
 def _is_invited(m: "Machine") -> int:
     """IsInvited(unsigned short house, TPlayer*, int) (houses.c): 1 para os
     pares "casa:ID" de qm_data["HouseInvited"]."""
@@ -609,6 +622,55 @@ def _textual_effect(m: "Machine") -> None:
     _record(m, "TextualEffect", {"obj": m.read_u32(m.arg(0)), "color": m.arg(1), "text": text.decode("latin-1")})
 
 
+def _return_object(m: "Machine", obj: int) -> object:
+    """Devolve um Object por valor: arg 0 é onde fica o retorno, e quem é
+    chamado desempilha esse ponteiro (ret $4)."""
+    from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
+    from .machine import NO_RETURN
+    ret = m.arg(0)
+    m.write_u32(ret, obj & 0xFFFFFFFF)
+    esp = m.uc.reg_read(UC_X86_REG_ESP)
+    m.uc.reg_write(UC_X86_REG_EAX, ret)
+    m.uc.reg_write(UC_X86_REG_EIP, m.read_u32(esp))
+    m.uc.reg_write(UC_X86_REG_ESP, esp + 8)
+    return NO_RETURN
+
+
+def _get_body_container(m: "Machine") -> object:
+    """Object GetBodyContainer(unsigned long id, int pos) (info.c): o objeto
+    de qm_data["BodyContainer"]["id:pos"] (ou NONE)."""
+    obj = (m.libc.qm_data.get("BodyContainer") or {}).get(f"{m.arg(1)}:{_i32(m.arg(2))}", 0)
+    return _return_object(m, obj)
+
+
+def _create_at_creature(m: "Machine") -> object:
+    """Object CreateAtCreature(unsigned long id, ObjectType type, unsigned
+    long value) (operate.c): o tipo por referência; lança o próximo de
+    qm_data["CreateAtSeq"], senão devolve o próximo de "CreateAtRet"."""
+    _record(m, "CreateAtCreature", {"id": m.arg(1), "type": m.read_u32(m.arg(2)), "value": m.arg(3)})
+    code = _seq(m, "CreateAtSeq", 0)
+    if code != 0:
+        return _throw_result(m, code)
+    return _return_object(m, _seq(m, "CreateAtRet", 0))
+
+
+def _create_monster(m: "Machine") -> int:
+    """CreateMonster(int race, int x, int y, int z, int home, unsigned long
+    master, bool) (crnonpl.c): registra e devolve o próximo de
+    qm_data["CreateMonsterSeq"] (o TCreature, 0: não deu)."""
+    _record(m, "CreateMonster", {"race": _i32(m.arg(0)), "x": _i32(m.arg(1)), "y": _i32(m.arg(2)), "z": _i32(m.arg(3)),
+                                 "home": _i32(m.arg(4)), "master": m.arg(5), "flag": m.arg(6) & 0xFF})
+    return _seq(m, "CreateMonsterSeq", 0) & 0xFFFFFFFF
+
+
+def _broadcast_message(m: "Machine") -> None:
+    """BroadcastMessage(int mode, char* fmt, ...) (communication.c): o
+    formato e o primeiro argumento (char*), sem formatar."""
+    arg = m.read_u32(m.uc_esp() + 12)
+    _record(m, "BroadcastMessage", {"mode": _i32(m.arg(0)), "fmt": m.read_cstr(m.arg(1)).decode("latin-1"),
+                                    "arg": m.read_cstr(arg).decode("latin-1") if arg else ""})
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -717,5 +779,16 @@ STUBS: dict[str, Callable] = {
     "_ZN7TCombat24GetMostDangerousAttackerEv": _most_dangerous,
     "_Z6Change6Object10ObjectTypem": _change_type,
     "_Z13TextualEffect6ObjectiPcz": _textual_effect,
+    "_Z16GetBodyContainermi": _get_body_container,
+    "_Z16CreateAtCreaturem10ObjectTypem": _create_at_creature,
+    "_Z13CreateMonsteriiiiimb": _create_monster,
+    "_Z16BroadcastMessageiPcz": _broadcast_message,
+    "_Z16LoadMonsterRaidsv": _throwing_noarg("LoadMonsterRaids"),
+    "_Z9LoadRacesv": _throwing_noarg("LoadRaces"),
+    "_Z10InitPlayerv": _recorder("InitPlayer"),
+    "_Z10ExitPlayerv": _recorder("ExitPlayer"),
+    "_Z13InitNonplayerv": _recorder("InitNonplayer"),
+    "_Z13ExitNonplayerv": _recorder("ExitNonplayer"),
+    "_Z19WriteKillStatisticsv": _recorder("WriteKillStatistics"),
     "_Z19CharacterDeathOrderP9TCreatureimPcb": _recorder("CharacterDeathOrder", ("cr", "u32"), ("level", "i32"), ("killer", "u32"), ("remark", "str"), ("unjustified", "u8")),
 }

@@ -77,10 +77,7 @@ func (w *tcWorld) BodyObject(id uint32, pos int32) world.Object {
 }
 func (w *tcWorld) Random(min, max int32) int32 {
 	w.rec(map[string]any{"fn": "random", "min": min, "max": max})
-	if len(w.randomSeq) == 0 {
-		return min
-	}
-	return popInt(&w.randomSeq)
+	return inRange(popInt(&w.randomSeq), min, max)
 }
 func (w *tcWorld) Log(file, text string) { w.logs = append(w.logs, file+": "+text) }
 func (w *tcWorld) SaveInventory(c *creature.Creature) {
@@ -338,4 +335,13 @@ func TestCreatureDeathAgainstOriginal(t *testing.T) {
 			}
 		}
 	})
+}
+
+// inRange é o valor v do stub de random posto na faixa (min + v % (max-min+1);
+// com max < min, min).
+func inRange(v, min, max int32) int32 {
+	if max < min {
+		return min
+	}
+	return min + int32(int64(v)%(int64(max)-int64(min)+1))
 }
