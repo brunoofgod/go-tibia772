@@ -109,6 +109,12 @@ type tcWorld struct {
 	body                                                                    map[string]world.Object // GetBodyObject: "id:pos"
 	logs                                                                    []string
 	texts                                                                   []uint32 // os valores que Change pôs
+
+	// a fatia 3c (o dano)
+	master                             map[*creature.Creature]uint32 // GetMaster
+	justified                          map[string]bool               // IsAttackJustified: "endereço:vítima"
+	changeTypeSeq, armorSeq, dangerSeq []int32
+	virtualStubs                       bool // GetMaster e DamageStimulus são stubs
 }
 
 func (w *tcWorld) rec(m map[string]any) { w.calls = append(w.calls, canon(m)) }
@@ -618,7 +624,7 @@ func (w *tcWorld) op(r *rand.Rand, where string) {
 			t.Fatalf("%s: Go %v, original %d", where, g, o.EAX&0xff)
 		}
 		w.same(where, o)
-		if r.IntN(4) == 0 {
+		if r.IntN(4) == 0 && !w.virtualStubs { // com os virtuais trocados por stubs (fatia 3c), não
 			o := call(t, w.emu, "_ZN9TCreature10IsPeacefulEv", a)
 			o2 := call(t, w.emu, "_ZN9TCreature9GetMasterEv", a)
 			if (o.EAX&0xff != 0) != c.IsPeaceful() || o2.EAX != c.Master() {

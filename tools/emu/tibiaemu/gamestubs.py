@@ -565,6 +565,50 @@ def _exit_position(m: "Machine") -> None:
             m.write_u32(m.arg(1 + i), v & 0xFFFFFFFF)
 
 
+def _get_master(m: "Machine") -> int:
+    """TCreature::GetMaster() (virtual): registra e devolve o ID de
+    qm_data["Master"][endereço da criatura] (0: nenhum)."""
+    _record(m, "GetMaster", {"cr": m.arg(0)})
+    return (m.libc.qm_data.get("Master") or {}).get(str(m.arg(0)), 0)
+
+
+def _is_attack_justified(m: "Machine") -> int:
+    """TPlayer::IsAttackJustified(unsigned long victim): 1 para os pares
+    "endereço:vítima" de qm_data["Justified"]."""
+    _record(m, "IsAttackJustified", {"cr": m.arg(0), "victim": m.arg(1)})
+    return 1 if f"{m.arg(0)}:{m.arg(1)}" in (m.libc.qm_data.get("Justified") or []) else 0
+
+
+def _armor_strength(m: "Machine") -> int:
+    """TCombat::GetArmorStrength() (crcombat.c): o próximo de
+    qm_data["ArmorSeq"] (unsigned short)."""
+    _record(m, "GetArmorStrength", {"combat": m.arg(0)})
+    return _seq(m, "ArmorSeq", 0) & 0xFFFF
+
+
+def _most_dangerous(m: "Machine") -> int:
+    """TCombat::GetMostDangerousAttacker() (crcombat.c): o próximo de
+    qm_data["DangerousSeq"]."""
+    _record(m, "GetMostDangerousAttacker", {"combat": m.arg(0)})
+    return _seq(m, "DangerousSeq", 0) & 0xFFFFFFFF
+
+
+def _change_type(m: "Machine") -> object:
+    """Change(Object, ObjectType, unsigned long) (operate.c): objeto e tipo
+    por referência; lança o próximo de qm_data["ChangeTypeSeq"]."""
+    _record(m, "ChangeType", {"obj": m.read_u32(m.arg(0)), "type": m.read_u32(m.arg(1)), "value": m.arg(2)})
+    code = _seq(m, "ChangeTypeSeq", 0)
+    return _throw_result(m, code) if code != 0 else None
+
+
+def _textual_effect(m: "Machine") -> None:
+    """TextualEffect(Object, int color, char* fmt, ...) (operate.c): o
+    objeto por referência e o texto já formatado."""
+    from .libc import format_c
+    text = format_c(m, m.read_cstr(m.arg(2)), m.uc_esp() + 16)
+    _record(m, "TextualEffect", {"obj": m.read_u32(m.arg(0)), "color": m.arg(1), "text": text.decode("latin-1")})
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -662,4 +706,16 @@ STUBS: dict[str, Callable] = {
     "_Z6randomii": _random,
     "_ZN7TPlayer13SaveInventoryEv": _recorder("SaveInventory", ("cr", "u32")),
     "_ZN9TCreature8DelOnMapEv": _recorder("DelOnMap", ("cr", "u32")),
+    "_Z16SendMarkCreatureP11TConnectionmi": _recorder("SendMarkCreature", ("conn", "u32"), ("id", "u32"), ("mark", "i32")),
+    "_ZN9TCreature9GetMasterEv": _get_master,
+    "_ZN9TCreature14DamageStimulusEmii": _recorder("DamageStimulus", ("cr", "u32"), ("attacker", "u32"), ("damage", "i32"), ("kind", "i32")),
+    "_ZN7TPlayer12RecordAttackEm": _recorder("RecordAttack", ("cr", "u32"), ("victim", "u32")),
+    "_ZN7TPlayer17IsAttackJustifiedEm": _is_attack_justified,
+    "_ZN7TPlayer12RecordMurderEm": _recorder("RecordMurder", ("cr", "u32"), ("victim", "u32")),
+    "_ZN7TCombat16GetArmorStrengthEv": _armor_strength,
+    "_ZN7TCombat21AddDamageToCombatListEmt": _recorder("AddDamageToCombatList", ("combat", "u32"), ("attacker", "u32"), ("damage", "u32")),
+    "_ZN7TCombat24GetMostDangerousAttackerEv": _most_dangerous,
+    "_Z6Change6Object10ObjectTypem": _change_type,
+    "_Z13TextualEffect6ObjectiPcz": _textual_effect,
+    "_Z19CharacterDeathOrderP9TCreatureimPcb": _recorder("CharacterDeathOrder", ("cr", "u32"), ("level", "i32"), ("killer", "u32"), ("remark", "str"), ("unjustified", "u8")),
 }

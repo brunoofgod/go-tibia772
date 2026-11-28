@@ -217,7 +217,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080a0b70,crmain.c,TCreature::GetHealth,123,rename,game/domain/creature,Creature.Health,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
 0x080a0bf0,crmain.c,TCreature::GetSpeed,48,rename,game/domain/creature,Creature.Speed,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
 0x080a0c20,crmain.c,TCreature::Death,22,rename,game/domain/creature,Creature.Death,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
-0x080a0c40,crmain.c,TCreature::Damage,5069,,,,todo,
+0x080a0c40,crmain.c,TCreature::Damage,5069,rename,game/domain/creature,Registry.Damage,verified,"QUIRK: tipo inválido já tirou a vida; L2 fatia 3c de crmain (40 mundos, 6.000 operações)"
 0x080a2010,crmain.c,TCreature::MovePossible,234,rename,game/domain/creature,Creature.MovePossible,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
 0x080a2100,crmain.c,TRaceData::TRaceData,488,rename,game/domain/creature,NewRaces,verified,L2 fatia 1 de crmain (240 casos)
 0x080a22f0,crmain.c,TRaceData::TRaceData,488,rename,game/domain/creature,NewRaces,verified,L2 fatia 1 de crmain (240 casos)
