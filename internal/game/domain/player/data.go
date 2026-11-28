@@ -1,6 +1,9 @@
 package player
 
-import "github.com/brunoofgod/go-tibia772/internal/game/domain/world"
+import (
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
+)
 
 // Tamanhos fixos de TPlayerData.
 const (
@@ -18,15 +21,8 @@ const (
 // (Minimum = INT_MIN): não é gravada.
 const SkillUnset = -1 << 31
 
-// Outfit é a aparência: um tipo de criatura com as quatro cores (cabeça,
-// corpo, pernas, pés) ou, com ID 0, um tipo de objeto (disfarce).
-//
-// origin: TOutfit (crmain.c), 8 bytes
-type Outfit struct {
-	ID         int32
-	Colors     [4]byte // ID != 0
-	ObjectType uint16  // ID == 0
-}
+// Outfit é a aparência da criatura (creature.Outfit).
+type Outfit = creature.Outfit
 
 // Skill são os valores de uma habilidade, como gravados no arquivo.
 //
