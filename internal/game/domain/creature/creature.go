@@ -49,6 +49,7 @@ type Virtuals interface {
 // origin: TCreature::TCreature @0x0809f0c0 (crmain.c)
 func (c *Creature) Init(master skill.Owner, log skill.Log) {
 	c.Skills = &skill.Base{Log: log}
+	c.InitCombat()
 	c.Object = 0
 	c.LoggingOut, c.LogoutAllowed = false, false
 	c.ID, c.Connected, c.nextHash, c.NextChain = 0, false, nil, 0

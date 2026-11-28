@@ -671,6 +671,25 @@ def _broadcast_message(m: "Machine") -> None:
                                     "arg": m.read_cstr(arg).decode("latin-1") if arg else ""})
 
 
+def _effective_profession(m: "Machine") -> int:
+    """TPlayer::GetEffectiveProfession() (crplayer.c): de
+    qm_data["EffProfession"] ({endereço: vocação})."""
+    return (m.libc.qm_data.get("EffProfession") or {}).get(str(m.arg(0)), 0) & 0xFF
+
+
+def _active_promotion(m: "Machine") -> int:
+    """TPlayer::GetActivePromotion() (crplayer.c): 1 para os endereços de
+    qm_data["Promotion"]."""
+    return 1 if str(m.arg(0)) in (m.libc.qm_data.get("Promotion") or []) else 0
+
+
+def _party_leader(m: "Machine") -> int:
+    """TPlayer::GetPartyLeader(bool) (crplayer.c): registra e devolve
+    qm_data["PartyLeader"][endereço] (0: nenhum)."""
+    _record(m, "GetPartyLeader", {"cr": m.arg(0), "former": m.arg(1) & 0xFF})
+    return (m.libc.qm_data.get("PartyLeader") or {}).get(str(m.arg(0)), 0)
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -780,6 +799,10 @@ STUBS: dict[str, Callable] = {
     "_Z6Change6Object10ObjectTypem": _change_type,
     "_Z13TextualEffect6ObjectiPcz": _textual_effect,
     "_Z16GetBodyContainermi": _get_body_container,
+    "_Z15SendClearTargetP11TConnection": _recorder("SendClearTarget", ("conn", "u32")),
+    "_ZN7TPlayer22GetEffectiveProfessionEv": _effective_profession,
+    "_ZN7TPlayer18GetActivePromotionEv": _active_promotion,
+    "_ZN7TPlayer14GetPartyLeaderEb": _party_leader,
     "_Z16CreateAtCreaturem10ObjectTypem": _create_at_creature,
     "_Z13CreateMonsteriiiiimb": _create_monster,
     "_Z16BroadcastMessageiPcz": _broadcast_message,

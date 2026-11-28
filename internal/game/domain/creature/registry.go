@@ -35,7 +35,8 @@ func IsPlayerID(id uint32) bool { return id < FirstNonplayerID }
 //
 // origin: TCreature (crmain.c), 796 bytes
 type Creature struct {
-	ID uint32
+	Combat // TCombat (o Master é a própria criatura)
+	ID     uint32
 	// NextChainCreature: o ID da próxima criatura da cadeia do bloco (0 no
 	// fim).
 	NextChain  uint32
@@ -73,7 +74,6 @@ type Creature struct {
 	ActToDo, NrToDo             int32
 	NextWakeup                  uint32
 	Stop, LockToDo              bool
-	AttackDest                  uint32 // de TCombat: quem ela ataca
 	// FirstKnowingConnection: as conexões que conhecem a criatura.
 	FirstKnowingConnection *KnownCreature
 	Skills                 *skill.Base

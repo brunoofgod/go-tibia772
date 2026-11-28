@@ -152,33 +152,33 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c3a50,cract.c,vector<TToDoEntry>::operator(),926,,,,todo,
 0x080c3df0,cract.c,"priority_queue<long unsigned int,long unsigned int>::insert",258,,,,todo,
 0x080c3f00,crcombat.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
-0x080c3f20,crcombat.c,TCombat::TCombat,205,,,,todo,
-0x080c3ff0,crcombat.c,TCombat::TCombat,205,,,,todo,
+0x080c3f20,crcombat.c,TCombat::TCombat,205,rename,game/domain/creature,Combat.initCombat,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c3ff0,crcombat.c,TCombat::TCombat,205,rename,game/domain/creature,Combat.initCombat,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c40c0,crcombat.c,TCombat::CanToDoAttack,854,,,,todo,
-0x080c4420,crcombat.c,TCombat::GetDistance,117,,,,todo,
+0x080c4420,crcombat.c,TCombat::GetDistance,117,rename,game/domain/creature,Registry.GetDistance,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c44a0,crcombat.c,TCombat::Attack,1236,,,,todo,
 0x080c4980,crcombat.c,TCombat::SetAttackDest,1253,,,,todo,
-0x080c4e70,crcombat.c,TCombat::SetAttackMode,102,,,,todo,
-0x080c4ee0,crcombat.c,TCombat::SetChaseMode,38,,,,todo,
-0x080c4f10,crcombat.c,TCombat::SetSecureMode,38,,,,todo,
-0x080c4f40,crcombat.c,TCombat::StopAttack,62,,,,todo,
-0x080c4f80,crcombat.c,TCombat::DelayAttack,49,,,,todo,
-0x080c4fc0,crcombat.c,TCombat::CheckCombatValues,261,,,,todo,
-0x080c50d0,crcombat.c,TCombat::GetArmorStrength,323,,,,todo,
-0x080c5220,crcombat.c,TCombat::AddDamageToCombatList,110,,,,todo,
-0x080c5290,crcombat.c,TCombat::DistributeExperiencePoints,563,,,,todo,
-0x080c54d0,crcombat.c,TCombat::GetDamageByCreature,39,,,,todo,
-0x080c5500,crcombat.c,TCombat::GetMostDangerousAttacker,62,,,,todo,
-0x080c5540,crcombat.c,TCombat::TypeToSkill,71,,,,todo,
-0x080c5590,crcombat.c,TCombat::GetWeapon,678,,,,todo,
-0x080c5840,crcombat.c,TCombat::GetAmmo,314,,,,todo,
+0x080c4e70,crcombat.c,TCombat::SetAttackMode,102,rename,game/domain/creature,Registry.SetAttackMode,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c4ee0,crcombat.c,TCombat::SetChaseMode,38,rename,game/domain/creature,Registry.SetChaseMode,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c4f10,crcombat.c,TCombat::SetSecureMode,38,rename,game/domain/creature,Registry.SetSecureMode,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c4f40,crcombat.c,TCombat::StopAttack,62,rename,game/domain/creature,Registry.StopAttack,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c4f80,crcombat.c,TCombat::DelayAttack,49,rename,game/domain/creature,Registry.DelayAttack,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c4fc0,crcombat.c,TCombat::CheckCombatValues,261,rename,game/domain/creature,Registry.CheckCombatValues,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c50d0,crcombat.c,TCombat::GetArmorStrength,323,rename,game/domain/creature,Registry.GetArmorStrength,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c5220,crcombat.c,TCombat::AddDamageToCombatList,110,rename,game/domain/creature,Registry.AddDamageToCombatList,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c5290,crcombat.c,TCombat::DistributeExperiencePoints,563,rename,game/domain/creature,Registry.DistributeExperiencePoints,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c54d0,crcombat.c,TCombat::GetDamageByCreature,39,rename,game/domain/creature,Registry.GetDamageByCreature,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c5500,crcombat.c,TCombat::GetMostDangerousAttacker,62,rename,game/domain/creature,Registry.GetMostDangerousAttacker,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c5540,crcombat.c,TCombat::TypeToSkill,71,rename,game/domain/creature,TypeToSkill,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c5590,crcombat.c,TCombat::GetWeapon,678,rename,game/domain/creature,Registry.GetWeapon,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c5840,crcombat.c,TCombat::GetAmmo,314,rename,game/domain/creature,Registry.GetAmmo,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c5980,crcombat.c,TCombat::CloseAttack,795,,,,todo,
 0x080c5ca0,crcombat.c,TCombat::RangeAttack,3704,,,,todo,
-0x080c6b20,crcombat.c,TCombat::GetAttackValue,363,,,,todo,
-0x080c6c90,crcombat.c,TCombat::GetDefendValue,367,,,,todo,
-0x080c6e00,crcombat.c,TCombat::GetAttackDamage,216,,,,todo,
-0x080c6ee0,crcombat.c,TCombat::GetDefendDamage,663,,,,todo,
-0x080c7180,crcombat.c,TCombat::ActivateLearning,19,,,,todo,
+0x080c6b20,crcombat.c,TCombat::GetAttackValue,363,rename,game/domain/creature,Registry.GetAttackValue,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c6c90,crcombat.c,TCombat::GetDefendValue,367,rename,game/domain/creature,Registry.GetDefendValue,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c6e00,crcombat.c,TCombat::GetAttackDamage,216,rename,game/domain/creature,Registry.GetAttackDamage,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c6ee0,crcombat.c,TCombat::GetDefendDamage,663,rename,game/domain/creature,Registry.GetDefendDamage,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
+0x080c7180,crcombat.c,TCombat::ActivateLearning,19,rename,game/domain/creature,Registry.ActivateLearning,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c71a0,crcombat.c,_GLOBAL__I__ZN7TCombatC2Ev,30,drop,,,todo,gerado pelo compilador
 0x0809dc20,crmain.c,__static_initialization_and_destruction_0,751,drop,,,todo,gerado pelo compilador
 0x0809df10,crmain.c,GetCreature,86,rename,game/domain/creature,Registry.Get / GetByObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"

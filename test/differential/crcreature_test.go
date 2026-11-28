@@ -11,6 +11,7 @@ import (
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/objectinfo"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/skill"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
+	"github.com/brunoofgod/go-tibia772/internal/platform/glibcrand"
 	"github.com/brunoofgod/go-tibia772/tools/emu/emuclient"
 )
 
@@ -115,6 +116,14 @@ type tcWorld struct {
 	justified                          map[string]bool               // IsAttackJustified: "endereço:vítima"
 	changeTypeSeq, armorSeq, dangerSeq []int32
 	virtualStubs                       bool // GetMaster e DamageStimulus são stubs
+
+	// o combate (crcombat.c)
+	rnd      *glibcrand.Source
+	prints   []string
+	effProf  map[*creature.Creature]uint8
+	promoted map[*creature.Creature]bool
+	leader   map[*creature.Creature]uint32
+	realStop bool // TCombat::StopAttack real (sem o stub)
 }
 
 func (w *tcWorld) rec(m map[string]any) { w.calls = append(w.calls, canon(m)) }
@@ -140,6 +149,10 @@ func (w *tcWorld) ConnectionLogout(c *creature.Creature, delay int32) {
 	w.rec(map[string]any{"fn": "ConnectionLogout", "conn": w.conn[c], "delay": delay, "flag": 1})
 }
 func (w *tcWorld) StopAttack(c *creature.Creature, delay int32) {
+	if w.realStop {
+		w.reg.StopAttack(c, delay, w)
+		return
+	}
 	w.rec(map[string]any{"fn": "StopAttack", "combat": w.addr[c] + 0xd0, "delay": delay})
 }
 func (w *tcWorld) SendPlayerData(c *creature.Creature) {
@@ -165,11 +178,21 @@ func newTCWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tcWorld {
 
 func newTCWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *tcWorld {
 	t.Helper()
+	return newTCWorldSkip(t, emu, r, srv, nil)
+}
+
+// newTCWorldSkip é newTCWorldSrv sem os stubs de skip (as funções que o
+// teste quer reais).
+func newTCWorldSkip(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string, skip map[string]bool) *tcWorld {
+	t.Helper()
 	w := &tcWorld{crWorld: newCrWorldSrv(t, emu, r, srv), skAddr: map[*skill.Skill]uint32{}, conn: map[*creature.Creature]uint32{},
 		rights: map[string]bool{}}
 	for _, fn := range []string{"_ZN11TConnection6LogoutEib", "_Z11LagDetectedv", "_Z10GameEndingv",
 		"_ZN7TPlayer23ClearPlayerkillingMarksEv", "_ZN9TCreature7ExecuteEv", "_ZN9TCreatureD0Ev", "_ZN7TCombat10StopAttackEi",
 		"_ZN7TPlayer10CheckStateEv", "_Z14SendPlayerDataP11TConnection", "_Z23AnnounceChangedCreaturemi", "_Z10CheckRightm5RIGHT"} {
+		if skip[fn] {
+			continue
+		}
 		if err := emu.Stub(fn); err != nil {
 			t.Fatal(err)
 		}
@@ -462,8 +485,8 @@ func (w *tcWorld) compareCreature(where string, c *creature.Creature) {
 			t.Fatal(err)
 		}
 		i32 := func(off int) int32 { return int32(binary.LittleEndian.Uint32(sb[off:])) }
-		if gs, es := [5]int32{i32(20), i32(24), i32(52), i32(60), i32(64)}, [5]int32{s.Act, s.Max, s.Cycle, s.Count, s.MaxCount}; gs != es {
-			t.Fatalf("%s: skill %d Go %v, original %v (Act Max Cycle Count MaxCount)", where, i, es, gs)
+		if gs, es := [6]int32{i32(20), i32(24), i32(52), i32(60), i32(64), i32(48)}, [6]int32{s.Act, s.Max, s.Cycle, s.Count, s.MaxCount, s.Exp}; gs != es {
+			t.Fatalf("%s: skill %d Go %v, original %v (Act Max Cycle Count MaxCount Exp)", where, i, es, gs)
 		}
 	}
 	if gn := binary.LittleEndian.Uint16(base[200:]); gn != c.Skills.NTimer {
