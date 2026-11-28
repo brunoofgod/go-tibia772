@@ -66,6 +66,7 @@ type tpWorld struct {
 	calls     []string
 	players   []*player.Player
 	addr      map[*player.Player]uint32
+	conn      map[*player.Player]uint32 // a conexão (0 = NULL)
 	byID      map[uint32]*player.Player
 	monsters  map[uint32]bool
 	rights    map[string]bool
@@ -103,7 +104,33 @@ func (w *tpWorld) BlockLogout(p *player.Player, delay int32, pz bool) {
 	w.rec(map[string]any{"fn": "BlockLogout", "cr": w.addr[p], "delay": delay, "pz": b01(pz)})
 }
 func (w *tpWorld) StartPosition(newbie bool) world.Point { return w.st.StartPosition(newbie) }
-func (w *tpWorld) Store() *world.Store                   { return w.st }
+func (w *tpWorld) DecrementNewbiesOnline()               { w.rec(map[string]any{"fn": "DecrementNewbiesOnline"}) }
+func (w *tpWorld) SendPlayerState(p *player.Player, st uint8) {
+	w.rec(map[string]any{"fn": "SendPlayerState", "conn": w.conn[p], "state": st})
+}
+func (w *tpWorld) SendPlayerData(p *player.Player) {
+	w.rec(map[string]any{"fn": "SendPlayerData", "conn": w.conn[p]})
+}
+func (w *tpWorld) SendPlayerSkills(p *player.Player) {
+	w.rec(map[string]any{"fn": "SendPlayerSkills", "conn": w.conn[p]})
+}
+func (w *tpWorld) SendMessage(p *player.Player, mode int, text string) {
+	w.rec(map[string]any{"fn": "SendMessage", "conn": w.conn[p], "mode": mode, "text": fromLatin1(text)})
+}
+func (w *tpWorld) AnnounceChanged(id uint32, kind int) {
+	w.rec(map[string]any{"fn": "AnnounceChangedCreature", "id": id, "kind": kind})
+}
+func (w *tpWorld) Damage(p *player.Player, damageType, amount int32) {
+	w.t.Fatalf("Damage inesperado")
+}
+func (w *tpWorld) OnAvoidField(p *player.Player, damageType int32) bool {
+	w.t.Fatalf("OnAvoidField inesperado")
+	return false
+}
+func (w *tpWorld) NotifyAllCreatures(p *player.Player, kind int) {
+	w.t.Fatalf("NotifyAllCreatures inesperado")
+}
+func (w *tpWorld) Store() *world.Store { return w.st }
 
 func (w *tpWorld) u32(addr uint32) uint32 {
 	b, err := w.emu.Read(addr, 4)
@@ -140,7 +167,7 @@ func randIDs(r *rand.Rand, pool []uint32) []uint32 {
 func newTPWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tpWorld {
 	t.Helper()
 	w := &tpWorld{mapWorld: newMapWorldFromMapDat(t, emu, housesMapDat, mapObjectsSrv), r: r,
-		addr: map[*player.Player]uint32{}, byID: map[uint32]*player.Player{}, monsters: map[uint32]bool{},
+		addr: map[*player.Player]uint32{}, conn: map[*player.Player]uint32{}, byID: map[uint32]*player.Player{}, monsters: map[uint32]bool{},
 		rights: map[string]bool{}, invited: map[string]bool{}}
 	w.plog = &tpLog{w: w}
 	o := call(t, emu, "_Z10InitSectoriii", 1000, 1000, 7)
@@ -181,9 +208,9 @@ func newTPWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tpWorld {
 		p := &player.Player{Env: w, Log: w.plog, ID: id, Name: plNames[r.IntN(len(plNames))],
 			Profession: []uint8{0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14}[r.IntN(11)], Sex: int32(r.IntN(2)), IsDead: r.IntN(6) == 0,
 			Data: &player.Data{}}
-		p.OrgOutfit = player.Outfit{ID: []int32{75, 128, 131, 134, 135, 136, 142, 143, 0, 266}[r.IntN(10)],
+		p.OrgOutfit = player.Outfit{ID: []int32{75, 128, 131, 134, 135, 136, 142, 143, 1, 266}[r.IntN(10)],
 			Colors: [4]byte{byte(r.IntN(133)), byte(r.IntN(133)), byte(r.IntN(133)), byte(r.IntN(133))}}
-		p.Outfit = player.Outfit{ID: int32(r.IntN(300)), Colors: [4]byte{1, 2, 3, 4}}
+		p.Outfit = player.Outfit{ID: 1 + int32(r.IntN(300)), Colors: [4]byte{1, 2, 3, 4}} // ID 0 é disfarce (outro formato)
 		p.Start = world.Point{X: r.Int32N(100), Y: r.Int32N(100), Z: r.Int32N(16)}
 		for i := range p.SpellList {
 			p.SpellList[i] = r.IntN(4) == 0

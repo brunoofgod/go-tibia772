@@ -7,8 +7,9 @@
 | **1. Pool, índice e depots** | `InitPlayerPool`, `SavePlayerPoolSlot`, `FreePlayerPoolSlot`, `GetPlayerPoolSlot`, `AssignPlayerPoolSlot`, `AttachPlayerPoolSlot` (×2), `IncreasePlayerPoolSlotSticky`, `DecreasePlayerPoolSlotSticky` (×2), `ReleasePlayerPoolSlot`, `SavePlayerPoolSlots`, `ExitPlayerPool`; `GetPlayerIndexEntryNumber`, `InsertPlayerIndex`, `SearchPlayerIndex`, `InitPlayerIndex`, `PlayerExists`, `GetCharacterID`, `GetCharacterName`; `LoadDepot`, `SaveDepot`; `GetProfessionName` | **feita** (2026-11-25) |
 | **2. Lista de jogadores** | `GetNumberOfPlayers`, `GetPlayer` (×2), `IsPlayerOnline`, `IdentifyPlayer`, `LogoutAllPlayers`, `CloseProcessedRequests`, `NotifyBuddies`, `CreatePlayerList`, `PrintPlayerPositions`, `SendExistingRequests` | **feita** (2026-11-25) |
 | **3a. Estado do `TPlayer`** | vocação e promoção (`ClearProfession`, `GetRealProfession`, `GetEffectiveProfession`, `GetActiveProfession`, `GetActivePromotion`), magias (`SpellKnown`, `LearnSpell`), quests (`GetQuestValue`, `SetQuestValue`), `CheckOutfit`, janelas (`SetOpenContainer`, `GetOpenContainer`), party (`GetPartyLeader`, `JoinParty`, `LeaveParty`, `GetPartyMark`), fala (`RecordTalk`, `RecordMessage`, `CheckForMuting`), ataques (`IsAttacker`, `IsAggressor`, `IsAttackJustified`, `GetPlayerkillingMark`, `CheckPlayerkilling`), `AttackStimulus`, `DamageStimulus`, `StartCoordinates` | **feita** (2026-11-27) |
-| 3b. Dados e inventário | `LoadData`, `SaveData`, `LoadInventory`, `SaveInventory`, trocas (`InspectTrade`, `AcceptTrade`, `RejectTrade`), `CloseAllContainers`, VIPs (`AddBuddy`, `RemoveBuddy`, `SendBuddies`), `SetProfession`, `Regenerate`, `CheckState`, `RecordAttack`, `RecordMurder`, `ClearAttacker`, `ClearPlayerkillingMarks` | a fazer; depende de `operate.c`, `sending.c` e do mapa |
-| 3c. Ciclo de vida | construtor, destrutor, `SetInList`, `DelInList`, `ClearConnection`, `TakeOver`, `Death`, `IdleStimulus`, `MovePossible`, `InitPlayer`/`ExitPlayer` | a fazer; depende de criaturas, conexões e combate |
+| **3b. Dados e skills** | `LoadData`, `SaveData`, `CheckState`, `SetProfession` | **feita** (2026-11-27) |
+| 3c. Inventário, trocas, VIPs e ataques | `LoadInventory`, `SaveInventory`, trocas (`InspectTrade`, `AcceptTrade`, `RejectTrade`), `CloseAllContainers`, VIPs (`AddBuddy`, `RemoveBuddy`, `SendBuddies`), `Regenerate`, `RecordAttack`, `RecordMurder`, `ClearAttacker`, `ClearPlayerkillingMarks` | a fazer; depende de `operate.c`, `sending.c` e do mapa |
+| 3d. Ciclo de vida | construtor, destrutor, `SetInList`, `DelInList`, `ClearConnection`, `TakeOver`, `Death`, `IdleStimulus`, `MovePossible`, `InitPlayer`/`ExitPlayer` | a fazer; depende de criaturas, conexões e combate |
 
 - **Destinos Go:**
   - [`internal/game/domain/player`](../../internal/game/domain/player): `Pool` (o pool de slots), `Index` (o índice de nomes), `Depots`, `ProfessionName` `List` (a lista de jogadores no jogo, com `Online`, a parte do `TPlayer` que ela usa) e `Player` (o `TPlayer`, com o `Env` do que ele pede ao resto do jogo);
@@ -181,11 +182,44 @@ Nomes 0–4 (None, Knight, Paladin, Sorcerer, Druid) e 11–14 (Elite Knight, Ro
 - Os jogadores falsos têm o layout do `TPlayer`; `AttackedPlayers` e `FormerAttackedPlayers` são construídos e preenchidos pelo `vector<unsigned long>` do original.
 - Stubs novos: `TCreature::BlockLogout`, `IsInvitedToParty` (os pares de `QMData({"Invited": …})`), `IncrementNewbiesOnline` e `print` (registra o nível e o texto, para conferir o nível).
 
-## 6. Dependências
+## 6. Fatia 3b: dados e skills
+
+### Responsabilidade
+O `Player` ganha os skills (`Skills`, um `skill.Base` de 25), a raça, a direção, a posição, os tempos mais cedo (grito, canal de trocas, magia, multiuso, zona de proteção), a conexão e o último estado mandado. Ele é o dono dos seus skills por `Player.Owner()`, um adaptador para `skill.Owner` (os métodos do `TCreature` colidiriam com os campos): `CheckState` vem daqui, e os envios, os anúncios, o dano e o resto vão para o `Env`.
+
+### Funções
+| Original | Go | O que faz |
+|---|---|---|
+| `CheckState` | `Player.CheckState` | com conexão, os ícones: envenenado, queimando, eletrificado (temporizador ≥ 1), bêbado (temporizador ligado com valor 0), escudo de mana (temporizador ou valor), lento ou rápido (o bônus mágico da velocidade), em luta (`EarliestProtectionZoneRound` à frente); manda `SendPlayerState` se mudou |
+| `SetProfession(prof)` | `Player.SetProfession` | um novato ganha a vocação 1–4: as curvas (`ChangeSkill`) de espada, machado, clava, punho, distância, escudo e magia e o crescimento de vida, capacidade e mana por nível; com 10, a promoção: a alma vai até 200 e o temporizador dela é refeito em ciclos de 15 |
+| `LoadData` | `Player.LoadData` | raça (e `SetSkills` dela), roupas, ponto de partida e posição (os de novato, ou os gravados se o x não é 0), direção 2, vocação, magias, quests, os skills gravados (`TSkill::Load`, menos os `SkillUnset`) e os tempos de fala |
+| `SaveData` | `Player.SaveData` | o caminho de volta; um skill que não existe vira `SkillUnset` (só o `Minimum`) |
+
+### Vocações
+| Vocação | Espada, machado, clava | Punho | Distância | Escudo | Magia | Vida, capacidade, mana por nível |
+|---|---|---|---|---|---|---|
+| 1 | 1100/50 | 1100/50 | 1400/30 | 1100/100 | 3000/1600 | 15, 25, 5 |
+| 2 | 1200/50 | 1200/50 | 1100/30 | 1100/100 | 1400/1600 | 10, 20, 15 |
+| 3 | 2000/50 | 1500/50 | 2000/30 | 1500/100 | 1100/1600 | 5, 10, 30 |
+| 4 | 1800/50 | 1500/50 | 1800/30 | 1500/100 | 1100/1600 | 5, 10, 30 |
+
+### Quirks preservados
+| Quirk | Onde |
+|---|---|
+| "Bêbado" é o temporizador ligado com o valor 0 | `CheckState` |
+| A promoção não confere se a vocação é válida (só 0 e acima de 9) | `SetProfession` |
+| O ponto de partida e a posição gravados só valem se o x não é 0 (o y e o z não contam) | `LoadData` |
+| `SaveData` não grava a raça; os destinatários recentes e as mortes não passam por `LoadData` nem `SaveData` | `LoadData`, `SaveData` |
+| Os skills de `SetSkills` e os gravados indexam `Skills` sem conferir NULL | `LoadData` |
+
+### Emulador
+- Os jogadores falsos têm um `TSkillBase` nativo com os 25 skills de `NewSkill`, com o jogador como dono; o `TPlayer::CheckState` do original roda (sem stub). Stubs novos: `SendPlayerState` e `DecrementNewbiesOnline`.
+
+## 7. Dependências
 - **Chama:** `LoadPlayerData`, `SavePlayerData`, `PlayerDataExists` (dbfuncs.c); `LoadObjects`, `SaveObjects`, `GetFirstContainerObject` (map.c); `GetSpecialObject` (objects.c); `Create` (operate.c, injetado); `SendMails` (mail.c, injetado); `DelayThread`, `Semaphore` (threads.c); `TQueryManagerConnection::loadPlayers` (query.c, porta).
 - **É chamado por:** login e logout (communication.c, reader.c), as casas (`houses.c`, fatias 3–4) e o `TPlayer`.
 
-## 7. Verificação
+## 8. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
 | CRP-1 | **Pool:** 50 mundos com 80 operações aleatórias cada (4.080 no total) (`Assign`, `Attach` dos dois tipos, `Sticky`, `Release`, `Free`, `SaveSlot`, `Get`, `SaveSlots`, `Init`, mudanças de `Dirty` e de logout), em cinco tipos de mundo: esparso, cheio com slot limpo, cheio só com slots mudados, cheio sem slot livre. Slots travados pela própria thread e por outra, `Sticky` negativo, `.usr` existentes, com erro e ausentes. A "outra thread" é um roteiro de `DelayThread` que solta o slot depois de 0–2 esperas. `Exit` em todo mundo esparso (cheio, o original passa do limite de instruções do emulador). Compara o slot devolvido, os logs, os prints, o log `game`, as chamadas (`DelayThread`, `SendMails`), os `.usr` gravados e os slots que mudaram (controle e dados); no fim, todos os slots | L2 | pass |
@@ -195,6 +229,8 @@ Nomes 0–4 (None, Knight, Paladin, Sorcerer, Druid) e 11–14 (Elite Knight, Ro
 | CRP-5 | **Lista de jogadores:** 400 mundos com até 40 operações (até 9 jogadores, nomes com maiúsculas, prefixos e Latin-1 em comum; um em cada seis mundos com entradas NULL), com conexão ou não, `PlayerData` ou não, listas VIP com IDs de quem está e de quem não está no jogo e nomes iguais ou não, direitos `PREMIUM_ACCOUNT`, `READ_GAMEMASTER_CHANNEL` e `NO_STATISTICS` sorteados, pedidos abertos, atendidos e com empates de tempo, e `RoundNr` qualquer. Cada uma das 11 funções, com `IdentifyPlayer` no buffer do emulador (`~`, NULL, vazio) e `LogoutAllPlayers` no fim do mundo. Compara o retorno, o jogador devolvido, o nome no buffer, a lista, os pedidos, os nomes VIP, as chamadas (`CheckRight` e os envios, na ordem), os erros, os `print` e os `Log`. Cobertura de `list.go`: 100% | L2 | pass |
 | CRP-6 | **`TPlayer`:** 60 mundos com 300 operações (18.000), em 3 pedaços paralelos, com 2 a 5 jogadores (vocações de 0 a 14, sexo, mortos ou não, roupas dentro e fora das faixas, magias, quests e janelas sorteadas, listas de ataque de agora e de antes do logout, parties com e sem saída, buffer de fala, silêncios e destinatários, assassinos e mortes em volta dos limites de 1, 7 e 30 dias), monstros e IDs que não existem, os direitos `PREMIUM_ACCOUNT` e `GAMEMASTER_OUTFIT`, convites de party, o tipo de mundo e o tempo andando. As 27 funções, com a rodada e os milissegundos postos nos limites (as 5 rodadas da party e do logout, o fim do buffer e −7.500, os 600 s das mensagens). Compara o retorno, os campos do jogador na memória, as chamadas (`CheckRight`, `BlockLogout`, `IsInvitedToParty`, `CheckCombatValues`, `IncrementNewbiesOnline` e `print` com o nível) e os erros. Cobertura de `tplayer.go`: 100%, menos os erros de janela inválida | L2 | pass |
 | Mutação (fatia 3a) | 84 mutações: o direito de roupa, cada condição e efeito de vocação e promoção, as faixas e os erros de magias e quests, o nível e o texto do `print`, as roupas, faixas e cores de `CheckOutfit`, os estímulos, o `CONTAINER` e a gravação das janelas, as 5 rodadas da party, entrar e sair, cada marca de party e os convites, o silêncio (5·n²), os limites do buffer de fala e dos 600 s, o lugar livre, cada condição de `IsAttacker`, `IsAggressor`, `IsAttackJustified` e `GetPlayerkillingMark`, os limites de dias e de contagem de `CheckPlayerkilling` e o ponto de partida. **84 de 84 detectadas**, doze depois de reforçar o gerador (as vocações 9 e 10, os limites de rodada e de tempo, as mortes perto de cada limite e o `print` com o nível) | L2 | pass |
+| CRP-7 | **Dados e skills:** 40 mundos com 150 operações (6.000), em 4 pedaços, sobre o mundo da CRP-6 com os skills nativos (às vezes sem os skills 23 e 24): `LoadData` de dados sorteados (raças com e sem skills, inválidas, skills `SkillUnset`, temporizadores, a alma longa, o ponto de partida e a posição com o x ou o y zerado), `SaveData` (e os dois sem `PlayerData`), `SetTimer` de veneno, fogo, energia, bebida, escudo, velocidade, alma e luz, `SetMDAct` da velocidade, `CheckState` com a zona de proteção nos limites, `SetProfession` de 0 a 11 e 255 com a vocação antes e a alma perto de 15, e os tempos mudando. Compara as chamadas (inclusive as dos skills), os erros, o jogador, os 25 skills e a lista de temporizadores, e a `TPlayerData` gravada. Cobertura das quatro funções: 100% | L2 | pass |
+| Mutação (fatia 3b) | 70 mutações: a conexão, cada ícone de `CheckState` e os seus limites, o envio e o estado guardado, a promoção (as duas condições, o +10, o `CheckCombatValues`, a alma 200, o limite 14 e o temporizador refeito), a vocação já dada, os valores de cada vocação, cada `ChangeSkill` e cada crescimento, o `DecrementNewbiesOnline`, e cada campo de `LoadData` e de `SaveData` (raça, roupas, partida, posição, direção, `SetSkills`, vocação, magias, quests, `SkillUnset`, a ordem do `Load` e do `Save`, os tempos). **68 de 68 não equivalentes detectadas**, quatro depois de reforçar o gerador (a vocação 10 promovida, a alma em 15, o ponto de partida com um eixo zerado, os tempos mudando antes de gravar). Equivalentes: a clava com a curva do machado e a magia com o Delta 1600 (iguais em todas as vocações) | L2 | pass |
 | Mutação (fatia 2) | 56 mutações: os três direitos, o nível, a contagem, `stricmp` × `strcmp`, o erro de `GetPlayer`, o semáforo, o `~` (a condição, o corte, o exato), o nome exato antes do começo, o comprimento do prefixo, `ignoreGM`, o jogador e os três resultados, os erros de nome, o `print`, o laço de `LogoutAllPlayers`, cada condição e efeito de `CloseProcessedRequests`, de `NotifyBuddies` e de `CreatePlayerList`, a vocação mostrada, o `Log` de carga e de posições, e o filtro, a ordenação e os argumentos de `SendExistingRequests`. **55 de 55 não equivalentes detectadas**, uma depois de fazer o `NotifyBuddies` usar IDs das listas VIP. Equivalente: separar em dois `if` a condição de conexão e `PlayerData` | L2 | pass |
 | Cobertura | 98,2% do código novo sob o L2 completo. Faltam três ramos inalcançáveis numa thread só: `LoadPlayerData` falhando em `Assign` (só falha sem personagem), a falha de `SaveObjects` em `SaveDepot` (o buffer dinâmico não falha) e `SaveSlots` sem conseguir travar o slot (outra thread o travou entre a checagem e o `Attach`) | L2 | pass |
 | Mutação | 41 mutações (pool, índice, vocações, `InitIndex`, depots). **38 de 38 não equivalentes detectadas**; 9 só depois de reforçar o gerador (pids variados para a outra thread, logout exatamente no limite de 900 s, `Init` em todo 3º mundo, nome vazio, não-container não cumulativo, caixa vazia e depot de 1 byte). Equivalentes: `break` no lugar de `return` no fim de `InitIndex`, zerar o depot antes de gravar e a duplicata comparada sem maiúsculas (a busca acha a mesma entrada) | L2 | pass |

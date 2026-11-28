@@ -339,6 +339,16 @@ def _print_level(m: "Machine") -> None:
     _record(m, "print", {"level": _i32(m.arg(0)), "text": text.decode("latin-1")})
 
 
+def _send_player_state(m: "Machine") -> None:
+    # SendPlayerState(TConnection*, unsigned char state) (sending.c).
+    _record(m, "SendPlayerState", {"conn": m.arg(0), "state": m.arg(1) & 0xFF})
+
+
+def _decrement_newbies_online(m: "Machine") -> None:
+    # DecrementNewbiesOnline() (shm.c).
+    _record(m, "DecrementNewbiesOnline", {})
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -381,4 +391,6 @@ STUBS: dict[str, Callable] = {
     "_Z16IsInvitedToPartymm": _is_invited_to_party,
     "_Z22IncrementNewbiesOnlinev": _increment_newbies_online,
     "_Z5printiPcz": _print_level,
+    "_Z15SendPlayerStateP11TConnectionh": _send_player_state,
+    "_Z22DecrementNewbiesOnlinev": _decrement_newbies_online,
 }

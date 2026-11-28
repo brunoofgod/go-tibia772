@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/skill"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 )
 
@@ -30,6 +31,17 @@ type Env interface {
 	BlockLogout(p *Player, delay int32, pz bool)
 	StartPosition(newbie bool) world.Point // GetStartPosition (map.c)
 	Store() *world.Store
+	DecrementNewbiesOnline()                // shm.c
+	SendPlayerState(p *Player, state uint8) // sending.c
+	SendPlayerData(p *Player)               // sending.c
+	SendPlayerSkills(p *Player)             // sending.c
+	SendMessage(p *Player, mode int, text string)
+	AnnounceChanged(id uint32, kind int) // AnnounceChangedCreature (crmain.c)
+	// O que os skills de veneno, fogo, energia e ilusão pedem à criatura
+	// (ver skill.Owner).
+	Damage(p *Player, damageType, amount int32)
+	OnAvoidField(p *Player, damageType int32) bool
+	NotifyAllCreatures(p *Player, kind int)
 }
 
 // Player é o TPlayer (a parte portada: vocação, magias, quests, roupa,
@@ -49,6 +61,18 @@ type Player struct {
 	OrgOutfit  Outfit
 	Outfit     Outfit
 	Start      world.Point
+	Position   world.Point
+	Race       int32
+	Direction  int32
+	Skills     *skill.Base // TSkillBase
+	Connected  bool        // Connection não é NULL
+
+	EarliestYellRound           uint32
+	EarliestTradeChannelRound   uint32
+	EarliestSpellTime           uint32
+	EarliestMultiuseTime        uint32
+	EarliestProtectionZoneRound uint32
+	OldState                    int32 // o último estado mandado ao cliente
 
 	Data           *Data // PlayerData
 	SpellList      [NumSpells]bool
@@ -451,3 +475,219 @@ func (p *Player) CheckPlayerkilling() int32 {
 // StartCoordinates põe o ponto de partida no de novato.
 // origin: TPlayer::StartCoordinates @0x080abfd0 (crplayer.c)
 func (p *Player) StartCoordinates() { p.Start = p.Env.StartPosition(true) }
+
+// Owner é o jogador como dono dos skills (o Master de TSkill).
+func (p *Player) Owner() skill.Owner { return skillOwner{p} }
+
+// skillOwner é o Player visto pelos skills (os métodos têm os nomes do
+// TCreature, que colidiriam com os campos).
+type skillOwner struct{ p *Player }
+
+func (o skillOwner) Skills() *skill.Base                { return o.p.Skills }
+func (o skillOwner) IsPlayer() bool                     { return true }
+func (o skillOwner) Name() string                       { return o.p.Name }
+func (o skillOwner) CheckState()                        { o.p.CheckState() }
+func (o skillOwner) SendPlayerData()                    { o.p.Env.SendPlayerData(o.p) }
+func (o skillOwner) SendPlayerSkills()                  { o.p.Env.SendPlayerSkills(o.p) }
+func (o skillOwner) SendMessage(mode int, text string)  { o.p.Env.SendMessage(o.p, mode, text) }
+func (o skillOwner) AnnounceChanged(kind int)           { o.p.Env.AnnounceChanged(o.p.ID, kind) }
+func (o skillOwner) CheckCombatValues()                 { o.p.Env.CheckCombatValues(o.p) }
+func (o skillOwner) Dead() bool                         { return o.p.IsDead }
+func (o skillOwner) Profession() uint8                  { return o.p.ActiveProfession() }
+func (o skillOwner) Damage(damageType, amount int32)    { o.p.Env.Damage(o.p, damageType, amount) }
+func (o skillOwner) OnAvoidField(damageType int32) bool { return o.p.Env.OnAvoidField(o.p, damageType) }
+func (o skillOwner) ResetOutfit()                       { o.p.Outfit = o.p.OrgOutfit }
+func (o skillOwner) NotifyAllCreatures(kind int)        { o.p.Env.NotifyAllCreatures(o.p, kind) }
+func (o skillOwner) InProtectionZone() bool {
+	return o.p.Env.Store().IsProtectionZone(o.p.Position.X, o.p.Position.Y, o.p.Position.Z)
+}
+func (o skillOwner) InWorld() bool { _, found := o.p.Env.FindPlayer(o.p.ID); return found }
+
+// Os estados de CheckState (os ícones do cliente).
+const (
+	StatePoisoned    = 1 << iota // envenenado
+	StateBurning                 // queimando
+	StateElectrified             // eletrificado
+	StateDrunk                   // bêbado
+	StateManaShield              // escudo de mana
+	StateParalyzed               // mais lento
+	StateHasted                  // mais rápido
+	StateInFight                 // não pode entrar na zona de proteção
+)
+
+// CheckState manda ao cliente os ícones de estado, se mudaram.
+// QUIRK: "bêbado" é o temporizador ligado com o valor 0.
+// origin: TPlayer::CheckState @0x080adec0 (crplayer.c)
+func (p *Player) CheckState() {
+	if !p.Connected {
+		return
+	}
+	sk := &p.Skills.Skills
+	var st int32
+	if sk[17].TimerValue() >= 1 {
+		st |= StatePoisoned
+	}
+	if sk[18].TimerValue() >= 1 {
+		st |= StateBurning
+	}
+	if sk[19].TimerValue() >= 1 {
+		st |= StateElectrified
+	}
+	if sk[20].TimerValue() > 0 && sk[20].Get() == 0 {
+		st |= StateDrunk
+	}
+	if sk[21].TimerValue() > 0 || sk[21].Get() > 0 {
+		st |= StateManaShield
+	}
+	if md := sk[skill.NrGoStrength].MDAct; md <= -1 {
+		st |= StateParalyzed
+	} else if md >= 1 {
+		st |= StateHasted
+	}
+	if p.EarliestProtectionZoneRound > p.Env.Round() {
+		st |= StateInFight
+	}
+	if st != p.OldState {
+		p.Env.SendPlayerState(p, uint8(st))
+		p.OldState = st
+	}
+}
+
+// vocationSkills são as curvas (FactorPercent e Delta) dos skills de luta,
+// da distância, do escudo e da magia, e o quanto vida, capacidade e mana
+// crescem por nível, de uma vocação.
+type vocationSkills struct {
+	sword, club, axe, fist, distance, shielding, magic [2]int32 // FactorPercent, Delta
+	hp, carry, mana                                    int32
+}
+
+var vocations = map[uint8]vocationSkills{
+	1: {sword: [2]int32{1100, 50}, club: [2]int32{1100, 50}, axe: [2]int32{1100, 50}, fist: [2]int32{1100, 50},
+		distance: [2]int32{1400, 30}, shielding: [2]int32{1100, 100}, magic: [2]int32{3000, 1600}, hp: 15, carry: 25, mana: 5},
+	2: {sword: [2]int32{1200, 50}, club: [2]int32{1200, 50}, axe: [2]int32{1200, 50}, fist: [2]int32{1200, 50},
+		distance: [2]int32{1100, 30}, shielding: [2]int32{1100, 100}, magic: [2]int32{1400, 1600}, hp: 10, carry: 20, mana: 15},
+	3: {sword: [2]int32{2000, 50}, club: [2]int32{2000, 50}, axe: [2]int32{2000, 50}, fist: [2]int32{1500, 50},
+		distance: [2]int32{2000, 30}, shielding: [2]int32{1500, 100}, magic: [2]int32{1100, 1600}, hp: 5, carry: 10, mana: 30},
+	4: {sword: [2]int32{1800, 50}, club: [2]int32{1800, 50}, axe: [2]int32{1800, 50}, fist: [2]int32{1500, 50},
+		distance: [2]int32{1800, 30}, shielding: [2]int32{1500, 100}, magic: [2]int32{1100, 1600}, hp: 5, carry: 10, mana: 30},
+}
+
+// ProfessionPromotion é o SetProfession que promove a vocação.
+const ProfessionPromotion = 10
+
+// SetProfession dá a vocação 1–4 ao novato (as curvas dos skills e o
+// crescimento por nível) ou, com 10, promove a vocação: a alma passa a ir
+// até 200 e o temporizador dela é refeito em ciclos de 15.
+// origin: TPlayer::SetProfession @0x080ad700 (crplayer.c)
+func (p *Player) SetProfession(prof uint8) {
+	sk := &p.Skills.Skills
+	if prof == ProfessionPromotion {
+		switch {
+		case p.Profession == 0:
+			p.errorf("TPlayer::SetProfession: Spieler hat noch keinen Beruf f\xfcr Veredelung.\n")
+			return
+		case p.Profession > 9:
+			p.errorf("TPlayer::SetProfession: Spieler hat seinen Beruf schon veredelt.\n")
+			return
+		}
+		p.Profession += 10
+		p.Env.CheckCombatValues(p)
+		soul := sk[skill.NrSoulpoints]
+		soul.Max = 200
+		if tv := soul.TimerValue(); tv > 14 {
+			p.Skills.SetTimer(skill.NrSoulpoints, (tv-1)/15+1, (tv-1)%15+1, 15, -1)
+		}
+		return
+	}
+	if p.Profession != 0 {
+		p.errorf("TPlayer::SetProfession: Player '%s' hat bereits einen Beruf!\n", p.Name)
+		return
+	}
+	v, ok := vocations[prof]
+	if !ok {
+		p.errorf("TPlayer::SetProfession: Beruf %d existiert nicht!\n", prof)
+		return
+	}
+	sk[skill.NrSword].ChangeSkill(v.sword[0], v.sword[1])
+	sk[skill.NrAxe].ChangeSkill(v.axe[0], v.axe[1])
+	sk[skill.NrClub].ChangeSkill(v.club[0], v.club[1])
+	sk[skill.NrFist].ChangeSkill(v.fist[0], v.fist[1])
+	sk[skill.NrDistance].ChangeSkill(v.distance[0], v.distance[1])
+	sk[skill.NrShielding].ChangeSkill(v.shielding[0], v.shielding[1])
+	sk[skill.NrHitpoints].AddLevel = v.hp
+	sk[skill.NrCarry].AddLevel = v.carry
+	sk[skill.NrMana].AddLevel = v.mana
+	sk[skill.NrMagicLevel].ChangeSkill(v.magic[0], v.magic[1])
+	p.Profession = prof
+	p.Env.CheckCombatValues(p)
+	p.Env.DecrementNewbiesOnline()
+}
+
+// LoadData põe os dados do personagem no jogador: a raça (e os skills
+// dela), as roupas, o ponto de partida e a posição (os de novato se não
+// gravados), a vocação, as magias, as quests, os skills gravados e os
+// tempos de fala.
+// origin: TPlayer::LoadData @0x080ab590 (crplayer.c)
+func (p *Player) LoadData(races skill.Races) {
+	d := p.Data
+	if d == nil {
+		p.errorf("TPlayer::LoadData: PlayerData ist NULL.\n")
+		return
+	}
+	p.Race = d.Race
+	p.OrgOutfit = d.OriginalOutfit
+	p.Start = p.Env.StartPosition(true)
+	p.Position = p.Start
+	p.Direction = 2
+	p.Skills.SetSkills(p.Race, races)
+	p.Outfit = d.CurrentOutfit
+	if d.Start.X != 0 {
+		p.Start = d.Start
+	}
+	if d.Position.X != 0 {
+		p.Position = d.Position
+	}
+	p.Profession = uint8(d.Profession)
+	p.SpellList = d.SpellList
+	p.QuestValues = d.QuestValues
+	for i := range d.Skills {
+		v := &d.Skills[i]
+		if v.Minimum == SkillUnset {
+			continue
+		}
+		p.Skills.Skills[i].Load(v.Actual, v.Maximum, v.Minimum, v.DeltaAct, v.MagicDeltaAct, v.Cycle, v.MaxCycle,
+			v.Count, v.MaxCount, v.AddLevel, v.Experience, v.FactorPercent, v.NextLevel, v.Delta)
+	}
+	p.EarliestYellRound, p.EarliestTradeChannelRound = d.EarliestYellRound, d.EarliestTradeChannelRound
+	p.EarliestSpellTime, p.EarliestMultiuseTime = d.EarliestSpellTime, d.EarliestMultiuseTime
+	p.TalkBufferFullTime, p.MutingEndRound, p.NumberOfMutings = d.TalkBufferFullTime, d.MutingEndRound, d.NumberOfMutings
+}
+
+// SaveData grava no personagem o que LoadData pôs (um skill que não
+// existe vira SkillUnset).
+// origin: TPlayer::SaveData @0x080ab840 (crplayer.c)
+func (p *Player) SaveData() {
+	d := p.Data
+	if d == nil {
+		p.errorf("TPlayer::SaveData: PlayerData ist NULL.\n")
+		return
+	}
+	d.OriginalOutfit, d.CurrentOutfit = p.OrgOutfit, p.Outfit
+	d.Start, d.Position = p.Start, p.Position
+	d.Profession = int32(p.Profession)
+	d.SpellList = p.SpellList
+	d.QuestValues = p.QuestValues
+	for i, s := range p.Skills.Skills {
+		if s == nil {
+			d.Skills[i].Minimum = SkillUnset
+			continue
+		}
+		v := s.Save()
+		d.Skills[i] = Skill{Actual: v[0], Maximum: v[1], Minimum: v[2], DeltaAct: v[3], MagicDeltaAct: v[4], Cycle: v[5],
+			MaxCycle: v[6], Count: v[7], MaxCount: v[8], AddLevel: v[9], Experience: v[10], FactorPercent: v[11],
+			NextLevel: v[12], Delta: v[13]}
+	}
+	d.EarliestYellRound, d.EarliestTradeChannelRound = p.EarliestYellRound, p.EarliestTradeChannelRound
+	d.EarliestSpellTime, d.EarliestMultiuseTime = p.EarliestSpellTime, p.EarliestMultiuseTime
+	d.TalkBufferFullTime, d.MutingEndRound, d.NumberOfMutings = p.TalkBufferFullTime, p.MutingEndRound, p.NumberOfMutings
+}

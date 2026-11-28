@@ -397,8 +397,8 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080ab380,crplayer.c,TPlayer::SetInList,139,,,,todo,
 0x080ab410,crplayer.c,TPlayer::DelInList,226,,,,todo,
 0x080ab500,crplayer.c,TPlayer::ClearConnection,144,,,,todo,
-0x080ab590,crplayer.c,TPlayer::LoadData,675,,,,todo,
-0x080ab840,crplayer.c,TPlayer::SaveData,630,,,,todo,
+0x080ab590,crplayer.c,TPlayer::LoadData,675,rename,game/domain/player,Player.LoadData,verified,"QUIRK: partida e posição só se o x não é 0; L2 fatia 3b de jogadores (40 mundos, 6.000 operações)"
+0x080ab840,crplayer.c,TPlayer::SaveData,630,rename,game/domain/player,Player.SaveData,verified,"L2 fatia 3b de jogadores (40 mundos, 6.000 operações)"
 0x080abac0,crplayer.c,TPlayer::LoadInventory,807,,,,todo,
 0x080abdf0,crplayer.c,TPlayer::SaveInventory,470,,,,todo,
 0x080abfd0,crplayer.c,TPlayer::StartCoordinates,54,rename,game/domain/player,Player.StartCoordinates,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
@@ -414,7 +414,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080acbd0,crplayer.c,TPlayer::AcceptTrade,2571,,,,todo,
 0x080ad5e0,crplayer.c,TPlayer::RejectTrade,217,,,,todo,
 0x080ad6c0,crplayer.c,TPlayer::ClearProfession,50,rename,game/domain/player,Player.ClearProfession,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
-0x080ad700,crplayer.c,TPlayer::SetProfession,1149,,,,todo,
+0x080ad700,crplayer.c,TPlayer::SetProfession,1149,rename,game/domain/player,Player.SetProfession,verified,"L2 fatia 3b de jogadores (40 mundos, 6.000 operações)"
 0x080adb80,crplayer.c,TPlayer::GetRealProfession,15,rename,game/domain/player,Player.RealProfession,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080adb90,crplayer.c,TPlayer::GetEffectiveProfession,24,rename,game/domain/player,Player.EffectiveProfession,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080adbb0,crplayer.c,TPlayer::GetActiveProfession,73,rename,game/domain/player,Player.ActiveProfession,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
@@ -424,7 +424,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080adcd0,crplayer.c,TPlayer::GetQuestValue,108,rename,game/domain/player,Player.QuestValue,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080add40,crplayer.c,TPlayer::SetQuestValue,114,rename,game/domain/player,Player.SetQuestValue,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080addc0,crplayer.c,TPlayer::CheckOutfit,250,rename,game/domain/player,Player.CheckOutfit,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
-0x080adec0,crplayer.c,TPlayer::CheckState,248,,,,todo,
+0x080adec0,crplayer.c,TPlayer::CheckState,248,rename,game/domain/player,Player.CheckState,verified,"QUIRK: bêbado é o temporizador com valor 0; L2 fatia 3b de jogadores (40 mundos, 6.000 operações)"
 0x080adfc0,crplayer.c,TPlayer::MovePossible,489,,,,todo,
 0x080ae1b0,crplayer.c,TPlayer::AddBuddy,714,,,,todo,
 0x080ae480,crplayer.c,TPlayer::RemoveBuddy,207,,,,todo,
