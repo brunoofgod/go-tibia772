@@ -67,6 +67,10 @@ type tpWorld struct {
 	players   []*player.Player
 	addr      map[*player.Player]uint32
 	conn      map[*player.Player]uint32 // a conexão (0 = NULL)
+	list      []*player.Player          // PlayerList
+	idx       *player.Index             // PlayerIndex
+	known     map[string]int32          // KnownCreature: "conn:id"
+	creatures map[string]any            // o QMData de GetCreatureID
 	byID      map[uint32]*player.Player
 	monsters  map[uint32]bool
 	rights    map[string]bool
@@ -129,6 +133,49 @@ func (w *tpWorld) OnAvoidField(p *player.Player, damageType int32) bool {
 }
 func (w *tpWorld) NotifyAllCreatures(p *player.Player, kind int) {
 	w.t.Fatalf("NotifyAllCreatures inesperado")
+}
+func (w *tpWorld) IdentifyPlayer(name string) (int, *player.Player) {
+	var online []*player.Online
+	for _, q := range w.list {
+		if q != nil {
+			online = append(online, &player.Online{ID: q.ID, Name: q.Name})
+		}
+	}
+	l := &player.List{Players: online, Mutex: noLock{}, Log: w.plog}
+	var out *player.Online
+	code := l.Identify(&name, true, true, &out, w)
+	if code != 0 {
+		return code, nil
+	}
+	return code, w.byID[out.ID]
+}
+func (w *tpWorld) Index() *player.Index      { return w.idx }
+func (w *tpWorld) Players() []*player.Player { return w.list }
+func (w *tpWorld) KnownCreature(p *player.Player, id uint32) int32 {
+	w.rec(map[string]any{"fn": "KnownCreature", "conn": w.conn[p], "id": id, "flag": 0})
+	return w.known[fmt.Sprintf("%d:%d", w.conn[p], id)]
+}
+func (w *tpWorld) SendCreatureSkull(p *player.Player, id uint32) {
+	w.rec(map[string]any{"fn": "SendCreatureSkull", "conn": w.conn[p], "id": id})
+}
+func (w *tpWorld) SendBuddyData(p *player.Player, id uint32, name string, online bool) {
+	w.rec(map[string]any{"fn": "SendBuddyData", "conn": w.conn[p], "id": id, "name": fromLatin1(name), "online": b01(online)})
+}
+func (w *tpWorld) SendResult(p *player.Player, result int32) {
+	w.rec(map[string]any{"fn": "SendResult", "conn": w.conn[p], "result": result})
+}
+func (w *tpWorld) SendCloseContainer(p *player.Player, window int32) {
+	w.rec(map[string]any{"fn": "SendCloseContainer", "conn": w.conn[p], "window": window})
+}
+func (w *tpWorld) AddBuddyOrder(p *player.Player, id uint32) {
+	w.rec(map[string]any{"fn": "AddBuddyOrder", "cr": w.addr[p], "id": id})
+}
+func (w *tpWorld) RemoveBuddyOrder(p *player.Player, id uint32) {
+	w.rec(map[string]any{"fn": "RemoveBuddyOrder", "cr": w.addr[p], "id": id})
+}
+func (w *tpWorld) PunishmentOrder(name, ip string, reason, action int32, comment string) {
+	w.rec(map[string]any{"fn": "PunishmentOrder", "gm": 0, "name": fromLatin1(name), "ip": ip, "reason": reason,
+		"action": action, "comment": comment, "number": 0, "statements": 0, "statement": 0, "ipban": 0})
 }
 func (w *tpWorld) Store() *world.Store { return w.st }
 
@@ -286,6 +333,7 @@ func newTPWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tpWorld {
 	for k := range w.invited {
 		invited = append(invited, k)
 	}
+	w.creatures = creatures
 	if err := emu.QMData(map[string]any{"CheckRight": rights, "GetCreatureID": creatures, "Invited": invited}); err != nil {
 		t.Fatal(err)
 	}

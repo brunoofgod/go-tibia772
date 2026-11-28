@@ -349,6 +349,48 @@ def _decrement_newbies_online(m: "Machine") -> None:
     _record(m, "DecrementNewbiesOnline", {})
 
 
+def _known_creature(m: "Machine") -> int:
+    """TConnection::KnownCreature(unsigned long id, bool) (communication.c):
+    registra e devolve o valor de qm_data["Known"] ({"conn:id": n}), 0 sem."""
+    _record(m, "KnownCreature", {"conn": m.arg(0), "id": m.arg(1), "flag": m.arg(2) & 0xFF})
+    return (m.libc.qm_data.get("Known") or {}).get(f"{m.arg(0)}:{m.arg(1)}", 0)
+
+
+def _send_creature_skull(m: "Machine") -> None:
+    # SendCreatureSkull(TConnection*, unsigned long id) (sending.c).
+    _record(m, "SendCreatureSkull", {"conn": m.arg(0), "id": m.arg(1)})
+
+
+def _punishment_order(m: "Machine") -> None:
+    """PunishmentOrder(TCreature* gm, char* name, char* ip, int reason, int
+    action, char* comment, int number, vector*, unsigned long, bool)
+    (writer.c)."""
+    _record(m, "PunishmentOrder", {"gm": m.arg(0), "name": _cstr(m, m.arg(1)), "ip": _cstr(m, m.arg(2)),
+                                   "reason": _i32(m.arg(3)), "action": _i32(m.arg(4)), "comment": _cstr(m, m.arg(5)),
+                                   "number": _i32(m.arg(6)), "statements": m.arg(7), "statement": m.arg(8),
+                                   "ipban": m.arg(9) & 0xFF})
+
+
+def _add_buddy_order(m: "Machine") -> None:
+    # AddBuddyOrder(TCreature*, unsigned long id) (writer.c).
+    _record(m, "AddBuddyOrder", {"cr": m.arg(0), "id": m.arg(1)})
+
+
+def _remove_buddy_order(m: "Machine") -> None:
+    # RemoveBuddyOrder(TCreature*, unsigned long id) (writer.c).
+    _record(m, "RemoveBuddyOrder", {"cr": m.arg(0), "id": m.arg(1)})
+
+
+def _send_result(m: "Machine") -> None:
+    # SendResult(TConnection*, RESULT) (sending.c).
+    _record(m, "SendResult", {"conn": m.arg(0), "result": _i32(m.arg(1))})
+
+
+def _send_close_container(m: "Machine") -> None:
+    # SendCloseContainer(TConnection*, int window) (sending.c).
+    _record(m, "SendCloseContainer", {"conn": m.arg(0), "window": _i32(m.arg(1))})
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -393,4 +435,11 @@ STUBS: dict[str, Callable] = {
     "_Z5printiPcz": _print_level,
     "_Z15SendPlayerStateP11TConnectionh": _send_player_state,
     "_Z22DecrementNewbiesOnlinev": _decrement_newbies_online,
+    "_ZN11TConnection13KnownCreatureEmb": _known_creature,
+    "_Z17SendCreatureSkullP11TConnectionm": _send_creature_skull,
+    "_Z15PunishmentOrderP9TCreaturePcS1_iiS1_iP6vectorI18TReportedStatementEmb": _punishment_order,
+    "_Z13AddBuddyOrderP9TCreaturem": _add_buddy_order,
+    "_Z16RemoveBuddyOrderP9TCreaturem": _remove_buddy_order,
+    "_Z10SendResultP11TConnection6RESULT": _send_result,
+    "_Z18SendCloseContainerP11TConnectioni": _send_close_container,
 }

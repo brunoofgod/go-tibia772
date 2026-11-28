@@ -42,6 +42,23 @@ type Env interface {
 	Damage(p *Player, damageType, amount int32)
 	OnAvoidField(p *Player, damageType int32) bool
 	NotifyAllCreatures(p *Player, kind int)
+
+	// IdentifyPlayer é o IdentifyPlayer(name, true, true) da lista de
+	// jogadores: 0 e o jogador, ou outro resultado.
+	IdentifyPlayer(name string) (code int, p *Player)
+	Index() *Index      // PlayerIndex
+	Players() []*Player // PlayerList (uma entrada pode ser nil)
+	// KnownCreature é TConnection::KnownCreature(id, false) da conexão de
+	// p: 1 se o cliente já conhece a criatura.
+	KnownCreature(p *Player, id uint32) int32
+	SendCreatureSkull(p *Player, id uint32)
+	SendBuddyData(p *Player, id uint32, name string, online bool)
+	SendResult(p *Player, result int32)
+	SendCloseContainer(p *Player, window int32)
+	AddBuddyOrder(p *Player, id uint32)    // writer.c
+	RemoveBuddyOrder(p *Player, id uint32) // writer.c
+	// PunishmentOrder é a punição automática (writer.c), sem gamemaster.
+	PunishmentOrder(name, ip string, reason, action int32, comment string)
 }
 
 // Player é o TPlayer (a parte portada: vocação, magias, quests, roupa,
@@ -66,6 +83,7 @@ type Player struct {
 	Direction  int32
 	Skills     *skill.Base // TSkillBase
 	Connected  bool        // Connection não é NULL
+	IPAddress  string      // de TPlayer
 
 	EarliestYellRound           uint32
 	EarliestTradeChannelRound   uint32
@@ -690,4 +708,269 @@ func (p *Player) SaveData() {
 	d.EarliestYellRound, d.EarliestTradeChannelRound = p.EarliestYellRound, p.EarliestTradeChannelRound
 	d.EarliestSpellTime, d.EarliestMultiuseTime = p.EarliestSpellTime, p.EarliestMultiuseTime
 	d.TalkBufferFullTime, d.MutingEndRound, d.NumberOfMutings = p.TalkBufferFullTime, p.MutingEndRound, p.NumberOfMutings
+}
+
+// Os limites da lista VIP.
+const (
+	MaxBuddiesPremium = 100 // MaxBuddies, com PREMIUM_ACCOUNT
+	MaxBuddiesFree    = 20
+)
+
+// As mensagens e os resultados da lista VIP (SendMessage, SendResult).
+const (
+	messageBuddy        = 0x17
+	messageMurder       = 0x12
+	resultPlayerUnknown = 0x1a // PLAYERNOTEXISTING
+)
+
+// buddyOnline diz se o personagem id aparece online para p: quem não
+// aparece nas estatísticas só é visto por quem lê o canal dos gamemasters.
+func (p *Player) buddyOnline(id uint32) bool {
+	return !p.Env.CheckRight(id, RightNoStatistics) || p.Env.CheckRight(p.ID, RightReadGamemasterChannel)
+}
+
+// AddBuddy põe o personagem name na lista VIP (até 100 com conta premium,
+// 20 sem) e avisa o cliente e o banco.
+// origin: TPlayer::AddBuddy @0x080ae1b0 (crplayer.c)
+func (p *Player) AddBuddy(name string, null bool) {
+	if null {
+		p.errorf("TPlayer::AddBuddy: Name ist NULL.\n")
+		return
+	}
+	d := p.Data
+	if d == nil {
+		p.errorf("TPlayer::AddBuddy: PlayerData ist NULL.\n")
+		return
+	}
+	n := len(d.Buddies)
+	full := n >= MaxBuddiesPremium
+	if !full && !p.Env.CheckRight(p.ID, RightReadGamemasterChannel) {
+		full = n >= MaxBuddiesPremium
+	}
+	if !full && !p.Env.CheckRight(p.ID, RightPremiumAccount) {
+		full = n >= MaxBuddiesFree
+	}
+	if full {
+		p.Env.SendMessage(p, messageBuddy, "You cannot add more buddies.")
+		return
+	}
+	var id uint32
+	var buddyName string
+	online := false
+	if code, q := p.Env.IdentifyPlayer(name); code == 0 {
+		id, buddyName, online = q.ID, q.Name, true
+	} else {
+		idx := p.Env.Index()
+		if id = idx.CharacterID(name); id == 0 {
+			p.Env.SendResult(p, resultPlayerUnknown)
+			return
+		}
+		buddyName = idx.CharacterName(name)
+	}
+	for _, b := range d.Buddies {
+		if b.ID == id {
+			p.Env.SendMessage(p, messageBuddy, "This player is already in your list.")
+			return
+		}
+	}
+	p.Env.SendBuddyData(p, id, buddyName, online && p.buddyOnline(id))
+	p.Env.AddBuddyOrder(p, id)
+	d.Buddies = append(d.Buddies, Buddy{ID: id, Name: buddyName})
+}
+
+// RemoveBuddy tira id da lista VIP (o último vai para o lugar dele).
+// origin: TPlayer::RemoveBuddy @0x080ae480 (crplayer.c)
+func (p *Player) RemoveBuddy(id uint32) {
+	d := p.Data
+	if d == nil {
+		p.errorf("TPlayer::RemoveBuddy: PlayerData ist NULL.\n")
+		return
+	}
+	for i, b := range d.Buddies {
+		if b.ID == id {
+			last := len(d.Buddies) - 1
+			d.Buddies[i] = d.Buddies[last]
+			d.Buddies = d.Buddies[:last]
+			p.Env.RemoveBuddyOrder(p, id)
+			return
+		}
+	}
+}
+
+// SendBuddies manda a lista VIP ao cliente: quem está no jogo com o nome de
+// agora (e online, se ele pode ser visto), os outros com o nome guardado.
+// origin: TPlayer::SendBuddies @0x080ae550 (crplayer.c)
+func (p *Player) SendBuddies() {
+	d := p.Data
+	if d == nil {
+		p.errorf("TPlayer::SendBuddies: PlayerData ist NULL.\n")
+		return
+	}
+	gm := p.Env.CheckRight(p.ID, RightReadGamemasterChannel)
+	for _, b := range d.Buddies {
+		q, found := p.Env.FindPlayer(b.ID)
+		if found && q == nil {
+			p.errorf("GetPlayer: Kreatur ist kein Spieler.\n")
+		}
+		if q == nil {
+			p.Env.SendBuddyData(p, b.ID, b.Name, false)
+			continue
+		}
+		p.Env.SendBuddyData(p, b.ID, q.Name, gm || !p.Env.CheckRight(q.ID, RightNoStatistics))
+	}
+}
+
+// findPlayer é o GetPlayer(id) de dentro, com o erro de uma criatura que
+// não é jogador.
+func (p *Player) findPlayer(id uint32) *Player {
+	q, found := p.Env.FindPlayer(id)
+	if found && q == nil {
+		p.errorf("GetPlayer: Kreatur ist kein Spieler.\n")
+	}
+	return q
+}
+
+// showSkull manda ao cliente de q a caveira de p, se ele já o conhece.
+func (p *Player) showSkull(q *Player) {
+	if q.Connected && p.Env.KnownCreature(q, p.ID) == 1 {
+		p.Env.SendCreatureSkull(q, p.ID)
+	}
+}
+
+// RecordAttack registra que p atacou victim (num mundo normal): um ataque
+// novo (não revide, não na mesma party) entra na lista e mostra a caveira
+// à vítima; um ataque injustificado torna p agressor.
+// origin: TPlayer::RecordAttack @0x080aebf0 (crplayer.c)
+func (p *Player) RecordAttack(victim uint32) {
+	if p.Env.WorldType() != 0 || victim == p.ID {
+		return
+	}
+	v := p.findPlayer(victim)
+	if v == nil {
+		p.errorf("TPlayer::RecordAttack: Opfer existiert nicht.\n")
+		return
+	}
+	if !v.IsAttacker(p.ID, true) && !p.IsAttacker(victim, false) {
+		if mine := p.PartyLeaderOf(true); mine == 0 || mine != v.PartyLeaderOf(true) {
+			p.AttackedPlayers = append(p.AttackedPlayers, victim)
+			p.Log.Print(3, fmt.Sprintf("Spieler %s ist Angreifer f\xfcr Spieler %s.\n", p.Name, v.Name))
+			p.showSkull(v)
+		}
+	}
+	if p.IsAttackJustified(victim) || p.Aggressor {
+		return
+	}
+	p.Aggressor = true
+	p.Log.Print(3, fmt.Sprintf("Spieler %s ist Aggressor.\n", p.Name))
+	p.Env.AnnounceChanged(p.ID, AnnouncePlayerkilling)
+}
+
+// AnnouncePlayerkilling é o AnnounceChangedCreature da caveira.
+const AnnouncePlayerkilling = 5
+
+// Os prazos e a punição de RecordMurder.
+const (
+	playerkillerDuration = 30 * 86400
+	reasonExcessiveKills = 28 // KILLING_EXCESSIVE_UNJUSTIFIED
+	actionBanishment     = 2
+)
+
+// RecordMurder registra a morte injustificada de victim: o aviso, a caveira
+// vermelha por 30 dias quando passa dos limites e, com o dobro, o
+// banimento.
+// origin: TPlayer::RecordMurder @0x080aee30 (crplayer.c)
+func (p *Player) RecordMurder(victim uint32) {
+	if p.Env.WorldType() != 0 || victim == p.ID || p.IsAttackJustified(victim) {
+		return
+	}
+	v := p.findPlayer(victim)
+	if v == nil {
+		p.errorf("TPlayer::RecordMurder: Opfer existiert nicht.\n")
+		return
+	}
+	p.Log.Print(3, fmt.Sprintf("Ungerechtfertigter Mord von %s an %s.\n", p.Name, v.Name))
+	ts := &p.Data.MurderTimestamps
+	copy(ts[:], ts[1:])
+	ts[len(ts)-1] = int32(p.Env.Now())
+	p.Env.SendMessage(p, messageMurder, fmt.Sprintf("Warning! The murder of %s was not justified.", v.Name))
+	r := p.CheckPlayerkilling()
+	if r == 0 {
+		return
+	}
+	was := p.Data.PlayerkillerEnd != 0
+	p.Data.PlayerkillerEnd = int32(p.Env.Now()) + playerkillerDuration
+	if !was {
+		p.Log.Print(3, fmt.Sprintf("Spieler %s ist Playerkiller.\n", p.Name))
+		p.Env.AnnounceChanged(p.ID, AnnouncePlayerkilling)
+	}
+	if r == 2 {
+		p.Env.PunishmentOrder(p.Name, p.IPAddress, reasonExcessiveKills, actionBanishment,
+			"Exceeding the limit of unjustified kills by 100%.")
+	}
+}
+
+// ClearAttacker tira victim da lista dos atacados e tira a caveira do
+// cliente dela.
+// origin: TPlayer::ClearAttacker @0x080af0f0 (crplayer.c)
+func (p *Player) ClearAttacker(victim uint32) {
+	for i, a := range p.AttackedPlayers {
+		if a != victim {
+			continue
+		}
+		last := len(p.AttackedPlayers) - 1
+		p.AttackedPlayers[i] = p.AttackedPlayers[last]
+		p.AttackedPlayers = p.AttackedPlayers[:last]
+		if v := p.findPlayer(victim); v != nil {
+			p.Log.Print(3, fmt.Sprintf("Spieler %s ist kein Angreifer mehr f\xfcr Spieler %s.\n", p.Name, v.Name))
+			p.showSkull(v)
+		}
+		return
+	}
+}
+
+// ClearPlayerkillingMarks limpa as marcas de p (no logout): os ataques e a
+// agressão passam para "antes do logout", e cada vítima e quem p atacou
+// deixam de vê-lo como atacante.
+// QUIRK: um agressor não avisa as vítimas (a lista é zerada antes).
+// origin: TPlayer::ClearPlayerkillingMarks @0x080af220 (crplayer.c)
+func (p *Player) ClearPlayerkillingMarks() {
+	p.Log.Print(3, fmt.Sprintf("L\xf6sche Markierungen von Spieler %s.\n", p.Name))
+	p.FormerLogoutRound = p.Env.Round()
+	p.FormerAttackedPlayers = append(p.FormerAttackedPlayers[:0], p.AttackedPlayers...)
+	p.FormerAggressor = p.Aggressor
+	victims := p.AttackedPlayers
+	if p.Aggressor {
+		p.Aggressor = false
+		p.AttackedPlayers = nil
+		p.Log.Print(3, fmt.Sprintf("Spieler %s ist kein Aggressor mehr.\n", p.Name))
+		p.Env.AnnounceChanged(p.ID, AnnouncePlayerkilling)
+		victims = nil
+	}
+	if len(victims) > 0 {
+		p.AttackedPlayers = nil
+		for _, id := range victims {
+			if v := p.findPlayer(id); v != nil {
+				p.Log.Print(3, fmt.Sprintf("Spieler %s ist kein Angreifer mehr f\xfcr Spieler %s.\n", p.Name, v.Name))
+				p.showSkull(v)
+			}
+		}
+	}
+	for i, q := range p.Env.Players() {
+		if q == nil {
+			p.errorf("TPlayer::ClearPlayerkillingMarks: Spieler %d existiert nicht.\n", i)
+			continue
+		}
+		q.ClearAttacker(p.ID)
+	}
+}
+
+// CloseAllContainers fecha as 16 janelas.
+// origin: TPlayer::CloseAllContainers @0x080ac9e0 (crplayer.c)
+func (p *Player) CloseAllContainers() {
+	for i := range p.OpenContainers {
+		if p.OpenContainers[i] != world.None {
+			p.SetOpenContainer(int32(i), world.None)
+			p.Env.SendCloseContainer(p, int32(i))
+		}
+	}
 }
