@@ -204,9 +204,9 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0809eed0,crmain.c,ExitKillStatistics,9,rename,game/domain/creature,KillStatistics.Write,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
 0x0809eee0,crmain.c,TCreature::TCreature,466,rename,game/domain/creature,Creature.Init,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
 0x0809f0c0,crmain.c,TCreature::TCreature,466,rename,game/domain/creature,Creature.Init,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
-0x0809f2a0,crmain.c,TCreature::~TCreature,1725,,,,todo,
-0x0809f960,crmain.c,TCreature::~TCreature,1725,,,,todo,
-0x080a0020,crmain.c,TCreature::~TCreature,1725,,,,todo,
+0x0809f2a0,crmain.c,TCreature::~TCreature,1725,rename,game/domain/creature,Registry.Destroy,verified,"L2 fatia 3b de crmain (40 mundos, 4.800 operações)"
+0x0809f960,crmain.c,TCreature::~TCreature,1725,rename,game/domain/creature,Registry.Destroy,verified,"L2 fatia 3b de crmain (40 mundos, 4.800 operações)"
+0x080a0020,crmain.c,TCreature::~TCreature,1725,rename,game/domain/creature,Registry.Destroy,verified,"L2 fatia 3b de crmain (40 mundos, 4.800 operações)"
 0x080a06e0,crmain.c,TCreature::SetID,253,rename,game/domain/creature,Registry.SetID,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
 0x080a07e0,crmain.c,TCreature::DelID,177,rename,game/domain/creature,Registry.DelID,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
 0x080a08a0,crmain.c,TCreature::SetInCrList,42,rename,game/domain/creature,Registry.SetInCrList,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"

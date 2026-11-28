@@ -103,6 +103,12 @@ type tcWorld struct {
 	crObjPlayer []string
 	playerMem   uint32
 	info        objectinfo.Info
+
+	// a fatia 3b (o destrutor): os resultados dos stubs, o corpo e os Log
+	poolSeq, createSeq, createRet, deleteSeq, changeSeq, moveSeq, randomSeq []int32
+	body                                                                    map[string]world.Object // GetBodyObject: "id:pos"
+	logs                                                                    []string
+	texts                                                                   []uint32 // os valores que Change pôs
 }
 
 func (w *tcWorld) rec(m map[string]any) { w.calls = append(w.calls, canon(m)) }
@@ -148,7 +154,12 @@ func popInt(q *[]int32) int32 {
 
 func newTCWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tcWorld {
 	t.Helper()
-	w := &tcWorld{crWorld: newCrWorldSrv(t, emu, r, tlSrv), skAddr: map[*skill.Skill]uint32{}, conn: map[*creature.Creature]uint32{},
+	return newTCWorldSrv(t, emu, r, tlSrv)
+}
+
+func newTCWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *tcWorld {
+	t.Helper()
+	w := &tcWorld{crWorld: newCrWorldSrv(t, emu, r, srv), skAddr: map[*skill.Skill]uint32{}, conn: map[*creature.Creature]uint32{},
 		rights: map[string]bool{}}
 	for _, fn := range []string{"_ZN11TConnection6LogoutEib", "_Z11LagDetectedv", "_Z10GameEndingv",
 		"_ZN7TPlayer23ClearPlayerkillingMarksEv", "_ZN9TCreature7ExecuteEv", "_ZN9TCreatureD0Ev", "_ZN7TCombat10StopAttackEi",
@@ -340,6 +351,8 @@ func (w *tcWorld) newCreature(r *rand.Rand, where string) *creature.Creature {
 	}
 	w.randomFields(r, c)
 	w.fields(c)
+	c.FirstKnowingConnection = &creature.KnownCreature{} // lixo que o construtor zera
+	w.write(a+tcKnowing, le32(0x1234))
 	o := call(t, w.emu, "_ZN9TCreatureC1Ev", a)
 	c.Init(tcOwner{w, c}, w.log)
 	w.conn[c] = 0 // o construtor zera a conexão
@@ -409,8 +422,8 @@ func (w *tcWorld) compareCreature(where string, c *creature.Creature) {
 		}
 		g, e = append(g, u(off)), append(e, v)
 	}
-	g = append(g, b[tcStop] != 0, b[tcStop+1] != 0, b[tcStop+2], u(tcConn) != 0)
-	e = append(e, c.Stop, c.LockToDo, c.Profession, c.Connected)
+	g = append(g, b[tcStop] != 0, b[tcStop+1] != 0, b[tcStop+2], u(tcConn) != 0, u(tcKnowing) != 0)
+	e = append(e, c.Stop, c.LockToDo, c.Profession, c.Connected, c.FirstKnowingConnection != nil)
 	if fmt.Sprint(g) != fmt.Sprint(e) {
 		t.Fatalf("%s: criatura %#x\nGo       %v\noriginal %v", where, a, e, g)
 	}

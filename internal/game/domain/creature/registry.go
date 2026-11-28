@@ -74,7 +74,9 @@ type Creature struct {
 	NextWakeup                  uint32
 	Stop, LockToDo              bool
 	AttackDest                  uint32 // de TCombat: quem ela ataca
-	Skills                      *skill.Base
+	// FirstKnowingConnection: as conexões que conhecem a criatura.
+	FirstKnowingConnection *KnownCreature
+	Skills                 *skill.Base
 }
 
 // chains é FirstChainCreature: o ID da primeira criatura de cada bloco de

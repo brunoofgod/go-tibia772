@@ -55,6 +55,7 @@ func (c *Creature) Init(master skill.Owner, log skill.Log) {
 	c.EarliestLogoutRound, c.EarliestProtectionZoneRound = 0, 0
 	c.EarliestYellRound, c.EarliestTradeChannelRound, c.EarliestSpellTime, c.EarliestMultiuseTime = 0, 0, 0, 0
 	c.EarliestWalkTime, c.LifeEndRound = 0, 0
+	c.FirstKnowingConnection = nil
 	c.ActToDo, c.NrToDo, c.NextWakeup = 0, 0, 0
 	c.Start.X, c.Start.Y, c.Start.Z = 0, 0, 0
 	c.Position.X, c.Position.Y, c.Position.Z = 0, 0, 0

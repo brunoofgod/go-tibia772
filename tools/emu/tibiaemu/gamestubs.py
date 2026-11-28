@@ -100,9 +100,53 @@ def _use_objects(m: "Machine") -> object:
     return NO_RETURN
 
 
-def _change(m: "Machine") -> None:
-    # Change(Object, INSTANCEATTRIBUTE, unsigned long) (operate.c).
-    _record(m, "Change", {"obj": m.read_u32(m.arg(0)), "attr": m.arg(1), "value": m.arg(2)})
+def _change(m: "Machine") -> object:
+    """Change(Object, INSTANCEATTRIBUTE, unsigned long) (operate.c). Lança o
+    próximo RESULT de qm_data["ChangeSeq"] (0: não lança)."""
+    code = _record(m, "Change", {"obj": m.read_u32(m.arg(0)), "attr": m.arg(1), "value": m.arg(2)})
+    code = _seq(m, "ChangeSeq", code)
+    return _throw_result(m, code) if code != 0 else None
+
+
+def _create_pool(m: "Machine") -> object:
+    """CreatePool(Object con, ObjectType type, unsigned long liquid)
+    (operate.c): con e type por referência; lança o próximo RESULT de
+    qm_data["CreatePoolSeq"]."""
+    _record(m, "CreatePool", {"con": m.read_u32(m.arg(0)), "type": m.read_u32(m.arg(1)), "liquid": m.arg(2)})
+    code = _seq(m, "CreatePoolSeq", 0)
+    return _throw_result(m, code) if code != 0 else None
+
+
+def _delete(m: "Machine") -> object:
+    """Delete(Object obj, int count) (operate.c): obj por referência; lança
+    o próximo RESULT de qm_data["DeleteSeq"]."""
+    _record(m, "Delete", {"obj": m.read_u32(m.arg(0)), "count": _i32(m.arg(1))})
+    code = _seq(m, "DeleteSeq", 0)
+    return _throw_result(m, code) if code != 0 else None
+
+
+def _get_body_object(m: "Machine") -> object:
+    """Object GetBodyObject(unsigned long id, int pos) (info.c): o objeto de
+    qm_data["BodyObject"]["id:pos"] (ou NONE), devolvido por valor (arg 0 é
+    o retorno, que quem é chamado desempilha)."""
+    from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
+    from .machine import NO_RETURN
+    ret = m.arg(0)
+    obj = (m.libc.qm_data.get("BodyObject") or {}).get(f"{m.arg(1)}:{_i32(m.arg(2))}", 0)
+    m.write_u32(ret, obj)
+    esp = m.uc.reg_read(UC_X86_REG_ESP)
+    m.uc.reg_write(UC_X86_REG_EAX, ret)
+    m.uc.reg_write(UC_X86_REG_EIP, m.read_u32(esp))
+    m.uc.reg_write(UC_X86_REG_ESP, esp + 8)
+    return NO_RETURN
+
+
+def _random(m: "Machine") -> int:
+    """random(int min, int max) (utils.c): registra e devolve o próximo de
+    qm_data["RandomSeq"] (sem ele, min)."""
+    lo, hi = _i32(m.arg(0)), _i32(m.arg(1))
+    _record(m, "random", {"min": lo, "max": hi})
+    return _seq(m, "RandomSeq", lo) & 0xFFFFFFFF
 
 
 def _delay_thread(m: "Machine") -> None:
@@ -612,4 +656,10 @@ STUBS: dict[str, Callable] = {
     "_Z15GraphicalEffectiiii": _recorder("GraphicalEffectAt", ("x", "i32"), ("y", "i32"), ("z", "i32"), ("effect", "i32")),
     "_ZN9TCreatureD2Ev": _recorder("DestroyCreature", ("cr", "u32")),
     "_Z15GetExitPositiontRiS_S_": _exit_position,
+    "_Z10CreatePool6Object10ObjectTypem": _create_pool,
+    "_Z6Delete6Objecti": _delete,
+    "_Z13GetBodyObjectmi": _get_body_object,
+    "_Z6randomii": _random,
+    "_ZN7TPlayer13SaveInventoryEv": _recorder("SaveInventory", ("cr", "u32")),
+    "_ZN9TCreature8DelOnMapEv": _recorder("DelOnMap", ("cr", "u32")),
 }
