@@ -733,6 +733,33 @@ def _event(name: str, *fields: str) -> Callable:
     return stub
 
 
+def _identify_player(m: "Machine") -> int:
+    """IdentifyPlayer(char* name, bool exact, bool ignoreGM, TPlayer*& out)
+    (crplayer.c): registra; devolve o próximo par [código, jogador] de
+    qm_data["IdentifyPlayer"] (o jogador, se não 0, vai em out)."""
+    _record(m, "IdentifyPlayer", {"name": m.read_cstr(m.arg(0)).decode("latin-1"),
+                                  "exact": m.arg(1) & 0xFF, "ignoreGM": m.arg(2) & 0xFF})
+    code, pl = _seq(m, "IdentifyPlayer", [-1, 0])
+    if pl:
+        m.write_u32(m.arg(3), pl)
+    return code & 0xFFFFFFFF
+
+
+def _get_character_id(m: "Machine") -> int:
+    # GetCharacterID(char*) (crplayer.c): o próximo de qm_data["GetCharacterID"].
+    _record(m, "GetCharacterID", {"name": m.read_cstr(m.arg(0)).decode("latin-1")})
+    return _seq(m, "GetCharacterID", 0)
+
+
+def _get_character_name(m: "Machine") -> int:
+    # GetCharacterName(char*) (crplayer.c): o próximo de qm_data["GetCharacterName"].
+    _record(m, "GetCharacterName", {"name": m.read_cstr(m.arg(0)).decode("latin-1")})
+    text = _seq(m, "GetCharacterName", "Unknown").encode("latin-1") + bytes(1)  # o \0 final
+    a = m.malloc(len(text))
+    m.write(a, text)
+    return a
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -787,6 +814,11 @@ STUBS: dict[str, Callable] = {
     "_Z19CheckInventoryPlace10ObjectType6ObjectS0_": _check_inventory_place,
     "_Z16SendSetInventoryP11TConnectioni6Object": _send_set_inventory,
     "_Z14SendCloseTradeP11TConnection": _send_close_trade,
+    "_Z14IdentifyPlayerPcbbRP7TPlayer": _identify_player,
+    "_Z14GetCharacterIDPc": _get_character_id,
+    "_Z16GetCharacterNamePc": _get_character_name,
+    "_Z18SendOpenOwnChannelP11TConnectioni": _recorder("SendOpenOwnChannel", ("conn", "u32"), ("ch", "i32")),
+    "_Z16SendCloseChannelP11TConnectioni": _recorder("SendCloseChannel", ("conn", "u32"), ("ch", "i32")),
     "_ZN9TCreature11SetInCrListEv": _recorder("SetInCrList", ("cr", "u32")),
     "_Z22IncrementPlayersOnlinev": _recorder("IncrementPlayersOnline"),
     "_Z22DecrementPlayersOnlinev": _recorder("DecrementPlayersOnline"),

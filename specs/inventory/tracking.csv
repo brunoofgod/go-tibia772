@@ -1046,21 +1046,21 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08098df0,operate.c,RefreshCylinders,200,,,,todo,
 0x08098ec0,operate.c,ApplyPatch,1204,,,,todo,
 0x08099380,operate.c,ApplyPatches,1065,,,,todo,
-0x080997b0,operate.c,GetNumberOfChannels,10,,,,todo,
-0x080997c0,operate.c,ChannelActive,86,,,,todo,
-0x08099820,operate.c,ChannelAvailable,301,,,,todo,
-0x08099950,operate.c,GetChannelName,292,,,,todo,
-0x08099a80,operate.c,ChannelSubscribed,168,,,,todo,
-0x08099b30,operate.c,GetFirstSubscriber,259,,,,todo,
-0x08099c40,operate.c,GetNextSubscriber,154,,,,todo,
-0x08099ce0,operate.c,MayOpenChannel,127,,,,todo,
-0x08099d60,operate.c,OpenChannel,424,,,,todo,
-0x08099f10,operate.c,CloseChannel,93,,,,todo,
-0x08099f70,operate.c,InviteToChannel,712,,,,todo,
-0x0809a240,operate.c,ExcludeFromChannel,728,,,,todo,
-0x0809a520,operate.c,JoinChannel,296,,,,todo,
-0x0809a650,operate.c,LeaveChannel,429,,,,todo,
-0x0809a800,operate.c,LeaveAllChannels,140,,,,todo,
+0x080997b0,operate.c,GetNumberOfChannels,10,rename,game/application/chat,Channels.Number,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x080997c0,operate.c,ChannelActive,86,rename,game/application/chat,Channels.Active,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x08099820,operate.c,ChannelAvailable,301,rename,game/application/chat,Channels.Available,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x08099950,operate.c,GetChannelName,292,rename,game/application/chat,Channels.Name,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x08099a80,operate.c,ChannelSubscribed,168,rename,game/application/chat,Channels.Subscribed,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x08099b30,operate.c,GetFirstSubscriber,259,rename,game/application/chat,Channels.FirstSubscriber,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x08099c40,operate.c,GetNextSubscriber,154,rename,game/application/chat,Channels.NextSubscriber,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x08099ce0,operate.c,MayOpenChannel,127,rename,game/application/chat,Channels.MayOpen,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x08099d60,operate.c,OpenChannel,424,rename,game/application/chat,Channels.Open,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x08099f10,operate.c,CloseChannel,93,rename,game/application/chat,Channels.Close,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x08099f70,operate.c,InviteToChannel,712,rename,game/application/chat,Channels.Invite,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x0809a240,operate.c,ExcludeFromChannel,728,rename,game/application/chat,Channels.Exclude,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x0809a520,operate.c,JoinChannel,296,rename,game/application/chat,Channels.Join,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x0809a650,operate.c,LeaveChannel,429,rename,game/application/chat,Channels.Leave,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
+0x0809a800,operate.c,LeaveAllChannels,140,rename,game/application/chat,Channels.LeaveAll,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
 0x0809a890,operate.c,LogCommunication,144,,,,todo,
 0x0809a920,operate.c,LogListener,97,,,,todo,
 0x0809a990,operate.c,ProcessCommunicationControl,455,,,,todo,
