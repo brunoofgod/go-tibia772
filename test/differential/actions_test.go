@@ -8,6 +8,7 @@ import (
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 	"github.com/brunoofgod/go-tibia772/tools/emu/emuclient"
 )
@@ -24,6 +25,12 @@ type acWorld struct {
 func newAcWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *acWorld {
 	t.Helper()
 	w := &acWorld{objWorld: newObjWorld(t, emu, r), texts: map[world.Object]string{}}
+	for _, fn := range useStubs {
+		if err := emu.Stub(fn); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w.op.Uses = acUses{w}
 	w.decorateAc(r)
 	return w
 }
@@ -49,7 +56,8 @@ func (w *acWorld) decorateAc(r *rand.Rand) {
 		default:
 			con = w.boxes[r.IntN(len(w.boxes))]
 		}
-		tp := []int32{159, 160, 161, 165, 162, 162, 163, 164, 164, 105, 102}[r.IntN(11)]
+		tp := []int32{159, 160, 161, 165, 162, 162, 163, 164, 164, 105, 102, 167, 168, 169, 170, 171, 172, 173, 174, 175,
+			176, 177, 178, 179, 180, 181, 106, 166, 101, 100, 117}[r.IntN(31)]
 		obj := w.put(con, tp, 0)
 		switch tp {
 		case 159, 160, 161, 165:
@@ -79,6 +87,69 @@ func (w *acWorld) someObj(r *rand.Rand, list []world.Object) world.Object {
 		return list[r.IntN(len(list))]
 	}
 	return w.items[r.IntN(len(w.items))]
+}
+
+// useStubs são os usos de moveuse.c (e UseMagicItem de magic.c).
+var useStubs = []string{"_Z12UseContainerm6Objecth", "_Z8UseChestm6Object", "_Z18UseLiquidContainerm6ObjectS_", "_Z7UseFoodm6Object",
+	"_Z13UseTextObjectm6Object", "_Z12UseAnnouncerm6Object", "_Z12UseMagicItemm6ObjectS_", "_Z10UseKeyDoorm6ObjectS_",
+	"_Z11UseNameDoorm6Object", "_Z12UseLevelDoorm6Object", "_Z12UseQuestDoorm6Object", "_Z9UseWeaponm6ObjectS_",
+	"_Z15UseChangeObjectm6Object", "_Z9UseObjectm6Object", "_Z10UseObjectsm6ObjectS_"}
+
+// acUses registra os usos como os stubs do original.
+type acUses struct{ w *acWorld }
+
+func (u acUses) one(fn string, cr uint32, obj world.Object) result.Result {
+	u.w.rec(map[string]any{"fn": fn, "cr": cr, "obj": uint32(obj)})
+	return result.NoError
+}
+func (u acUses) two(fn string, cr uint32, obj, dest world.Object) result.Result {
+	u.w.rec(map[string]any{"fn": fn, "cr": cr, "obj": uint32(obj), "dest": uint32(dest)})
+	return result.NoError
+}
+func (u acUses) UseContainer(cr uint32, obj world.Object, info uint8) result.Result {
+	u.w.rec(map[string]any{"fn": "UseContainer", "cr": cr, "obj": uint32(obj), "info": info})
+	return result.NoError
+}
+func (u acUses) UseChest(cr uint32, obj world.Object) result.Result {
+	return u.one("UseChest", cr, obj)
+}
+func (u acUses) UseLiquidContainer(cr uint32, obj, dest world.Object) result.Result {
+	return u.two("UseLiquidContainer", cr, obj, dest)
+}
+func (u acUses) UseFood(cr uint32, obj world.Object) result.Result { return u.one("UseFood", cr, obj) }
+func (u acUses) UseTextObject(cr uint32, obj world.Object) result.Result {
+	return u.one("UseTextObject", cr, obj)
+}
+func (u acUses) UseAnnouncer(cr uint32, obj world.Object) result.Result {
+	return u.one("UseAnnouncer", cr, obj)
+}
+func (u acUses) UseMagicItem(cr uint32, obj, dest world.Object) result.Result {
+	return u.two("UseMagicItem", cr, obj, dest)
+}
+func (u acUses) UseKeyDoor(cr uint32, obj, dest world.Object) result.Result {
+	return u.two("UseKeyDoor", cr, obj, dest)
+}
+func (u acUses) UseNameDoor(cr uint32, obj world.Object) result.Result {
+	return u.one("UseNameDoor", cr, obj)
+}
+func (u acUses) UseLevelDoor(cr uint32, obj world.Object) result.Result {
+	return u.one("UseLevelDoor", cr, obj)
+}
+func (u acUses) UseQuestDoor(cr uint32, obj world.Object) result.Result {
+	return u.one("UseQuestDoor", cr, obj)
+}
+func (u acUses) UseWeapon(cr uint32, obj, dest world.Object) result.Result {
+	return u.two("UseWeapon", cr, obj, dest)
+}
+func (u acUses) UseChangeObject(cr uint32, obj world.Object) result.Result {
+	return u.one("UseChangeObject", cr, obj)
+}
+func (u acUses) UseObject(cr uint32, obj world.Object) result.Result {
+	return u.one("UseObject", cr, obj)
+}
+func (u acUses) UseObjects(cr uint32, obj, dest world.Object) result.Result { // o stub antigo (das casas) registra assim
+	u.w.rec(map[string]any{"fn": "UseObjects", "creature": cr, "obj1": uint32(obj), "obj2": uint32(dest)})
+	return result.NoError
 }
 
 // sameTexts confere os textos (não só os números) de TextString e Editor.
@@ -116,7 +187,44 @@ func (w *acWorld) acStep(r *rand.Rand, where string) {
 	t, op := w.t, w.op
 	var o emuclient.Result
 	edited := world.None
-	switch r.IntN(8) {
+	switch r.IntN(11) {
+	case 8, 9, 10:
+		cr, obj := w.someCr(r), w.someObj(r, w.writable)
+		if r.IntN(3) == 0 { // montado: o jogador com o objeto na mão e um alvo longe, em outro andar ou atrás da janela
+			c := w.player(r)
+			if c == nil || c.Object == world.None {
+				return
+			}
+			p := c.Position
+			tp := []int32{180, 173, 177, 181, 182, 168, 166, 175, 176}[r.IntN(9)]
+			obj = w.put(w.slot(c, 5+r.Int32N(2)), tp, 0)
+			dz := []int32{0, 0, 0, -1, 1}[r.IntN(5)]
+			dx := 1 + r.Int32N(4)
+			if dx >= 2 && r.IntN(2) == 0 {
+				w.put(w.field(p.X+1, p.Y, p.Z), 129, 0) // a janela no caminho
+			}
+			dest := w.put(w.field(p.X+dx, p.Y, p.Z+dz), []int32{178, 179, 102}[r.IntN(3)], 0)
+			info := uint8(r.IntN(16))
+			where += fmt.Sprintf(" montado Use(%d, %d, %d, %d)", c.ID, obj, dest, info)
+			o = call(t, w.emu, "_Z3Usem6ObjectS_h", c.ID, w.objArg(obj), w.objArg(dest), int(info))
+			w.sameRes(where, op.Use(c.ID, obj, dest, info), &o)
+			break
+		}
+		dest := world.None
+		switch r.IntN(4) {
+		case 0:
+			dest = w.someObj(r, w.writable)
+		case 1:
+			dest = w.items[r.IntN(len(w.items))]
+		case 2:
+			if c := w.cr[r.IntN(len(w.cr))]; c.Object != world.None {
+				dest = c.Object
+			}
+		}
+		info := uint8(r.IntN(16))
+		where += fmt.Sprintf(" Use(%d, %d, %d, %d)", cr, obj, dest, info)
+		o = call(t, w.emu, "_Z3Usem6ObjectS_h", cr, w.objArg(obj), w.objArg(dest), int(info))
+		w.sameRes(where, op.Use(cr, obj, dest, info), &o)
 	case 0, 1, 2:
 		cr, obj := w.someCr(r), w.someObj(r, w.turnable)
 		where += fmt.Sprintf(" Turn(%d, %d)", cr, obj)

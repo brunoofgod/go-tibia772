@@ -499,6 +499,18 @@ def _throwing(name: str) -> Callable:
     return stub
 
 
+def _recorder_throwing(name: str, *fields: tuple[str, str]) -> Callable:
+    """Um _recorder que depois lança o próximo RESULT de qm_data[name + "Seq"]
+    (0: não lança)."""
+    rec = _recorder(name, *fields)
+
+    def stub(m: "Machine") -> object:
+        rec(m)
+        code = _seq(m, name + "Seq", 0)
+        return _throw_result(m, code) if code != 0 else None
+    return stub
+
+
 def _throwing_noarg(name: str) -> Callable:
     """Um stub de função sem argumentos que registra a chamada e lança o
     próximo RESULT de qm_data[name + "Seq"] (0: não lança)."""
@@ -824,6 +836,21 @@ STUBS: dict[str, Callable] = {
     "_Z15LoadSectorOrderiii": _recorder("LoadSectorOrder", ("x", "i32"), ("y", "i32"), ("z", "i32")),
     # os patches (operate.c): o PatchSector de map.c, a limpeza das casas e a saída da criatura
     "_Z11PatchSectoriiibR15TReadScriptFileb": _recorder("PatchSector", ("x", "i32"), ("y", "i32"), ("z", "i32"), ("full", "u8")),
+    # os usos de moveuse.c (e UseMagicItem de magic.c) chamados por Use (operate.c)
+    "_Z12UseContainerm6Objecth": _recorder_throwing("UseContainer", ("cr", "u32"), ("obj", "ref"), ("info", "u8")),
+    "_Z8UseChestm6Object": _recorder_throwing("UseChest", ("cr", "u32"), ("obj", "ref")),
+    "_Z18UseLiquidContainerm6ObjectS_": _recorder_throwing("UseLiquidContainer", ("cr", "u32"), ("obj", "ref"), ("dest", "ref")),
+    "_Z7UseFoodm6Object": _recorder_throwing("UseFood", ("cr", "u32"), ("obj", "ref")),
+    "_Z13UseTextObjectm6Object": _recorder_throwing("UseTextObject", ("cr", "u32"), ("obj", "ref")),
+    "_Z12UseAnnouncerm6Object": _recorder_throwing("UseAnnouncer", ("cr", "u32"), ("obj", "ref")),
+    "_Z12UseMagicItemm6ObjectS_": _recorder_throwing("UseMagicItem", ("cr", "u32"), ("obj", "ref"), ("dest", "ref")),
+    "_Z10UseKeyDoorm6ObjectS_": _recorder_throwing("UseKeyDoor", ("cr", "u32"), ("obj", "ref"), ("dest", "ref")),
+    "_Z11UseNameDoorm6Object": _recorder_throwing("UseNameDoor", ("cr", "u32"), ("obj", "ref")),
+    "_Z12UseLevelDoorm6Object": _recorder_throwing("UseLevelDoor", ("cr", "u32"), ("obj", "ref")),
+    "_Z12UseQuestDoorm6Object": _recorder_throwing("UseQuestDoor", ("cr", "u32"), ("obj", "ref")),
+    "_Z9UseWeaponm6ObjectS_": _recorder_throwing("UseWeapon", ("cr", "u32"), ("obj", "ref"), ("dest", "ref")),
+    "_Z15UseChangeObjectm6Object": _recorder_throwing("UseChangeObject", ("cr", "u32"), ("obj", "ref")),
+    "_Z9UseObjectm6Object": _recorder_throwing("UseObject", ("cr", "u32"), ("obj", "ref")),
     "_Z19PrepareHouseCleanupv": _recorder("PrepareHouseCleanup"),
     "_Z18FinishHouseCleanupv": _recorder("FinishHouseCleanup"),
     "_ZN9TCreature11StartLogoutEbb": _recorder("StartLogout", ("cr", "u32"), ("force", "u8"), ("stop", "u8")),

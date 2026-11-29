@@ -86,6 +86,7 @@ type Operator struct {
 	Creatures Creatures
 	Events    Events
 	Log       Log
+	Uses      UseHandlers // os usos de cada tipo (moveuse.c), para Use
 }
 
 // Os tipos de anúncio (do campo, do container, do inventário).

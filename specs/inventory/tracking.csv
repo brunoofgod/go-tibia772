@@ -1033,7 +1033,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08094850,operate.c,Missile,214,rename,game/application/itemaction,Operator.Missile,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x08094930,operate.c,Look,5800,,,,todo,
 0x08095fe0,operate.c,Talk,4264,,,,todo,
-0x08097090,operate.c,Use,2136,,,,todo,
+0x08097090,operate.c,Use,2136,rename,game/application/itemaction,Operator.Use,verified,"os usos de moveuse.c por porta (UseHandlers); L2 fatia 4b de operate (40 mundos, 8.000 operações)"
 0x080978f0,operate.c,Turn,392,rename,game/application/itemaction,Operator.Turn,verified,"L2 fatia 4a de operate (40 mundos, 8.000 operações)"
 0x08097a80,operate.c,CreatePool,520,rename,game/application/itemaction,Operator.CreatePool,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
 0x08097c90,operate.c,EditText,696,rename,game/application/itemaction,Operator.EditText,verified,"L2 fatia 4a de operate (40 mundos, 8.000 operações)"

@@ -217,6 +217,58 @@ Attributes = {RotateTarget=166}
 TypeID = 166
 Name = "a key"
 Flags = {Key, Take}
+TypeID = 167
+Name = "a fish"
+Flags = {Food, Take}
+TypeID = 168
+Name = "a vial"
+Flags = {LiquidContainer, Take}
+TypeID = 169
+Name = "a sign"
+Flags = {Information, Unmove}
+TypeID = 170
+Name = "a name door"
+Flags = {NameDoor, Unmove}
+TypeID = 171
+Name = "a level door"
+Flags = {LevelDoor, Unmove}
+TypeID = 172
+Name = "a quest door"
+Flags = {QuestDoor, Unmove}
+TypeID = 173
+Name = "a rope"
+Flags = {UseEvent, DistUse, Take}
+TypeID = 174
+Name = "a lamp"
+Flags = {ChangeUse, Take}
+TypeID = 175
+Name = "a book"
+Flags = {Text, Take}
+Attributes = {FontSize=1}
+TypeID = 176
+Name = "a carved stone"
+Flags = {Text, Unmove}
+Attributes = {FontSize=2}
+TypeID = 177
+Name = "a club"
+Flags = {Weapon, Take}
+Attributes = {WeaponType=1}
+TypeID = 178
+Name = "a crate"
+Flags = {Destroy, Unmove}
+TypeID = 179
+Name = "a switch"
+Flags = {UseEvent, Unmove}
+TypeID = 180
+Name = "a magic rune"
+Flags = {Rune, DistUse, Take}
+TypeID = 181
+Name = "a bow"
+Flags = {Weapon, Take}
+Attributes = {WeaponType=4}
+TypeID = 182
+Name = "a training weapon"
+Flags = {Weapon, Take}
 `
 
 var (
