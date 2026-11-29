@@ -187,6 +187,36 @@ TypeID = 158
 Name = "a rotting chest"
 Flags = {Container, Expire}
 Attributes = {Capacity=3, TotalExpireTime=3}
+TypeID = 159
+Name = "a lever"
+Flags = {Rotate, Unmove}
+Attributes = {RotateTarget=160}
+TypeID = 160
+Name = "a pulled lever"
+Flags = {Rotate, Unmove}
+Attributes = {RotateTarget=159}
+TypeID = 161
+Name = "a fragile vase"
+Flags = {Rotate, Take}
+TypeID = 162
+Name = "a blackboard"
+Flags = {Text, Write, Unmove}
+Attributes = {MaxLength=20}
+TypeID = 163
+Name = "a scroll"
+Flags = {WriteOnce, Take}
+Attributes = {MaxLengthOnce=10}
+TypeID = 164
+Name = "a parchment"
+Flags = {Text, WriteOnce, Take}
+Attributes = {MaxLengthOnce=12}
+TypeID = 165
+Name = "a turning key"
+Flags = {Rotate, Take}
+Attributes = {RotateTarget=166}
+TypeID = 166
+Name = "a key"
+Flags = {Key, Take}
 `
 
 var (

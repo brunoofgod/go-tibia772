@@ -7,7 +7,10 @@
 | **1. Os anúncios** | `AnnounceMovingCreature`, `AnnounceChangedCreature`, `AnnounceChangedField`, `AnnounceChangedContainer`, `AnnounceChangedInventory`, `AnnounceChangedObject`, `AnnounceGraphicalEffect`, `AnnounceTextualEffect`, `AnnounceMissile`, `NotifyCreature` (×2), `NotifyAllCreatures`, `NotifyTrades`, `NotifyDepot`, `CloseContainer`, `GraphicalEffect` (×2), `TextualEffect`, `Missile` | **feita** (2026-11-28) |
 | **2. As verificações** | `CheckTopMoveObject`, `CheckTopUseObject`, `CheckTopMultiuseObject`, `CheckMoveObject`, `CheckMapDestination`, `CheckMapPlace`, `CheckContainerDestination`, `CheckContainerPlace`, `CheckDepotSpace`, `CheckInventoryDestination`, `CheckInventoryPlace`, `CheckWeight` (×2) | **feita** (2026-11-28) |
 | **3. Os objetos** | `Create`, `Copy`, `Move`, `Merge`, `Change` (×2), `Delete`, `Empty`, `CreatePool`, `CreateAtCreature`, `DeleteAtCreature` | **feita** (2026-11-29) |
-| 4. As ações | `Look`, `Talk`, `Use`, `Turn`, `EditText` e o resto | a fazer |
+| **4a. Girar e escrever** | `Turn`, `EditText` | **feita** (2026-11-29) |
+| 4b. Usar | `Use` (os `Use*` de moveuse.c entram por portas) | a fazer |
+| 4c. Olhar | `Look` | a fazer |
+| 4d. Falar | `Talk` | a fazer |
 | **5a. O cron e o refresh** | `ProcessCronSystem`, `SectorRefreshable`, `RefreshSector`, `RefreshCylinders` | **feita** (2026-11-29) |
 | **5b. O patch de um setor** | `ApplyPatch` | **feita** (2026-11-29) |
 | **5c. Os arquivos do refresh e dos patches** | `RefreshMap`, `ApplyPatches` | **feita** (2026-11-29) |
@@ -16,7 +19,7 @@
 | **7. As parties** | `GetParty`, `IsInvitedToParty`, `DisbandParty`, `InviteToParty`, `RevokeInvitation`, `JoinParty`, `PassLeadership`, `LeaveParty` | **feita** (2026-11-29) |
 
 - **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); o cron e o refresh (`Refresher`) também em `itemaction`, e os arquivos do refresh e dos patches em [`internal/game/interfaces/persistence/sectorfile`](../../internal/game/interfaces/persistence/sectorfile) (`Map.RefreshMap`, `Map.ApplyPatches`); as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`); os canais e o registro das falas em [`internal/game/application/chat`](../../internal/game/application/chat) (`Channels`, `Communication`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
-- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b), [`refresh_test.go`](../../test/differential/refresh_test.go) (fatias 5a e 5b), [`patchfiles_test.go`](../../test/differential/patchfiles_test.go) (fatia 5c).
+- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b), [`refresh_test.go`](../../test/differential/refresh_test.go) (fatias 5a e 5b), [`patchfiles_test.go`](../../test/differential/patchfiles_test.go) (fatia 5c), [`actions_test.go`](../../test/differential/actions_test.go) (fatia 4a).
 
 ## 1. Fatia 1: os anúncios
 
@@ -242,6 +245,22 @@ Os dois leem arquivos, então ficam com os arquivos de setor (`sectorfile.Map`):
 ### Emulador (fatia 5c)
 - O mundo do `PatchSector` (as casas, o ORIGMAP, a limpeza e o pool reais) e o `TFindCreatures` como stub vazio (a busca é registrada dos dois lados). Os patches sorteados: setores inteiros (alguns fora do mundo), partes com cabeçalhos em maiúsculas e às vezes errados, nomes que não contam, partes que o readdir não lista e o `save-houses`; cenários montados para a ordem do diretório e o ORIGMAP com campos renováveis (às vezes vazios) e um erro depois deles; o SAVEPATH sem diretório. Compara as chamadas, os erros, os prints, as exceções, o mapa, as casas, o pool e os arquivos de SAVEPATH e do ORIGMAP.
 
+## 1j. Fatia 4a: girar e escrever
+
+| Original | Go | O que faz |
+|---|---|---|
+| `Turn(criatura, objeto)` | `Operator.Turn` | o objeto ao alcance (1 campo) e que gira (`Rotate`) vira o tipo de `RotateTarget` (o 0 o destrói, com um erro); senão `NOTACCESSIBLE` ou `NOTTURNABLE` |
+| `EditText(criatura, objeto, texto)` | `Operator.EditText` | escreve num objeto `Write` (ou `WriteOnce` ainda sem texto) ao alcance: o texto tem de caber (`MaxLength` ou `MaxLengthOnce`, senão `TOOLONG`); troca o texto e guarda o nome de quem escreveu; o mesmo texto só dá um print |
+
+### Quirks preservados (fatia 4a)
+| Quirk | Onde |
+|---|---|
+| O atributo do texto é lido de novo a cada uso (num tipo sem a flag `Text`, cada leitura registra o erro) | `EditText` |
+| A criatura 0 não é aceita (o `GetCreature` falha antes da conferência do alcance, que pula a criatura 0) | `EditText` |
+
+### Emulador (fatia 4a)
+- O mundo da fatia 3 com tipos novos: alavancas que giram uma na outra, um vaso que quebra, uma chave que vira chave (o valor do `Change`), um quadro (`Write`), pergaminhos (`WriteOnce`, com e sem a flag `Text`) e as cartas. Compara as respostas, as chamadas, os erros, o mapa e os textos (o conteúdo, não só o número) de `TextString` e `Editor`.
+
 ## 2. Dependências
 - **Chama:** `GetCreature`, `TFindCreatures` (crmain.c), `GetPlayer`, `GetOpenContainer`, `SetOpenContainer`, `InspectTrade`, `RejectTrade` (crplayer.c), `GetObjectCreatureID`, `GetObjectBodyPosition`, `ObjectAccessible` (info.c), `TConnection::IsVisible` (communication.c), os envios (sending.c), `print`.
 - **É chamado por:** as operações sobre os objetos (o resto de operate.c), o movimento, o combate, as magias, o login.
@@ -259,6 +278,8 @@ Os dois leem arquivos, então ficam com os arquivos de setor (`sectorfile.Map`):
 | OPR-5a | **O cron e o refresh:** 40 mundos com 200 operações (8.000), em 2 pedaços. Cobertura de `refresh.go`: só os três ramos que não acontecem ficam de fora | L2 | pass |
 | OPR-5b | **O patch de um setor:** no teste da fatia 5a (40 mundos, 8.000 operações). Cobertura de `ApplyPatch`: o erro da limpeza das casas (o stub não falha) e o "Kreatur existiert nicht" (não acontece) ficam de fora | L2 | pass |
 | OPR-5c | **Os arquivos do refresh e dos patches:** 30 mundos com até 4 rodadas de patches e de refresh, em 2 pedaços. Cobertura de `sectorfile/refresh.go`: o erro do `Close` e o setor não renovável (o `TFindCreatures` é vazio aqui; está na fatia 5a) ficam de fora | L2 | pass |
+| OPR-4a | **Girar e escrever:** 40 mundos com 200 operações (8.000), em 2 pedaços. Cobertura de `actions.go`: só a falha do `Change` do texto (não acontece depois das conferências) fica de fora | L2 | pass |
+| Mutação (fatia 4a) | 28 mutantes de `actions.go`; 26 detectados. Os 2 vivos são equivalentes: o caso "sem texto antes e texto vazio" (a leitura a mais cai no outro caso) e a falha do `Change` do texto (não acontece) | L2 | pass |
 | Mutação (fatia 5c) | 42 mutantes de `sectorfile/refresh.go`; 39 detectados. Os 3 vivos são equivalentes: o nome de 4 letras (é só o sufixo, sem número), o `continue` depois do limite (o nome não acaba em `.sec`) e o tamanho dos dados do refresh (um `Content` vazio também grava o fim da lista) | L2 | pass |
 | Mutação (fatia 5b) | 24 mutantes de `ApplyPatch`; todos detectados | L2 | pass |
 | Mutação (fatia 5a) | 60 mutantes de `refresh.go`; 56 detectados. Os 4 vivos são equivalentes: a capacidade do tipo 0 (é 0), o tipo no erro do cron (a troca falha antes de mudar o tipo), a posição na mensagem do monstro (o `SearchFreeField` que falha não a muda) e a quantidade ao mover a criatura (não é cumulativa) | L2 | pass |
