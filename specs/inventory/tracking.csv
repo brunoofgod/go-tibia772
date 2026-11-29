@@ -1061,10 +1061,10 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0809a520,operate.c,JoinChannel,296,rename,game/application/chat,Channels.Join,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
 0x0809a650,operate.c,LeaveChannel,429,rename,game/application/chat,Channels.Leave,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
 0x0809a800,operate.c,LeaveAllChannels,140,rename,game/application/chat,Channels.LeaveAll,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
-0x0809a890,operate.c,LogCommunication,144,,,,todo,
-0x0809a920,operate.c,LogListener,97,,,,todo,
-0x0809a990,operate.c,ProcessCommunicationControl,455,,,,todo,
-0x0809ab60,operate.c,GetCommunicationContext,2775,,,,todo,
+0x0809a890,operate.c,LogCommunication,144,rename,game/application/chat,Communication.LogStatement,verified,"L2 fatia 6b de operate (40 mundos, 12.000 operações)"
+0x0809a920,operate.c,LogListener,97,rename,game/application/chat,Communication.LogListener,verified,"L2 fatia 6b de operate (40 mundos, 12.000 operações)"
+0x0809a990,operate.c,ProcessCommunicationControl,455,rename,game/application/chat,Communication.Process,verified,"L2 fatia 6b de operate (40 mundos, 12.000 operações)"
+0x0809ab60,operate.c,GetCommunicationContext,2775,rename,game/application/chat,Communication.Context,verified,"L2 fatia 6b de operate (40 mundos, 12.000 operações)"
 0x0809b640,operate.c,GetParty,86,rename,game/application/party,Manager.Get,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
 0x0809b6a0,operate.c,IsInvitedToParty,147,rename,game/application/party,Manager.IsInvited,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
 0x0809b740,operate.c,DisbandParty,541,rename,game/application/party,Manager.Disband,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"

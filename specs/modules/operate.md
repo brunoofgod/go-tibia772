@@ -10,11 +10,11 @@
 | 4. As ações | `Look`, `Talk`, `Use`, `Turn`, `EditText` e o resto | a fazer |
 | 5. O refresh | os setores, o cron e os patches | a fazer |
 | **6a. Os canais** | `GetNumberOfChannels`, `ChannelActive`, `ChannelAvailable`, `GetChannelName`, `ChannelSubscribed`, `GetFirstSubscriber`, `GetNextSubscriber`, `MayOpenChannel`, `OpenChannel`, `CloseChannel`, `InviteToChannel`, `ExcludeFromChannel`, `JoinChannel`, `LeaveChannel`, `LeaveAllChannels` | **feita** (2026-11-29) |
-| 6b. O registro das falas | `LogCommunication`, `LogListener`, `ProcessCommunicationControl`, `GetCommunicationContext` | a fazer |
+| **6b. O registro das falas** | `LogCommunication`, `LogListener`, `ProcessCommunicationControl`, `GetCommunicationContext` | **feita** (2026-11-29) |
 | **7. As parties** | `GetParty`, `IsInvitedToParty`, `DisbandParty`, `InviteToParty`, `RevokeInvitation`, `JoinParty`, `PassLeadership`, `LeaveParty` | **feita** (2026-11-29) |
 
-- **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`); os canais em [`internal/game/application/chat`](../../internal/game/application/chat) (`Channels`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
-- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a).
+- **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`); os canais e o registro das falas em [`internal/game/application/chat`](../../internal/game/application/chat) (`Channels`, `Communication`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
+- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b).
 
 ## 1. Fatia 1: os anúncios
 
@@ -156,6 +156,30 @@ O `Manager` guarda as vagas (`Party`, com `Parties` = o tamanho) e recebe o `Get
 ### Emulador (fatia 6a)
 - Stubs novos: `IdentifyPlayer` (o código e o jogador sorteados), `GetCharacterID`, `GetCharacterName`, `SendOpenOwnChannel`, `SendCloseChannel`. Os jogadores, monstros e o ID inexistente da fatia 7, com guildas e direitos sorteados; um cenário com a tabela cheia (`Channels` = 0xffff). Compara as chamadas, os erros, o log, as respostas e os `RESULT`, a tabela inteira e o iterador.
 
+## 1f. Fatia 6b: o registro das falas
+
+`Communication` guarda o último número dado (`StatementID`), a fila das falas (`Statement`, com o texto na tabela de textos dinâmicos) e a de quem as ouviu (`Listener`), e recebe o relógio, a tabela de textos, o `CheckRight`, o `MaxPlayers` e o log.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `LogCommunication(personagem, modo, canal, texto)` | `Communication.LogStatement` | dá o número seguinte à fala e a guarda (sem texto ou sem personagem: erro e 0) |
+| `LogListener(fala, jogador)` | `Communication.LogListener` | registra quem ouviu (só quem tem o direito 13) |
+| `ProcessCommunicationControl` | `Communication.Process` | apaga as falas de mais de meia hora (e o texto) e os ouvintes de falas que já saíram |
+| `GetCommunicationContext(personagem, fala, count, contexto)` | `Communication.Context` | o contexto da denúncia: as falas de 3 minutos antes a 1 minuto depois; com o personagem 0 (o canal), só as dos modos 5, 10 e 12 do mesmo canal, e a denunciada tem de ser de um canal 2 ou 4–7; senão, as que o personagem ouviu. 0 (a fala fica denunciada), 1 ou 2 (já denunciada) |
+
+### Quirks preservados (fatia 6b)
+| Quirk | Onde |
+|---|---|
+| O espaço do contexto é `max(66·MaxPlayers + 2, 0x4000) − 287`, e cada fala gasta o texto mais 46 bytes | `Context` |
+| Sem espaço, só as falas **depois** da denunciada (o tempo sem sinal) cortam o fim; as do mesmo segundo ou antes continuam entrando | `Context` |
+| Passado o espaço no fim, as falas do começo perdem o ID (ficam no contexto, com ID 0) até caber; a denunciada nunca | `Context` |
+| A janela do contexto compara o tempo com sinal; a meia hora de `ProcessCommunicationControl`, sem sinal | `Context`, `Process` |
+| `count` só é zerado quando a montagem começa (não nos retornos de fala não achada, que não podia ser denunciada ou já denunciada) | `Context` |
+
+### Emulador (fatia 6b)
+- A tabela de textos dinâmicos real nos dois lados (o Go com `stringtable.Dynamic`), o tempo pelo relógio do emulador e o `MaxPlayers` sorteados; os jogadores da fatia 6a com o direito 13 sorteado. Além do sorteio, rajadas de falas longas no mesmo canal e segundo, ouvidas pelo mesmo jogador, enchem o contexto. Compara as respostas, o `count`, o contexto inteiro (o vetor do original), as chamadas, os erros, o `StatementID` e as duas filas (de `Head` a `Tail`).
+- O erro "FreeSpace ist immer noch negativ" não acontece: tirado o ID de todas as outras, só sobra a denunciada, que cabe (o texto tem no máximo 255 bytes).
+
 ## 2. Dependências
 - **Chama:** `GetCreature`, `TFindCreatures` (crmain.c), `GetPlayer`, `GetOpenContainer`, `SetOpenContainer`, `InspectTrade`, `RejectTrade` (crplayer.c), `GetObjectCreatureID`, `GetObjectBodyPosition`, `ObjectAccessible` (info.c), `TConnection::IsVisible` (communication.c), os envios (sending.c), `print`.
 - **É chamado por:** as operações sobre os objetos (o resto de operate.c), o movimento, o combate, as magias, o login.
@@ -169,6 +193,8 @@ O `Manager` guarda as vagas (`Party`, com `Parties` = o tamanho) e recebe o `Get
 | Mutação (fatia 3) | 187 mutantes de `objects.go`; 179 detectados. Os 8 vivos são equivalentes: `body` aceitando 0 (no campo quem carrega é 0 ou uma criatura, e o NotifyCreature delas sai cedo), `CheckMapDestination` de `Copy` (com cr 0 ele passa direto), o `CloseContainer` forçado de algo que não é container com cr 0 (não está em nenhuma janela), o `CountAll` numa pilha que se separa (uma pilha conta 1), o tipo do `NotifyAllCreatures` de `Merge` e o de `Change` de tipo (nunca são criaturas), a quantidade de `Change` de tipo (com mais de uma parte ele já devolveu `SPLITOBJECT`, e uma só não muda o peso) e o limite redundante de `fixedAttribute` | L2 | pass |
 | OPR-7 | **As parties:** 60 mundos com 300 operações (18.000), em 2 pedaços, mais os cenários montados. Cobertura de `party.go`: 100% | L2 | pass |
 | OPR-6a | **Os canais:** 60 mundos com 300 operações (18.000), em 2 pedaços, mais a tabela cheia. Cobertura de `channel.go`: 100% | L2 | pass |
+| OPR-6b | **O registro das falas:** 40 mundos com 300 operações (12.000, mais as falas das rajadas e os contextos que enchem o espaço até o byte), em 2 pedaços. Cobertura de `statement.go`: os erros da tabela de textos e o "FreeSpace ist immer noch negativ" ficam de fora (não acontecem) | L2 | pass |
+| Mutação (fatia 6b) | 84 mutantes de `statement.go`; todos detectados (7 só depois do cenário que enche o espaço até o byte e da conferência dos textos apagados) | L2 | pass |
 | Mutação (fatia 6a) | 95 mutantes de `channel.go`; 90 detectados, 1 não aplicado. Os 4 vivos são equivalentes: o primeiro em vez do último índice no canal próprio e nos convidados, e sair de todos os iguais em vez do primeiro (as listas não têm repetidos, e só há um canal por moderador), e o `close` na exclusão (o excluído nunca é o moderador) | L2 | pass |
 | Mutação (fatia 7) | 85 mutantes de `party.go`; 83 detectados. Os 2 vivos são equivalentes: o primeiro em vez do último índice (as listas nunca têm repetidos: o convite e a entrada repetidos são recusados) e a ordem do `GetPlayer` do líder e do `GetParty` (este não tem efeito) | L2 | pass |
 | Mutação (fatia 2) | 166 mutantes de `checks.go`; 163 detectados. Os 3 vivos são equivalentes: o tipo do jogador em `CheckDepotSpace` (só jogadores têm `Player`), o depot NONE (NONE nunca está na cadeia de um objeto) e o `x != old` de `CheckInventoryPlace` (o `skip` já tira o `old`) | L2 | pass |
