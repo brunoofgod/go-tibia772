@@ -8,13 +8,14 @@
 | **2. As verificações** | `CheckTopMoveObject`, `CheckTopUseObject`, `CheckTopMultiuseObject`, `CheckMoveObject`, `CheckMapDestination`, `CheckMapPlace`, `CheckContainerDestination`, `CheckContainerPlace`, `CheckDepotSpace`, `CheckInventoryDestination`, `CheckInventoryPlace`, `CheckWeight` (×2) | **feita** (2026-11-28) |
 | **3. Os objetos** | `Create`, `Copy`, `Move`, `Merge`, `Change` (×2), `Delete`, `Empty`, `CreatePool`, `CreateAtCreature`, `DeleteAtCreature` | **feita** (2026-11-29) |
 | 4. As ações | `Look`, `Talk`, `Use`, `Turn`, `EditText` e o resto | a fazer |
-| 5. O refresh | os setores, o cron e os patches | a fazer |
+| **5a. O cron e o refresh** | `ProcessCronSystem`, `SectorRefreshable`, `RefreshSector`, `RefreshCylinders` | **feita** (2026-11-29) |
+| 5b. Os arquivos do refresh | `RefreshMap`, `ApplyPatch`, `ApplyPatches` | a fazer |
 | **6a. Os canais** | `GetNumberOfChannels`, `ChannelActive`, `ChannelAvailable`, `GetChannelName`, `ChannelSubscribed`, `GetFirstSubscriber`, `GetNextSubscriber`, `MayOpenChannel`, `OpenChannel`, `CloseChannel`, `InviteToChannel`, `ExcludeFromChannel`, `JoinChannel`, `LeaveChannel`, `LeaveAllChannels` | **feita** (2026-11-29) |
 | **6b. O registro das falas** | `LogCommunication`, `LogListener`, `ProcessCommunicationControl`, `GetCommunicationContext` | **feita** (2026-11-29) |
 | **7. As parties** | `GetParty`, `IsInvitedToParty`, `DisbandParty`, `InviteToParty`, `RevokeInvitation`, `JoinParty`, `PassLeadership`, `LeaveParty` | **feita** (2026-11-29) |
 
-- **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`); os canais e o registro das falas em [`internal/game/application/chat`](../../internal/game/application/chat) (`Channels`, `Communication`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
-- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b).
+- **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); o cron e o refresh (`Refresher`) também em `itemaction`; as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`); os canais e o registro das falas em [`internal/game/application/chat`](../../internal/game/application/chat) (`Channels`, `Communication`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
+- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b), [`refresh_test.go`](../../test/differential/refresh_test.go) (fatia 5a).
 
 ## 1. Fatia 1: os anúncios
 
@@ -180,6 +181,28 @@ O `Manager` guarda as vagas (`Party`, com `Parties` = o tamanho) e recebe o `Get
 - A tabela de textos dinâmicos real nos dois lados (o Go com `stringtable.Dynamic`), o tempo pelo relógio do emulador e o `MaxPlayers` sorteados; os jogadores da fatia 6a com o direito 13 sorteado. Além do sorteio, rajadas de falas longas no mesmo canal e segundo, ouvidas pelo mesmo jogador, enchem o contexto. Compara as respostas, o `count`, o contexto inteiro (o vetor do original), as chamadas, os erros, o `StatementID` e as duas filas (de `Head` a `Tail`).
 - O erro "FreeSpace ist immer noch negativ" não acontece: tirado o ID de todas as outras, só sobra a denunciada, que cabe (o texto tem no máximo 255 bytes).
 
+## 1g. Fatia 5a: o cron e o refresh
+
+O cron (`Operator.ProcessCron`) usa as trocas da fatia 3. O `Refresher` recebe o `Operator`, o tamanho do mundo (com `RefreshedCylinders`), o cilindro da vez (`RefreshX`, `RefreshY`) e duas portas: apagar um monstro (o destrutor virtual, de crnonpl.c) e pedir a leitura de um setor (`LoadSectorOrder`, de reader.c).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `ProcessCronSystem` | `Operator.ProcessCron` | cada objeto que expirou vira o tipo de `ExpireTarget` (o container é esvaziado antes, até a capacidade do tipo novo, ou todo); se falha, é apagado |
+| `SectorRefreshable(x, y, z)` | `Refresher.Refreshable` | nenhum jogador no quadrado de 31 em volta do centro que veja o andar (acima do chão, todos os de 0 a 7; abaixo, até 2 de distância) |
+| `RefreshSector(x, y, z, dados, tamanho)` | `Refresher.RefreshSector` | renova o setor (o `RefreshSector` de map.c) e tira as criaturas que ficaram sobre algo intransponível: para um campo livre ao lado; sem ele, o NPC volta ao começo e o monstro é apagado |
+| `RefreshCylinders` | `Refresher.RefreshCylinders` | passa aos próximos `RefreshedCylinders` cilindros (linha por linha) e pede a leitura dos setores renováveis |
+
+### Quirks preservados (fatia 5a)
+| Quirk | Onde |
+|---|---|
+| A exceção ao recolocar um NPC também diz "Monsters" | `RefreshSector` |
+| O ramo do jogador preso ("Spieler auf ... ist von Refresh betroffen") nunca acontece: a busca dos jogadores de `SectorRefreshable` cobre a das criaturas | `RefreshSector` |
+| O cilindro anda antes de ser renovado (o primeiro é o seguinte ao de `RefreshX`, `RefreshY`) | `RefreshCylinders` |
+
+### Emulador (fatia 5a)
+- O mundo das operações sobre os objetos (fatia 3), com as criaturas nas cadeias das suas posições, os NPCs com começo sorteado, às vezes um jogador abaixo do chão e, em metade dos mundos, os jogadores fora das cadeias (os setores podem ser renovados). Os stubs novos: o destrutor virtual de `TCreature` (o slot 1) e `LoadSectorOrder`. Tipos novos que expiram (cadáveres que viram outros, uma tocha, um baú). Os dados do refresh põem chão, chão bloqueado e paredes nos campos das criaturas e em volta. Compara as respostas, as chamadas, os erros e os prints (os do `Store` também), o mapa, o cron, o objeto de cada criatura e `RefreshX`/`RefreshY`.
+- As verificações de "Kreatur existiert nicht" ficam de fora: o `TFindCreatures` já pula quem saiu do hash.
+
 ## 2. Dependências
 - **Chama:** `GetCreature`, `TFindCreatures` (crmain.c), `GetPlayer`, `GetOpenContainer`, `SetOpenContainer`, `InspectTrade`, `RejectTrade` (crplayer.c), `GetObjectCreatureID`, `GetObjectBodyPosition`, `ObjectAccessible` (info.c), `TConnection::IsVisible` (communication.c), os envios (sending.c), `print`.
 - **É chamado por:** as operações sobre os objetos (o resto de operate.c), o movimento, o combate, as magias, o login.
@@ -194,6 +217,8 @@ O `Manager` guarda as vagas (`Party`, com `Parties` = o tamanho) e recebe o `Get
 | OPR-7 | **As parties:** 60 mundos com 300 operações (18.000), em 2 pedaços, mais os cenários montados. Cobertura de `party.go`: 100% | L2 | pass |
 | OPR-6a | **Os canais:** 60 mundos com 300 operações (18.000), em 2 pedaços, mais a tabela cheia. Cobertura de `channel.go`: 100% | L2 | pass |
 | OPR-6b | **O registro das falas:** 40 mundos com 300 operações (12.000, mais as falas das rajadas e os contextos que enchem o espaço até o byte), em 2 pedaços. Cobertura de `statement.go`: os erros da tabela de textos e o "FreeSpace ist immer noch negativ" ficam de fora (não acontecem) | L2 | pass |
+| OPR-5a | **O cron e o refresh:** 40 mundos com 200 operações (8.000), em 2 pedaços. Cobertura de `refresh.go`: só os três ramos que não acontecem ficam de fora | L2 | pass |
+| Mutação (fatia 5a) | 60 mutantes de `refresh.go`; 56 detectados. Os 4 vivos são equivalentes: a capacidade do tipo 0 (é 0), o tipo no erro do cron (a troca falha antes de mudar o tipo), a posição na mensagem do monstro (o `SearchFreeField` que falha não a muda) e a quantidade ao mover a criatura (não é cumulativa) | L2 | pass |
 | Mutação (fatia 6b) | 84 mutantes de `statement.go`; todos detectados (7 só depois do cenário que enche o espaço até o byte e da conferência dos textos apagados) | L2 | pass |
 | Mutação (fatia 6a) | 95 mutantes de `channel.go`; 90 detectados, 1 não aplicado. Os 4 vivos são equivalentes: o primeiro em vez do último índice no canal próprio e nos convidados, e sair de todos os iguais em vez do primeiro (as listas não têm repetidos, e só há um canal por moderador), e o `close` na exclusão (o excluído nunca é o moderador) | L2 | pass |
 | Mutação (fatia 7) | 85 mutantes de `party.go`; 83 detectados. Os 2 vivos são equivalentes: o primeiro em vez do último índice (as listas nunca têm repetidos: o convite e a entrada repetidos são recusados) e a ordem do `GetPlayer` do líder e do `GetParty` (este não tem efeito) | L2 | pass |

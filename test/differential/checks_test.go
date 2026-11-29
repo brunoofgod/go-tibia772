@@ -167,6 +167,26 @@ TypeID = 153
 Name = "a hat"
 Flags = {Clothes, Take}
 Attributes = {BodyPosition=1, Weight=100}
+TypeID = 154
+Name = "a rotting corpse"
+Flags = {Container, Expire}
+Attributes = {Capacity=5, TotalExpireTime=2, ExpireTarget=155}
+TypeID = 155
+Name = "a rotten corpse"
+Flags = {Container, Expire}
+Attributes = {Capacity=1, TotalExpireTime=2, ExpireTarget=156}
+TypeID = 156
+Name = "remains"
+Flags = {Expire}
+Attributes = {TotalExpireTime=2}
+TypeID = 157
+Name = "a burning torch"
+Flags = {Expire, Take}
+Attributes = {TotalExpireTime=1, ExpireTarget=104}
+TypeID = 158
+Name = "a rotting chest"
+Flags = {Container, Expire}
+Attributes = {Capacity=3, TotalExpireTime=3}
 `
 
 var (

@@ -819,6 +819,9 @@ STUBS: dict[str, Callable] = {
     "_Z16GetCharacterNamePc": _get_character_name,
     "_Z18SendOpenOwnChannelP11TConnectioni": _recorder("SendOpenOwnChannel", ("conn", "u32"), ("ch", "i32")),
     "_Z16SendCloseChannelP11TConnectioni": _recorder("SendCloseChannel", ("conn", "u32"), ("ch", "i32")),
+    # o refresh (operate.c): o destrutor virtual de um monstro e o pedido de leitura de um setor
+    "_ZN9TCreatureD0Ev": _recorder("DeleteCreature", ("cr", "u32")),
+    "_Z15LoadSectorOrderiii": _recorder("LoadSectorOrder", ("x", "i32"), ("y", "i32"), ("z", "i32")),
     "_ZN9TCreature11SetInCrListEv": _recorder("SetInCrList", ("cr", "u32")),
     "_Z22IncrementPlayersOnlinev": _recorder("IncrementPlayersOnline"),
     "_Z22DecrementPlayersOnlinev": _recorder("DecrementPlayersOnline"),

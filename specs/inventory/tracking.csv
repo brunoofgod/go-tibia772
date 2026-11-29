@@ -1039,11 +1039,11 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08097c90,operate.c,EditText,696,,,,todo,
 0x08097f50,operate.c,CreateAtCreature,766,rename,game/application/itemaction,Operator.CreateAtCreature,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
 0x08098250,operate.c,DeleteAtCreature,409,rename,game/application/itemaction,Operator.DeleteAtCreature,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
-0x080983f0,operate.c,ProcessCronSystem,442,,,,todo,
-0x080985b0,operate.c,SectorRefreshable,173,,,,todo,
-0x08098660,operate.c,RefreshSector,1004,,,,todo,
+0x080983f0,operate.c,ProcessCronSystem,442,rename,game/application/itemaction,Operator.ProcessCron,verified,"L2 fatia 5a de operate (40 mundos, 8.000 operações)"
+0x080985b0,operate.c,SectorRefreshable,173,rename,game/application/itemaction,Refresher.Refreshable,verified,"L2 fatia 5a de operate (40 mundos, 8.000 operações)"
+0x08098660,operate.c,RefreshSector,1004,rename,game/application/itemaction,Refresher.RefreshSector,verified,"L2 fatia 5a de operate (40 mundos, 8.000 operações)"
 0x08098a50,operate.c,RefreshMap,917,,,,todo,
-0x08098df0,operate.c,RefreshCylinders,200,,,,todo,
+0x08098df0,operate.c,RefreshCylinders,200,rename,game/application/itemaction,Refresher.RefreshCylinders,verified,"L2 fatia 5a de operate (40 mundos, 8.000 operações)"
 0x08098ec0,operate.c,ApplyPatch,1204,,,,todo,
 0x08099380,operate.c,ApplyPatches,1065,,,,todo,
 0x080997b0,operate.c,GetNumberOfChannels,10,rename,game/application/chat,Channels.Number,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
@@ -1078,15 +1078,15 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0809cbb0,operate.c,__tcf_2,25,drop,,,todo,gerado pelo compilador
 0x0809cbd0,operate.c,__tcf_3,135,drop,,,todo,gerado pelo compilador
 0x0809cc60,operate.c,_GLOBAL__I_Channel,30,drop,,,todo,gerado pelo compilador
-0x0809cc80,operate.c,TChannel::TChannel,140,,,,todo,
-0x0809cd10,operate.c,TParty::TParty,140,,,,todo,
-0x0809cda0,operate.c,vector<long unsigned int>::vector,145,,,,todo,
-0x0809ce40,operate.c,vector<TChannel>::operator(),1230,,,,todo,
-0x0809d310,operate.c,vector<long unsigned int>::operator(),472,,,,todo,
-0x0809d4f0,operate.c,fifo<TStatement>::append,259,,,,todo,
-0x0809d600,operate.c,fifo<TListener>::append,180,,,,todo,
-0x0809d6c0,operate.c,vector<TReportedStatement>::vector,160,,,,todo,
-0x0809d760,operate.c,vector<TParty>::operator(),1209,,,,todo,
+0x0809cc80,operate.c,TChannel::TChannel,140,merge,game/application/chat,Channel,verified,o construtor vira o valor zero; L2 da fatia 6a
+0x0809cd10,operate.c,TParty::TParty,140,merge,game/application/party,Party,verified,o construtor vira o valor zero; L2 da fatia 7
+0x0809cda0,operate.c,vector<long unsigned int>::vector,145,merge,game/application/chat,Channel.Subscribers,verified,o vector vira slice; L2 das fatias 6a e 7
+0x0809ce40,operate.c,vector<TChannel>::operator(),1230,merge,game/application/chat,Channels.Channels,verified,o vector vira slice; L2 da fatia 6a
+0x0809d310,operate.c,vector<long unsigned int>::operator(),472,merge,game/application/chat,Channel.Subscribers,verified,o vector vira slice; L2 das fatias 6a e 7
+0x0809d4f0,operate.c,fifo<TStatement>::append,259,merge,game/application/chat,Communication.Statements,verified,a fifo vira slice; L2 da fatia 6b
+0x0809d600,operate.c,fifo<TListener>::append,180,merge,game/application/chat,Communication.Listeners,verified,a fifo vira slice; L2 da fatia 6b
+0x0809d6c0,operate.c,vector<TReportedStatement>::vector,160,merge,game/application/chat,ReportedStatement,verified,o vector vira slice; L2 da fatia 6b
+0x0809d760,operate.c,vector<TParty>::operator(),1209,merge,game/application/party,Manager.Parties,verified,o vector vira slice; L2 da fatia 7
 0x080e01f0,query.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
 0x080e0210,query.c,SetQueryManagerLoginData,58,,,,todo,
 0x080e0250,query.c,TQueryManagerConnection::TQueryManagerConnection,185,,,,todo,
