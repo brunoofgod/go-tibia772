@@ -11,7 +11,13 @@ sincronizada com a pasta de trabalho atual, inclusive o que não foi
 commitado. As cópias ficam para as próximas rodadas (a sincronização é
 rápida). Os testes usam TIBIA_GAME_BIN do ambiente.
 
-Saída: uma linha por mutação (DETECTADA / NÃO DETECTADA / NÃO APLICADA),
+O cache de build do Go (GOCACHE) da rodada fica em D/gocache e é apagado
+no fim: cada mutante é uma compilação que nunca mais se repete, e no cache
+normal elas se acumulam (o Go só apaga o que fica 5 dias sem uso). Dentro
+da rodada o cache continua valendo para os pacotes que não mudam.
+
+Saída: uma linha por mutação (DETECTADA / NÃO DETECTADA / NÃO APLICADA /
+NÃO COMPILA; esta última é um mutante inválido, ou a máquina sem disco),
 na ordem da lista, e o resumo. As que não foram detectadas vão para
 <mutações>.surv.json, para rodar de novo (por exemplo com --full).
 """
@@ -55,7 +61,7 @@ def sync(wt: str) -> None:
             os.remove(p)
 
 
-def run_one(wt: str, mut: list, pattern: str, full: bool, timeout: str) -> tuple[str, str]:
+def run_one(wt: str, mut: list, pattern: str, full: bool, timeout: str, cache: str) -> tuple[str, str]:
     path, old, new = mut
     full_path = os.path.join(wt, path)
     src = open(full_path, encoding="utf-8").read()
@@ -65,20 +71,24 @@ def run_one(wt: str, mut: list, pattern: str, full: bool, timeout: str) -> tuple
     # TIBIA_FAILFAST: o primeiro pedaço que falha para os outros (o mutante
     # já foi pego); TIBIA_MUT_STRICT: um emulador que não sobe é erro, não
     # um teste pulado (que contaria como "não detectada").
-    env = dict(os.environ, TIBIA_FAILFAST="1", TIBIA_MUT_STRICT="1")
+    env = dict(os.environ, TIBIA_FAILFAST="1", TIBIA_MUT_STRICT="1", GOCACHE=cache)
     try:
         cmd = ["go", "test", "./test/differential/", "-run", pattern, "-count=1", "-failfast", "-timeout", timeout]
         if not full:
             cmd.append("-short")
         for _ in range(3):  # o emulador que não subiu: de novo
-            out = subprocess.run(cmd, cwd=wt, env=env, capture_output=True, text=True, encoding="utf-8",
-                                 errors="replace").stdout
+            r = subprocess.run(cmd, cwd=wt, env=env, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace")
+            out = r.stdout + r.stderr  # o erro de compilação vem no stderr
             if "EMULADOR INDISPON" not in out:
                 break
     finally:
         open(full_path, "w", encoding="utf-8", newline="\n").write(src)
     if "EMULADOR INDISPON" in out:
         return "ERRO", "o emulador não subiu"
+    if "[build failed]" in out or "[setup failed]" in out:
+        why = next((l.strip() for l in out.splitlines() if l.strip() and not l.startswith(("#", "FAIL"))), "")
+        return "NÃO COMPILA", why[:160]
     if "\nFAIL" in out or out.startswith("FAIL"):
         why = next((l.strip() for l in out.splitlines() if "original" in l or "emulador" in l or "timed out" in l), "")
         return "DETECTADA", why[:160]
@@ -99,6 +109,8 @@ def main() -> None:
     n = max(1, min(a.workers, len(muts)))
     wts = [os.path.join(a.dir, f"w{i}") for i in range(n)]
     t0 = time.time()
+    cache = os.path.join(a.dir, "gocache")
+    shutil.rmtree(cache, ignore_errors=True)  # o resto de uma rodada interrompida
     git("worktree", "prune")  # cópias apagadas à mão
     for wt in wts:
         sync(wt)
@@ -110,21 +122,27 @@ def main() -> None:
         wt = free.get()
         t1 = time.time()
         try:
-            status, why = run_one(wt, muts[i], a.pattern, a.full, a.timeout)
+            status, why = run_one(wt, muts[i], a.pattern, a.full, a.timeout, cache)
         finally:
             free.put(wt)
         return i, status, f"{time.time() - t1:.0f} s" + (f"; {why}" if why else "")
 
     results: dict[int, tuple[str, str]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=n) as ex:
-        for i, status, why in ex.map(task, range(len(muts))):
-            results[i] = (status, why)
-            old = muts[i][1].strip().splitlines()[0][:90]
-            print(f"{status}: {old}" + (f"  [{why}]" if why else ""), flush=True)
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=n) as ex:
+            for i, status, why in ex.map(task, range(len(muts))):
+                results[i] = (status, why)
+                old = muts[i][1].strip().splitlines()[0][:90]
+                print(f"{status}: {old}" + (f"  [{why}]" if why else ""), flush=True)
+    finally:
+        shutil.rmtree(cache, ignore_errors=True)
     surv = [muts[i] for i in range(len(muts)) if results[i][0] != "DETECTADA"]
     det = len(muts) - len(surv)
     stem = a.muts[:-5] if a.muts.endswith(".json") else a.muts
     json.dump(surv, open(stem + ".surv.json", "w", encoding="utf-8"), ensure_ascii=False)
+    bad = sum(1 for st, _ in results.values() if st == "NÃO COMPILA")
+    if bad:
+        print(f"== ATENÇÃO: {bad} não compilaram (não contam como detectadas)", flush=True)
     print(f"== {det} de {len(muts)} detectadas; {len(surv)} em {stem}.surv.json; "
           f"{n} cópias, {time.time() - t0:.0f} s", flush=True)
 
