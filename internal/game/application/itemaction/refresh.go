@@ -147,9 +147,9 @@ type HouseCleanup interface {
 // ficou passável (por cima do que o patch pôs); senão num campo livre ao
 // lado; sem ele, o NPC volta ao começo, o monstro é apagado e sai do jogo,
 // e o jogador fica (com um erro). O erro de gravar um depot na limpeza das
-// casas interrompe (no original, a exceção sai daqui).
+// casas ou do patch interrompe (no original, a exceção sai daqui).
 // origin: ApplyPatch @0x08098ec0 (operate.c)
-func (m *Refresher) ApplyPatch(sx, sy, sz int32, patch func()) error {
+func (m *Refresher) ApplyPatch(sx, sy, sz int32, patch func() error) error {
 	c := &m.Config
 	if sx < c.SectorXMin || sx > c.SectorXMax || sy < c.SectorYMin || sy > c.SectorYMax ||
 		sz < c.SectorZMin || sz > c.SectorZMax {
@@ -157,7 +157,9 @@ func (m *Refresher) ApplyPatch(sx, sy, sz int32, patch func()) error {
 	}
 	o := m.Op
 	m.Houses.PrepareCleanup()
-	patch()
+	if err := patch(); err != nil {
+		return err
+	}
 	if err := m.Houses.FinishCleanup(); err != nil {
 		return err
 	}

@@ -343,8 +343,9 @@ func (w *rfWorld) rfStep(r *rand.Rand, where string) {
 		full, save := r.IntN(2) == 0, r.IntN(2) == 0
 		where += fmt.Sprintf(" ApplyPatch(%d,%d,%d,%v,%v)", sx, sy, sz, full, save)
 		o := call(t, w.emu, "_Z10ApplyPatchiiibR15TReadScriptFileb", sx, sy, sz, b01(full), 0, b01(save))
-		if err := m.ApplyPatch(sx, sy, sz, func() {
+		if err := m.ApplyPatch(sx, sy, sz, func() error {
 			w.rec(map[string]any{"fn": "PatchSector", "x": sx, "y": sy, "z": sz, "full": b01(full)})
+			return nil
 		}); err != nil {
 			t.Fatal(err)
 		}

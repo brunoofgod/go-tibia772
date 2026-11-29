@@ -10,13 +10,13 @@
 | 4. As ações | `Look`, `Talk`, `Use`, `Turn`, `EditText` e o resto | a fazer |
 | **5a. O cron e o refresh** | `ProcessCronSystem`, `SectorRefreshable`, `RefreshSector`, `RefreshCylinders` | **feita** (2026-11-29) |
 | **5b. O patch de um setor** | `ApplyPatch` | **feita** (2026-11-29) |
-| 5c. Os arquivos do refresh e dos patches | `RefreshMap`, `ApplyPatches` | a fazer |
+| **5c. Os arquivos do refresh e dos patches** | `RefreshMap`, `ApplyPatches` | **feita** (2026-11-29) |
 | **6a. Os canais** | `GetNumberOfChannels`, `ChannelActive`, `ChannelAvailable`, `GetChannelName`, `ChannelSubscribed`, `GetFirstSubscriber`, `GetNextSubscriber`, `MayOpenChannel`, `OpenChannel`, `CloseChannel`, `InviteToChannel`, `ExcludeFromChannel`, `JoinChannel`, `LeaveChannel`, `LeaveAllChannels` | **feita** (2026-11-29) |
 | **6b. O registro das falas** | `LogCommunication`, `LogListener`, `ProcessCommunicationControl`, `GetCommunicationContext` | **feita** (2026-11-29) |
 | **7. As parties** | `GetParty`, `IsInvitedToParty`, `DisbandParty`, `InviteToParty`, `RevokeInvitation`, `JoinParty`, `PassLeadership`, `LeaveParty` | **feita** (2026-11-29) |
 
-- **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); o cron e o refresh (`Refresher`) também em `itemaction`; as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`); os canais e o registro das falas em [`internal/game/application/chat`](../../internal/game/application/chat) (`Channels`, `Communication`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
-- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b), [`refresh_test.go`](../../test/differential/refresh_test.go) (fatia 5a).
+- **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); o cron e o refresh (`Refresher`) também em `itemaction`, e os arquivos do refresh e dos patches em [`internal/game/interfaces/persistence/sectorfile`](../../internal/game/interfaces/persistence/sectorfile) (`Map.RefreshMap`, `Map.ApplyPatches`); as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`); os canais e o registro das falas em [`internal/game/application/chat`](../../internal/game/application/chat) (`Channels`, `Communication`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
+- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b), [`refresh_test.go`](../../test/differential/refresh_test.go) (fatias 5a e 5b), [`patchfiles_test.go`](../../test/differential/patchfiles_test.go) (fatia 5c).
 
 ## 1. Fatia 1: os anúncios
 
@@ -222,6 +222,26 @@ O cron (`Operator.ProcessCron`) usa as trocas da fatia 3. O `Refresher` recebe o
 ### Emulador (fatia 5b)
 - No mundo da fatia 5a, com `PatchSector`, `PrepareHouseCleanup`, `FinishHouseCleanup` e `StartLogout` como stubs. Antes do patch, às vezes coisas intransponíveis vão para os campos das criaturas e em volta (o que o patch faria).
 
+## 1i. Fatia 5c: os arquivos do refresh e dos patches
+
+Os dois leem arquivos, então ficam com os arquivos de setor (`sectorfile.Map`): `ApplyPatches` recebe o `ApplyPatch` da fatia 5b como função (`ApplyFunc`), e `RefreshMap` recebe o `SectorRefreshable`.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `ApplyPatches` | `Map.ApplyPatches` | com `save-houses` (apagado), as casas ficam; os setores inteiros (`x-y-z.sec`, na ordem do readdir) e depois as partes (`000.pat` até o maior número dos nomes `.pat`, as que existem, com o cabeçalho `sector x,y,z`); cada arquivo aplicado é apagado |
+| `RefreshMap` | `Map.RefreshMap` | para cada setor renovável com ORIGMAP: junta os campos com `Refresh` e os objetos do `Content`, e os renova (o `RefreshSector` de map.c); um erro no arquivo é registrado e o setor fica |
+
+### Quirks preservados (fatia 5c)
+| Quirk | Onde |
+|---|---|
+| O limite das partes é o maior número de qualquer nome `<número>…​.pat` (`%d.pat` do `sscanf` aceita "12x.pat"), e uma parte que existe sem ser listada também entra | `ApplyPatches` |
+| `Sector` no cabeçalho sem diferenciar maiúsculas (`stricmp`) | `ApplyPatches` |
+| Um erro de script ou do patch interrompe tudo (a exceção sai de `ApplyPatches`): o arquivo com erro fica | `ApplyPatches` |
+| O leitor do ORIGMAP é destruído antes do erro ser registrado ("Datei ist noch offen" vem antes) | `RefreshMap` |
+
+### Emulador (fatia 5c)
+- O mundo do `PatchSector` (as casas, o ORIGMAP, a limpeza e o pool reais) e o `TFindCreatures` como stub vazio (a busca é registrada dos dois lados). Os patches sorteados: setores inteiros (alguns fora do mundo), partes com cabeçalhos em maiúsculas e às vezes errados, nomes que não contam, partes que o readdir não lista e o `save-houses`; cenários montados para a ordem do diretório e o ORIGMAP com campos renováveis (às vezes vazios) e um erro depois deles; o SAVEPATH sem diretório. Compara as chamadas, os erros, os prints, as exceções, o mapa, as casas, o pool e os arquivos de SAVEPATH e do ORIGMAP.
+
 ## 2. Dependências
 - **Chama:** `GetCreature`, `TFindCreatures` (crmain.c), `GetPlayer`, `GetOpenContainer`, `SetOpenContainer`, `InspectTrade`, `RejectTrade` (crplayer.c), `GetObjectCreatureID`, `GetObjectBodyPosition`, `ObjectAccessible` (info.c), `TConnection::IsVisible` (communication.c), os envios (sending.c), `print`.
 - **É chamado por:** as operações sobre os objetos (o resto de operate.c), o movimento, o combate, as magias, o login.
@@ -238,6 +258,8 @@ O cron (`Operator.ProcessCron`) usa as trocas da fatia 3. O `Refresher` recebe o
 | OPR-6b | **O registro das falas:** 40 mundos com 300 operações (12.000, mais as falas das rajadas e os contextos que enchem o espaço até o byte), em 2 pedaços. Cobertura de `statement.go`: os erros da tabela de textos e o "FreeSpace ist immer noch negativ" ficam de fora (não acontecem) | L2 | pass |
 | OPR-5a | **O cron e o refresh:** 40 mundos com 200 operações (8.000), em 2 pedaços. Cobertura de `refresh.go`: só os três ramos que não acontecem ficam de fora | L2 | pass |
 | OPR-5b | **O patch de um setor:** no teste da fatia 5a (40 mundos, 8.000 operações). Cobertura de `ApplyPatch`: o erro da limpeza das casas (o stub não falha) e o "Kreatur existiert nicht" (não acontece) ficam de fora | L2 | pass |
+| OPR-5c | **Os arquivos do refresh e dos patches:** 30 mundos com até 4 rodadas de patches e de refresh, em 2 pedaços. Cobertura de `sectorfile/refresh.go`: o erro do `Close` e o setor não renovável (o `TFindCreatures` é vazio aqui; está na fatia 5a) ficam de fora | L2 | pass |
+| Mutação (fatia 5c) | 42 mutantes de `sectorfile/refresh.go`; 39 detectados. Os 3 vivos são equivalentes: o nome de 4 letras (é só o sufixo, sem número), o `continue` depois do limite (o nome não acaba em `.sec`) e o tamanho dos dados do refresh (um `Content` vazio também grava o fim da lista) | L2 | pass |
 | Mutação (fatia 5b) | 24 mutantes de `ApplyPatch`; todos detectados | L2 | pass |
 | Mutação (fatia 5a) | 60 mutantes de `refresh.go`; 56 detectados. Os 4 vivos são equivalentes: a capacidade do tipo 0 (é 0), o tipo no erro do cron (a troca falha antes de mudar o tipo), a posição na mensagem do monstro (o `SearchFreeField` que falha não a muda) e a quantidade ao mover a criatura (não é cumulativa) | L2 | pass |
 | Mutação (fatia 6b) | 84 mutantes de `statement.go`; todos detectados (7 só depois do cenário que enche o espaço até o byte e da conferência dos textos apagados) | L2 | pass |
