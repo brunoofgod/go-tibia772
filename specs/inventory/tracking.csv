@@ -173,7 +173,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c5590,crcombat.c,TCombat::GetWeapon,678,rename,game/domain/creature,Registry.GetWeapon,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c5840,crcombat.c,TCombat::GetAmmo,314,rename,game/domain/creature,Registry.GetAmmo,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c5980,crcombat.c,TCombat::CloseAttack,795,rename,game/domain/creature,Registry.CloseAttack,verified,"L2 fatia 2a de combate (40 mundos, 8.000 operações)"
-0x080c5ca0,crcombat.c,TCombat::RangeAttack,3704,,,,todo,
+0x080c5ca0,crcombat.c,TCombat::RangeAttack,3704,rename,game/domain/creature,Registry.RangeAttack,verified,"L2 fatia 2b de combate (40 mundos, 8.000 operações)"
 0x080c6b20,crcombat.c,TCombat::GetAttackValue,363,rename,game/domain/creature,Registry.GetAttackValue,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c6c90,crcombat.c,TCombat::GetDefendValue,367,rename,game/domain/creature,Registry.GetDefendValue,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c6e00,crcombat.c,TCombat::GetAttackDamage,216,rename,game/domain/creature,Registry.GetAttackDamage,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"

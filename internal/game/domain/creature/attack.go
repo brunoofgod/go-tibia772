@@ -3,6 +3,7 @@ package creature
 import (
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/skill"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 	"github.com/brunoofgod/go-tibia772/internal/kernel"
 )
@@ -29,8 +30,28 @@ type AttackEnv interface {
 	AttackStimulus(c *Creature, attacker uint32)                           // virtual
 	Damage(c, attacker *Creature, damage, kind int32) (int32, result.Result)
 	SendMessage(c *Creature, mode int32, text string) // à conexão de c
-	// RangeAttack é TCombat::RangeAttack (a fatia 2b).
-	RangeAttack(c, target *Creature) result.Result
+	// O ataque à distância: o mapa e as coisas (map.c, info.c, operate.c)
+	// e as magias (magic.c).
+	ObjectCoordinates(obj world.Object) (x, y, z int32)
+	MapContainer(obj world.Object) world.Object
+	MapContainerAt(x, y, z int32) world.Object
+	ThrowPossible(fx, fy, fz, tx, ty, tz, power int32) bool
+	CoordinateFlag(x, y, z int32, f item.Flag) bool
+	CheckMana(c *Creature, mana, soul, delay int32) result.Result
+	ComputeDamage(c *Creature, spell, a, b int32) int32
+	CircleShapeSpell(c *Creature, x, y, z, rng, animation, radius int32, impact DamageImpact, effect int32)
+	Missile(from, to world.Object, missile int32)
+	Delete(obj world.Object, count int32) result.Result
+	Move(cr uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result
+	GraphicalEffect(x, y, z, effect int32)
+}
+
+// DamageImpact é o TDamageImpact (magic.c): o dano de um tipo que a magia
+// causa em quem atinge.
+type DamageImpact struct {
+	Actor        *Creature
+	Type, Power  int32
+	AllowDefense bool
 }
 
 const (
@@ -167,7 +188,7 @@ func (r *Registry) Attack(c *Creature, races *Races, env AttackEnv) result.Resul
 		if dx > rangeAttackRangeX || dy > rangeAttackRangeY {
 			return result.TargetOutOfRange
 		}
-		res = env.RangeAttack(c, t)
+		res = r.RangeAttack(c, t, races, env)
 	default:
 		return result.Error
 	}
@@ -286,5 +307,166 @@ func (r *Registry) CloseAttack(c, t *Creature, races *Races, env AttackEnv) resu
 		return res
 	}
 	r.CheckCombatValues(c, env)
+	return result.NoError
+}
+
+// As constantes do ataque à distância.
+const (
+	bodyAmmoPosition = 10  // a munição, na posição do corpo
+	missileEffect    = 90  // a dificuldade do teste de acerto, com arco
+	throwEffect      = 75  // e arremessando
+	missFactor       = 15  // por campo de distância
+	missMinDistance  = 5   // perto demais conta como 5
+	ammoFragility    = 100 // a munição do arco sempre se quebra
+	specialPoison    = 1   // o efeito especial: veneno no alvo
+	specialExplosion = 2   // ou a explosão em volta
+	explosionRadius  = 2   // CircleShapeSpell
+	explosionEffect  = 7   // o efeito da explosão
+	missEffect       = 3   // GraphicalEffect onde a munição cai, sem acertar
+	unreachableRange = 0x7fffffff
+)
+
+// RangeAttack ataca à distância: com a varinha (gastando mana), o arco
+// (com a munição) ou a arma de arremesso; o teste de acerto pelo skill de
+// distância; o dano (sem a defesa do alvo, que só é sorteada); a munição
+// cai perto do alvo quando erra, e se quebra ou fica no chão.
+// origin: TCombat::RangeAttack @0x080c5ca0 (crcombat.c)
+func (r *Registry) RangeAttack(c, t *Creature, races *Races, env AttackEnv) result.Result {
+	st := r.Store
+	dist := max(absInt32(c.Position.X-t.Position.X), absInt32(c.Position.Y-t.Position.Y))
+	var effect, kind, missile, fragility, special, strength int32
+	var wand item.ObjectType
+	switch {
+	case c.Wand != world.None:
+		c.Ammo = c.Wand
+		wand = st.Type(c.Wand)
+		if dist > int32(wand.Attribute(item.AttrWandRange)) {
+			return result.TargetOutOfRange
+		}
+		kind = int32(wand.Attribute(item.AttrWandDamageType))
+		missile = int32(wand.Attribute(item.AttrWandMissile))
+	case c.Missile != world.None:
+		effect = missileEffect
+		c.Ammo = env.BodyObject(c.ID, bodyAmmoPosition)
+		if c.Ammo != world.None && (!st.Type(c.Ammo).HasFlag(item.FlagAmmo) ||
+			st.Type(c.Ammo).Attribute(item.AttrAmmoType) != st.Type(c.Missile).Attribute(item.AttrBowAmmoType)) {
+			c.Ammo = world.None
+		}
+		if !st.Exists(c.Ammo) {
+			return result.OutOfAmmo
+		}
+		if dist > int32(st.Type(c.Missile).Attribute(item.AttrBowRange)) {
+			return result.TargetOutOfRange
+		}
+		a := st.Type(c.Ammo)
+		kind, missile, fragility = damagePhysical, int32(a.Attribute(item.AttrAmmoMissile)), ammoFragility
+		special, strength = int32(a.Attribute(item.AttrAmmoSpecialEffect)), int32(a.Attribute(item.AttrAmmoEffectStrength))
+	case c.Throw != world.None:
+		c.Ammo = c.Throw
+		effect = throwEffect
+		w := st.Type(c.Throw)
+		if dist > int32(w.Attribute(item.AttrThrowRange)) {
+			return result.TargetOutOfRange
+		}
+		kind, missile, fragility = damagePhysical, int32(w.Attribute(item.AttrThrowMissile)), int32(w.Attribute(item.AttrThrowFragility))
+		special, strength = int32(w.Attribute(item.AttrThrowSpecialEffect)), int32(w.Attribute(item.AttrThrowEffectStrength))
+	default:
+		return result.Error
+	}
+	x, y, z := env.ObjectCoordinates(t.Object)
+	if !env.ThrowPossible(c.Position.X, c.Position.Y, c.Position.Z, x, y, z, 0) {
+		return result.TargetHidden
+	}
+	var hit bool
+	if c.Wand != world.None {
+		switch res := env.CheckMana(c, int32(wand.Attribute(item.AttrWandManaConsumption)), 0, 0); res {
+		case result.NoError:
+		case result.NotEnoughMana:
+			return result.OutOfAmmo
+		default:
+			return res
+		}
+		hit = true
+	} else {
+		d := dist
+		if d <= 1 {
+			d = missMinDistance
+		}
+		hit = c.Skills.Skills[skill.NrDistance].Probe(env.Rand(), missFactor*d, effect, c.LearningPoints > 0)
+		if c.LearningPoints > 0 {
+			c.LearningPoints--
+		}
+	}
+	var field world.Object
+	switch {
+	case c.Wand != world.None:
+		v := int32(wand.Attribute(item.AttrWandAttackStrength))
+		variation := int32(wand.Attribute(item.AttrWandAttackVariation))
+		damage := kernel.RandomBetween(env.Rand(), -int32(wand.Attribute(item.AttrWandAttackVariation)), variation) + v
+		dealt, res := env.Damage(t, c, damage, kind)
+		if res != result.NoError {
+			return res
+		}
+		if dealt > 0 {
+			c.LearningPoints = attackLearnPoints
+		}
+		field = env.MapContainer(t.Object)
+	case hit:
+		field = env.MapContainer(t.Object)
+		x, y, z = env.ObjectCoordinates(field)
+		v := r.GetAttackDamage(c, races, env)
+		if c.Shield != world.None {
+			if _, res := r.GetDefendDamage(t, races, env); res != result.NoError {
+				return res
+			}
+		}
+		dealt, res := env.Damage(t, c, v, kind)
+		if res != result.NoError {
+			return res
+		}
+		if dealt > 0 {
+			c.LearningPoints = attackLearnPoints
+		}
+	default:
+		x, y, z = env.ObjectCoordinates(t.Object)
+		if absInt32(c.Position.X-t.Position.X) > 1 || absInt32(c.Position.Y-t.Position.Y) > 1 {
+			x += env.Rand().Int31()%3 - 1
+			y += env.Rand().Int31()%3 - 1
+		}
+		ok := env.CoordinateFlag(x, y, z, item.FlagBank) && !env.CoordinateFlag(x, y, z, item.FlagUnlay)
+		if !ok || !env.ThrowPossible(c.Position.X, c.Position.Y, c.Position.Z, x, y, z, 0) {
+			x, y, z = t.Position.X, t.Position.Y, t.Position.Z
+		}
+		field = env.MapContainerAt(x, y, z)
+	}
+	env.Missile(c.Object, field, missile)
+	switch special {
+	case specialPoison:
+		if hit {
+			if _, res := env.Damage(t, c, strength, damagePoison); res != result.NoError {
+				return res
+			}
+		}
+	case specialExplosion:
+		damage := env.ComputeDamage(c, 0, strength, strength)
+		impact := DamageImpact{Actor: c, Type: damagePhysical, Power: damage}
+		x, y, z = env.ObjectCoordinates(field)
+		env.CircleShapeSpell(c, x, y, z, unreachableRange, 0, explosionRadius, impact, explosionEffect)
+	}
+	if c.Wand != world.None {
+		return result.NoError
+	}
+	var res result.Result
+	if kernel.RandomBetween(env.Rand(), 0, 99) < fragility {
+		res = env.Delete(c.Ammo, 1)
+	} else {
+		res = env.Move(0, c.Ammo, field, 1, false, world.None)
+	}
+	if res != result.NoError && res != result.Destroyed {
+		r.errorf("TCombat::RangeAttack: Konnte Ammo nicht verschieben/l\xf6schen (Exception %d, [%d,%d,%d].\n", int32(res), x, y, z)
+	}
+	if !hit {
+		env.GraphicalEffect(x, y, z, missEffect)
+	}
 	return result.NoError
 }

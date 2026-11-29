@@ -25,8 +25,10 @@ const (
 )
 
 // Os tipos do combate: armas (uma por nível, uma por vocação), escudo que
-// se gasta, arco, flechas e virotes, lança, varinha e armaduras (sem
-// CLOTHES, na posição errada, com valor que estoura 16 bits).
+// se gasta, arco, flechas (venenosas e explosivas) e virotes, lança,
+// estrela de arremesso, varinha, armaduras (sem CLOTHES, na posição
+// errada, com valor que estoura 16 bits), o chão macio (UNLAY) e a
+// coluna (UNTHROW).
 var cbSrv = tlSrv + `TypeID = 240
 Name = "a sword"
 Flags = {Weapon, Take}
@@ -46,7 +48,7 @@ Attributes = {BowAmmoType=1, BowRange=6}
 TypeID = 244
 Name = "an arrow"
 Flags = {Ammo, Cumulative, Take}
-Attributes = {AmmoType=1, AmmoAttackValue=30}
+Attributes = {AmmoType=1, AmmoAttackValue=30, AmmoMissile=2, AmmoSpecialEffect=1, AmmoEffectStrength=7}
 TypeID = 245
 Name = "a bolt"
 Flags = {Ammo, Cumulative, Take}
@@ -54,10 +56,11 @@ Attributes = {AmmoType=2, AmmoAttackValue=40}
 TypeID = 246
 Name = "a spear"
 Flags = {Throw, Take}
-Attributes = {ThrowAttackValue=25, ThrowDefendValue=5, ThrowRange=5}
+Attributes = {ThrowAttackValue=25, ThrowDefendValue=5, ThrowRange=5, ThrowMissile=5, ThrowFragility=40}
 TypeID = 247
 Name = "a wand"
 Flags = {Wand, Take}
+Attributes = {WandRange=4, WandManaConsumption=5, WandAttackStrength=20, WandAttackVariation=6, WandDamageType=2, WandMissile=3}
 TypeID = 248
 Name = "an armor"
 Flags = {Clothes, Armor, Take}
@@ -86,6 +89,20 @@ TypeID = 252
 Name = "a shield of two hands"
 Flags = {Shield, Weapon, Take}
 Attributes = {ShieldDefendValue=30, WeaponType=4, WeaponAttackValue=5}
+TypeID = 255
+Name = "soft grass"
+Flags = {Bank, Unlay}
+TypeID = 256
+Name = "a burst arrow"
+Flags = {Ammo, Cumulative, Take}
+Attributes = {AmmoType=1, AmmoAttackValue=10, AmmoMissile=7, AmmoSpecialEffect=2, AmmoEffectStrength=20}
+TypeID = 257
+Name = "a throwing star"
+Flags = {Throw, Take}
+Attributes = {ThrowAttackValue=15, ThrowRange=4, ThrowMissile=8, ThrowSpecialEffect=2, ThrowEffectStrength=12, ThrowFragility=100}
+TypeID = 258
+Name = "a pillar"
+Flags = {Unthrow, Unpass}
 `
 
 // Os Env do combate.

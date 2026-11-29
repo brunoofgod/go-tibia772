@@ -882,6 +882,39 @@ def _get_character_name(m: "Machine") -> int:
     return a
 
 
+def _check_mana(m: "Machine") -> object:
+    """CheckMana(TCreature*, int mana, int soul, int delay) (magic.c): lança
+    o próximo RESULT de qm_data["CheckManaSeq"] (0 não lança)."""
+    _record(m, "CheckMana", {"cr": m.arg(0), "mana": _i32(m.arg(1)), "soul": _i32(m.arg(2)), "delay": _i32(m.arg(3))})
+    code = _seq(m, "CheckManaSeq", 0)
+    return _throw_result(m, code) if code != 0 else None
+
+
+def _compute_damage(m: "Machine") -> int:
+    # ComputeDamage(TCreature*, int spell, int a, int b) (magic.c): o próximo de qm_data["ComputeDamageSeq"].
+    _record(m, "ComputeDamage", {"cr": m.arg(0), "spell": _i32(m.arg(1)), "a": _i32(m.arg(2)), "b": _i32(m.arg(3))})
+    return _seq(m, "ComputeDamageSeq", 0) & 0xFFFFFFFF
+
+
+def _missile_obj(m: "Machine") -> None:
+    # Missile(Object from, Object to, int) (operate.c): os objetos chegam por referência.
+    _record(m, "Missile", {"from": m.read_u32(m.arg(0)), "to": m.read_u32(m.arg(1)), "missile": _i32(m.arg(2))})
+
+
+def _damage_impact(m: "Machine") -> None:
+    # TDamageImpact::TDamageImpact(TCreature*, int type, int power, bool) (magic.c): this (na pilha) fica de fora.
+    _record(m, "TDamageImpact", {"actor": m.arg(1), "type": _i32(m.arg(2)), "power": _i32(m.arg(3)), "allow": m.arg(4) & 0xFF})
+
+
+def _circle_shape_spell(m: "Machine") -> None:
+    """CircleShapeSpell(TCreature*, int x, int y, int z, int range, int
+    animation, int radius, TImpact*, int effect) (magic.c): o impacto (na
+    pilha) fica de fora."""
+    _record(m, "CircleShapeSpell", {"cr": m.arg(0), "x": _i32(m.arg(1)), "y": _i32(m.arg(2)), "z": _i32(m.arg(3)),
+                                    "range": _i32(m.arg(4)), "animation": _i32(m.arg(5)), "radius": _i32(m.arg(6)),
+                                    "effect": _i32(m.arg(8))})
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -904,6 +937,11 @@ STUBS: dict[str, Callable] = {
     "_ZN7TCombat17CheckCombatValuesEv": _check_combat_values,
     "_Z11GetCreaturem": _get_creature_id,
     "_ZN9TCreature6DamageEPS_ii": _damage,
+    "_Z9CheckManaP9TCreatureiii": _check_mana,
+    "_Z13ComputeDamageP9TCreatureiii": _compute_damage,
+    "_Z7Missile6ObjectS_i": _missile_obj,
+    "_ZN13TDamageImpactC1EP9TCreatureiib": _damage_impact,
+    "_Z16CircleShapeSpellP9TCreatureiiiiiiP7TImpacti": _circle_shape_spell,
     "_Z14GetFirstObjectiii": _get_first_object,
     "_ZN6Object13getNextObjectEv": _get_next_object,
     "_ZN6Object13getObjectTypeEv": _get_object_type,

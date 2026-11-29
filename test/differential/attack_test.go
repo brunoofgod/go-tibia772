@@ -6,14 +6,17 @@ import (
 	"testing"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/skill"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 	"github.com/brunoofgod/go-tibia772/tools/emu/emuclient"
 )
 
-// O ataque de crcombat.c (fatia 2a): CanToDoAttack, Attack, SetAttackDest
-// e CloseAttack, no mundo do combate, com o andar, a fuga, o dano, o
-// ataque à distância e os testes dos jogadores como stubs.
+// O ataque de crcombat.c (fatias 2a e 2b): CanToDoAttack, Attack,
+// SetAttackDest, CloseAttack e RangeAttack, no mundo do combate, com o
+// andar, a fuga, o dano, as magias, os mísseis, a munição que cai e os
+// testes dos jogadores como stubs.
 
 const raceArmorOff = 64 // TRaceData: Attack, Defend, Armor, Poison (+76)
 
@@ -25,8 +28,13 @@ type atWorld struct {
 	flight     [][4]int32
 	toDoGo     []int32
 	damage     []any // int32 ou []int32{código}
-	rangeSeq   []int32
+	manaSeq    []int32
+	computeSeq []int32
+	deleteSeq  []int32
+	moveSeq    []int32
 	registered []*creature.Creature
+	weapons    map[int32][]world.Object // as armas à distância e as munições no chão, por tipo
+	fieldsAt   [][3]int32               // os campos com peças
 }
 
 func newAtWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *atWorld {
@@ -34,7 +42,10 @@ func newAtWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *atWorld {
 	w := &atWorld{cbWorld: newCBWorld(t, emu, r), pz: map[string]bool{}, peaceful: map[*creature.Creature]bool{},
 		realProf: map[*creature.Creature]uint8{}}
 	for _, fn := range []string{"_Z17SearchFlightFieldmmRiS_S_", "_ZN9TCreature6ToDoGoEiiibi", "_ZN9TCreature14AttackStimulusEm",
-		"_ZN7TCombat11RangeAttackEP9TCreature", "_ZN7TPlayer17GetRealProfessionEv", "_Z16IsProtectionZoneiii",
+		"_ZN7TPlayer17GetRealProfessionEv", "_Z16IsProtectionZoneiii", "_Z9CheckManaP9TCreatureiii",
+		"_Z13ComputeDamageP9TCreatureiii", "_Z7Missile6ObjectS_i", "_ZN13TDamageImpactC1EP9TCreatureiib",
+		"_Z16CircleShapeSpellP9TCreatureiiiiiiP7TImpacti", "_Z6Delete6Objecti", "_Z4Movem6ObjectS_ibS_",
+		"_Z15GraphicalEffectiiii",
 		"_ZN7TPlayer17IsAttackJustifiedEm", "_ZN9TCreature10IsPeacefulEv", "_ZN9TCreature11BlockLogoutEib",
 		"_ZN7TPlayer12RecordAttackEm", "_ZN9TCreature6DamageEPS_ii", "_Z11SendMessageP11TConnectioniPcz"} {
 		if err := emu.Stub(fn); err != nil {
@@ -50,6 +61,25 @@ func newAtWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *atWorld {
 		d.Poison = []int32{0, 0, 1, 2, 9, 40}[r.IntN(6)]
 		w.write(raceData+uint32(race)*rdSize+raceArmorOff+12, le32(d.Poison))
 	}
+	// o chão (às vezes macio), as colunas e as armas à distância
+	for x := int32(32000); x < 32010; x++ {
+		for y := int32(32000); y < 32010; y++ {
+			if k := r.IntN(12); k < 5 {
+				w.putType(w.st.MapContainer(x, y, 7), []int32{110, 110, 255, 255, 258}[k])
+			}
+		}
+	}
+	w.weapons = map[int32][]world.Object{}
+	for _, tp := range []int32{243, 243, 244, 244, 256, 245, 246, 246, 257, 247, 247, 240} {
+		x, y := 32000+r.Int32N(10), 32000+r.Int32N(10)
+		w.putType(w.st.MapContainer(x, y, 7), tp)
+		obj := w.st.FirstObject(x, y, 7)
+		for w.st.Next(obj) != world.None {
+			obj = w.st.Next(obj)
+		}
+		w.weapons[tp] = append(w.weapons[tp], obj)
+	}
+	w.errs = nil
 	// criaturas no hash (os alvos)
 	for k := 0; k < 6; k++ {
 		c := w.newCreature(r, fmt.Sprintf("criatura %d", k))
@@ -102,9 +132,44 @@ func (w *atWorld) Damage(c, attacker *creature.Creature, damage, kind int32) (in
 	}
 	return x.(int32), result.NoError
 }
-func (w *atWorld) RangeAttack(c, t *creature.Creature) result.Result {
-	w.rec(map[string]any{"fn": "RangeAttack", "combat": w.addr[c] + cbBase, "target": w.addr[t]})
-	return result.Result(popInt(&w.rangeSeq))
+func (w *atWorld) ObjectCoordinates(obj world.Object) (int32, int32, int32) {
+	return w.st.Coordinates(obj)
+}
+func (w *atWorld) MapContainer(obj world.Object) world.Object { return w.st.MapContainerOf(obj) }
+func (w *atWorld) MapContainerAt(x, y, z int32) world.Object  { return w.st.MapContainer(x, y, z) }
+func (w *atWorld) ThrowPossible(fx, fy, fz, tx, ty, tz, power int32) bool {
+	return w.info.ThrowPossible(fx, fy, fz, tx, ty, tz, power)
+}
+func (w *atWorld) CoordinateFlag(x, y, z int32, f item.Flag) bool {
+	return w.st.CoordinateFlag(x, y, z, f)
+}
+func (w *atWorld) CheckMana(c *creature.Creature, mana, soul, delay int32) result.Result {
+	w.rec(map[string]any{"fn": "CheckMana", "cr": w.addr[c], "mana": mana, "soul": soul, "delay": delay})
+	return result.Result(popInt(&w.manaSeq))
+}
+func (w *atWorld) ComputeDamage(c *creature.Creature, spell, a, b int32) int32 {
+	w.rec(map[string]any{"fn": "ComputeDamage", "cr": w.addr[c], "spell": spell, "a": a, "b": b})
+	return popInt(&w.computeSeq)
+}
+func (w *atWorld) CircleShapeSpell(c *creature.Creature, x, y, z, rng, animation, radius int32, impact creature.DamageImpact, effect int32) {
+	w.rec(map[string]any{"fn": "TDamageImpact", "actor": w.addr[impact.Actor], "type": impact.Type, "power": impact.Power,
+		"allow": b01(impact.AllowDefense)})
+	w.rec(map[string]any{"fn": "CircleShapeSpell", "cr": w.addr[c], "x": x, "y": y, "z": z, "range": rng,
+		"animation": animation, "radius": radius, "effect": effect})
+}
+func (w *atWorld) Missile(from, to world.Object, missile int32) {
+	w.rec(map[string]any{"fn": "Missile", "from": uint32(from), "to": uint32(to), "missile": missile})
+}
+func (w *atWorld) Delete(obj world.Object, count int32) result.Result {
+	w.rec(map[string]any{"fn": "Delete", "obj": uint32(obj), "count": count})
+	return result.Result(popInt(&w.deleteSeq))
+}
+func (w *atWorld) Move(cr uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result {
+	w.rec(map[string]any{"fn": "Move", "cr": cr, "obj": uint32(obj), "dest": uint32(dest), "count": count})
+	return result.Result(popInt(&w.moveSeq))
+}
+func (w *atWorld) GraphicalEffect(x, y, z, effect int32) {
+	w.rec(map[string]any{"fn": "GraphicalEffectAt", "x": x, "y": y, "z": z, "effect": effect})
 }
 
 // pushAt manda aos stubs os dados do combate e os do ataque.
@@ -163,7 +228,8 @@ func (w *atWorld) pushAt() {
 	if err := w.emu.QMData(map[string]any{"CheckRight": rights, "BodyObject": body, "EffProfession": eff,
 		"PartyLeader": lead, "Promotion": promo, "ChangeSeq": seq(w.changeSeq), "ChangeTypeSeq": seq(w.changeTypeSeq),
 		"ProtectionZone": pz, "Peaceful": peaceful, "Justified": just, "RealProfession": prof, "FlightField": flight,
-		"ToDoGoSeq": seq(w.toDoGo), "DamageSeq": damage, "RangeAttackSeq": seq(w.rangeSeq)}); err != nil {
+		"ToDoGoSeq": seq(w.toDoGo), "DamageSeq": damage, "CheckManaSeq": seq(w.manaSeq),
+		"ComputeDamageSeq": seq(w.computeSeq), "DeleteSeq": seq(w.deleteSeq), "MoveSeq": seq(w.moveSeq)}); err != nil {
 		w.t.Fatal(err)
 	}
 }
@@ -226,7 +292,13 @@ func (w *atWorld) randomAttack(r *rand.Rand, c, t *creature.Creature) {
 	if r.IntN(10) == 0 {
 		w.damage[0] = []int32{1}
 	}
-	w.rangeSeq = []int32{[]int32{0, 0, 0, 41}[r.IntN(4)]}
+	if r.IntN(4) == 0 {
+		w.damage[1] = []int32{1}
+	}
+	w.manaSeq = []int32{[]int32{0, 0, 0, 35, 23}[r.IntN(5)]}
+	w.computeSeq = []int32{r.Int32N(60) - 5}
+	w.deleteSeq = []int32{[]int32{0, 0, 31, 23}[r.IntN(4)]}
+	w.moveSeq = []int32{[]int32{0, 0, 31, 23}[r.IntN(4)]}
 	w.pushAt()
 }
 
@@ -251,6 +323,59 @@ func (w *atWorld) sameAt(where string, res result.Result, o emuclient.Result, c,
 	w.compareCreature(where+" alvo", t)
 }
 
+// randomRange arma c para o ataque à distância: a varinha, o arco (com a
+// munição no corpo, certa, errada ou nenhuma) ou a arma de arremesso, e os
+// dois perto um do outro, no chão.
+func (w *atWorld) randomRange(r *rand.Rand, c, t *creature.Creature) {
+	pick := func(tps ...int32) world.Object {
+		l := w.weapons[tps[r.IntN(len(tps))]]
+		return l[r.IntN(len(l))]
+	}
+	c.Wand, c.Missile, c.Throw = world.None, world.None, world.None
+	switch r.IntN(7) {
+	case 0, 1:
+		c.Wand = pick(247)
+	case 2, 3:
+		c.Missile = pick(243)
+	case 4, 5:
+		c.Throw = pick(246, 257)
+	}
+	if r.IntN(4) == 0 { // outra arma, que a de cima esconde
+		c.Throw = pick(246, 257)
+	}
+	k := fmt.Sprintf("%d:10", c.ID)
+	delete(w.body, k)
+	if n := r.IntN(6); n < 5 {
+		w.body[k] = pick([][]int32{{244}, {244}, {256}, {245}, {240}}[n]...)
+	}
+	w.writeCombat(c)
+	ds := c.Skills.Skills[skill.NrDistance] // o teste de acerto
+	ds.Act = []int32{5, 30, 80, 150, 1000, 1000}[r.IntN(6)]
+	w.write(w.skAddr[ds]+20, le32(ds.Act))
+	near := func() int32 { return 32001 + r.Int32N(8) }
+	t.Object = w.objs[r.IntN(len(w.objs))]
+	if r.IntN(3) == 0 {
+		t.Object = pick(243, 244, 246, 247)
+	}
+	t.Position.X, t.Position.Y, t.Position.Z = w.st.Coordinates(t.Object)
+	if r.IntN(8) == 0 { // a criatura longe do objeto dela (às vezes em outro andar)
+		t.Position.X, t.Position.Y = near(), near()
+		if r.IntN(2) == 0 {
+			t.Position.Z = 6
+		}
+	}
+	c.Object = w.objs[r.IntN(len(w.objs))]
+	c.Position.X, c.Position.Y, c.Position.Z = near(), near(), 7
+	if r.IntN(3) == 0 { // bem perto
+		c.Position.X, c.Position.Y = t.Position.X+r.Int32N(3)-1, t.Position.Y+r.Int32N(3)-1
+	}
+	w.fields(c)
+	w.fields(t)
+	w.write(w.addr[c]+tcObject, le32(int32(c.Object)))
+	w.write(w.addr[t]+tcObject, le32(int32(t.Object)))
+	w.pushAt()
+}
+
 func (w *atWorld) atStep(r *rand.Rand, where string) {
 	t := w.t
 	c := w.registered[r.IntN(len(w.registered))]
@@ -259,7 +384,7 @@ func (w *atWorld) atStep(r *rand.Rand, where string) {
 	cb := w.addr[c] + cbBase
 	var o emuclient.Result
 	var res result.Result
-	switch r.IntN(4) {
+	switch r.IntN(8) {
 	case 0:
 		dest := []uint32{tg.ID, tg.ID, 0, c.ID, 0x40000999}[r.IntN(5)]
 		follow := r.IntN(3) == 0
@@ -274,10 +399,15 @@ func (w *atWorld) atStep(r *rand.Rand, where string) {
 		where += " Attack()"
 		o = call(t, w.emu, "_ZN7TCombat6AttackEv", cb)
 		res = w.reg.Attack(c, w.races, w)
-	default:
+	case 3:
 		where += fmt.Sprintf(" CloseAttack(%d)", tg.ID)
 		o = call(t, w.emu, "_ZN7TCombat11CloseAttackEP9TCreature", cb, w.addr[tg])
 		res = w.reg.CloseAttack(c, tg, w.races, w)
+	default:
+		w.randomRange(r, c, tg)
+		where += fmt.Sprintf(" RangeAttack(%d)", tg.ID)
+		o = call(t, w.emu, "_ZN7TCombat11RangeAttackEP9TCreature", cb, w.addr[tg])
+		res = w.reg.RangeAttack(c, tg, w.races, w)
 	}
 	w.sameAt(where, res, o, c, tg)
 }
