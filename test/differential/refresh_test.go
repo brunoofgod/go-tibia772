@@ -35,7 +35,8 @@ type rfWorld struct {
 func newRfWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *rfWorld {
 	t.Helper()
 	w := &rfWorld{objWorld: newObjWorld(t, emu, r), unhashed: map[*creature.Creature]bool{}}
-	for _, fn := range []string{"_ZN9TCreatureD0Ev", "_Z15LoadSectorOrderiii"} {
+	for _, fn := range []string{"_ZN9TCreatureD0Ev", "_Z15LoadSectorOrderiii", "_Z11PatchSectoriiibR15TReadScriptFileb",
+		"_Z19PrepareHouseCleanupv", "_Z18FinishHouseCleanupv", "_ZN9TCreature11StartLogoutEbb"} {
 		if err := emu.Stub(fn); err != nil {
 			t.Fatal(err)
 		}
@@ -56,6 +57,10 @@ func newRfWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *rfWorld {
 		DeleteMonster: func(c *creature.Creature) { w.rec(map[string]any{"fn": "DeleteCreature", "cr": w.addr[c]}) },
 		LoadSectorOrder: func(x, y, z int32) {
 			w.rec(map[string]any{"fn": "LoadSectorOrder", "x": x, "y": y, "z": z})
+		},
+		Houses: rfHouses{w},
+		StartLogout: func(c *creature.Creature, force, stopNow bool) {
+			w.rec(map[string]any{"fn": "StartLogout", "cr": w.addr[c], "force": b01(force), "stop": b01(stopNow)})
 		}}
 	hide := r.IntN(2) == 0
 	w.hidden = hide // metade dos mundos sem jogadores à vista (os setores podem ser renovados)
@@ -87,6 +92,34 @@ func newRfWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *rfWorld {
 	}
 	w.compareRf("começo")
 	return w
+}
+
+// rfHouses registra a limpeza das casas (stub no original).
+type rfHouses struct{ w *rfWorld }
+
+func (h rfHouses) PrepareCleanup() { h.w.rec(map[string]any{"fn": "PrepareHouseCleanup"}) }
+func (h rfHouses) FinishCleanup() error {
+	h.w.rec(map[string]any{"fn": "FinishHouseCleanup"})
+	return nil
+}
+
+// block põe coisas intransponíveis nos campos de algumas criaturas e em
+// volta (o que um patch faria), nos dois lados.
+func (w *rfWorld) block(r *rand.Rand) {
+	for _, c := range w.cr {
+		p := c.Position
+		if p.Z < 5 || r.IntN(2) == 0 {
+			continue
+		}
+		for dx := int32(-1); dx <= 1; dx++ {
+			for dy := int32(-1); dy <= 1; dy++ {
+				if (dx == 0 && dy == 0) || r.IntN(3) == 0 {
+					w.put(w.field(p.X+dx, p.Y+dy, p.Z), []int32{119, 121, 122}[r.IntN(3)], 0)
+				}
+			}
+		}
+	}
+	w.rescan()
 }
 
 func (w *rfWorld) compareRf(where string) {
@@ -297,8 +330,25 @@ func (w *rfWorld) rfStep(r *rand.Rand, where string) {
 		o := call(t, w.emu, "_Z16RefreshCylindersv")
 		m.RefreshCylinders()
 		w.done(where, o)
-	case 6, 7:
+	case 6:
 		w.expiring(r)
+	case 7:
+		if r.IntN(2) == 0 {
+			w.block(r)
+		}
+		sx, sy, sz := int32(1000), int32(1000), []int32{7, 7, 6, 5}[r.IntN(4)]
+		if r.IntN(4) == 0 {
+			sx, sy, sz = w.sector(r)
+		}
+		full, save := r.IntN(2) == 0, r.IntN(2) == 0
+		where += fmt.Sprintf(" ApplyPatch(%d,%d,%d,%v,%v)", sx, sy, sz, full, save)
+		o := call(t, w.emu, "_Z10ApplyPatchiiibR15TReadScriptFileb", sx, sy, sz, b01(full), 0, b01(save))
+		if err := m.ApplyPatch(sx, sy, sz, func() {
+			w.rec(map[string]any{"fn": "PatchSector", "x": sx, "y": sy, "z": sz, "full": b01(full)})
+		}); err != nil {
+			t.Fatal(err)
+		}
+		w.done(where, o)
 	case 8:
 		w.setRound(w.round + uint32(r.IntN(4)))
 		where += " ProcessCronSystem()"

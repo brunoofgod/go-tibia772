@@ -9,7 +9,8 @@
 | **3. Os objetos** | `Create`, `Copy`, `Move`, `Merge`, `Change` (×2), `Delete`, `Empty`, `CreatePool`, `CreateAtCreature`, `DeleteAtCreature` | **feita** (2026-11-29) |
 | 4. As ações | `Look`, `Talk`, `Use`, `Turn`, `EditText` e o resto | a fazer |
 | **5a. O cron e o refresh** | `ProcessCronSystem`, `SectorRefreshable`, `RefreshSector`, `RefreshCylinders` | **feita** (2026-11-29) |
-| 5b. Os arquivos do refresh | `RefreshMap`, `ApplyPatch`, `ApplyPatches` | a fazer |
+| **5b. O patch de um setor** | `ApplyPatch` | **feita** (2026-11-29) |
+| 5c. Os arquivos do refresh e dos patches | `RefreshMap`, `ApplyPatches` | a fazer |
 | **6a. Os canais** | `GetNumberOfChannels`, `ChannelActive`, `ChannelAvailable`, `GetChannelName`, `ChannelSubscribed`, `GetFirstSubscriber`, `GetNextSubscriber`, `MayOpenChannel`, `OpenChannel`, `CloseChannel`, `InviteToChannel`, `ExcludeFromChannel`, `JoinChannel`, `LeaveChannel`, `LeaveAllChannels` | **feita** (2026-11-29) |
 | **6b. O registro das falas** | `LogCommunication`, `LogListener`, `ProcessCommunicationControl`, `GetCommunicationContext` | **feita** (2026-11-29) |
 | **7. As parties** | `GetParty`, `IsInvitedToParty`, `DisbandParty`, `InviteToParty`, `RevokeInvitation`, `JoinParty`, `PassLeadership`, `LeaveParty` | **feita** (2026-11-29) |
@@ -203,6 +204,24 @@ O cron (`Operator.ProcessCron`) usa as trocas da fatia 3. O `Refresher` recebe o
 - O mundo das operações sobre os objetos (fatia 3), com as criaturas nas cadeias das suas posições, os NPCs com começo sorteado, às vezes um jogador abaixo do chão e, em metade dos mundos, os jogadores fora das cadeias (os setores podem ser renovados). Os stubs novos: o destrutor virtual de `TCreature` (o slot 1) e `LoadSectorOrder`. Tipos novos que expiram (cadáveres que viram outros, uma tocha, um baú). Os dados do refresh põem chão, chão bloqueado e paredes nos campos das criaturas e em volta. Compara as respostas, as chamadas, os erros e os prints (os do `Store` também), o mapa, o cron, o objeto de cada criatura e `RefreshX`/`RefreshY`.
 - As verificações de "Kreatur existiert nicht" ficam de fora: o `TFindCreatures` já pula quem saiu do hash.
 
+## 1h. Fatia 5b: o patch de um setor
+
+`Refresher.ApplyPatch(x, y, z, patch)` recebe o `PatchSector` de map.c como função (quem lê o arquivo é a fatia 5c) e mais duas portas: a limpeza das casas (`PrepareHouseCleanup`, `FinishHouseCleanup`) e a saída da criatura (`TCreature::StartLogout`).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `ApplyPatch(x, y, z, completo, arquivo, casas)` | `Refresher.ApplyPatch` | dentro do mundo: o patch entre o começo e o fim da limpeza das casas; depois, cada criatura do andar volta ao próprio campo, se ele ficou passável (`MoveObject`, por cima do que o patch pôs), ou vai a um campo livre ao lado; sem ele, o NPC volta ao começo, o monstro é apagado e sai do jogo e o jogador fica (com um erro) |
+
+### Quirks preservados (fatia 5b)
+| Quirk | Onde |
+|---|---|
+| Ao contrário do refresh, não confere se há jogadores perto: o jogador preso é possível ("Spieler auf ... ist von Patch betroffen") | `ApplyPatch` |
+| A criatura que não ficou presa também é mexida: sai e volta para o topo do próprio campo | `ApplyPatch` |
+| O monstro sem campo livre é apagado (o objeto) e só então sai (`StartLogout(false, false)`); se apagar falha, não sai | `ApplyPatch` |
+
+### Emulador (fatia 5b)
+- No mundo da fatia 5a, com `PatchSector`, `PrepareHouseCleanup`, `FinishHouseCleanup` e `StartLogout` como stubs. Antes do patch, às vezes coisas intransponíveis vão para os campos das criaturas e em volta (o que o patch faria).
+
 ## 2. Dependências
 - **Chama:** `GetCreature`, `TFindCreatures` (crmain.c), `GetPlayer`, `GetOpenContainer`, `SetOpenContainer`, `InspectTrade`, `RejectTrade` (crplayer.c), `GetObjectCreatureID`, `GetObjectBodyPosition`, `ObjectAccessible` (info.c), `TConnection::IsVisible` (communication.c), os envios (sending.c), `print`.
 - **É chamado por:** as operações sobre os objetos (o resto de operate.c), o movimento, o combate, as magias, o login.
@@ -218,6 +237,8 @@ O cron (`Operator.ProcessCron`) usa as trocas da fatia 3. O `Refresher` recebe o
 | OPR-6a | **Os canais:** 60 mundos com 300 operações (18.000), em 2 pedaços, mais a tabela cheia. Cobertura de `channel.go`: 100% | L2 | pass |
 | OPR-6b | **O registro das falas:** 40 mundos com 300 operações (12.000, mais as falas das rajadas e os contextos que enchem o espaço até o byte), em 2 pedaços. Cobertura de `statement.go`: os erros da tabela de textos e o "FreeSpace ist immer noch negativ" ficam de fora (não acontecem) | L2 | pass |
 | OPR-5a | **O cron e o refresh:** 40 mundos com 200 operações (8.000), em 2 pedaços. Cobertura de `refresh.go`: só os três ramos que não acontecem ficam de fora | L2 | pass |
+| OPR-5b | **O patch de um setor:** no teste da fatia 5a (40 mundos, 8.000 operações). Cobertura de `ApplyPatch`: o erro da limpeza das casas (o stub não falha) e o "Kreatur existiert nicht" (não acontece) ficam de fora | L2 | pass |
+| Mutação (fatia 5b) | 24 mutantes de `ApplyPatch`; todos detectados | L2 | pass |
 | Mutação (fatia 5a) | 60 mutantes de `refresh.go`; 56 detectados. Os 4 vivos são equivalentes: a capacidade do tipo 0 (é 0), o tipo no erro do cron (a troca falha antes de mudar o tipo), a posição na mensagem do monstro (o `SearchFreeField` que falha não a muda) e a quantidade ao mover a criatura (não é cumulativa) | L2 | pass |
 | Mutação (fatia 6b) | 84 mutantes de `statement.go`; todos detectados (7 só depois do cenário que enche o espaço até o byte e da conferência dos textos apagados) | L2 | pass |
 | Mutação (fatia 6a) | 95 mutantes de `channel.go`; 90 detectados, 1 não aplicado. Os 4 vivos são equivalentes: o primeiro em vez do último índice no canal próprio e nos convidados, e sair de todos os iguais em vez do primeiro (as listas não têm repetidos, e só há um canal por moderador), e o `close` na exclusão (o excluído nunca é o moderador) | L2 | pass |

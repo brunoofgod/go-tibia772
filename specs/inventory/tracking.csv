@@ -1044,7 +1044,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08098660,operate.c,RefreshSector,1004,rename,game/application/itemaction,Refresher.RefreshSector,verified,"L2 fatia 5a de operate (40 mundos, 8.000 operações)"
 0x08098a50,operate.c,RefreshMap,917,,,,todo,
 0x08098df0,operate.c,RefreshCylinders,200,rename,game/application/itemaction,Refresher.RefreshCylinders,verified,"L2 fatia 5a de operate (40 mundos, 8.000 operações)"
-0x08098ec0,operate.c,ApplyPatch,1204,,,,todo,
+0x08098ec0,operate.c,ApplyPatch,1204,rename,game/application/itemaction,Refresher.ApplyPatch,verified,"PatchSector entra como função; L2 fatia 5b de operate (40 mundos, 8.000 operações)"
 0x08099380,operate.c,ApplyPatches,1065,,,,todo,
 0x080997b0,operate.c,GetNumberOfChannels,10,rename,game/application/chat,Channels.Number,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"
 0x080997c0,operate.c,ChannelActive,86,rename,game/application/chat,Channels.Active,verified,"L2 fatia 6a de operate (60 mundos, 18.000 operações)"

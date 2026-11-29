@@ -16,13 +16,16 @@ import (
 
 // Refresher é o refresh do mapa: o Operator, o tamanho do mundo, o cilindro
 // da vez (RefreshX, RefreshY) e as portas para apagar um monstro (o
-// destrutor virtual, de crnonpl.c) e pedir a leitura de um setor (reader.c).
+// destrutor virtual, de crnonpl.c) e pedir a leitura de um setor (reader.c);
+// para os patches, a limpeza das casas e a saída de uma criatura.
 type Refresher struct {
 	Op                 *Operator
 	Config             world.Config
 	RefreshX, RefreshY int32
 	DeleteMonster      func(c *creature.Creature)
 	LoadSectorOrder    func(x, y, z int32)
+	Houses             HouseCleanup
+	StartLogout        func(c *creature.Creature, force, stopNow bool) // TCreature::StartLogout
 }
 
 const (
@@ -109,14 +112,7 @@ func (m *Refresher) RefreshSector(sx, sy, sz int32, data []byte) {
 			continue
 		}
 		x, y, z := c.Position.X, c.Position.Y, c.Position.Z
-		free := true
-		for obj := o.Store.FirstObject(x, y, z); obj != world.None; obj = o.Store.Next(obj) {
-			t := o.Store.Type(obj)
-			if !t.IsCreature() && t.HasFlag(item.FlagUnpass) {
-				free = false
-			}
-		}
-		if free {
+		if m.passable(x, y, z) {
 			continue
 		}
 		var res result.Result
@@ -136,6 +132,81 @@ func (m *Refresher) RefreshSector(sx, sy, sz int32, data []byte) {
 			o.errorf("RefreshSector: Exception %d beim Neusetzen des Monsters.\n", res)
 		}
 	}
+}
+
+// HouseCleanup é a limpeza dos campos de casa (houses.c) em volta de um
+// patch.
+type HouseCleanup interface {
+	PrepareCleanup()
+	FinishCleanup() error
+}
+
+// ApplyPatch aplica um patch ao setor (dentro do mundo): patch é o
+// PatchSector de map.c, entre o começo e o fim da limpeza das casas.
+// Depois, cada criatura do andar é recolocada: no próprio campo, se ele
+// ficou passável (por cima do que o patch pôs); senão num campo livre ao
+// lado; sem ele, o NPC volta ao começo, o monstro é apagado e sai do jogo,
+// e o jogador fica (com um erro). O erro de gravar um depot na limpeza das
+// casas interrompe (no original, a exceção sai daqui).
+// origin: ApplyPatch @0x08098ec0 (operate.c)
+func (m *Refresher) ApplyPatch(sx, sy, sz int32, patch func()) error {
+	c := &m.Config
+	if sx < c.SectorXMin || sx > c.SectorXMax || sy < c.SectorYMin || sy > c.SectorYMax ||
+		sz < c.SectorZMin || sz > c.SectorZMax {
+		return nil
+	}
+	o := m.Op
+	m.Houses.PrepareCleanup()
+	patch()
+	if err := m.Houses.FinishCleanup(); err != nil {
+		return err
+	}
+	f := o.Registry.FindAround(16, 16, sx*32+16, sy*32+16, refreshFindAll)
+	for id := f.Next(); id != 0; id = f.Next() {
+		cr := o.Registry.Get(id)
+		if cr == nil {
+			o.Log.Error("ApplyPatch: Kreatur existiert nicht.\n")
+			continue
+		}
+		if cr.Position.Z != sz {
+			continue
+		}
+		x, y, z := cr.Position.X, cr.Position.Y, cr.Position.Z
+		if m.passable(x, y, z) {
+			o.Store.Move(cr.Object, o.Store.MapContainer(x, y, z))
+			continue
+		}
+		var res result.Result
+		switch {
+		case o.Info.SearchFreeField(&x, &y, &z, 1, 0, false):
+			res = o.Move(0, cr.Object, o.Store.MapContainer(x, y, z), -1, false, world.None)
+		case cr.Type == creature.TypeMonster:
+			o.Log.Print(2, fmt.Sprintf("Monster auf [%d,%d,%d] mu\xdf gel\xf6scht werden.\n", x, y, z))
+			if res = o.Delete(cr.Object, -1); res == result.NoError {
+				m.StartLogout(cr, false, false)
+			}
+		case cr.Type == creature.TypeNPC:
+			o.Log.Print(2, fmt.Sprintf("NPC auf [%d,%d,%d] mu\xdf auf seinen Start zur\xfcckgesetzt werden.\n", x, y, z))
+			res = o.Move(0, cr.Object, o.Store.MapContainer(cr.Start.X, cr.Start.Y, cr.Start.Z), -1, false, world.None)
+		default:
+			o.errorf("Spieler auf [%d,%d,%d] ist von Patch betroffen.\n", x, y, z)
+		}
+		if res != result.NoError {
+			o.errorf("ApplyPatch: Exception %d beim Neusetzen des Monsters.\n", res)
+		}
+	}
+	return nil
+}
+
+// passable: o campo não tem nada intransponível (sem contar as criaturas).
+func (m *Refresher) passable(x, y, z int32) bool {
+	o := m.Op
+	for obj := o.Store.FirstObject(x, y, z); obj != world.None; obj = o.Store.Next(obj) {
+		if t := o.Store.Type(obj); !t.IsCreature() && t.HasFlag(item.FlagUnpass) {
+			return false
+		}
+	}
+	return true
 }
 
 // RefreshCylinders passa aos próximos cilindros (as colunas de setores de

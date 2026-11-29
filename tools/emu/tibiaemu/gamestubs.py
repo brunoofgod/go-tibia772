@@ -822,6 +822,11 @@ STUBS: dict[str, Callable] = {
     # o refresh (operate.c): o destrutor virtual de um monstro e o pedido de leitura de um setor
     "_ZN9TCreatureD0Ev": _recorder("DeleteCreature", ("cr", "u32")),
     "_Z15LoadSectorOrderiii": _recorder("LoadSectorOrder", ("x", "i32"), ("y", "i32"), ("z", "i32")),
+    # os patches (operate.c): o PatchSector de map.c, a limpeza das casas e a saída da criatura
+    "_Z11PatchSectoriiibR15TReadScriptFileb": _recorder("PatchSector", ("x", "i32"), ("y", "i32"), ("z", "i32"), ("full", "u8")),
+    "_Z19PrepareHouseCleanupv": _recorder("PrepareHouseCleanup"),
+    "_Z18FinishHouseCleanupv": _recorder("FinishHouseCleanup"),
+    "_ZN9TCreature11StartLogoutEbb": _recorder("StartLogout", ("cr", "u32"), ("force", "u8"), ("stop", "u8")),
     "_ZN9TCreature11SetInCrListEv": _recorder("SetInCrList", ("cr", "u32")),
     "_Z22IncrementPlayersOnlinev": _recorder("IncrementPlayersOnline"),
     "_Z22DecrementPlayersOnlinev": _recorder("DecrementPlayersOnline"),
