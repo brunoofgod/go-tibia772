@@ -9,7 +9,7 @@
 | **3. Os objetos** | `Create`, `Copy`, `Move`, `Merge`, `Change` (×2), `Delete`, `Empty`, `CreatePool`, `CreateAtCreature`, `DeleteAtCreature` | **feita** (2026-11-29) |
 | **4a. Girar e escrever** | `Turn`, `EditText` | **feita** (2026-11-29) |
 | **4b. Usar** | `Use` (os `Use*` de moveuse.c entram por portas) | **feita** (2026-11-29) |
-| 4c. Olhar | `Look` | a fazer |
+| **4c. Olhar** | `Look` | **feita** (2026-11-29) |
 | 4d. Falar | `Talk` | a fazer |
 | **5a. O cron e o refresh** | `ProcessCronSystem`, `SectorRefreshable`, `RefreshSector`, `RefreshCylinders` | **feita** (2026-11-29) |
 | **5b. O patch de um setor** | `ApplyPatch` | **feita** (2026-11-29) |
@@ -19,7 +19,7 @@
 | **7. As parties** | `GetParty`, `IsInvitedToParty`, `DisbandParty`, `InviteToParty`, `RevokeInvitation`, `JoinParty`, `PassLeadership`, `LeaveParty` | **feita** (2026-11-29) |
 
 - **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); o cron e o refresh (`Refresher`) também em `itemaction`, e os arquivos do refresh e dos patches em [`internal/game/interfaces/persistence/sectorfile`](../../internal/game/interfaces/persistence/sectorfile) (`Map.RefreshMap`, `Map.ApplyPatches`); as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`); os canais e o registro das falas em [`internal/game/application/chat`](../../internal/game/application/chat) (`Channels`, `Communication`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
-- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b), [`refresh_test.go`](../../test/differential/refresh_test.go) (fatias 5a e 5b), [`patchfiles_test.go`](../../test/differential/patchfiles_test.go) (fatia 5c), [`actions_test.go`](../../test/differential/actions_test.go) (fatias 4a e 4b).
+- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b), [`refresh_test.go`](../../test/differential/refresh_test.go) (fatias 5a e 5b), [`patchfiles_test.go`](../../test/differential/patchfiles_test.go) (fatia 5c), [`actions_test.go`](../../test/differential/actions_test.go) (fatias 4a a 4c).
 
 ## 1. Fatia 1: os anúncios
 
@@ -278,6 +278,27 @@ Os dois leem arquivos, então ficam com os arquivos de setor (`sectorfile.Map`):
 ### Emulador (fatia 4b)
 - Os 15 usos como stubs que registram (e podem lançar um RESULT); tipos novos com cada flag do despacho. Além do sorteio, um cenário montado: o jogador com o objeto na mão e um alvo a distância, em outro andar ou atrás de uma janela (`Unthrow`).
 
+## 1l. Fatia 4c: olhar
+
+`Looker` (em `itemaction`) recebe o `Operator` e as portas das casas (`GetHouseID`, `GetHouseName`, `GetHouseOwner`), dos direitos (`CheckRight`) e da descrição de uma runa (`GetMagicItemDescription`, de magic.c).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `Look(jogador, objeto)` | `Looker.Look` | a criatura: o nome (o jogador com o nível, ou "yourself"), a vocação e a guilda (com o cargo e o título); o objeto: o nome e os detalhes do tipo na ordem do original (o nível da porta, o volume, o ataque e a defesa, a armadura, a chave, a porta (com o direito 75), as cargas ou a energia, quem pode empunhar, a runa, quem dorme na cama, a casa da porta, o vazio), o peso e a descrição ao alcance e o que está escrito (pela fonte) |
+
+### Quirks preservados (fatia 4c)
+| Quirk | Onde |
+|---|---|
+| Os pedaços do texto da criatura são cortados como o `snprintf` (50 e 200 bytes), e as linhas do objeto em 500 | `Look` |
+| O peso no plural ("They weigh") só para os cumulativos com mais de um e nome contável | `Look` |
+| A energia arredonda para cima os segundos (o `CronInfo` do que expira, ou o tempo guardado); 0 minuto é "brand-new" | `Look` |
+| A lista de vocações vai do bit 1 ao 4 e o bit 0 ("players without vocation") por último, com ", " e " and " | `Look` |
+| O nome da casa NULL sai como "(null)" (o `%s` da glibc) | `Look` |
+
+### Emulador (fatia 4c)
+- As casas e a descrição da runa como stubs (com as respostas sorteadas dos dois lados); os jogadores com sexo, vocação, guilda, cargo, título, nível e direitos sorteados. Tipos novos para cada detalhe (armas, escudos, armaduras, portas, anéis que expiram, varinhas, a cama, livros com fontes, moedas contáveis, restrições de nível e de vocação, uma descrição). Além do sorteio, um tipo especial ao lado do jogador que olha.
+- O corte em 500 bytes fica de fora: no original, o texto vai num buffer de 512 bytes, e uma linha tão longa já o estoura.
+
 ## 2. Dependências
 - **Chama:** `GetCreature`, `TFindCreatures` (crmain.c), `GetPlayer`, `GetOpenContainer`, `SetOpenContainer`, `InspectTrade`, `RejectTrade` (crplayer.c), `GetObjectCreatureID`, `GetObjectBodyPosition`, `ObjectAccessible` (info.c), `TConnection::IsVisible` (communication.c), os envios (sending.c), `print`.
 - **É chamado por:** as operações sobre os objetos (o resto de operate.c), o movimento, o combate, as magias, o login.
@@ -297,6 +318,8 @@ Os dois leem arquivos, então ficam com os arquivos de setor (`sectorfile.Map`):
 | OPR-5c | **Os arquivos do refresh e dos patches:** 30 mundos com até 4 rodadas de patches e de refresh, em 2 pedaços. Cobertura de `sectorfile/refresh.go`: o erro do `Close` e o setor não renovável (o `TFindCreatures` é vazio aqui; está na fatia 5a) ficam de fora | L2 | pass |
 | OPR-4a | **Girar e escrever:** 40 mundos com 200 operações (8.000), em 2 pedaços. Cobertura de `actions.go`: só a falha do `Change` do texto (não acontece depois das conferências) fica de fora | L2 | pass |
 | OPR-4b | **Usar:** no teste da fatia 4a (40 mundos, 8.000 operações). Cobertura de `Use`: só a criatura que não existe no uso a distância (o alcance falha antes) fica de fora | L2 | pass |
+| OPR-4c | **Olhar:** no teste das fatias 4a e 4b (40 mundos, 8.000 operações). Cobertura de `look.go`: o corte do `snprintf` (ver o emulador) e a poça vazia (o tipo de líquido 0 não fica na poça) ficam de fora | L2 | pass |
+| Mutação (fatia 4c) | 64 mutantes de `look.go`; 63 detectados. O vivo é a poça vazia (não acontece) | L2 | pass |
 | Mutação (fatia 4b) | 32 mutantes de `Use`; todos detectados | L2 | pass |
 | Mutação (fatia 4a) | 28 mutantes de `actions.go`; 26 detectados. Os 2 vivos são equivalentes: o caso "sem texto antes e texto vazio" (a leitura a mais cai no outro caso) e a falha do `Change` do texto (não acontece) | L2 | pass |
 | Mutação (fatia 5c) | 42 mutantes de `sectorfile/refresh.go`; 39 detectados. Os 3 vivos são equivalentes: o nome de 4 letras (é só o sufixo, sem número), o `continue` depois do limite (o nome não acaba em `.sec`) e o tamanho dos dados do refresh (um `Content` vazio também grava o fim da lista) | L2 | pass |

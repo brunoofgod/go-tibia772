@@ -499,6 +499,42 @@ def _throwing(name: str) -> Callable:
     return stub
 
 
+def _get_house_id(m: "Machine") -> int:
+    """GetHouseID(x, y, z) (map.c): registra e devolve o próximo de
+    qm_data["GetHouseID"] (0 sem)."""
+    _record(m, "GetHouseID", {"x": _i32(m.arg(0)), "y": _i32(m.arg(1)), "z": _i32(m.arg(2))})
+    return _seq(m, "GetHouseID", 0) & 0xFFFF
+
+
+def _house_text(name: str) -> Callable:
+    """GetHouseName / GetHouseOwner(id) (houses.c): registra e devolve o
+    próximo texto de qm_data[name] (None: NULL)."""
+    def stub(m: "Machine") -> int:
+        _record(m, name, {"id": m.arg(0) & 0xFFFF})
+        text = _seq(m, name, None)
+        if text is None:
+            return 0
+        return _malloc_text(m, text)
+    return stub
+
+
+def _malloc_text(m: "Machine", text: str) -> int:
+    data = text.encode("latin-1") + bytes(1)
+    a = m.malloc(len(data))
+    m.write(a, data)
+    return a
+
+
+def _get_magic_item_description(m: "Machine") -> None:
+    """GetMagicItemDescription(Object, char* buf, int& level) (magic.c):
+    registra e escreve o próximo [nome, nível] de qm_data["MagicItemDescription"]."""
+    _record(m, "GetMagicItemDescription", {"obj": m.read_u32(m.arg(0))})
+    name, level = _seq(m, "MagicItemDescription", ["", 0])
+    m.write(m.arg(1), name.encode("latin-1") + bytes(1))
+    m.write_u32(m.arg(2), level & 0xFFFFFFFF)
+    return None
+
+
 def _recorder_throwing(name: str, *fields: tuple[str, str]) -> Callable:
     """Um _recorder que depois lança o próximo RESULT de qm_data[name + "Seq"]
     (0: não lança)."""
@@ -851,6 +887,11 @@ STUBS: dict[str, Callable] = {
     "_Z9UseWeaponm6ObjectS_": _recorder_throwing("UseWeapon", ("cr", "u32"), ("obj", "ref"), ("dest", "ref")),
     "_Z15UseChangeObjectm6Object": _recorder_throwing("UseChangeObject", ("cr", "u32"), ("obj", "ref")),
     "_Z9UseObjectm6Object": _recorder_throwing("UseObject", ("cr", "u32"), ("obj", "ref")),
+    # Look (operate.c): a casa de um campo, o nome e o dono dela, e a descrição de uma runa
+    "_Z10GetHouseIDiii": _get_house_id,
+    "_Z12GetHouseNamet": _house_text("GetHouseName"),
+    "_Z13GetHouseOwnert": _house_text("GetHouseOwner"),
+    "_Z23GetMagicItemDescription6ObjectPcRi": _get_magic_item_description,
     "_Z19PrepareHouseCleanupv": _recorder("PrepareHouseCleanup"),
     "_Z18FinishHouseCleanupv": _recorder("FinishHouseCleanup"),
     "_ZN9TCreature11StartLogoutEbb": _recorder("StartLogout", ("cr", "u32"), ("force", "u8"), ("stop", "u8")),

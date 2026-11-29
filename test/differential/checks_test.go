@@ -269,6 +269,73 @@ Attributes = {WeaponType=4}
 TypeID = 182
 Name = "a training weapon"
 Flags = {Weapon, Take}
+TypeID = 183
+Name = "a sword"
+Flags = {Weapon, Take, RestrictLevel, RestrictProfession}
+Attributes = {WeaponAttackValue=14, WeaponDefendValue=12, Weight=3500, MinimumLevel=20, Professions=6}
+TypeID = 184
+Name = "a spear"
+Flags = {Throw, Take, Cumulative}
+Attributes = {ThrowAttackValue=25, ThrowDefendValue=3, Weight=2000}
+TypeID = 185
+Name = "a shield"
+Flags = {Shield, Take, RestrictProfession}
+Attributes = {ShieldDefendValue=16, Weight=5000, Professions=1}
+TypeID = 186
+Name = "a plate armor"
+Flags = {Armor, Take, RestrictLevel}
+Attributes = {ArmorValue=10, Weight=12000, MinimumLevel=50}
+TypeID = 187
+Name = "a locked door"
+Flags = {KeyDoor, Unmove}
+TypeID = 188
+Name = "a gate of expertise"
+Flags = {LevelDoor, Unmove}
+TypeID = 189
+Name = "a ring"
+Flags = {ShowDetail, Expire, Take}
+Attributes = {TotalExpireTime=600, Weight=80}
+TypeID = 190
+Name = "a resting ring"
+Flags = {ShowDetail, ExpireStop, Take}
+Attributes = {Weight=80}
+TypeID = 191
+Name = "a wand"
+Flags = {ShowDetail, WearOut, Take}
+Attributes = {TotalUses=5, Weight=1900}
+TypeID = 192
+Name = "a strange amulet"
+Flags = {ShowDetail, Take}
+Attributes = {Weight=500}
+TypeID = 193
+Name = "a bed"
+Flags = {Bed, Text, Unmove}
+Attributes = {FontSize=1}
+TypeID = 194
+Name = "a notebook"
+Flags = {Text, Write, Take}
+Attributes = {FontSize=2, MaxLength=60, Weight=1300}
+TypeID = 195
+Name = "a stone tablet"
+Flags = {Text, Write, Unmove}
+Attributes = {MaxLength=60}
+TypeID = 196
+Name = "a holy relic"
+Flags = {RestrictProfession, RestrictLevel, Take}
+Attributes = {Professions=31, MinimumLevel=8, Weight=1}
+TypeID = 197
+Name = "a platinum coin"
+Flags = {Cumulative, Take}
+Attributes = {Weight=10}
+TypeID = 199
+Name = "a used wand"
+Flags = {ShowDetail, WearOut, Take}
+Attributes = {TotalUses=1, Weight=1900}
+TypeID = 198
+Name = "a druid staff"
+Description = "It is made of oak"
+Flags = {RestrictProfession, Take}
+Attributes = {Professions=16, Weight=1000}
 `
 
 var (

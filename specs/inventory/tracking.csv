@@ -1031,7 +1031,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080946f0,operate.c,GraphicalEffect,103,rename,game/application/itemaction,Operator.GraphicalEffect,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x08094760,operate.c,TextualEffect,231,rename,game/application/itemaction,Operator.TextualEffect,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x08094850,operate.c,Missile,214,rename,game/application/itemaction,Operator.Missile,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
-0x08094930,operate.c,Look,5800,,,,todo,
+0x08094930,operate.c,Look,5800,rename,game/application/itemaction,Looker.Look,verified,"as casas, os direitos e a runa por portas; L2 fatia 4c de operate (40 mundos, 8.000 operações)"
 0x08095fe0,operate.c,Talk,4264,,,,todo,
 0x08097090,operate.c,Use,2136,rename,game/application/itemaction,Operator.Use,verified,"os usos de moveuse.c por porta (UseHandlers); L2 fatia 4b de operate (40 mundos, 8.000 operações)"
 0x080978f0,operate.c,Turn,392,rename,game/application/itemaction,Operator.Turn,verified,"L2 fatia 4a de operate (40 mundos, 8.000 operações)"

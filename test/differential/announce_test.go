@@ -59,6 +59,11 @@ type opEnv struct {
 
 func (e opEnv) Store() *world.Store { return e.w.st }
 
+// CheckRight é o CheckRight real (os direitos na memória do TPlayer).
+func (e opEnv) CheckRight(id uint32, right player.Right) bool {
+	return e.w.info.CheckRight(id, int32(right))
+}
+
 type opWorld struct {
 	*crWorld
 	pl        map[*creature.Creature]*player.Player
@@ -80,6 +85,7 @@ type opWorld struct {
 	grounds   []world.Object                       // os campos usados
 	body      func(r *rand.Rand, cob world.Object) // o corpo de um jogador (nil: o sorteio de newOpWorld)
 	cluster   bool                                 // as criaturas juntas (num quadrado de 4)
+	extraQM   map[string]any                       // mais dados para os stubs (os testes que estendem o mundo)
 }
 
 func (w *opWorld) rec(m map[string]any) { w.calls = append(w.calls, canon(m)) }
@@ -483,10 +489,14 @@ func (w *opWorld) pushOpQM() {
 			peaceful = append(peaceful, fmt.Sprint(w.addr[c]))
 		}
 	}
-	if err := w.emu.QMData(map[string]any{"VisibleSeed": w.seed, "Trade": trade, "Peaceful": peaceful,
+	qm := map[string]any{"VisibleSeed": w.seed, "Trade": trade, "Peaceful": peaceful,
 		"MovePossibleSeq": append([]int32{}, w.moveSeq...), "MovementEventSeq": append([]int32{}, w.eventSeq["MovementEvent"]...),
 		"CollisionEventSeq":  append([]int32{}, w.eventSeq["CollisionEvent"]...),
-		"SeparationEventSeq": append([]int32{}, w.eventSeq["SeparationEvent"]...)}); err != nil {
+		"SeparationEventSeq": append([]int32{}, w.eventSeq["SeparationEvent"]...)}
+	for k, v := range w.extraQM {
+		qm[k] = v
+	}
+	if err := w.emu.QMData(qm); err != nil {
 		w.t.Fatal(err)
 	}
 }
