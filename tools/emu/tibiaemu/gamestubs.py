@@ -535,6 +535,48 @@ def _get_magic_item_description(m: "Machine") -> None:
     return None
 
 
+def _check_for_spell(m: "Machine") -> int:
+    """CheckForSpell(cr, text) (magic.c): registra e devolve o próximo de
+    qm_data["CheckForSpell"] (0 sem)."""
+    _record(m, "CheckForSpell", {"cr": m.arg(0), "text": m.read_cstr(m.arg(1)).decode("latin-1")})
+    return _seq(m, "CheckForSpell", 0) & 0xFFFFFFFF
+
+
+def _first_connection(m: "Machine") -> int:
+    """GetFirstConnection() (connections.c): a primeira de
+    qm_data["Connections"] (sem registrar; o Go as percorre de uma vez)."""
+    m.libc.conn_iter = 0
+    return _next_conn(m)
+
+
+def _next_connection(m: "Machine") -> int:
+    return _next_conn(m)
+
+
+def _next_conn(m: "Machine") -> int:
+    conns = m.libc.qm_data.get("Connections") or []
+    i = getattr(m.libc, "conn_iter", 0)
+    if i >= len(conns):
+        return 0
+    m.libc.conn_iter = i + 1
+    return conns[i]
+
+
+def _conn_player(m: "Machine") -> int:
+    """TConnection::GetPlayer() (connections.c): qm_data["ConnPlayer"][conn]
+    (0 sem), sem registrar."""
+    return (m.libc.qm_data.get("ConnPlayer") or {}).get(str(m.arg(0)), 0)
+
+
+def _conn_position(m: "Machine") -> None:
+    """TConnection::GetPosition(int&, int&, int&) (connections.c):
+    qm_data["ConnPosition"][conn] = [x, y, z], sem registrar."""
+    x, y, z = (m.libc.qm_data.get("ConnPosition") or {}).get(str(m.arg(0)), [0, 0, 0])
+    for i, v in enumerate((x, y, z)):
+        m.write_u32(m.arg(1 + i), v & 0xFFFFFFFF)
+    return None
+
+
 def _recorder_throwing(name: str, *fields: tuple[str, str]) -> Callable:
     """Um _recorder que depois lança o próximo RESULT de qm_data[name + "Seq"]
     (0: não lança)."""
@@ -868,7 +910,6 @@ STUBS: dict[str, Callable] = {
     "_Z18SendOpenOwnChannelP11TConnectioni": _recorder("SendOpenOwnChannel", ("conn", "u32"), ("ch", "i32")),
     "_Z16SendCloseChannelP11TConnectioni": _recorder("SendCloseChannel", ("conn", "u32"), ("ch", "i32")),
     # o refresh (operate.c): o destrutor virtual de um monstro e o pedido de leitura de um setor
-    "_ZN9TCreatureD0Ev": _recorder("DeleteCreature", ("cr", "u32")),
     "_Z15LoadSectorOrderiii": _recorder("LoadSectorOrder", ("x", "i32"), ("y", "i32"), ("z", "i32")),
     # os patches (operate.c): o PatchSector de map.c, a limpeza das casas e a saída da criatura
     "_Z11PatchSectoriiibR15TReadScriptFileb": _recorder("PatchSector", ("x", "i32"), ("y", "i32"), ("z", "i32"), ("full", "u8")),
@@ -892,6 +933,15 @@ STUBS: dict[str, Callable] = {
     "_Z12GetHouseNamet": _house_text("GetHouseName"),
     "_Z13GetHouseOwnert": _house_text("GetHouseOwner"),
     "_Z23GetMagicItemDescription6ObjectPcRi": _get_magic_item_description,
+    # Talk (operate.c): a magia, as conexões, os envios de fala e o estímulo das criaturas
+    "_Z13CheckForSpellmPc": _check_for_spell,
+    "_Z18GetFirstConnectionv": _first_connection,
+    "_Z17GetNextConnectionv": _next_connection,
+    "_ZN11TConnection9GetPlayerEv": _conn_player,
+    "_ZN11TConnection11GetPositionERiS0_S0_": _conn_position,
+    "_Z8SendTalkP11TConnectionmPciiS1_": _recorder("SendTalkChannel", ("conn", "u32"), ("stmt", "u32"), ("name", "str"), ("mode", "i32"), ("channel", "i32"), ("text", "str")),
+    "_Z8SendTalkP11TConnectionmPciiiiS1_": _recorder("SendTalkAt", ("conn", "u32"), ("stmt", "u32"), ("name", "str"), ("mode", "i32"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("text", "str")),
+    "_ZN9TCreature12TalkStimulusEmPc": _recorder("TalkStimulus", ("cr", "u32"), ("speaker", "u32"), ("text", "str")),
     "_Z19PrepareHouseCleanupv": _recorder("PrepareHouseCleanup"),
     "_Z18FinishHouseCleanupv": _recorder("FinishHouseCleanup"),
     "_ZN9TCreature11StartLogoutEbb": _recorder("StartLogout", ("cr", "u32"), ("force", "u8"), ("stop", "u8")),

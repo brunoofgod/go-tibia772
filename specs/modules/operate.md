@@ -10,7 +10,7 @@
 | **4a. Girar e escrever** | `Turn`, `EditText` | **feita** (2026-11-29) |
 | **4b. Usar** | `Use` (os `Use*` de moveuse.c entram por portas) | **feita** (2026-11-29) |
 | **4c. Olhar** | `Look` | **feita** (2026-11-29) |
-| 4d. Falar | `Talk` | a fazer |
+| **4d. Falar** | `Talk` | **feita** (2026-11-29) |
 | **5a. O cron e o refresh** | `ProcessCronSystem`, `SectorRefreshable`, `RefreshSector`, `RefreshCylinders` | **feita** (2026-11-29) |
 | **5b. O patch de um setor** | `ApplyPatch` | **feita** (2026-11-29) |
 | **5c. Os arquivos do refresh e dos patches** | `RefreshMap`, `ApplyPatches` | **feita** (2026-11-29) |
@@ -18,8 +18,8 @@
 | **6b. O registro das falas** | `LogCommunication`, `LogListener`, `ProcessCommunicationControl`, `GetCommunicationContext` | **feita** (2026-11-29) |
 | **7. As parties** | `GetParty`, `IsInvitedToParty`, `DisbandParty`, `InviteToParty`, `RevokeInvitation`, `JoinParty`, `PassLeadership`, `LeaveParty` | **feita** (2026-11-29) |
 
-- **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); o cron e o refresh (`Refresher`) também em `itemaction`, e os arquivos do refresh e dos patches em [`internal/game/interfaces/persistence/sectorfile`](../../internal/game/interfaces/persistence/sectorfile) (`Map.RefreshMap`, `Map.ApplyPatches`); as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`); os canais e o registro das falas em [`internal/game/application/chat`](../../internal/game/application/chat) (`Channels`, `Communication`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
-- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b), [`refresh_test.go`](../../test/differential/refresh_test.go) (fatias 5a e 5b), [`patchfiles_test.go`](../../test/differential/patchfiles_test.go) (fatia 5c), [`actions_test.go`](../../test/differential/actions_test.go) (fatias 4a a 4c).
+- **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); o cron e o refresh (`Refresher`) também em `itemaction`, e os arquivos do refresh e dos patches em [`internal/game/interfaces/persistence/sectorfile`](../../internal/game/interfaces/persistence/sectorfile) (`Map.RefreshMap`, `Map.ApplyPatches`); as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`); os canais, o registro das falas e a fala em [`internal/game/application/chat`](../../internal/game/application/chat) (`Channels`, `Communication`, `Talker`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
+- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3), [`party_test.go`](../../test/differential/party_test.go) (fatia 7), [`channel_test.go`](../../test/differential/channel_test.go) (fatia 6a), [`statement_test.go`](../../test/differential/statement_test.go) (fatia 6b), [`refresh_test.go`](../../test/differential/refresh_test.go) (fatias 5a e 5b), [`patchfiles_test.go`](../../test/differential/patchfiles_test.go) (fatia 5c), [`actions_test.go`](../../test/differential/actions_test.go) (fatias 4a a 4c), [`talk_test.go`](../../test/differential/talk_test.go) (fatia 4d).
 
 ## 1. Fatia 1: os anúncios
 
@@ -299,6 +299,27 @@ Os dois leem arquivos, então ficam com os arquivos de setor (`sectorfile.Map`):
 - As casas e a descrição da runa como stubs (com as respostas sorteadas dos dois lados); os jogadores com sexo, vocação, guilda, cargo, título, nível e direitos sorteados. Tipos novos para cada detalhe (armas, escudos, armaduras, portas, anéis que expiram, varinhas, a cama, livros com fontes, moedas contáveis, restrições de nível e de vocação, uma descrição). Além do sorteio, um tipo especial ao lado do jogador que olha.
 - O corte em 500 bytes fica de fora: no original, o texto vai num buffer de 512 bytes, e uma linha tão longa já o estoura.
 
+## 1m. Fatia 4d: falar
+
+`Talker` (em `chat`) junta os canais (fatia 6a), o registro das falas (fatia 6b), as criaturas e os jogadores, e recebe por portas a magia (`CheckForSpell`, de magic.c), as conexões (`GetFirstConnection`, o estado, o jogador e a posição de cada uma, de connections.c), os envios de fala (sending.c) e o estímulo das criaturas (`TalkStimulus`, o slot 6 da vtable). `TPlayer::RecordTalk` e `RecordMessage` passam a devolver, como no original, as rodadas do silêncio novo.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `Talk(criatura, modo, destinatário, texto, conferir)` | `Talker.Talk` | confere a criatura e o texto (até 255), lê o canal dos modos de canal e registra a fala no log; para o jogador: o silêncio que falta, a magia (que encerra a fala ou a torna `say`), o intervalo do grito (30 rodadas, `EXHAUSTED`, e o texto em maiúsculas) e da oferta no canal de troca (120 rodadas) e a contagem do excesso de falas (sem o direito 11); depois entrega pelo modo: em volta (o alcance de cada modo, o cochicho de longe vira "pspsps", o grito entre andares só acima do chão), a um jogador pelo nome (`IdentifyPlayer`, o limite de destinatários, o "Message sent to"), num canal (o da guilda só à guilda), a todos e o anônimo; o `say` de um jogador estimula as criaturas em volta |
+
+### Quirks preservados (fatia 4d)
+| Quirk | Onde |
+|---|---|
+| A magia reconhecida faz a fala virar `say` (com o estímulo das criaturas em volta) | `Talk` |
+| O modo inválido sai no erro como `%c` (o byte cru) | `Talk` |
+| O ouvinte registrado recebe o número da fala; num canal, os de 2 e 4 a 7 recebem sempre, os outros só com o direito 13 (conferido duas vezes) | `Talk` |
+| O `TConnection::GetPlayer` de cada conexão é chamado mesmo sem fala registrada (no anúncio a todos) | `Talk` |
+| O texto do modo anônimo é o formato do `SendMessage` no original (um `%` nele seria interpretado); aqui vai como está | `Talk` |
+| Não reproduzido: o privado de quem não é jogador (o original usa o `TPlayer` sobre ele) | `Talk` |
+
+### Emulador (fatia 4d)
+- O mundo das ações (fatias 4a a 4c), com os vetores de operate.c, os canais públicos, o da guilda, o dos tutores e um particular com inscritos, o registro das falas real e, como stubs, `CheckForSpell`, as conexões (em todos os estados), os três `SendTalk` e o `TalkStimulus`. Os jogadores com direitos 11, 13 e 15 sorteados, a lista de destinatários às vezes cheia, e alguns em outro andar, longe, nas bordas dos alcances e um que fala de baixo do chão. Compara as respostas, as chamadas, os erros, o registro das falas, o percurso dos inscritos e os tempos e o silêncio do falante.
+
 ## 2. Dependências
 - **Chama:** `GetCreature`, `TFindCreatures` (crmain.c), `GetPlayer`, `GetOpenContainer`, `SetOpenContainer`, `InspectTrade`, `RejectTrade` (crplayer.c), `GetObjectCreatureID`, `GetObjectBodyPosition`, `ObjectAccessible` (info.c), `TConnection::IsVisible` (communication.c), os envios (sending.c), `print`.
 - **É chamado por:** as operações sobre os objetos (o resto de operate.c), o movimento, o combate, as magias, o login.
@@ -319,6 +340,8 @@ Os dois leem arquivos, então ficam com os arquivos de setor (`sectorfile.Map`):
 | OPR-4a | **Girar e escrever:** 40 mundos com 200 operações (8.000), em 2 pedaços. Cobertura de `actions.go`: só a falha do `Change` do texto (não acontece depois das conferências) fica de fora | L2 | pass |
 | OPR-4b | **Usar:** no teste da fatia 4a (40 mundos, 8.000 operações). Cobertura de `Use`: só a criatura que não existe no uso a distância (o alcance falha antes) fica de fora | L2 | pass |
 | OPR-4c | **Olhar:** no teste das fatias 4a e 4b (40 mundos, 8.000 operações). Cobertura de `look.go`: o corte do `snprintf` (ver o emulador) e a poça vazia (o tipo de líquido 0 não fica na poça) ficam de fora | L2 | pass |
+| OPR-4d | **Falar:** 40 mundos com 200 operações (8.000), em 2 pedaços, mais as ofertas repetidas na borda do intervalo. Cobertura de `talk.go`: só os ramos que não acontecem (criaturas e inscritos que somem) e o singular de 1 segundo ficam de fora | L2 | pass |
+| Mutação (fatia 4d) | 61 mutantes de `talk.go`; 60 detectados. O vivo é o "Message sent" de quem não é jogador (não reproduzido) | L2 | pass |
 | Mutação (fatia 4c) | 64 mutantes de `look.go`; 63 detectados. O vivo é a poça vazia (não acontece) | L2 | pass |
 | Mutação (fatia 4b) | 32 mutantes de `Use`; todos detectados | L2 | pass |
 | Mutação (fatia 4a) | 28 mutantes de `actions.go`; 26 detectados. Os 2 vivos são equivalentes: o caso "sem texto antes e texto vazio" (a leitura a mais cai no outro caso) e a falha do `Change` do texto (não acontece) | L2 | pass |

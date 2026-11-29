@@ -397,16 +397,20 @@ func (p *Player) PartyMark(observer *Player) int32 {
 	return 0
 }
 
-// mute silencia o jogador: cada vez por mais tempo (5·n² rodadas).
-func (p *Player) mute() {
+// mute silencia o jogador: cada vez por mais tempo (5·n² rodadas), que
+// devolve.
+func (p *Player) mute() int32 {
 	p.NumberOfMutings++
-	p.MutingEndRound = p.Env.Round() + uint32(5*p.NumberOfMutings*p.NumberOfMutings)
+	d := 5 * p.NumberOfMutings * p.NumberOfMutings
+	p.MutingEndRound = p.Env.Round() + uint32(d)
+	return int32(d)
 }
 
 // RecordTalk conta uma fala: cada uma enche 2,5 s do buffer; com mais de
-// 7,5 s à frente, o jogador é silenciado.
+// 7,5 s à frente, o jogador é silenciado. Devolve as rodadas do silêncio
+// novo (0 sem ele).
 // origin: TPlayer::RecordTalk @0x080af6e0 (crplayer.c)
-func (p *Player) RecordTalk() {
+func (p *Player) RecordTalk() int32 {
 	now := p.Env.Milliseconds()
 	switch {
 	case now >= p.TalkBufferFullTime:
@@ -414,33 +418,34 @@ func (p *Player) RecordTalk() {
 	case now >= p.TalkBufferFullTime-7500:
 		p.TalkBufferFullTime += 2500
 	default:
-		p.mute()
+		return p.mute()
 	}
+	return 0
 }
 
 // RecordMessage conta uma mensagem privada para addressee: cabem 20
 // destinatários nos últimos 600 s; com a lista cheia, o jogador é
-// silenciado.
+// silenciado. Devolve as rodadas do silêncio novo (0 sem ele).
 // origin: TPlayer::RecordMessage @0x080af740 (crplayer.c)
-func (p *Player) RecordMessage(addressee uint32) {
+func (p *Player) RecordMessage(addressee uint32) int32 {
 	round := p.Env.Round()
 	limit := round - 600
 	free := -1
 	for i, a := range p.Addressees {
 		if a == addressee {
 			p.AddresseesTimes[i] = round
-			return
+			return 0
 		}
 		if a == 0 || p.AddresseesTimes[i] < limit {
 			free = i
 		}
 	}
 	if free < 0 {
-		p.mute()
-		return
+		return p.mute()
 	}
 	p.Addressees[free] = addressee
 	p.AddresseesTimes[free] = round
+	return 0
 }
 
 // CheckForMuting são as rodadas de silêncio que faltam.

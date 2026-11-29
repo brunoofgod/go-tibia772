@@ -59,6 +59,10 @@ type opEnv struct {
 
 func (e opEnv) Store() *world.Store { return e.w.st }
 
+// Round e Milliseconds são RoundNr e ServerMilliseconds.
+func (e opEnv) Round() uint32        { return e.w.round }
+func (e opEnv) Milliseconds() uint32 { return e.w.ms }
+
 // CheckRight é o CheckRight real (os direitos na memória do TPlayer).
 func (e opEnv) CheckRight(id uint32, right player.Right) bool {
 	return e.w.info.CheckRight(id, int32(right))
@@ -86,6 +90,7 @@ type opWorld struct {
 	body      func(r *rand.Rand, cob world.Object) // o corpo de um jogador (nil: o sorteio de newOpWorld)
 	cluster   bool                                 // as criaturas juntas (num quadrado de 4)
 	extraQM   map[string]any                       // mais dados para os stubs (os testes que estendem o mundo)
+	ms        uint32                               // ServerMilliseconds
 }
 
 func (w *opWorld) rec(m map[string]any) { w.calls = append(w.calls, canon(m)) }
