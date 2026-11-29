@@ -71,6 +71,7 @@ type Creature struct {
 	PoisonDamageOrigin          uint32
 	EnergyDamageOrigin          uint32
 	Object                      world.Object // CrObject: o objeto da criatura no mapa
+	ToDoList                    []ToDoEntry  // a fila de ações
 	ActToDo, NrToDo             int32
 	NextWakeup                  uint32
 	Stop, LockToDo              bool

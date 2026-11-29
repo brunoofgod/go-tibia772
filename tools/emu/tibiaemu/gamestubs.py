@@ -938,6 +938,8 @@ STUBS: dict[str, Callable] = {
     "_Z11GetCreaturem": _get_creature_id,
     "_ZN9TCreature6DamageEPS_ii": _damage,
     "_Z9CheckManaP9TCreatureiii": _check_mana,
+    "_Z12SendSnapbackP11TConnection": _recorder("SendSnapback", ("conn", "u32")),
+    "_Z14ChangeNPCStateP9TCreatureib": _recorder("ChangeNPCState", ("cr", "u32"), ("state", "i32"), ("stimulus", "u8")),
     "_Z13ComputeDamageP9TCreatureiii": _compute_damage,
     "_Z7Missile6ObjectS_i": _missile_obj,
     "_ZN13TDamageImpactC1EP9TCreatureiib": _damage_impact,
