@@ -1000,19 +1000,19 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0808ea10,operate.c,AnnounceGraphicalEffect,203,rename,game/application/itemaction,Operator.AnnounceGraphicalEffect,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x0808eae0,operate.c,AnnounceTextualEffect,210,rename,game/application/itemaction,Operator.AnnounceTextualEffect,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x0808ebc0,operate.c,AnnounceMissile,382,rename,game/application/itemaction,Operator.AnnounceMissile,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
-0x0808ed40,operate.c,CheckTopMoveObject,712,,,,todo,
-0x0808f010,operate.c,CheckTopUseObject,664,,,,todo,
-0x0808f2b0,operate.c,CheckTopMultiuseObject,616,,,,todo,
-0x0808f520,operate.c,CheckMoveObject,410,,,,todo,
-0x0808f6c0,operate.c,CheckMapDestination,1995,,,,todo,
-0x0808fe90,operate.c,CheckMapPlace,682,,,,todo,
-0x08090140,operate.c,CheckContainerDestination,280,,,,todo,
-0x08090260,operate.c,CheckContainerPlace,328,,,,todo,
-0x080903b0,operate.c,CheckDepotSpace,419,,,,todo,
-0x08090560,operate.c,CheckInventoryDestination,1144,,,,todo,
-0x080909e0,operate.c,CheckInventoryPlace,1240,,,,todo,
-0x08090ec0,operate.c,CheckWeight,459,,,,todo,
-0x08091090,operate.c,CheckWeight,376,,,,todo,
+0x0808ed40,operate.c,CheckTopMoveObject,712,rename,game/application/itemaction,Operator.CheckTopMoveObject,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x0808f010,operate.c,CheckTopUseObject,664,rename,game/application/itemaction,Operator.CheckTopUseObject,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x0808f2b0,operate.c,CheckTopMultiuseObject,616,rename,game/application/itemaction,Operator.CheckTopMultiuseObject,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x0808f520,operate.c,CheckMoveObject,410,rename,game/application/itemaction,Operator.CheckMoveObject,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x0808f6c0,operate.c,CheckMapDestination,1995,rename,game/application/itemaction,Operator.CheckMapDestination,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x0808fe90,operate.c,CheckMapPlace,682,rename,game/application/itemaction,Operator.CheckMapPlace,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x08090140,operate.c,CheckContainerDestination,280,rename,game/application/itemaction,Operator.CheckContainerDestination,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x08090260,operate.c,CheckContainerPlace,328,rename,game/application/itemaction,Operator.CheckContainerPlace,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x080903b0,operate.c,CheckDepotSpace,419,rename,game/application/itemaction,Operator.CheckDepotSpace,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x08090560,operate.c,CheckInventoryDestination,1144,rename,game/application/itemaction,Operator.CheckInventoryDestination,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x080909e0,operate.c,CheckInventoryPlace,1240,rename,game/application/itemaction,Operator.CheckInventoryPlace,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x08090ec0,operate.c,CheckWeight,459,rename,game/application/itemaction,Operator.CheckWeight,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
+0x08091090,operate.c,CheckWeight,376,rename,game/application/itemaction,Operator.CheckWeightType,verified,"L2 fatia 2 de operate (60 mundos, 24.000 operações)"
 0x08091210,operate.c,NotifyCreature,176,rename,game/application/itemaction,Operator.NotifyCreature,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x080912c0,operate.c,NotifyCreature,150,rename,game/application/itemaction,Operator.NotifyCreatureType,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x08091360,operate.c,NotifyAllCreatures,818,rename,game/application/itemaction,Operator.NotifyAllCreatures,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"

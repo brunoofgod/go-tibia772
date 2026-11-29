@@ -707,6 +707,22 @@ def _inspect_trade(m: "Machine") -> object:
     return _return_object(m, (m.libc.qm_data.get("Trade") or {}).get(str(m.arg(1)), 0))
 
 
+def _creature_move_possible(m: "Machine") -> int:
+    """TCreature::MovePossible(int x, int y, int z, bool execute, bool jump)
+    (crmove.c): registra e devolve o próximo de qm_data["MovePossibleSeq"]
+    (sem lista: 1)."""
+    _record(m, "MovePossible", {"cr": m.arg(0), "x": _i32(m.arg(1)), "y": _i32(m.arg(2)), "z": _i32(m.arg(3)),
+                                "execute": m.arg(4) & 0xFF, "jump": m.arg(5) & 0xFF})
+    return _seq(m, "MovePossibleSeq", 1) & 0xFF
+
+
+def _is_peaceful(m: "Machine") -> int:
+    """TCreature::IsPeaceful() (o virtual): registra; 1 para os endereços de
+    qm_data["Peaceful"]."""
+    _record(m, "IsPeaceful", {"cr": m.arg(0)})
+    return 1 if str(m.arg(0)) in (m.libc.qm_data.get("Peaceful") or []) else 0
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -852,5 +868,7 @@ STUBS: dict[str, Callable] = {
     "_ZN11TConnection9IsVisibleEiii": _is_visible,
     "_ZN7TPlayer12InspectTradeEbi": _inspect_trade,
     "_ZN7TPlayer11RejectTradeEv": _recorder("RejectTrade", ("cr", "u32")),
+    "_ZN9TCreature12MovePossibleEiiibb": _creature_move_possible,
+    "_ZN9TCreature10IsPeacefulEv": _is_peaceful,
     "_ZN9TCreature20CreatureMoveStimulusEmi": _recorder("CreatureMoveStimulus", ("cr", "u32"), ("id", "u32"), ("kind", "i32")),
 }

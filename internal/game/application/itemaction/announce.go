@@ -52,6 +52,10 @@ type Creatures interface {
 	NotifyChangeInventory(c *creature.Creature) // TCreature::NotifyChangeInventory (cract.c)
 	InspectTrade(p *player.Player, own bool, pos int32) world.Object
 	RejectTrade(p *player.Player)
+	// MovePossible é o virtual TCreature::MovePossible(x, y, z, execute,
+	// jump) de c (crmove.c).
+	MovePossible(c *creature.Creature, x, y, z int32, execute, jump bool) bool
+	IsPeaceful(c *creature.Creature) bool // o virtual TCreature::IsPeaceful
 }
 
 // Log recebe o error() e o print() do original.
@@ -66,6 +70,8 @@ type Operator struct {
 	Store     *world.Store
 	Catalog   *item.Catalog
 	Registry  *creature.Registry
+	Races     *creature.Races
+	WorldType func() int32 // WorldType: 0 normal, 1 sem PvP, 2 PvP sem punição
 	Info      *objectinfo.Info
 	Player    func(c *creature.Creature) *player.Player // o TPlayer da criatura (jogadores)
 	Conn      func(c *creature.Creature) any            // TCreature::Connection (nil: nenhuma)

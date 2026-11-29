@@ -68,11 +68,17 @@ type opWorld struct {
 	known     map[*creature.KnownCreature]uint32 // o endereço de cada entrada
 	trade     map[*player.Player]world.Object
 	seed      uint32
+	worldType int32
+	moveSeq   []int32                     // o que cada MovePossible devolve (vazia: true)
+	peaceful  map[*creature.Creature]bool // IsPeaceful
+	rights    map[*creature.Creature]*[objectinfo.NumRightBytes]byte
 	info      objectinfo.Info
 	op        *itemaction.Operator
-	all       []world.Object // os objetos (sem os campos)
-	boxes     []world.Object // os containers (caixas e posições do corpo)
-	grounds   []world.Object // os campos usados
+	all       []world.Object                       // os objetos (sem os campos)
+	boxes     []world.Object                       // os containers (caixas e posições do corpo)
+	grounds   []world.Object                       // os campos usados
+	body      func(r *rand.Rand, cob world.Object) // o corpo de um jogador (nil: o sorteio de newOpWorld)
+	cluster   bool                                 // as criaturas juntas (num quadrado de 4)
 }
 
 func (w *opWorld) rec(m map[string]any) { w.calls = append(w.calls, canon(m)) }
@@ -178,12 +184,32 @@ func (w *opWorld) InspectTrade(p *player.Player, own bool, pos int32) world.Obje
 func (w *opWorld) RejectTrade(p *player.Player) {
 	w.rec(map[string]any{"fn": "RejectTrade", "cr": w.addr[&p.Creature]})
 }
+func (w *opWorld) MovePossible(c *creature.Creature, x, y, z int32, execute, jump bool) bool {
+	w.rec(map[string]any{"fn": "MovePossible", "cr": w.addr[c], "x": x, "y": y, "z": z, "execute": b01(execute),
+		"jump": b01(jump)})
+	if len(w.moveSeq) == 0 {
+		return true
+	}
+	return popInt(&w.moveSeq) != 0
+}
+func (w *opWorld) IsPeaceful(c *creature.Creature) bool {
+	w.rec(map[string]any{"fn": "IsPeaceful", "cr": w.addr[c]})
+	return w.peaceful[c]
+}
 
 func newOpWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *opWorld {
 	t.Helper()
-	w := &opWorld{crWorld: newCrWorldSrv(t, emu, r, opSrv), pl: map[*creature.Creature]*player.Player{},
+	return newOpWorldMap(t, emu, r, opSrv, housesMapDat, nil)
+}
+
+// newOpWorldMap é newOpWorld com outros tipos, outro map.dat e pre (os
+// campos que o teste põe antes das caixas e das criaturas).
+func newOpWorldMap(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv, mapDat string, pre func(w *opWorld)) *opWorld {
+	t.Helper()
+	w := &opWorld{crWorld: newCrWorldMap(t, emu, r, srv, mapDat), pl: map[*creature.Creature]*player.Player{},
 		connOf: map[*creature.Creature]uint32{}, connState: map[uint32]int32{}, known: map[*creature.KnownCreature]uint32{},
-		trade: map[*player.Player]world.Object{}, seed: r.Uint32N(1000)}
+		trade: map[*player.Player]world.Object{}, seed: r.Uint32N(1000),
+		peaceful: map[*creature.Creature]bool{}, rights: map[*creature.Creature]*[objectinfo.NumRightBytes]byte{}}
 	for _, fn := range []string{"_Z16SendMoveCreatureP11TConnectionmiii", "_Z18SendCreatureHealthP11TConnectionm",
 		"_Z17SendCreatureLightP11TConnectionm", "_Z18SendCreatureOutfitP11TConnectionm", "_Z17SendCreatureSpeedP11TConnectionm",
 		"_Z17SendCreatureSkullP11TConnectionm", "_Z17SendCreaturePartyP11TConnectionm", "_Z12SendAddFieldP11TConnectioniii6Object",
@@ -195,7 +221,7 @@ func newOpWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *opWorld {
 		"_Z14SendCloseTradeP11TConnection", "_Z11SendMessageP11TConnectioniPcz", "_Z18SendCloseContainerP11TConnectioni",
 		"_Z13SendContainerP11TConnectioni", "_ZN11TConnection9IsVisibleEiii", "_ZN7TPlayer12InspectTradeEbi",
 		"_ZN7TPlayer11RejectTradeEv", "_ZN9TCreature20CreatureMoveStimulusEmi", "_ZN9TCreature21NotifyChangeInventoryEv",
-		"_Z5printiPcz"} {
+		"_Z5printiPcz", "_ZN9TCreature12MovePossibleEiiibb", "_ZN9TCreature10IsPeacefulEv"} {
 		if err := emu.Stub(fn); err != nil {
 			t.Fatal(err)
 		}
@@ -208,8 +234,8 @@ func newOpWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *opWorld {
 		if c == nil {
 			return nil
 		}
-		return &objectinfo.Creature{Player: c.Type == creature.TypePlayer, Name: c.Name, X: c.Position.X, Y: c.Position.Y,
-			Z: c.Position.Z}
+		return &objectinfo.Creature{Object: c.Object, Player: c.Type == creature.TypePlayer, Name: c.Name, X: c.Position.X,
+			Y: c.Position.Y, Z: c.Position.Z}
 	}}
 	w.op = &itemaction.Operator{Store: w.st, Catalog: w.cat, Registry: w.reg, Info: &w.info,
 		Player: func(c *creature.Creature) *player.Player { return w.pl[c] },
@@ -219,7 +245,7 @@ func newOpWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *opWorld {
 			}
 			return nil
 		},
-		Send: w, Conns: w, Creatures: w, Log: opLog{w}}
+		Races: w.races, WorldType: func() int32 { return w.worldType }, Send: w, Conns: w, Creatures: w, Log: opLog{w}}
 	// as conexões (algumas fora do jogo)
 	for k := 0; k < 4; k++ {
 		a, err := emu.Alloc(opConnSize, nil)
@@ -230,6 +256,9 @@ func newOpWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *opWorld {
 		w.write(a+opConnState, le32(st))
 		w.conns = append(w.conns, a)
 		w.connState[a] = st
+	}
+	if pre != nil {
+		pre(w)
 	}
 	// alguns campos com caixas (às vezes uma dentro da outra)
 	for k := 0; k < 6; k++ {
@@ -304,7 +333,7 @@ func (w *opWorld) addCreature(r *rand.Rand, k int) {
 	t := w.t
 	c := &creature.Creature{Type: creature.TypePlayer}
 	var p *player.Player
-	id := uint32(0x40000000 + k)
+	id := uint32(1000 + k) // um ID de personagem
 	switch r.IntN(5) {
 	case 0:
 		c.Type, id = creature.TypeMonster, creature.FirstNonplayerID+uint32(k)
@@ -317,6 +346,9 @@ func (w *opWorld) addCreature(r *rand.Rand, k int) {
 	}
 	c.Name = fmt.Sprintf("Cr%d", k)
 	c.Position = world.Point{X: 32000 + r.Int32N(32), Y: 32000 + r.Int32N(32), Z: []int32{7, 7, 7, 6}[r.IntN(4)]}
+	if w.cluster { // vizinhas umas das outras
+		c.Position.X, c.Position.Y = 32010+r.Int32N(4), 32010+r.Int32N(4)
+	}
 	mem := make([]byte, tpSize)
 	binary.LittleEndian.PutUint32(mem, opVtable)
 	binary.LittleEndian.PutUint32(mem[rgType:], uint32(c.Type))
@@ -362,6 +394,8 @@ func (w *opWorld) addCreature(r *rand.Rand, k int) {
 		return
 	}
 	cob := w.put(w.ground(c.Position.X, c.Position.Y), item.CreatureContainer, id)
+	c.Object = cob
+	w.write(a+tcObject, le32(int32(cob)))
 	if r.IntN(2) == 0 { // uma caixa a 1 ou 2 campos (o alcance dos containers)
 		x, y := c.Position.X+r.Int32N(5)-2, c.Position.Y+r.Int32N(5)-2
 		if x >= 32000 && x < 32032 && y >= 32000 && y < 32032 {
@@ -369,6 +403,10 @@ func (w *opWorld) addCreature(r *rand.Rand, k int) {
 		}
 	}
 	if p == nil {
+		return
+	}
+	if w.body != nil {
+		w.body(r, cob)
 		return
 	}
 	for pos := int32(1); pos <= 10; pos++ {
@@ -406,7 +444,14 @@ func (w *opWorld) pushOpQM() {
 	for p, o := range w.trade {
 		trade[fmt.Sprint(w.addr[&p.Creature])] = uint32(o)
 	}
-	if err := w.emu.QMData(map[string]any{"VisibleSeed": w.seed, "Trade": trade}); err != nil {
+	peaceful := []string{}
+	for c, v := range w.peaceful {
+		if v {
+			peaceful = append(peaceful, fmt.Sprint(w.addr[c]))
+		}
+	}
+	if err := w.emu.QMData(map[string]any{"VisibleSeed": w.seed, "Trade": trade, "Peaceful": peaceful,
+		"MovePossibleSeq": append([]int32{}, w.moveSeq...)}); err != nil {
 		w.t.Fatal(err)
 	}
 }
@@ -436,7 +481,7 @@ func (w *opWorld) someObject(r *rand.Rand, ground bool) world.Object {
 
 func (w *opWorld) someCrID(r *rand.Rand) uint32 {
 	if r.IntN(6) == 0 {
-		return []uint32{0, 0x40000055, creature.FirstNonplayerID + 77}[r.IntN(3)]
+		return []uint32{0, 1077, creature.FirstNonplayerID + 77}[r.IntN(3)]
 	}
 	return w.cr[r.IntN(len(w.cr))].ID
 }

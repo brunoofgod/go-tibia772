@@ -61,7 +61,13 @@ func newCrWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *crWorld {
 
 func newCrWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *crWorld {
 	t.Helper()
-	w := &crWorld{mapWorld: newMapWorldFromMapDat(t, emu, housesMapDat, srv), addr: map[*creature.Creature]uint32{},
+	return newCrWorldMap(t, emu, r, srv, housesMapDat)
+}
+
+// newCrWorldMap é newCrWorldSrv sobre outro map.dat.
+func newCrWorldMap(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv, mapDat string) *crWorld {
+	t.Helper()
+	w := &crWorld{mapWorld: newMapWorldFromMapDat(t, emu, mapDat, srv), addr: map[*creature.Creature]uint32{},
 		byAddr: map[uint32]*creature.Creature{}, inHash: map[*creature.Creature]bool{}, inChain: map[*creature.Creature]bool{},
 		dup: map[*creature.Creature]bool{}}
 	call(t, emu, "_GLOBAL__I_HashList")
