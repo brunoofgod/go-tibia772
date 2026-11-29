@@ -723,6 +723,16 @@ def _is_peaceful(m: "Machine") -> int:
     return 1 if str(m.arg(0)) in (m.libc.qm_data.get("Peaceful") or []) else 0
 
 
+def _event(name: str, *fields: str) -> Callable:
+    """Um evento de moveuse.c (os objetos chegam por referência): registra e
+    lança o próximo de qm_data[name + "Seq"] (0: não lança)."""
+    def stub(m: "Machine") -> object:
+        _record(m, name, {f: m.read_u32(m.arg(i)) for i, f in enumerate(fields)})
+        code = _seq(m, name + "Seq", 0)
+        return _throw_result(m, code) if code != 0 else None
+    return stub
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -870,5 +880,12 @@ STUBS: dict[str, Callable] = {
     "_ZN7TPlayer11RejectTradeEv": _recorder("RejectTrade", ("cr", "u32")),
     "_ZN9TCreature12MovePossibleEiiibb": _creature_move_possible,
     "_ZN9TCreature10IsPeacefulEv": _is_peaceful,
+    "_Z13MovementEvent6ObjectS_S_": _event("MovementEvent", "obj", "start", "dest"),
+    "_Z14CollisionEvent6ObjectS_": _event("CollisionEvent", "obj", "dest"),
+    "_Z15SeparationEvent6ObjectS_": _event("SeparationEvent", "obj", "start"),
+    "_ZN9TCreature12NotifyCreateEv": _recorder("NotifyCreate", ("cr", "u32")),
+    "_ZN9TCreature12NotifyDeleteEv": _recorder("NotifyDelete", ("cr", "u32")),
+    "_ZN9TCreature8NotifyGoEv": _recorder("NotifyGo", ("cr", "u32")),
+    "_ZN9TCreature10NotifyTurnE6Object": _recorder("NotifyTurn", ("cr", "u32"), ("dest", "ref")),
     "_ZN9TCreature20CreatureMoveStimulusEmi": _recorder("CreatureMoveStimulus", ("cr", "u32"), ("id", "u32"), ("kind", "i32")),
 }

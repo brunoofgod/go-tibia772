@@ -13,6 +13,7 @@ package emuclient
 
 import (
 	"bufio"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -157,9 +158,9 @@ func (r Result) OutBytes(i int) []byte {
 	if err := json.Unmarshal(r.Outs[i], &h); err != nil {
 		panic(fmt.Sprintf("out %d não é buffer: %s", i, r.Outs[i]))
 	}
-	b := make([]byte, len(h)/2)
-	for k := range b {
-		fmt.Sscanf(h[2*k:2*k+2], "%02x", &b[k])
+	b, err := hex.DecodeString(h)
+	if err != nil {
+		panic(fmt.Sprintf("out %d: hex inválido: %v", i, err))
 	}
 	return b
 }
@@ -185,7 +186,7 @@ func Callback(nArgs int, cstr ...bool) any {
 func Buf(n int) any { return map[string]any{"buf": n} }
 
 // Bytes passa um ponteiro para uma cópia de b; o conteúdo final volta em Outs.
-func Bytes(b []byte) any { return map[string]any{"bytes": fmt.Sprintf("%x", b)} }
+func Bytes(b []byte) any { return map[string]any{"bytes": hex.EncodeToString(b)} }
 
 // Start inicia o emulador para o binário dado.
 func Start(binary string) (*Client, error) {
@@ -249,6 +250,9 @@ func StartFromEnv(tb testing.TB) *Client {
 	}
 	c, err := Start(bin)
 	if err != nil {
+		if os.Getenv("TIBIA_MUT_STRICT") != "" { // na mutação, pular contaria como "não detectada"
+			tb.Fatalf("EMULADOR INDISPONÍVEL: %v", err)
+		}
 		tb.Skipf("emulador indisponível: %v", err)
 	}
 	tb.Cleanup(func() { _ = c.Close() })
@@ -365,7 +369,7 @@ func (c *Client) Alloc(size int, data []byte) (uint32, error) {
 	var r struct {
 		Addr uint32 `json:"addr"`
 	}
-	err := c.do(map[string]any{"op": "alloc", "size": size, "bytes": fmt.Sprintf("%x", data)}, &r)
+	err := c.do(map[string]any{"op": "alloc", "size": size, "bytes": hex.EncodeToString(data)}, &r)
 	return r.Addr, err
 }
 
@@ -377,16 +381,31 @@ func (c *Client) Read(addr uint32, n int) ([]byte, error) {
 	if err := c.do(map[string]any{"op": "read", "addr": addr, "size": n}, &r); err != nil {
 		return nil, err
 	}
-	b := make([]byte, len(r.Hex)/2)
-	for k := range b {
-		fmt.Sscanf(r.Hex[2*k:2*k+2], "%02x", &b[k])
+	return hex.DecodeString(r.Hex) // (fmt.Sscanf byte a byte levava ~1 s por MB)
+}
+
+// ReadV lê várias regiões numa chamada só: regions[i] = {endereço, tamanho}.
+func (c *Client) ReadV(regions [][2]uint32) ([][]byte, error) {
+	var r struct {
+		Hex []string `json:"hex"`
 	}
-	return b, nil
+	if err := c.do(map[string]any{"op": "readv", "regions": regions}, &r); err != nil {
+		return nil, err
+	}
+	out := make([][]byte, len(r.Hex))
+	for i, h := range r.Hex {
+		b, err := hex.DecodeString(h)
+		if err != nil {
+			return nil, err
+		}
+		out[i] = b
+	}
+	return out, nil
 }
 
 // Write escreve bytes na memória do emulador.
 func (c *Client) Write(addr uint32, data []byte) error {
-	return c.do(map[string]any{"op": "write", "addr": addr, "bytes": fmt.Sprintf("%x", data)}, nil)
+	return c.do(map[string]any{"op": "write", "addr": addr, "bytes": hex.EncodeToString(data)}, nil)
 }
 
 // ReadGlobalBytes lê size bytes de uma variável global do original.
@@ -397,16 +416,12 @@ func (c *Client) ReadGlobalBytes(name string, size int) ([]byte, error) {
 	if err := c.do(map[string]any{"op": "read_global", "name": name, "size": size}, &r); err != nil {
 		return nil, err
 	}
-	b := make([]byte, len(r.Hex)/2)
-	for k := range b {
-		fmt.Sscanf(r.Hex[2*k:2*k+2], "%02x", &b[k])
-	}
-	return b, nil
+	return hex.DecodeString(r.Hex) // (fmt.Sscanf byte a byte levava ~1 s por MB)
 }
 
 // WriteGlobalBytes escreve bytes numa variável global do original.
 func (c *Client) WriteGlobalBytes(name string, data []byte) error {
-	return c.do(map[string]any{"op": "write_global", "name": name, "bytes": fmt.Sprintf("%x", data)}, nil)
+	return c.do(map[string]any{"op": "write_global", "name": name, "bytes": hex.EncodeToString(data)}, nil)
 }
 
 // Noop troca uma função interna do original por uma que não faz nada e

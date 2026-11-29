@@ -64,6 +64,7 @@ func setup(t *testing.T, emu *emuclient.Client, c clockCase) *gameclock.Clock {
 
 func call(t *testing.T, emu *emuclient.Client, fn string, args ...any) emuclient.Result {
 	t.Helper()
+	stopIfAborted(t)
 	r, err := emu.Call(fn, args...)
 	if err != nil {
 		t.Fatalf("%s: %v", fn, err)

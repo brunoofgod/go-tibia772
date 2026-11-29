@@ -1019,14 +1019,14 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080916a0,operate.c,NotifyTrades,532,rename,game/application/itemaction,Operator.NotifyTrades,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x080918c0,operate.c,NotifyDepot,306,rename,game/application/itemaction,Operator.NotifyDepot,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x08091a00,operate.c,CloseContainer,485,rename,game/application/itemaction,Operator.CloseContainer,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
-0x08091bf0,operate.c,Create,1880,,,,todo,
-0x08092350,operate.c,Copy,1016,,,,todo,
-0x08092750,operate.c,Move,2526,,,,todo,
-0x08093130,operate.c,Merge,1464,,,,todo,
-0x080936f0,operate.c,Change,2136,,,,todo,
-0x08093f50,operate.c,Change,536,,,,todo,
-0x08094170,operate.c,Delete,952,,,,todo,
-0x08094530,operate.c,Empty,424,,,,todo,
+0x08091bf0,operate.c,Create,1880,rename,game/application/itemaction,Operator.Create,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
+0x08092350,operate.c,Copy,1016,rename,game/application/itemaction,Operator.Copy,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
+0x08092750,operate.c,Move,2526,rename,game/application/itemaction,Operator.Move,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
+0x08093130,operate.c,Merge,1464,rename,game/application/itemaction,Operator.Merge,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
+0x080936f0,operate.c,Change,2136,rename,game/application/itemaction,Operator.ChangeType,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
+0x08093f50,operate.c,Change,536,rename,game/application/itemaction,Operator.Change,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
+0x08094170,operate.c,Delete,952,rename,game/application/itemaction,Operator.Delete,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
+0x08094530,operate.c,Empty,424,rename,game/application/itemaction,Operator.Empty,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
 0x080946e0,operate.c,GraphicalEffect,9,rename,game/application/itemaction,Operator.GraphicalEffectAt,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x080946f0,operate.c,GraphicalEffect,103,rename,game/application/itemaction,Operator.GraphicalEffect,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x08094760,operate.c,TextualEffect,231,rename,game/application/itemaction,Operator.TextualEffect,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
@@ -1035,10 +1035,10 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08095fe0,operate.c,Talk,4264,,,,todo,
 0x08097090,operate.c,Use,2136,,,,todo,
 0x080978f0,operate.c,Turn,392,,,,todo,
-0x08097a80,operate.c,CreatePool,520,,,,todo,
+0x08097a80,operate.c,CreatePool,520,rename,game/application/itemaction,Operator.CreatePool,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
 0x08097c90,operate.c,EditText,696,,,,todo,
-0x08097f50,operate.c,CreateAtCreature,766,,,,todo,
-0x08098250,operate.c,DeleteAtCreature,409,,,,todo,
+0x08097f50,operate.c,CreateAtCreature,766,rename,game/application/itemaction,Operator.CreateAtCreature,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
+0x08098250,operate.c,DeleteAtCreature,409,rename,game/application/itemaction,Operator.DeleteAtCreature,verified,"L2 fatia 3 de operate (40 mundos, 12.000 operações)"
 0x080983f0,operate.c,ProcessCronSystem,442,,,,todo,
 0x080985b0,operate.c,SectorRefreshable,173,,,,todo,
 0x08098660,operate.c,RefreshSector,1004,,,,todo,

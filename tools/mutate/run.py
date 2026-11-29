@@ -62,13 +62,23 @@ def run_one(wt: str, mut: list, pattern: str, full: bool, timeout: str) -> tuple
     if old not in src:
         return "NÃO APLICADA", ""
     open(full_path, "w", encoding="utf-8", newline="\n").write(src.replace(old, new, 1))
+    # TIBIA_FAILFAST: o primeiro pedaço que falha para os outros (o mutante
+    # já foi pego); TIBIA_MUT_STRICT: um emulador que não sobe é erro, não
+    # um teste pulado (que contaria como "não detectada").
+    env = dict(os.environ, TIBIA_FAILFAST="1", TIBIA_MUT_STRICT="1")
     try:
-        cmd = ["go", "test", "./test/differential/", "-run", pattern, "-count=1", "-timeout", timeout]
+        cmd = ["go", "test", "./test/differential/", "-run", pattern, "-count=1", "-failfast", "-timeout", timeout]
         if not full:
             cmd.append("-short")
-        out = subprocess.run(cmd, cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+        for _ in range(3):  # o emulador que não subiu: de novo
+            out = subprocess.run(cmd, cwd=wt, env=env, capture_output=True, text=True, encoding="utf-8",
+                                 errors="replace").stdout
+            if "EMULADOR INDISPON" not in out:
+                break
     finally:
         open(full_path, "w", encoding="utf-8", newline="\n").write(src)
+    if "EMULADOR INDISPON" in out:
+        return "ERRO", "o emulador não subiu"
     if "\nFAIL" in out or out.startswith("FAIL"):
         why = next((l.strip() for l in out.splitlines() if "original" in l or "emulador" in l or "timed out" in l), "")
         return "DETECTADA", why[:160]
@@ -98,11 +108,12 @@ def main() -> None:
 
     def task(i: int) -> tuple[int, str, str]:
         wt = free.get()
+        t1 = time.time()
         try:
             status, why = run_one(wt, muts[i], a.pattern, a.full, a.timeout)
         finally:
             free.put(wt)
-        return i, status, why
+        return i, status, f"{time.time() - t1:.0f} s" + (f"; {why}" if why else "")
 
     results: dict[int, tuple[str, str]] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=n) as ex:

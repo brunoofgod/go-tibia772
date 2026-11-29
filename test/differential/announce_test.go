@@ -70,6 +70,7 @@ type opWorld struct {
 	seed      uint32
 	worldType int32
 	moveSeq   []int32                     // o que cada MovePossible devolve (vazia: true)
+	eventSeq  map[string][]int32          // o que cada evento lança (vazia: nada)
 	peaceful  map[*creature.Creature]bool // IsPeaceful
 	rights    map[*creature.Creature]*[objectinfo.NumRightBytes]byte
 	info      objectinfo.Info
@@ -192,6 +193,38 @@ func (w *opWorld) MovePossible(c *creature.Creature, x, y, z int32, execute, jum
 	}
 	return popInt(&w.moveSeq) != 0
 }
+func (w *opWorld) NotifyCreate(c *creature.Creature) {
+	w.rec(map[string]any{"fn": "NotifyCreate", "cr": w.addr[c]})
+}
+func (w *opWorld) NotifyDelete(c *creature.Creature) {
+	w.rec(map[string]any{"fn": "NotifyDelete", "cr": w.addr[c]})
+}
+func (w *opWorld) NotifyGo(c *creature.Creature) {
+	w.rec(map[string]any{"fn": "NotifyGo", "cr": w.addr[c]})
+}
+func (w *opWorld) NotifyTurn(c *creature.Creature, dest world.Object) {
+	w.rec(map[string]any{"fn": "NotifyTurn", "cr": w.addr[c], "dest": uint32(dest)})
+}
+
+// Events.
+func (w *opWorld) event(name string, args map[string]any) result.Result {
+	args["fn"] = name
+	w.rec(args)
+	q := w.eventSeq[name]
+	v := popInt(&q)
+	w.eventSeq[name] = q
+	return result.Result(v)
+}
+func (w *opWorld) MovementEvent(obj, start, dest world.Object) result.Result {
+	return w.event("MovementEvent", map[string]any{"obj": uint32(obj), "start": uint32(start), "dest": uint32(dest)})
+}
+func (w *opWorld) CollisionEvent(obj, dest world.Object) result.Result {
+	return w.event("CollisionEvent", map[string]any{"obj": uint32(obj), "dest": uint32(dest)})
+}
+func (w *opWorld) SeparationEvent(obj, start world.Object) result.Result {
+	return w.event("SeparationEvent", map[string]any{"obj": uint32(obj), "start": uint32(start)})
+}
+
 func (w *opWorld) IsPeaceful(c *creature.Creature) bool {
 	w.rec(map[string]any{"fn": "IsPeaceful", "cr": w.addr[c]})
 	return w.peaceful[c]
@@ -209,7 +242,7 @@ func newOpWorldMap(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv, mapDa
 	w := &opWorld{crWorld: newCrWorldMap(t, emu, r, srv, mapDat), pl: map[*creature.Creature]*player.Player{},
 		connOf: map[*creature.Creature]uint32{}, connState: map[uint32]int32{}, known: map[*creature.KnownCreature]uint32{},
 		trade: map[*player.Player]world.Object{}, seed: r.Uint32N(1000),
-		peaceful: map[*creature.Creature]bool{}, rights: map[*creature.Creature]*[objectinfo.NumRightBytes]byte{}}
+		peaceful: map[*creature.Creature]bool{}, eventSeq: map[string][]int32{}, rights: map[*creature.Creature]*[objectinfo.NumRightBytes]byte{}}
 	for _, fn := range []string{"_Z16SendMoveCreatureP11TConnectionmiii", "_Z18SendCreatureHealthP11TConnectionm",
 		"_Z17SendCreatureLightP11TConnectionm", "_Z18SendCreatureOutfitP11TConnectionm", "_Z17SendCreatureSpeedP11TConnectionm",
 		"_Z17SendCreatureSkullP11TConnectionm", "_Z17SendCreaturePartyP11TConnectionm", "_Z12SendAddFieldP11TConnectioniii6Object",
@@ -245,7 +278,7 @@ func newOpWorldMap(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv, mapDa
 			}
 			return nil
 		},
-		Races: w.races, WorldType: func() int32 { return w.worldType }, Send: w, Conns: w, Creatures: w, Log: opLog{w}}
+		Races: w.races, WorldType: func() int32 { return w.worldType }, Send: w, Conns: w, Creatures: w, Events: w, Log: opLog{w}}
 	// as conexões (algumas fora do jogo)
 	for k := 0; k < 4; k++ {
 		a, err := emu.Alloc(opConnSize, nil)
@@ -451,7 +484,9 @@ func (w *opWorld) pushOpQM() {
 		}
 	}
 	if err := w.emu.QMData(map[string]any{"VisibleSeed": w.seed, "Trade": trade, "Peaceful": peaceful,
-		"MovePossibleSeq": append([]int32{}, w.moveSeq...)}); err != nil {
+		"MovePossibleSeq": append([]int32{}, w.moveSeq...), "MovementEventSeq": append([]int32{}, w.eventSeq["MovementEvent"]...),
+		"CollisionEventSeq":  append([]int32{}, w.eventSeq["CollisionEvent"]...),
+		"SeparationEventSeq": append([]int32{}, w.eventSeq["SeparationEvent"]...)}); err != nil {
 		w.t.Fatal(err)
 	}
 }
@@ -497,21 +532,41 @@ func (w *opWorld) coord(r *rand.Rand) (int32, int32, int32) {
 func (w *opWorld) compareOp(where string) {
 	t := w.t
 	t.Helper()
+	// tudo numa leitura só (readv): as entradas, e de cada jogador o espaço
+	// do depot e as janelas
+	var regions [][2]uint32
+	var checks []func(b []byte)
 	for e, a := range w.known {
-		if g := int32(w.u32(a)); g != e.State {
-			t.Fatalf("%s: estado da entrada %#x Go %d, original %d", where, a, e.State, g)
-		}
+		e, a := e, a
+		regions = append(regions, [2]uint32{a, 4})
+		checks = append(checks, func(b []byte) {
+			if g := int32(binary.LittleEndian.Uint32(b)); g != e.State {
+				t.Fatalf("%s: estado da entrada %#x Go %d, original %d", where, a, e.State, g)
+			}
+		})
 	}
 	for c, p := range w.pl {
+		c, p := c, p
 		a := w.addr[c]
-		if g := int32(w.u32(a + opDepotSpace)); g != p.DepotSpace {
-			t.Fatalf("%s: DepotSpace de %s Go %d, original %d", where, c.Name, p.DepotSpace, g)
-		}
-		for i, o := range p.OpenContainers {
-			if g := world.Object(w.u32(a + opOpen + 4*uint32(i))); g != o {
-				t.Fatalf("%s: janela %d de %s Go %d, original %d", where, i, c.Name, o, g)
+		regions = append(regions, [2]uint32{a + opDepotSpace, 4}, [2]uint32{a + opOpen, uint32(4 * len(p.OpenContainers))})
+		checks = append(checks, func(b []byte) {
+			if g := int32(binary.LittleEndian.Uint32(b)); g != p.DepotSpace {
+				t.Fatalf("%s: DepotSpace de %s Go %d, original %d", where, c.Name, p.DepotSpace, g)
 			}
-		}
+		}, func(b []byte) {
+			for i, o := range p.OpenContainers {
+				if g := world.Object(binary.LittleEndian.Uint32(b[4*i:])); g != o {
+					t.Fatalf("%s: janela %d de %s Go %d, original %d", where, i, c.Name, o, g)
+				}
+			}
+		})
+	}
+	raw, err := w.emu.ReadV(regions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, f := range checks {
+		f(raw[i])
 	}
 }
 

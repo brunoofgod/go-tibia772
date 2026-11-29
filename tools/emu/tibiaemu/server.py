@@ -34,6 +34,7 @@ Textos são Latin-1: cada caractere do JSON é um byte (U+0000–U+00FF).
   read_global  name, size?           -> hex, u32, i32
   write_global name, u32|i32|bytes(hex)
   read      addr, size               -> hex
+  readv     regions [[addr, size]...] -> hex [...]
   write     addr, bytes(hex)
 """
 from __future__ import annotations
@@ -256,6 +257,10 @@ class Session:
 
     def op_read(self, req):
         return {"hex": self.m.read(int(req["addr"]), int(req["size"])).hex()}
+
+    def op_readv(self, req):
+        # várias leituras numa chamada só (o custo é o vaivém, não a leitura)
+        return {"hex": [self.m.read(int(a), int(n)).hex() for a, n in req["regions"]]}
 
     def op_write(self, req):
         self.m.write(int(req["addr"]), bytes.fromhex(req["bytes"]))

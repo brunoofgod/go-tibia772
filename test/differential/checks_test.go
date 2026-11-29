@@ -135,6 +135,38 @@ Attributes = {Elevation=15}
 TypeID = 145
 Name = "a swamp"
 Flags = {Bank, Unpass, Unlay}
+TypeID = 146
+Name = "a magic dust"
+Flags = {Cumulative, Take, MovementEvent}
+Attributes = {Weight=1}
+TypeID = 147
+Name = "a dead rat"
+Flags = {Container, Corpse}
+Attributes = {Capacity=5}
+TypeID = 148
+Name = "a bottle"
+Flags = {LiquidContainer, Take}
+Attributes = {Weight=50}
+TypeID = 149
+Name = "a key"
+Flags = {Key, Take}
+Attributes = {Weight=10}
+TypeID = 150
+Name = "a throwing star"
+Flags = {Throw, Cumulative, Take}
+Attributes = {Weight=2}
+TypeID = 151
+Name = "a heap"
+Flags = {Cumulative}
+Attributes = {Weight=5}
+TypeID = 152
+Name = "a glowing stone"
+Flags = {Cumulative, Take, Light}
+Attributes = {Weight=3, Brightness=2, LightColor=215}
+TypeID = 153
+Name = "a hat"
+Flags = {Clothes, Take}
+Attributes = {BodyPosition=1, Weight=100}
 `
 
 var (
@@ -377,8 +409,8 @@ func (w *chkWorld) ofType(r *rand.Rand, tps ...int32) world.Object {
 			}
 		}
 	}
-	if len(in) == 0 {
-		return w.thing(r)
+	if len(in) == 0 { // algo solto (nunca um campo)
+		return w.items[r.IntN(len(w.items))]
 	}
 	return in[r.IntN(len(in))]
 }
@@ -430,7 +462,7 @@ func (w *chkWorld) thing(r *rand.Rand) world.Object {
 func (w *chkWorld) bodySlot(r *rand.Rand) (world.Object, *creature.Creature) {
 	var cs []*creature.Creature
 	for _, c := range w.cr {
-		if w.pl[c] != nil && c.Object != world.None {
+		if w.pl[c] != nil && c.Object != world.None && w.st.Exists(c.Object) && w.st.Type(c.Object).IsCreature() {
 			cs = append(cs, c)
 		}
 	}

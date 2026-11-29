@@ -6,14 +6,14 @@
 |---|---|---|
 | **1. Os anúncios** | `AnnounceMovingCreature`, `AnnounceChangedCreature`, `AnnounceChangedField`, `AnnounceChangedContainer`, `AnnounceChangedInventory`, `AnnounceChangedObject`, `AnnounceGraphicalEffect`, `AnnounceTextualEffect`, `AnnounceMissile`, `NotifyCreature` (×2), `NotifyAllCreatures`, `NotifyTrades`, `NotifyDepot`, `CloseContainer`, `GraphicalEffect` (×2), `TextualEffect`, `Missile` | **feita** (2026-11-28) |
 | **2. As verificações** | `CheckTopMoveObject`, `CheckTopUseObject`, `CheckTopMultiuseObject`, `CheckMoveObject`, `CheckMapDestination`, `CheckMapPlace`, `CheckContainerDestination`, `CheckContainerPlace`, `CheckDepotSpace`, `CheckInventoryDestination`, `CheckInventoryPlace`, `CheckWeight` (×2) | **feita** (2026-11-28) |
-| 3. Os objetos | `Create`, `Copy`, `Move`, `Merge`, `Change` (×2), `Delete`, `Empty`, `CreatePool`, `CreateAtCreature`, `DeleteAtCreature` | a fazer |
+| **3. Os objetos** | `Create`, `Copy`, `Move`, `Merge`, `Change` (×2), `Delete`, `Empty`, `CreatePool`, `CreateAtCreature`, `DeleteAtCreature` | **feita** (2026-11-29) |
 | 4. As ações | `Look`, `Talk`, `Use`, `Turn`, `EditText` e o resto | a fazer |
 | 5. O refresh | os setores, o cron e os patches | a fazer |
 | 6. Os canais | | a fazer |
 | 7. As parties | | a fazer |
 
 - **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
-- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2).
+- **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3).
 
 ## 1. Fatia 1: os anúncios
 
@@ -74,6 +74,36 @@ Cada uma devolve o `RESULT` que o original lança (`NoError`: passou). O `Operat
 ### Emulador (fatia 2)
 - O mapa tem os andares 6 a 8; os tipos ganham chãos (que bloqueiam, que não deixam deitar), paredes com gancho ao sul e a leste, quadros e tapeçarias, armadilhas, escadas e degraus, alavanca, estátua, janela, armas (espada, arco, varinha, lança, machado de duas mãos, escudo), roupas, moedas com peso, uma mochila com capacidade, o depot e um baú. As criaturas ficam juntas (num quadrado de 4), cada jogador com as 10 posições do corpo, a raça (às vezes inempurrável), a força de carga (às vezes sem o skill) e os direitos; os campos em volta ganham chão, paredes, escadas, zonas de proteção e coisas soltas, há criaturas gêmeas (o objeto de uma no campo de outra), um objeto de criatura sem criatura e campos montados (chão sobre poça, criatura e alavanca). Stubs novos: `TCreature::MovePossible` (`"MovePossibleSeq"`) e `TCreature::IsPeaceful` (`"Peaceful"`).
 
+## 1c. Fatia 3: os objetos
+
+Cada uma devolve o `RESULT` que o original lança (`Create`, `Copy` e `CreateAtCreature`, também o objeto). Os eventos de movimento (moveuse.c: `MovementEvent`, `CollisionEvent`, `SeparationEvent`) entram pela porta `Events` e devolvem o que lançam; os avisos da criatura (`NotifyCreate`, `NotifyDelete`, `NotifyGo`, `NotifyTurn`) vêm de `Creatures`.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `Create(con, tipo, valor)` | `Operator.Create` | verifica o lugar (o corpo, o container ou o campo) e o peso; moedas no chão se juntam às de cima se cabem (100); o valor dá a quantidade, o dono do campo mágico, o líquido, a chave ou as cargas; uma criatura ganha as 10 posições do corpo e o objeto dela; os avisos e os eventos |
+| `Copy(con, src)` | `Operator.Copy` | o mesmo para uma cópia (com o conteúdo, primeiro) |
+| `Move(cr, obj, dest, n, noMerge, ignore)` | `Operator.Move` | moedas para o chão tentam juntar (o que não dá, menos `DESTROYED`, segue normal); as verificações do topo, do movimento e do destino; parte de uma pilha se separa; os avisos de saída e chegada (o depot, as trocas, os containers abertos, a criatura que vira e anda) e os eventos |
+| `Merge(cr, obj, dest, n, ignore)` | `Operator.Merge` | junta partes do mesmo tipo cumulativo (até 100), com as mesmas verificações |
+| `Change(obj, tipo, valor)` | `Operator.ChangeType` | o tipo 0 apaga; um container não diminui do conteúdo nem deixa de ser com coisas dentro (`EMPTYCONTAINER`); um baú continua baú; uma pilha não troca (`SPLITOBJECT`); quem carrega aguenta; os atributos das flags novas |
+| `Change(obj, atributo, valor)` | `Operator.Change` | menos o conteúdo, a quest, as portas, o teleporte e o tempo; mais partes pedem força |
+| `Delete(obj, n)` | `Operator.Delete` | parte de uma pilha se separa; o conteúdo sai sem eventos; o evento de separação; a criatura é avisada |
+| `Empty(con, resto)` | `Operator.Empty` | até sobrar o resto: um cadáver apaga, o resto vai para o container de cima |
+| `CreatePool(campo, tipo, líquido)` | `Operator.CreatePool` | a poça velha sai (um erro só é registrado); outra coisa embaixo não deixa (`NOROOM`) |
+| `CreateAtCreature(id, tipo, valor)` | `Operator.CreateAtCreature` | numa posição vazia do corpo ou num container dele (antes os containers, se o tipo tem evento de movimento); pesado demais ou sem lugar, no chão |
+| `DeleteAtCreature(id, tipo, n, valor)` | `Operator.DeleteAtCreature` | apaga n do inventário (pilhas inteiras ou em parte) |
+
+### Quirks preservados (fatia 3)
+| Quirk | Onde |
+|---|---|
+| O erro do destino que não existe mostra o tipo do objeto, não o número | `Move` |
+| Uma junção que falha (menos `DESTROYED`) é ignorada e o movimento segue | `Move` |
+| `Merge` não dispara o evento de movimento (só registra) | `Merge` |
+| Ao separar uma parte, o `NotifyTrades` do que sai não acontece | `Delete` |
+| O que vira container herda o conteúdo que estiver nos atributos (o original não limpa); o teste não troca não containers por containers | `Change` de tipo |
+
+### Emulador (fatia 3)
+- O mundo é o das verificações, com as quantidades das pilhas sorteadas (1–100), cadáveres com coisas, e os tipos de garrafa, chave, estrela de arremesso, monte sem `TAKE` e pedra que brilha. Além do sorteio, cenários montados: criatura posta perto das outras, baú, pilha que soma 100, força de carga na fronteira, a arma da outra mão, junção que o evento destrói, o de baixo pulando o de cima, o depot (tirar, pôr com pouco espaço, juntar), caixa aberta numa janela, lâmpada saindo do corpo, estrelas de uma mão para a outra, troca de tipo de criatura e de pilha, baú apagado com coisas e caixa esvaziada no chão com moedas por cima. Compara a cada operação as chamadas, os erros, o `RESULT`, o objeto devolvido, o cron e o objeto de cada criatura; as posições do mapa inteiras a cada 25 operações e no fim. Stubs novos: os eventos (`"MovementEventSeq"`, `"CollisionEventSeq"`, `"SeparationEventSeq"`) e os avisos da criatura.
+
 ## 2. Dependências
 - **Chama:** `GetCreature`, `TFindCreatures` (crmain.c), `GetPlayer`, `GetOpenContainer`, `SetOpenContainer`, `InspectTrade`, `RejectTrade` (crplayer.c), `GetObjectCreatureID`, `GetObjectBodyPosition`, `ObjectAccessible` (info.c), `TConnection::IsVisible` (communication.c), os envios (sending.c), `print`.
 - **É chamado por:** as operações sobre os objetos (o resto de operate.c), o movimento, o combate, as magias, o login.
@@ -83,5 +113,7 @@ Cada uma devolve o `RESULT` que o original lança (`NoError`: passou). O `Operat
 |---|---|---|---|
 | OPR-1 | **Os anúncios:** 40 mundos com 200 operações (8.000), em 2 pedaços: todas as funções da fatia com criaturas que existem e que não, objetos no chão, em caixas, em corpos e em criaturas, campos, objetos que não existem e NONE, tipos válidos e inválidos (−1, 3, 7), coordenadas fora do mapa e projéteis longe, movimentos perto e longe (além de 20), trocas do próprio objeto, de dentro e de fora, o depot (inclusive com o objeto que não existe, que lança), e containers abertos com e sem alcance. Compara as chamadas (inclusive cada `IsVisible`), os erros, os `print`, o `RESULT` lançado, o estado das conexões conhecidas, o espaço do depot e as janelas. Cobertura de `announce.go`: 96,8% (o resto é o `GetPlayer` de quem não é jogador, que a busca só de jogadores nunca dá) | L2 | pass |
 | OPR-2 | **As verificações:** 60 mundos com 400 operações (24.000), em 3 pedaços: as 13 funções com jogadores, monstros, NPCs e IDs que não existem, objetos de campo, de containers e do corpo, objetos que não existem, destinos a 2 campos e a um andar, ganchos de cada lado, escadas, zonas de proteção, depots cheios, mãos ocupadas e os direitos de carga; o tipo de mundo, os pacíficos e os `MovePossible` sorteados de novo. Compara o `RESULT` lançado, as chamadas, os erros e o estado. Cobertura de `checks.go`: 100% | L2 | pass |
+| OPR-3 | **Os objetos:** 40 mundos com 300 operações (12.000), em 3 pedaços: as 11 funções com destinos de todo tipo (campos, caixas, corpo, baús, o que não é container ou não existe), tipos de toda flag, quantidades válidas e inválidas, criaturas que existem e que não, eventos que lançam (1, 4 e 31) e os cenários montados. Cobertura de `objects.go`: tudo menos os erros do `NotifyDepot` (o objeto sempre existe), o objeto apagado pelo próprio evento de separação e a poça que não se apaga | L2 | pass |
+| Mutação (fatia 3) | 187 mutantes de `objects.go`; 179 detectados. Os 8 vivos são equivalentes: `body` aceitando 0 (no campo quem carrega é 0 ou uma criatura, e o NotifyCreature delas sai cedo), `CheckMapDestination` de `Copy` (com cr 0 ele passa direto), o `CloseContainer` forçado de algo que não é container com cr 0 (não está em nenhuma janela), o `CountAll` numa pilha que se separa (uma pilha conta 1), o tipo do `NotifyAllCreatures` de `Merge` e o de `Change` de tipo (nunca são criaturas), a quantidade de `Change` de tipo (com mais de uma parte ele já devolveu `SPLITOBJECT`, e uma só não muda o peso) e o limite redundante de `fixedAttribute` | L2 | pass |
 | Mutação (fatia 2) | 166 mutantes de `checks.go`; 163 detectados. Os 3 vivos são equivalentes: o tipo do jogador em `CheckDepotSpace` (só jogadores têm `Player`), o depot NONE (NONE nunca está na cadeia de um objeto) e o `x != old` de `CheckInventoryPlace` (o `skip` já tira o `old`) | L2 | pass |
 | Mutação (fatia 1) | 146 mutantes de `announce.go`; 139 detectados. Os 7 vivos são equivalentes: `abs` com `< 1` (o 0 dá 0), o erro de `GetPlayer` para quem não é jogador (a busca só dá jogadores), o ID 0 de `NotifyCreature` (`NotifyCreatureType` o confere de novo), o tipo e o depot NONE em `NotifyDepot` (só jogadores têm `Player`; NONE nunca está na cadeia de um objeto), o `return` depois do acerto (o depot aparece uma vez na cadeia) e o `MapContainerOf` de `TextualEffect` (as coordenadas são as mesmas) | L2 | pass |

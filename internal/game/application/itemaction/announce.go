@@ -56,6 +56,12 @@ type Creatures interface {
 	// jump) de c (crmove.c).
 	MovePossible(c *creature.Creature, x, y, z int32, execute, jump bool) bool
 	IsPeaceful(c *creature.Creature) bool // o virtual TCreature::IsPeaceful
+	// Os avisos da criatura (cract.c): posta no mapa, apagada, depois e
+	// antes de andar (para o objeto dest).
+	NotifyCreate(c *creature.Creature)
+	NotifyDelete(c *creature.Creature)
+	NotifyGo(c *creature.Creature)
+	NotifyTurn(c *creature.Creature, dest world.Object)
 }
 
 // Log recebe o error() e o print() do original.
@@ -78,6 +84,7 @@ type Operator struct {
 	Send      Sender
 	Conns     Conns
 	Creatures Creatures
+	Events    Events
 	Log       Log
 }
 
