@@ -10,9 +10,9 @@
 | 4. As ações | `Look`, `Talk`, `Use`, `Turn`, `EditText` e o resto | a fazer |
 | 5. O refresh | os setores, o cron e os patches | a fazer |
 | 6. Os canais | | a fazer |
-| 7. As parties | | a fazer |
+| **7. As parties** | `GetParty`, `IsInvitedToParty`, `DisbandParty`, `InviteToParty`, `RevokeInvitation`, `JoinParty`, `PassLeadership`, `LeaveParty` | **feita** (2026-11-29) |
 
-- **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
+- **Destino Go:** [`internal/game/application/itemaction`](../../internal/game/application/itemaction) (`Operator`); as parties em [`internal/game/application/party`](../../internal/game/application/party) (`Manager`). Os envios (sending.c), a conexão (`State`, `IsVisible`), os estímulos e as trocas das criaturas entram por portas (`Sender`, `Conns`, `Creatures`); a conexão é opaca (`any`).
 - **Prova:** [`test/differential/announce_test.go`](../../test/differential/announce_test.go) (fatia 1), [`test/differential/checks_test.go`](../../test/differential/checks_test.go) (fatia 2), [`test/differential/objops_test.go`](../../test/differential/objops_test.go) e [`objscen_test.go`](../../test/differential/objscen_test.go) (fatia 3).
 
 ## 1. Fatia 1: os anúncios
@@ -104,6 +104,31 @@ Cada uma devolve o `RESULT` que o original lança (`Create`, `Copy` e `CreateAtC
 ### Emulador (fatia 3)
 - O mundo é o das verificações, com as quantidades das pilhas sorteadas (1–100), cadáveres com coisas, e os tipos de garrafa, chave, estrela de arremesso, monte sem `TAKE` e pedra que brilha. Além do sorteio, cenários montados: criatura posta perto das outras, baú, pilha que soma 100, força de carga na fronteira, a arma da outra mão, junção que o evento destrói, o de baixo pulando o de cima, o depot (tirar, pôr com pouco espaço, juntar), caixa aberta numa janela, lâmpada saindo do corpo, estrelas de uma mão para a outra, troca de tipo de criatura e de pilha, baú apagado com coisas e caixa esvaziada no chão com moedas por cima. Compara a cada operação as chamadas, os erros, o `RESULT`, o objeto devolvido, o cron e o objeto de cada criatura; as posições do mapa inteiras a cada 25 operações e no fim. Stubs novos: os eventos (`"MovementEventSeq"`, `"CollisionEventSeq"`, `"SeparationEventSeq"`) e os avisos da criatura.
 
+## 1d. Fatia 7: as parties
+
+O `Manager` guarda as vagas (`Party`, com `Parties` = o tamanho) e recebe o `GetPlayer` (com o erro de quem não é jogador), a conexão, a rodada, os envios (`SendMessage`, `SendCreatureParty`, `SendCreatureSkull`, `SendResult`) e o log. Os métodos de party do `TPlayer` (`GetPartyLeader`, `JoinParty`, `LeaveParty`) já vinham de crplayer.c.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `GetParty(líder)` | `Manager.Get` | a primeira vaga com o líder (com 0, uma vaga livre) |
+| `IsInvitedToParty(convidado, anfitrião)` | `Manager.IsInvited` | se o convidado está na lista da party |
+| `DisbandParty(líder)` | `Manager.Disband` | os membros saem e são avisados (a marca de cada um, para cada um); os convidados deixam de ver o líder |
+| `InviteToParty(anfitrião, convidado)` | `Manager.Invite` | quem não está em party cria a sua (numa vaga livre ou nova); o líder convida (uma vez só); quem não é líder não convida; quem já é de uma party não é convidado |
+| `RevokeInvitation(anfitrião, convidado)` | `Manager.Revoke` | o líder retira o convite; a party sem mais ninguém se desfaz |
+| `JoinParty(convidado, anfitrião)` | `Manager.Join` | o convidado entra; todos se veem marcados |
+| `PassLeadership(velho, novo)` | `Manager.PassLeadership` | o líder passa a party a um membro; os convites caem |
+| `LeaveParty(id, forçado)` | `Manager.Leave` | não logo depois de uma luta (a não ser forçado); a party de um, ou de dois sem convites, se desfaz; o líder passa a liderança antes de sair |
+
+### Quirks preservados (fatia 7)
+| Quirk | Onde |
+|---|---|
+| A party desfeita só tem o líder zerado: membros e convidados ficam na vaga (e `IsInvitedToParty` com o anfitrião 0 os vê) | `Disband` |
+| O convite aceito sai trocado pelo último da lista | `Join` |
+| `Join` com a party que não existe diz "%s has not invited you." (sem erro) | `Join` |
+
+### Emulador (fatia 7)
+- Jogadores na memória (o `GetPlayer` e os métodos de party do `TPlayer` reais), monstros e um ID que não existe; a rodada (`RoundNr`) e o `EarliestLogoutRound` sorteados. Além do sorteio: jogadores que saem do jogo (saem do hash e ficam na party), quem se acha líder sem party, e cenários montados (uma party de verdade e então o líder sai, um membro sai do jogo e a liderança passa, ou alguém de fora se acha dela). Compara as chamadas, os erros, a resposta de `IsInvitedToParty`, a tabela `Party` inteira (líder, membros e convidados de cada vaga) e os campos de party de cada jogador.
+
 ## 2. Dependências
 - **Chama:** `GetCreature`, `TFindCreatures` (crmain.c), `GetPlayer`, `GetOpenContainer`, `SetOpenContainer`, `InspectTrade`, `RejectTrade` (crplayer.c), `GetObjectCreatureID`, `GetObjectBodyPosition`, `ObjectAccessible` (info.c), `TConnection::IsVisible` (communication.c), os envios (sending.c), `print`.
 - **É chamado por:** as operações sobre os objetos (o resto de operate.c), o movimento, o combate, as magias, o login.
@@ -115,5 +140,7 @@ Cada uma devolve o `RESULT` que o original lança (`Create`, `Copy` e `CreateAtC
 | OPR-2 | **As verificações:** 60 mundos com 400 operações (24.000), em 3 pedaços: as 13 funções com jogadores, monstros, NPCs e IDs que não existem, objetos de campo, de containers e do corpo, objetos que não existem, destinos a 2 campos e a um andar, ganchos de cada lado, escadas, zonas de proteção, depots cheios, mãos ocupadas e os direitos de carga; o tipo de mundo, os pacíficos e os `MovePossible` sorteados de novo. Compara o `RESULT` lançado, as chamadas, os erros e o estado. Cobertura de `checks.go`: 100% | L2 | pass |
 | OPR-3 | **Os objetos:** 40 mundos com 300 operações (12.000), em 3 pedaços: as 11 funções com destinos de todo tipo (campos, caixas, corpo, baús, o que não é container ou não existe), tipos de toda flag, quantidades válidas e inválidas, criaturas que existem e que não, eventos que lançam (1, 4 e 31) e os cenários montados. Cobertura de `objects.go`: tudo menos os erros do `NotifyDepot` (o objeto sempre existe), o objeto apagado pelo próprio evento de separação e a poça que não se apaga | L2 | pass |
 | Mutação (fatia 3) | 187 mutantes de `objects.go`; 179 detectados. Os 8 vivos são equivalentes: `body` aceitando 0 (no campo quem carrega é 0 ou uma criatura, e o NotifyCreature delas sai cedo), `CheckMapDestination` de `Copy` (com cr 0 ele passa direto), o `CloseContainer` forçado de algo que não é container com cr 0 (não está em nenhuma janela), o `CountAll` numa pilha que se separa (uma pilha conta 1), o tipo do `NotifyAllCreatures` de `Merge` e o de `Change` de tipo (nunca são criaturas), a quantidade de `Change` de tipo (com mais de uma parte ele já devolveu `SPLITOBJECT`, e uma só não muda o peso) e o limite redundante de `fixedAttribute` | L2 | pass |
+| OPR-7 | **As parties:** 60 mundos com 300 operações (18.000), em 2 pedaços, mais os cenários montados. Cobertura de `party.go`: 100% | L2 | pass |
+| Mutação (fatia 7) | 85 mutantes de `party.go`; 83 detectados. Os 2 vivos são equivalentes: o primeiro em vez do último índice (as listas nunca têm repetidos: o convite e a entrada repetidos são recusados) e a ordem do `GetPlayer` do líder e do `GetParty` (este não tem efeito) | L2 | pass |
 | Mutação (fatia 2) | 166 mutantes de `checks.go`; 163 detectados. Os 3 vivos são equivalentes: o tipo do jogador em `CheckDepotSpace` (só jogadores têm `Player`), o depot NONE (NONE nunca está na cadeia de um objeto) e o `x != old` de `CheckInventoryPlace` (o `skip` já tira o `old`) | L2 | pass |
 | Mutação (fatia 1) | 146 mutantes de `announce.go`; 139 detectados. Os 7 vivos são equivalentes: `abs` com `< 1` (o 0 dá 0), o erro de `GetPlayer` para quem não é jogador (a busca só dá jogadores), o ID 0 de `NotifyCreature` (`NotifyCreatureType` o confere de novo), o tipo e o depot NONE em `NotifyDepot` (só jogadores têm `Player`; NONE nunca está na cadeia de um objeto), o `return` depois do acerto (o depot aparece uma vez na cadeia) e o `MapContainerOf` de `TextualEffect` (as coordenadas são as mesmas) | L2 | pass |

@@ -1065,14 +1065,14 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0809a920,operate.c,LogListener,97,,,,todo,
 0x0809a990,operate.c,ProcessCommunicationControl,455,,,,todo,
 0x0809ab60,operate.c,GetCommunicationContext,2775,,,,todo,
-0x0809b640,operate.c,GetParty,86,,,,todo,
-0x0809b6a0,operate.c,IsInvitedToParty,147,,,,todo,
-0x0809b740,operate.c,DisbandParty,541,,,,todo,
-0x0809b960,operate.c,InviteToParty,1134,,,,todo,
-0x0809bdd0,operate.c,RevokeInvitation,748,,,,todo,
-0x0809c0c0,operate.c,JoinParty,882,,,,todo,
-0x0809c440,operate.c,PassLeadership,763,,,,todo,
-0x0809c740,operate.c,LeaveParty,952,,,,todo,
+0x0809b640,operate.c,GetParty,86,rename,game/application/party,Manager.Get,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
+0x0809b6a0,operate.c,IsInvitedToParty,147,rename,game/application/party,Manager.IsInvited,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
+0x0809b740,operate.c,DisbandParty,541,rename,game/application/party,Manager.Disband,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
+0x0809b960,operate.c,InviteToParty,1134,rename,game/application/party,Manager.Invite,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
+0x0809bdd0,operate.c,RevokeInvitation,748,rename,game/application/party,Manager.Revoke,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
+0x0809c0c0,operate.c,JoinParty,882,rename,game/application/party,Manager.Join,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
+0x0809c440,operate.c,PassLeadership,763,rename,game/application/party,Manager.PassLeadership,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
+0x0809c740,operate.c,LeaveParty,952,rename,game/application/party,Manager.Leave,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
 0x0809cb00,operate.c,__tcf_0,135,drop,,,todo,gerado pelo compilador
 0x0809cb90,operate.c,__tcf_1,25,drop,,,todo,gerado pelo compilador
 0x0809cbb0,operate.c,__tcf_2,25,drop,,,todo,gerado pelo compilador
