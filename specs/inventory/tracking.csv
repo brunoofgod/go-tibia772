@@ -154,10 +154,10 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c3f00,crcombat.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
 0x080c3f20,crcombat.c,TCombat::TCombat,205,rename,game/domain/creature,Combat.initCombat,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c3ff0,crcombat.c,TCombat::TCombat,205,rename,game/domain/creature,Combat.initCombat,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
-0x080c40c0,crcombat.c,TCombat::CanToDoAttack,854,,,,todo,
+0x080c40c0,crcombat.c,TCombat::CanToDoAttack,854,rename,game/domain/creature,Registry.CanToDoAttack,verified,"L2 fatia 2a de combate (40 mundos, 8.000 operações)"
 0x080c4420,crcombat.c,TCombat::GetDistance,117,rename,game/domain/creature,Registry.GetDistance,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
-0x080c44a0,crcombat.c,TCombat::Attack,1236,,,,todo,
-0x080c4980,crcombat.c,TCombat::SetAttackDest,1253,,,,todo,
+0x080c44a0,crcombat.c,TCombat::Attack,1236,rename,game/domain/creature,Registry.Attack,verified,"L2 fatia 2a de combate (40 mundos, 8.000 operações)"
+0x080c4980,crcombat.c,TCombat::SetAttackDest,1253,rename,game/domain/creature,Registry.SetAttackDest,verified,"L2 fatia 2a de combate (40 mundos, 8.000 operações)"
 0x080c4e70,crcombat.c,TCombat::SetAttackMode,102,rename,game/domain/creature,Registry.SetAttackMode,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c4ee0,crcombat.c,TCombat::SetChaseMode,38,rename,game/domain/creature,Registry.SetChaseMode,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c4f10,crcombat.c,TCombat::SetSecureMode,38,rename,game/domain/creature,Registry.SetSecureMode,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
@@ -172,7 +172,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c5540,crcombat.c,TCombat::TypeToSkill,71,rename,game/domain/creature,TypeToSkill,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c5590,crcombat.c,TCombat::GetWeapon,678,rename,game/domain/creature,Registry.GetWeapon,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c5840,crcombat.c,TCombat::GetAmmo,314,rename,game/domain/creature,Registry.GetAmmo,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
-0x080c5980,crcombat.c,TCombat::CloseAttack,795,,,,todo,
+0x080c5980,crcombat.c,TCombat::CloseAttack,795,rename,game/domain/creature,Registry.CloseAttack,verified,"L2 fatia 2a de combate (40 mundos, 8.000 operações)"
 0x080c5ca0,crcombat.c,TCombat::RangeAttack,3704,,,,todo,
 0x080c6b20,crcombat.c,TCombat::GetAttackValue,363,rename,game/domain/creature,Registry.GetAttackValue,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c6c90,crcombat.c,TCombat::GetDefendValue,367,rename,game/domain/creature,Registry.GetDefendValue,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"

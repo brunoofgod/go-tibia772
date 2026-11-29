@@ -259,9 +259,16 @@ def _get_creature_id(m: "Machine") -> int:
     return (m.libc.qm_data.get("GetCreatureID") or {}).get(str(m.arg(0)), 0)
 
 
-def _damage(m: "Machine") -> None:
+def _damage(m: "Machine") -> object:
     # TCreature::Damage(TCreature* attacker, int amount, int type) (crcombat.c): this é a vítima.
+    # Com qm_data["DamageSeq"], devolve o próximo (um [código] lança o RESULT).
     _record(m, "Damage", {"cr": m.arg(0), "attacker": m.arg(1), "amount": _i32(m.arg(2)), "type": m.arg(3)})
+    if "DamageSeq" not in m.libc.qm_data:
+        return None
+    v = _seq(m, "DamageSeq", 0)
+    if isinstance(v, list):
+        return _throw_result(m, v[0])
+    return v & 0xFFFFFFFF
 
 
 def _objects(m: "Machine") -> dict:
@@ -575,6 +582,31 @@ def _conn_position(m: "Machine") -> None:
     for i, v in enumerate((x, y, z)):
         m.write_u32(m.arg(1 + i), v & 0xFFFFFFFF)
     return None
+
+
+def _search_flight_field(m: "Machine") -> int:
+    """SearchFlightField(fleeing, pursuer, int& x, int& y, int& z) (info.c):
+    registra e escreve o próximo [ok, x, y, z] de qm_data["FlightField"]."""
+    _record(m, "SearchFlightField", {"fleeing": m.arg(0), "pursuer": m.arg(1)})
+    ok, x, y, z = _seq(m, "FlightField", [0, 0, 0, 0])
+    if ok:
+        for i, v in enumerate((x, y, z)):
+            m.write_u32(m.arg(2 + i), v & 0xFFFFFFFF)
+    return 1 if ok else 0
+
+
+def _todo_go(m: "Machine") -> object:
+    """TCreature::ToDoGo(x, y, z, dest, max) (cract.c): registra e lança o
+    próximo de qm_data["ToDoGoSeq"] (0: não lança)."""
+    _record(m, "ToDoGo", {"cr": m.arg(0), "x": _i32(m.arg(1)), "y": _i32(m.arg(2)), "z": _i32(m.arg(3)),
+                          "dest": m.arg(4) & 0xFF, "max": _i32(m.arg(5))})
+    code = _seq(m, "ToDoGoSeq", 0)
+    return _throw_result(m, code) if code != 0 else None
+
+
+def _get_real_profession(m: "Machine") -> int:
+    # TPlayer::GetRealProfession() (crplayer.c): de qm_data["RealProfession"] ({jogador: profissão}).
+    return (m.libc.qm_data.get("RealProfession") or {}).get(str(m.arg(0)), 0) & 0xFF
 
 
 def _recorder_throwing(name: str, *fields: tuple[str, str]) -> Callable:
@@ -933,6 +965,12 @@ STUBS: dict[str, Callable] = {
     "_Z12GetHouseNamet": _house_text("GetHouseName"),
     "_Z13GetHouseOwnert": _house_text("GetHouseOwner"),
     "_Z23GetMagicItemDescription6ObjectPcRi": _get_magic_item_description,
+    # o ataque (crcombat.c): a fuga, o andar, o estímulo, o ataque à distância e a vocação
+    "_Z17SearchFlightFieldmmRiS_S_": _search_flight_field,
+    "_ZN9TCreature6ToDoGoEiiibi": _todo_go,
+    "_ZN9TCreature14AttackStimulusEm": _recorder("AttackStimulus", ("cr", "u32"), ("attacker", "u32")),
+    "_ZN7TCombat11RangeAttackEP9TCreature": _recorder_throwing("RangeAttack", ("combat", "u32"), ("target", "u32")),
+    "_ZN7TPlayer17GetRealProfessionEv": _get_real_profession,
     # Talk (operate.c): a magia, as conexões, os envios de fala e o estímulo das criaturas
     "_Z13CheckForSpellmPc": _check_for_spell,
     "_Z18GetFirstConnectionv": _first_connection,
