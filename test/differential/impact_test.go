@@ -27,8 +27,17 @@ type ipWorld struct {
 
 func newIpWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *ipWorld {
 	t.Helper()
+	return newIpWorldSkip(t, emu, r, nil)
+}
+
+// newIpWorldSkip é newIpWorld sem os stubs de skip.
+func newIpWorldSkip(t *testing.T, emu *emuclient.Client, r *rand.Rand, skip map[string]bool) *ipWorld {
+	t.Helper()
 	w := &ipWorld{mgWorld: newMgWorld(t, emu, r)}
 	for _, fn := range []string{"_Z11CreateFieldiiiimb", "_Z13CreateMonsteriiiiimb"} {
+		if skip[fn] {
+			continue
+		}
 		if err := emu.Stub(fn); err != nil {
 			t.Fatal(err)
 		}

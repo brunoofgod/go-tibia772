@@ -162,6 +162,48 @@ TypeID = 274
 Name = "a broken boost"
 Flags = {Clothes, SkillBoost, Take}
 Attributes = {BodyPosition=1, SkillNumber=30, SkillModification=3}
+TypeID = 275
+Name = "a fire field"
+Flags = {MagicField, Avoid}
+Attributes = {Meaning=41}
+TypeID = 276
+Name = "a harmless fire field"
+Flags = {MagicField}
+Attributes = {Meaning=42}
+TypeID = 277
+Name = "a poison field"
+Flags = {MagicField, Avoid}
+Attributes = {Meaning=43}
+TypeID = 278
+Name = "a harmless poison field"
+Flags = {MagicField}
+Attributes = {Meaning=44}
+TypeID = 279
+Name = "an energy field"
+Flags = {MagicField, Avoid}
+Attributes = {Meaning=45}
+TypeID = 280
+Name = "a harmless energy field"
+Flags = {MagicField}
+Attributes = {Meaning=46}
+TypeID = 281
+Name = "a magic wall"
+Flags = {MagicField, Unpass, Unthrow}
+Attributes = {Meaning=47}
+TypeID = 282
+Name = "a rush wood"
+Flags = {MagicField, Unpass}
+Attributes = {Meaning=48}
+TypeID = 283
+Name = "a dead troll"
+Flags = {Corpse, Container}
+Attributes = {Capacity=5, CorpseType=1}
+TypeID = 284
+Name = "a slain troll"
+Flags = {Corpse}
+TypeID = 285
+Name = "a boulder"
+Flags = {Unmove}
 `
 
 // Os Env do combate.

@@ -27,7 +27,13 @@ type shWorld struct{ *ipWorld }
 
 func newShWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *shWorld {
 	t.Helper()
-	w := &shWorld{newIpWorld(t, emu, r)}
+	return newShWorldSkip(t, emu, r, nil)
+}
+
+// newShWorldSkip é newShWorld sem os stubs de skip.
+func newShWorldSkip(t *testing.T, emu *emuclient.Client, r *rand.Rand, skip map[string]bool) *shWorld {
+	t.Helper()
+	w := &shWorld{newIpWorldSkip(t, emu, r, skip)}
 	for ring := 0; ring < spell.NumCircles; ring++ {
 		c := &w.magic.Circles[ring]
 		c.Count = int32(r.IntN(min(8*ring+1, 32) + 1))

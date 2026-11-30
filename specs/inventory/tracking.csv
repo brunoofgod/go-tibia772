@@ -711,13 +711,13 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08080870,magic.c,AngleCombat,280,rename,game/domain/spell,Magic.AngleCombat,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
 0x08080990,magic.c,Combat,584,rename,game/domain/spell,Magic.Combat,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
 0x08080be0,magic.c,KillAllMonsters,696,,,,todo,
-0x08080ea0,magic.c,CreateField,584,,,,todo,
-0x080810f0,magic.c,CreateField,345,,,,todo,
-0x08081250,magic.c,MassCreateField,793,,,,todo,
-0x08081570,magic.c,CreateFieldWall,1528,,,,todo,
-0x08081b70,magic.c,DeleteField,472,,,,todo,
-0x08081d50,magic.c,CleanupField,648,,,,todo,
-0x08081fe0,magic.c,CleanupField,360,,,,todo,
+0x08080ea0,magic.c,CreateField,584,rename,game/domain/spell,Magic.CreateFieldRune,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
+0x080810f0,magic.c,CreateField,345,rename,game/domain/spell,Magic.CreateFieldAhead,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
+0x08081250,magic.c,MassCreateField,793,rename,game/domain/spell,Magic.MassCreateField,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
+0x08081570,magic.c,CreateFieldWall,1528,rename,game/domain/spell,Magic.CreateFieldWall,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
+0x08081b70,magic.c,DeleteField,472,rename,game/domain/spell,Magic.DeleteField,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
+0x08081d50,magic.c,CleanupField,648,rename,game/domain/spell,Magic.CleanupField,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
+0x08081fe0,magic.c,CleanupField,360,rename,game/domain/spell,Magic.CleanupFieldAhead,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
 0x08082150,magic.c,Teleport,1544,,,,todo,
 0x08082760,magic.c,TeleportToCreature,745,,,,todo,
 0x08082a50,magic.c,TeleportPlayerToMe,633,,,,todo,
@@ -791,7 +791,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0808ba20,magic.c,InitSpells,8427,,,,todo,
 0x0808db10,magic.c,InitMagic,56,,,,todo,
 0x0808db50,magic.c,ExitMagic,5,,,,todo,
-0x0808db60,magic.c,CreateField,654,,,,todo,
+0x0808db60,magic.c,CreateField,654,rename,game/domain/spell,Magic.CreateField,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
 0x0808ddf0,magic.c,_GLOBAL__I_SpellSyllable,30,drop,,,todo,gerado pelo compilador
 0x0808de10,magic.c,TImpact::handleField,5,rename,game/domain/spell,baseImpact.HandleField,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
 0x0808de20,magic.c,TImpact::handleCreature,5,rename,game/domain/spell,baseImpact.HandleCreature,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"

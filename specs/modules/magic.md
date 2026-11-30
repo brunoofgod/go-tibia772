@@ -7,7 +7,7 @@
 | **1. As verificações** | `Direction`, `CheckSpellbook`, `CheckAccount`, `CheckLevel`, `CheckRuneLevel`, `CheckMagicItem`, `CheckRing`, `CheckAffectedPlayers`, `CheckMana`, `ComputeDamage`, `IsAggressiveSpell` | **feita** (2026-11-30) |
 | **2. Os impactos** | `TImpact` e `TDamageImpact`, `TFieldImpact`, `THealingImpact`, `TSpeedImpact`, `TDrunkenImpact`, `TStrengthImpact`, `TOutfitImpact`, `TSummonImpact` | **feita** (2026-11-30) |
 | **3. As formas** | `ActorShapeSpell`, `VictimShapeSpell`, `OriginShapeSpell`, `DestinationShapeSpell`, `CircleShapeSpell`, `AngleShapeSpell`, `MassCombat`, `AngleCombat`, `Combat` | **feita** (2026-11-30) |
-| 4. Os campos | `CreateField` (×3), `MassCreateField`, `CreateFieldWall`, `DeleteField`, `CleanupField` (×2) | a fazer |
+| **4. Os campos** | `CreateField` (×3), `MassCreateField`, `CreateFieldWall`, `DeleteField`, `CleanupField` (×2) | **feita** (2026-11-30) |
 | 5. Mover e criar | `Teleport`, `TeleportToCreature`, `TeleportPlayerToMe`, `MagicRope`, `MagicClimbing` (×2), `CreateThing`, `CreateMoney`, `CreateFood`, `CreateArrows`, `SummonCreature` (×2), `StartMonsterraid`, `RaiseDead`, `MassRaiseDead`, `KillAllMonsters` | a fazer |
 | 6. Curar e mudar | `Heal`, `MassHeal`, `HealFriend`, `RefreshMana`, `MagicGoStrength`, `Shielding`, `NegatePoison`, `Enlight`, `Invisibility`, `CancelInvisibility`, `CreatureIllusion`, `ObjectIllusion`, `ChangeData`, `EnchantObject`, `Convince`, `Challenge` | a fazer |
 | 7. Informação e administração | `FindPerson`, `GetPosition`, `GetQuestValue`, `SetQuestValue`, `ClearQuestValues`, `CreateKnowledge`, `ChangeProfession`, `EditGuests`, `EditSubowners`, `KickGuest`, `EditNameDoor`, `Notation`, `NameLock`, `BanishAccount`, `DeleteAccount`, `BanishCharacter`, `DeleteCharacter`, `IPBanishment`, `SetNameRule`, `KickPlayer`, `HomeTeleport` | a fazer |
@@ -15,7 +15,7 @@
 | 9. A lista | `InitCircles`, `CreateSpell`, `InitSpells`, `InitMagic`, `ExitMagic` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/spell`](../../internal/game/domain/spell) (o estado do módulo é `spell.Magic`: a `SpellList` e o mapa).
-- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3).
+- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4).
 
 ## 1. Fatia 1: as verificações
 
@@ -114,6 +114,34 @@ Em [`shapes.go`](../../internal/game/domain/spell/shapes.go). A tabela dos círc
 ### Emulador (fatia 3)
 - O mundo dos impactos, com as nove funções de verdade (o `CircleShapeSpell` deixa de ser stub), a tabela dos círculos sorteada nos dois lados (anéis com até 32 campos), um impacto de verdade construído no original (dano, cura, campo, velocidade), os objetos de criatura no stub do `GetCreature(Object)`, e as zonas de proteção do stub iguais às do mapa (às vezes uma a mais). Sorteia as posições (a vítima às vezes noutro andar), a direção (às vezes inválida), o modo seguro, os pacíficos, a mana, o tipo de mundo, o alcance, o raio, o ângulo, o projétil, o efeito, o alvo (a vítima, um objeto de criatura, o chão, um que não existe) e o ator e a vítima NULL.
 
+## 1c. Fatia 4: os campos
+
+Em [`fields.go`](../../internal/game/domain/spell/fields.go). Os campos recebem um `FieldEnv`: o `ShapeEnv`, o `FieldPossible` (info.c), `Create` e `Delete` (operate.c) e o `BlockLogout` (crmain.c). Os tipos de campo são 1 fogo, 2 veneno, 3 energia (os três ferem, têm a versão pacífica e bloqueiam a saída de quem os cria por 60 rodadas, com a zona), 4 parede mágica e 5 mato. Um campo é pacífico num mundo sem PvP, com um ator pacífico. Com o ator NULL ou o alvo que não existe, o erro (o ator é conferido antes).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `CreateField(x, y, z, tipo, dono, pacífico)` | `Magic.CreateField` | o objeto especial do tipo (41 a 48; outro tipo, o erro); se cabe o campo (`FieldPossible`), apaga os campos mágicos que estão ali (o seguinte é lido antes de cada um) e cria o novo no container do campo, com o dono; `DESTROYED` não é erro |
+| `CreateField(ator, alvo, mana, alma, tipo)` | `Magic.CreateFieldRune` | se não cabe o campo, `NOROOM`; os jogadores atingidos, à vista (`CANNOTTHROW`), a mana (2 s, 1 s no PvP sem punição), o projétil (4 no fogo, 5 nos outros; mesmo no campo do ator), o campo, o bloqueio |
+| `CreateField(ator, mana, alma, tipo)` | `Magic.CreateFieldAhead` | o campo à frente (sem direção válida, o do ator); um jogador sem o direito 67 não o põe numa zona protegida (`PROTECTIONZONE`); o resto é a runa |
+| `MassCreateField(ator, alvo, mana, alma, tipo, raio)` | `Magic.MassCreateField` | como a runa, sem o `FieldPossible`; o projétil só fora do campo do ator; os campos nos anéis 0 a raio−1, à vista do centro e fora das zonas protegidas (o pacífico é perguntado a cada campo) |
+| `CreateFieldWall(ator, alvo, mana, alma, tipo, largura)` | `Magic.CreateFieldWall` | como a runa em volta; a direção do ator ao alvo (`Direction`; no campo do ator, `NOROOM` depois da mana); o campo no alvo e largura campos de cada lado, perpendiculares; numa diagonal, mais os campos do meio; à vista do ator e fora das zonas protegidas |
+| `DeleteField(ator, alvo, mana, alma)` | `Magic.DeleteField` | se ali não cabe um campo, `NOROOM`; a mana (1 s), apaga os campos mágicos, o efeito 3 |
+| `CleanupField(ator, alvo, mana, alma)` | `Magic.CleanupField` | só um campo vizinho no andar (`OUTOFRANGE`); a mana (1 s); apaga o que não é fixo (`UNMOVE`), nem criatura, nem cadáver sem `CORPSETYPE`; o efeito 3 e o bloqueio |
+| `CleanupField(ator)` | `Magic.CleanupFieldAhead` | só jogadores (senão o erro); sem o direito 80 ou sem direção válida, nada; senão limpa o campo da frente, sem mana |
+
+### Quirks preservados (fatia 4)
+| Quirk | Onde |
+|---|---|
+| O `CheckAffectedPlayers` vale para qualquer campo, mesmo a parede mágica e o mato | as runas |
+| O projétil da runa sai mesmo no campo do ator; nas outras, não | `CreateFieldRune` |
+| Os anéis vão até raio−1 (nas formas, até raio) | `MassCreateField` |
+| O `NOROOM` da parede no campo do ator vem depois de gastar a mana | `CreateFieldWall` |
+| `DeleteField` e `CleanupField` não conferem a linha de tiro | `DeleteField`, `CleanupField` |
+| Sem direção válida, o campo da frente é o do próprio ator | `CreateFieldAhead` |
+
+### Emulador (fatia 4)
+- O mundo das formas sem o stub do `CreateField` de baixo, com `Create` como stub (`CreateSeq` e `CreateRet`), e os onze tipos novos no catálogo (os oito campos 41 a 48, os dois cadáveres e a pedra), 60 deles no chão. Sorteia o tipo de campo (às vezes 0 ou 6), o raio (0 a 10), a largura, os direitos 67 e 80, as zonas de proteção, os pacíficos, o tipo de mundo, a direção, os resultados de `Create` (`DESTROYED`, `NOROOM`) e de `Delete`, o alvo e o ator NULL.
+
 ## 2. Dependências
 - **Chama:** `CheckRight` (rights), `TPlayer::SpellKnown`, `TPlayer::IsAttackJustified` (crplayer.c), `CountInventoryObjects`, `GetFirstObject` (info.c, map.c), `IsCreaturePlayer` (crmain.c), `TSkill::Get`, `Change`, `Increase` (crskill.c), `random` (utils.c).
 - **É chamado por:** o ataque à distância (crcombat.c: `CheckMana`, `ComputeDamage`), as magias e as runas (o resto deste módulo), o combate dos monstros (crnonpl.c).
@@ -124,6 +152,8 @@ Em [`shapes.go`](../../internal/game/domain/spell/shapes.go). A tabela dos círc
 | MAG-1 | **As verificações:** 20 mundos com 300 operações (6.000), em 2 pedaços. Cobertura de `checks.go`: 100%, menos os erros sem o skill (as criaturas têm sempre os 25) | L2 | pass |
 | MAG-2 | **Os impactos:** 20 mundos com 300 operações (6.000), em 2 pedaços. Cobertura de `impacts.go`: 100%, menos o erro do `GetDefendDamage` no dano | L2 | pass |
 | MAG-3 | **As formas:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `shapes.go`: 100%, menos os erros dos impactos no meio de uma forma | L2 | pass |
+| MAG-4 | **Os campos:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `fields.go`: 100%, menos a direção inválida da parede (o `Direction` dá sempre 0 a 8) | L2 | pass |
+| Mutação (fatia 4) | 26 mutantes de `fields.go` (o campo pacífico, o mato, os campos que ferem, o projétil, a ordem do pacífico, o `FieldPossible`, os campos mágicos apagados, `DESTROYED`, o `FieldPossible` da runa, o projétil no campo do ator, a direção, o direito 67, os anéis, o centro da linha de tiro, o andar do projétil, o passo da parede, a diagonal, os campos do meio, `NOROOM`, o atraso de apagar, a distância da limpeza, as criaturas, o `CORPSETYPE`, a zona do bloqueio, o direito 80); um não compila (o objeto seguinte). **23 de 25 detectados.** Não detectados: o andar no projétil (os alvos do teste estão todos no andar do ator) e o passo (1, −1) em vez de (−1, 1) na parede noroeste (os mesmos campos, com os dois lados trocados de ordem) | L2 | pass |
 | Mutação (fatia 3) | 23 mutantes de `shapes.go` (o campo protegido, o objeto seguinte, o efeito, a linha de tiro dos anéis, o raio, o andar e o alcance da vítima, o projétil, o centro, o leque, as direções, a linha do leque, o atraso, os jogadores atingidos, `CANNOTTHROW`, o atraso do golpe, a criatura do campo, `NOCREATURE`, o anel 0, a defesa). **21 detectados.** Equivalente: buscar sempre a criatura do campo no `Combat` (um alvo que é criatura garante uma). Não detectado: o andar da vítima (no mapa do teste, o `ThrowPossible` também recusa o outro andar) | L2 | pass |
 | Mutação (fatia 2) | 23 mutantes de `impacts.go` (a base, os pacíficos, a invulnerabilidade, o limite de −100%, o −20, o próprio ator, a defesa e o tipo físico, o campo pacífico, a cura negativa, a paralisia, a agressividade da cura, os temporizadores, o limite da bebedeira, os bits dos skills, a raça, o máximo, a distância da invocação). **23 detectados** | L2 | pass |
 | Mutação (fatia 1) | 23 mutantes de `checks.go` (cada limite e direção de `Direction`; o direito 64, o número da conta, a flag premium, os níveis, o objeto, o modo seguro, o jogador atingido, a mana negativa, a mana e a alma, a experiência, a próxima magia, o fator, o teto, o piso, a flag agressiva). **22 detectados**, oito depois de reforçar o teste (os limites da tangente, os objetos de criatura no mapa, os níveis iguais, a mana 1, a hora igual, o fator 101). Equivalente: `d >= 9` contra `d > 9` (d nunca vale 9) | L2 | pass |
