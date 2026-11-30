@@ -6,12 +6,12 @@
 |---|---|---|
 | **1. A fila** | `ToDoClear`, `ToDoStop`, `ToDoAdd`, `ToDoStart`, `ToDoYield`, `ToDoWait`, `ToDoTalk`, `ToDoChangeState`, `ToDoRotate`, `ToDoAttack`, `CalculateDelay`, `vector<TToDoEntry>::operator()` | **feita** (2026-11-29) |
 | **2. O caminho** | `TShortway` (construtores, `FillMap`, `ClearMap`, `Calculate`, `Expand`, destrutores), `matrix<TShortwayPoint>`, `ToDoGo` | **feita** (2026-11-29) |
-| 3. As ações na fila | `ToDoMove` (×2), `ToDoTrade`, `ToDoUse` (×2), `ToDoTurn` | a fazer |
+| **3. As ações na fila** | `ToDoMove` (×2), `ToDoTrade`, `ToDoUse` (×2), `ToDoTurn` | **feita** (2026-11-30) |
 | 4. A execução | `Execute`, `Go`, `Rotate` (×2), `Move`, `Trade`, `Use`, `Turn`, `Attack` | a fazer |
 | 5. Os avisos | `SetOnMap`, `DelOnMap`, `NotifyGo`, `NotifyTurn`, `NotifyDelete`, `NotifyCreate`, `NotifyChangeInventory`, `CreatureMoveStimulus` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/creature`](../../internal/game/domain/creature) (os métodos são do `Registry`, que tem a `ToDoQueue`; a fila fica na própria criatura, em `Creature.ToDoList`).
-- **Prova:** [`test/differential/todo_test.go`](../../test/differential/todo_test.go) (fatias 1 e 2).
+- **Prova:** [`test/differential/todo_test.go`](../../test/differential/todo_test.go) (fatias 1 a 3).
 
 ## 1. Fatia 1: a fila
 
@@ -22,8 +22,10 @@ A fila é `Creature.ToDoList` (o `vector<TToDoEntry>` em `+0x2d4`), com `NrToDo`
 | `TDWait` | 0 | a hora |
 | `TDGo` | 1 | x, y, z |
 | `TDRotate` | 2 | a direção |
-| `TDMove`, `TDTrade`, `TDTurn` | 3, 4, 6 | (fatia 3) |
-| `TDUse` | 5 | a segunda palavra diz se usa dois objetos (o atraso do multiuso) |
+| `TDMove` | 3 | o objeto, x, y, z do destino, a quantidade |
+| `TDTrade` | 4 | o objeto, o parceiro |
+| `TDUse` | 5 | o objeto, o segundo objeto (ou NONE; não NONE dá o atraso do multiuso), um byte do cliente |
+| `TDTurn` | 6 | o objeto |
 | `TDAttack` | 7 | nada |
 | `TDTalk` | 8 | o texto (string dinâmica), o modo, o destinatário (string dinâmica ou 0), o teste de spam (um byte) |
 | `TDChangeState` | 9 | o estado |
@@ -97,8 +99,32 @@ O caminho é uma busca A* ao contrário: do destino até a criatura, num quadrad
 ### Emulador (fatia 2)
 - O mesmo mundo da fatia 1, com o `ToDoGo` de verdade dos dois lados (e por isso o `CanToDoAttack` do `ToDoAttack` também anda de verdade) e o `MovePossible` da base. O setor tem chãos com `WAYPOINTS` 100 (estrada) e 250 (pântano), estradas bloqueadas (`UNPASS`) e em chamas (`AVOID`: o `MovePossible` recusa), a grama sem `WAYPOINTS` (o erro), campos só com uma espada (sem chão) e campos vazios, além das colunas e das peças do mundo do ataque; o quadrado dos monstros passa da borda do setor. Sorteia a posição, o destino (longe, perto, na beira do quadrado, em outro andar, o do último passo), `dest` e o máximo; e chama o `TShortway` direto (os dois construtores e os dois destrutores), com quadrados inválidos e a criatura NULL.
 
+## 1b. Fatia 3: as ações na fila
+
+As ações com objetos (em [`todoactions.go`](../../internal/game/domain/creature/todoactions.go)) recebem um `ActionEnv`, que estende o `GoEnv` com `GetObject`, `ObjectInRange` e `GetObjectCoordinates` (info.c). Todas acham o objeto (senão `NOTACCESSIBLE`), andam até ele se está a mais de um campo (`ToDoGo` sem dest, sem limite; no corpo, x = 0xffff, não; outro andar lança `UPSTAIRS`/`DOWNSTAIRS`) e põem a ação na fila.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `ToDoMove(x, y, z, tipo, rnum, dx, dy, dz, n)` | `Registry.ToDoMove` | uma criatura (tipo 99) só vai para um campo com chão (`BANK`), senão `NOTACCESSIBLE`; sem a criatura no registro, o erro e -1; espera o próximo passo dela mais 1 s; os outros objetos, 100 ms |
+| `ToDoMove(obj, dx, dy, dz, n)` | `Registry.ToDoMoveObject` | o mesmo com o objeto já achado: anda pelas coordenadas dele; a espera de uma criatura é sempre 1 s, e o destino não é conferido |
+| `ToDoTrade(x, y, z, tipo, rnum, parceiro)` | `Registry.ToDoTrade` | o objeto se move (`UNMOVE`: `NOTMOVABLE`; sem `TAKE`: `NOTTAKABLE`) e não é criatura; o parceiro não é 0 (erro e -1), existe (`PLAYERNOTONLINE`) e é jogador (erro e -1); sem espera |
+| `ToDoUse(n, x, y, z, tipo, rnum, b, x2, y2, z2, tipo2, rnum2)` | `Registry.ToDoUse` | com n > 1, o segundo objeto também (senão NONE); espera 100 ms; a ação guarda o byte b |
+| `ToDoUse(n, obj, obj2)` | `Registry.ToDoUseObjects` | o mesmo com os objetos achados; a ação guarda n |
+| `ToDoTurn(x, y, z, tipo, rnum)` | `Registry.ToDoTurn` | espera 100 ms e gira |
+
+### Quirks preservados (fatia 3)
+| Quirk | Onde |
+|---|---|
+| As duas formas de mover esperam diferente pela criatura: com o código do cliente, o próximo passo dela + 1 s; com o objeto, 1 s | `ToDoMove`, `ToDoMoveObject` |
+| Só a forma com o código do cliente confere o andar e o chão do destino da criatura (e lê o `WAYPOINTS` dele sem usar) | `ToDoMove` |
+| A troca não espera; as outras ações esperam 100 ms antes (o `ToDoWait` esvazia uma fila em execução) | todas |
+| A terceira palavra do uso é o byte do cliente numa forma e a quantidade na outra | `ToDoUse`, `ToDoUseObjects` |
+
+### Emulador (fatia 3)
+- O mesmo mundo, com `GetObject`, `ObjectInRange` e `GetObjectCoordinates` de verdade (no corpo, `GetObject` usa o stub `GetBodyObject` do mundo do combate, e o Go o mesmo) e objetos de criatura com os IDs das criaturas do hash (no stub `GetCreature(Object)`). Sorteia o código do cliente (o campo de cima, um tipo na pilha, o corpo, uma janela de quem não é jogador, um código inválido, um campo com criatura), a criatura em outro andar, o destino (às vezes num andar sem setor), objetos que não existem, os parceiros e as quantidades.
+
 ## 2. Dependências
-- **Chama:** `GetFirstObject` (map.c), `TCreature::MovePossible` (virtual), `SendSnapback` (sending.c), `AddDynamicString`/`DeleteDynamicString` (strings.c), `ChangeNPCState` (crnonpl.c), `TCombat::CanToDoAttack` e `GetDistance` (crcombat.c), a `ToDoQueue` (crmain.c).
+- **Chama:** `GetObject`, `ObjectInRange`, `GetObjectCoordinates` (info.c), `GetCreature` (crmain.c), `GetFirstObject` (map.c), `TCreature::MovePossible` (virtual), `SendSnapback` (sending.c), `AddDynamicString`/`DeleteDynamicString` (strings.c), `ChangeNPCState` (crnonpl.c), `TCombat::CanToDoAttack` e `GetDistance` (crcombat.c), a `ToDoQueue` (crmain.c).
 - **É chamado por:** os comandos do cliente (receiving.c), a IA dos monstros e dos NPCs, o combate, a morte e o login.
 
 ## 3. Verificação
@@ -106,5 +132,7 @@ O caminho é uma busca A* ao contrário: do destino até a criatura, num quadrad
 |---|---|---|---|
 | CRA-1 | **A fila:** 30 mundos com 200 operações (6.000), em 2 pedaços, cada uma sobre uma fila sorteada. Cobertura de `todo.go`: 100%, menos o texto nulo de `ToDoTalk` | L2 | pass |
 | CRA-2 | **O caminho:** no mesmo teste (agora com `ToDoGo` e o `TShortway` direto em um terço das operações). Cobertura de `shortway.go`: 100%, menos os dois erros internos de `Expand` | L2 | pass |
+| CRA-3 | **As ações na fila:** no mesmo teste (agora seis operações em 22 são as ações com objetos). Cobertura de `todoactions.go`: 100%, menos a troca de um objeto de criatura (o tipo 99 não tem `TAKE` e para antes) | L2 | pass |
+| Mutação (fatia 3) | 39 mutantes de `todoactions.go` (as esperas, o alcance, o tipo 99; o `goNear`: o corpo, os dois andares, o `ToDoGo` e seus argumentos; o `goNearObject`; o `ToDoMove`: o `RESULT` do caminho, o chão, o andar do destino, a criatura sem registro, o passo dela, a espera, os campos da ação; o `ToDoMoveObject`: o caminho, a espera, a quantidade; a troca: cada `RESULT`, o parceiro, o tipo dele, a ação; os usos: o segundo objeto, o rnum, a existência, a terceira palavra, o NONE; o giro: a espera e o tipo). **36 detectados**, um depois de sortear o primeiro objeto de criatura de um campo. Equivalentes: o `DOWNSTAIRS` do `goNear` (o `ToDoGo` lança o mesmo), o `ObjectInRange` do `goNearObject` (perto, o `ToDoGo` não faz nada) e `> ms` contra `>= ms+1` | L2 | pass |
 | Mutação (fatia 2) | 62 mutantes de `shortway.go` (os quatro limites; o construtor: o quadrado, a posição, o caminho inicial; o `FillMap`: o `BANK`, o `UNPASS`, o 0, o `MovePossible`, o menor custo, as coordenadas, cada borda; o `ClearMap`; o `Expand`: a lista, o comprimento, a poda, a diagonal, a comparação, o antecessor, a criatura, o bloqueado, a saída da lista, a heurística em três formas, a ordem; o `Calculate`: o quadrado, o próprio campo, o destino, o resultado, o máximo, o `dest`, os campos do passo; o `ToDoGo`: os dois andares, o último passo, a execução, o lado, o passo reto, o quadrado do jogador, o `ToDoClear`, o aviso e o `NOWAY`). **49 detectados.** Equivalentes no Go: o 1000 inicial (sempre há chão com custo), o caminho inicial -1 e as quatro bordas (os campos da borda têm x = y = 0 e nunca entram na lista), o antecessor do `ClearMap` (a matriz é nova a cada busca), o `>=` da poda, o -1 da heurística e o 0 do destino (deslocam tudo por uma constante), o `UNPASS` do `FillMap` (o `MovePossible` da base já o recusa) e o andar fixo do passo (o mapa do teste só tem o andar 7). Não detectado: o menor custo sem exigir `> 0` (muda só a ordem da busca, e o caminho final não muda nos mundos sorteados) | L2 | pass |
 | Mutação (fatia 1) | 53 mutantes de `todo.go` (os 100 ms e o máximo da direção; em `ToDoClear` o resultado, o passo depois da ação atual, os dois textos, o NPC, o estímulo e cada campo zerado; o `ToDoStop` e o aviso; o `ToDoAdd` (o jogador, a execução, a contagem); o `ToDoStart` (a fila vazia, a ação atual, o mínimo, a chave, o `NextWakeup`); a espera do `ToDoYield` e do `ToDoWait`; a fala (o destinatário, o erro, o spam, a ordem e o modo); o tipo da mudança de estado; o giro; o `ToDoAttack` (o `RESULT`, a distância, o tipo); e cada caso do `CalculateDelay`). **52 detectados**, os dois do `DeleteDynamicString` depois de comparar a tabela de strings limpa (apagar só marca a entrada). Equivalente: `<=` no passo (com a hora igual, os dois dão 0) | L2 | pass |

@@ -140,12 +140,12 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c24f0,cract.c,TCreature::ToDoChangeState,152,rename,game/domain/creature,Registry.ToDoChangeState,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
 0x080c2590,cract.c,TCreature::ToDoGo,750,rename,game/domain/creature,Registry.ToDoGo,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
 0x080c2880,cract.c,TCreature::ToDoRotate,232,rename,game/domain/creature,Registry.ToDoRotate,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
-0x080c2970,cract.c,TCreature::ToDoMove,824,,,,todo,
-0x080c2cb0,cract.c,TCreature::ToDoMove,456,,,,todo,
-0x080c2e80,cract.c,TCreature::ToDoTrade,792,,,,todo,
-0x080c31a0,cract.c,TCreature::ToDoUse,744,,,,todo,
-0x080c3490,cract.c,TCreature::ToDoUse,456,,,,todo,
-0x080c3660,cract.c,TCreature::ToDoTurn,522,,,,todo,
+0x080c2970,cract.c,TCreature::ToDoMove,824,rename,game/domain/creature,Registry.ToDoMove,verified,"L2 fatia 3 de cract (30 mundos, 6.000 operações)"
+0x080c2cb0,cract.c,TCreature::ToDoMove,456,rename,game/domain/creature,Registry.ToDoMoveObject,verified,"L2 fatia 3 de cract (30 mundos, 6.000 operações)"
+0x080c2e80,cract.c,TCreature::ToDoTrade,792,rename,game/domain/creature,Registry.ToDoTrade,verified,"L2 fatia 3 de cract (30 mundos, 6.000 operações)"
+0x080c31a0,cract.c,TCreature::ToDoUse,744,rename,game/domain/creature,Registry.ToDoUse,verified,"L2 fatia 3 de cract (30 mundos, 6.000 operações)"
+0x080c3490,cract.c,TCreature::ToDoUse,456,rename,game/domain/creature,Registry.ToDoUseObjects,verified,"L2 fatia 3 de cract (30 mundos, 6.000 operações)"
+0x080c3660,cract.c,TCreature::ToDoTurn,522,rename,game/domain/creature,Registry.ToDoTurn,verified,"L2 fatia 3 de cract (30 mundos, 6.000 operações)"
 0x080c3870,cract.c,TCreature::ToDoAttack,216,rename,game/domain/creature,Registry.ToDoAttack,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
 0x080c3950,cract.c,_GLOBAL__I__ZN9TShortwayC2EP9TCreatureii,30,drop,,,todo,gerado pelo compilador
 0x080c3970,cract.c,matrix<TShortwayPoint>::matrix,224,rename,game/domain/creature,Registry.NewShortway,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"

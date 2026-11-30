@@ -7,7 +7,9 @@ import (
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/objectinfo"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
 	"github.com/brunoofgod/go-tibia772/tools/emu/emuclient"
 )
 
@@ -21,11 +23,14 @@ const (
 	toDoSize   = 24
 )
 
-type tqWorld struct{ *atWorld }
+type tqWorld struct {
+	*atWorld
+	crFields [][2]int32 // os campos com objetos de criatura
+}
 
 func newTQWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tqWorld {
 	t.Helper()
-	w := &tqWorld{newAtWorldSkip(t, emu, r, map[string]bool{"_ZN9TCreature6ToDoGoEiiibi": true})}
+	w := &tqWorld{atWorld: newAtWorldSkip(t, emu, r, map[string]bool{"_ZN9TCreature6ToDoGoEiiibi": true})}
 	// os chãos com WAYPOINTS (e alguns sem, bloqueados, em chamas, ou só
 	// uma peça sem chão) em volta
 	for z := int32(7); z <= 7; z++ {
@@ -42,6 +47,35 @@ func newTQWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tqWorld {
 				}
 			}
 		}
+	}
+	// objetos de criatura com os IDs das criaturas do hash (para empurrá-las)
+	for k := 0; k < 4; k++ {
+		x, y := 32001+r.Int32N(18), 32001+r.Int32N(18)
+		if w.st.FirstObjectOfType(x, y, 7, w.cat.Type(item.CreatureContainer)) != world.None {
+			continue // uma criatura só por campo (o teste não arruma a ordem delas)
+		}
+		con := w.st.MapContainer(x, y, 7)
+		id := w.registered[r.IntN(len(w.registered))].ID
+		obj := w.st.Put(con, w.cat.Type(item.CreatureContainer), id)
+		w.getCreature[fmt.Sprint(uint32(obj))] = w.addr[w.reg.Get(id)] // o stub de GetCreature(Object)
+		o := call(t, emu, "_Z9SetObject6Object10ObjectTypem", emuclient.Out("u32"), w.objArg(con),
+			emuclient.Bytes(le32(item.CreatureContainer)), int(id))
+		w.same("SetObject", o)
+	}
+	for x := int32(32000); x <= 32020; x++ {
+		for y := int32(32000); y <= 32020; y++ {
+			if w.st.FirstObjectOfType(x, y, 7, w.cat.Type(item.CreatureContainer)) != world.None {
+				w.crFields = append(w.crFields, [2]int32{x, y})
+			}
+		}
+	}
+	w.info.Creature = func(id uint32) *objectinfo.Creature {
+		c := w.reg.Get(id)
+		if c == nil {
+			return nil
+		}
+		return &objectinfo.Creature{Object: c.Object, Player: c.Type == creature.TypePlayer, Name: c.Name,
+			X: c.Position.X, Y: c.Position.Y, Z: c.Position.Z}
 	}
 	w.errs = nil
 	for _, fn := range []string{"_Z12SendSnapbackP11TConnection", "_Z14ChangeNPCStateP9TCreatureib"} {
@@ -69,6 +103,71 @@ func (w *tqWorld) ToDoGo(c *creature.Creature, x, y, z int32, dest bool, maxStep
 }
 func (w *tqWorld) MovePossible(c *creature.Creature, x, y, z int32, execute, jump bool) bool {
 	return c.MovePossible(w.st, w.info.JumpPossible, x, y, z, execute, jump)
+}
+
+// Os objetos do cliente (info.c, de verdade dos dois lados).
+// No corpo, GetObject usa o GetBodyObject, que no mundo do combate é stub
+// (os objetos de w.body); aqui, o mesmo.
+func (w *tqWorld) GetObject(id uint32, x, y, z, rnum int32, t item.ObjectType) world.Object {
+	if x == 0xffff && y >= 1 && y <= 10 {
+		obj := w.body[fmt.Sprintf("%d:%d", id, y)]
+		if obj == world.None || t.ID() != 0 && w.st.Type(obj).ID() != t.ID() {
+			return world.None
+		}
+		return obj
+	}
+	return w.info.Object(id, x, y, z, rnum, t)
+}
+func (w *tqWorld) ObjectInRange(id uint32, obj world.Object, rng int32) bool {
+	return w.info.InRange(id, obj, rng)
+}
+
+// clientObject sorteia o código de um objeto do cliente: um campo com algo
+// (o de cima, ou o primeiro de um tipo), o corpo (que não chega a ele) ou
+// nada. Devolve x, y, z, rnum e o tipo.
+func (w *tqWorld) clientObject(r *rand.Rand, c *creature.Creature) (int32, int32, int32, int32, int32) {
+	switch r.IntN(14) {
+	case 10, 11, 12, 13: // no corpo (o que o stub de GetBodyObject dá), ou um campo com criatura
+		if r.IntN(2) == 0 {
+			y := 1 + r.Int32N(10)
+			tp := int32(0)
+			if obj := w.body[fmt.Sprintf("%d:%d", c.ID, y)]; obj != world.None && r.IntN(2) == 0 {
+				tp = w.st.Type(obj).ID()
+			}
+			return 0xffff, y, 0, 0, tp
+		}
+		f := w.crFields[r.IntN(len(w.crFields))]
+		if r.IntN(2) == 0 { // o primeiro objeto de criatura do campo
+			return f[0], f[1], 7, 0, item.CreatureContainer
+		}
+		return f[0], f[1], 7, -1, []int32{0, item.CreatureContainer}[r.IntN(2)]
+	case 0: // nada, um código inválido, ou uma janela de quem não é jogador (as criaturas
+		// do teste não têm o TPlayer, com as janelas)
+		y := []int32{0, 20, 64}[r.IntN(3)]
+		if y == 64 && c.Type == creature.TypePlayer {
+			y = 20
+		}
+		return 0xffff, y, 0, 0, 0
+	case 1:
+		return c.Position.X + r.Int32N(5) - 2, c.Position.Y + r.Int32N(5) - 2, 7, -1, 0
+	}
+	x, y := 32001+r.Int32N(18), 32001+r.Int32N(18)
+	if r.IntN(2) == 0 {
+		x, y = c.Position.X+r.Int32N(3)-1, c.Position.Y+r.Int32N(3)-1
+	}
+	obj := w.st.FirstObject(x, y, 7)
+	n := r.IntN(3)
+	for ; n > 0 && obj != world.None && w.st.Next(obj) != world.None; n-- {
+		obj = w.st.Next(obj)
+	}
+	tp := int32(0)
+	if obj != world.None {
+		tp = w.st.Type(obj).ID()
+	}
+	if r.IntN(3) == 0 {
+		return x, y, []int32{7, 7, 6, 8}[r.IntN(4)], -1, []int32{0, tp}[r.IntN(2)]
+	}
+	return x, y, 7, int32(r.IntN(3)), tp
 }
 
 // vec devolve o primeiro índice, o espaço e os dados do vector de c (o
@@ -169,7 +268,8 @@ func (w *tqWorld) compareToDo(where string, c *creature.Creature) {
 		}
 		e := c.ToDoList[i]
 		n := map[creature.ToDoType]int{creature.TDWait: 1, creature.TDGo: 3, creature.TDRotate: 1, creature.TDTalk: 3,
-			creature.TDChangeState: 1, creature.TDAttack: 0}
+			creature.TDChangeState: 1, creature.TDAttack: 0, creature.TDUse: 3, creature.TDTurn: 1, creature.TDTrade: 2,
+			creature.TDMove: 5}
 		k, ok := n[e.Code]
 		if !ok {
 			k = 5
@@ -194,7 +294,7 @@ func (w *tqWorld) tdStep(r *rand.Rand, where string) {
 	var o emuclient.Result
 	res, ret, hasRet := result.NoError, uint32(0), false
 	after := func() {}
-	switch r.IntN(16) {
+	switch r.IntN(22) {
 	case 0:
 		where += " ToDoClear()"
 		o = call(t, w.emu, "_ZN9TCreature9ToDoClearEv", a)
@@ -289,6 +389,59 @@ func (w *tqWorld) tdStep(r *rand.Rand, where string) {
 		o = call(t, w.emu, "_ZN9TShortway9CalculateEiibi", buf, x, y, b01(dest), steps)
 		o.EAX &= 0xff
 		after = func() { w.same(where+" ~TShortway", call(t, w.emu, dtor, buf)) }
+	case 16, 17, 18, 19, 20, 21:
+		c.Position.X, c.Position.Y, c.Position.Z = 32003+r.Int32N(15), 32003+r.Int32N(15), []int32{7, 7, 7, 7, 6, 8}[r.IntN(6)]
+		w.fields(c)
+		x, y, z, rnum, tp := w.clientObject(r, c)
+		ot := emuclient.Bytes(le32(tp))
+		dx, dy, dz := c.Position.X+r.Int32N(5)-2, c.Position.Y+r.Int32N(5)-2, []int32{7, 7, 7, 6}[r.IntN(4)]
+		count := uint8(r.IntN(3))
+		obj := w.st.FirstObject(x, y, 7)
+		switch r.IntN(5) {
+		case 0:
+			obj = world.Object(9999999)
+		case 1:
+			f := w.crFields[r.IntN(len(w.crFields))]
+			obj = w.st.FirstObjectOfType(f[0], f[1], 7, w.cat.Type(item.CreatureContainer))
+		}
+		switch k := []int{0, 0, 0, 1, 2, 2, 2, 3, 4, 5}[r.IntN(10)]; k {
+		case 0:
+			where += fmt.Sprintf(" ToDoMove(%d,%d,%d,%d,%d → %d,%d,%d ×%d)", x, y, z, tp, rnum, dx, dy, dz, count)
+			o = call(t, w.emu, "_ZN9TCreature8ToDoMoveEiii10ObjectTypehiiih", a, x, y, z, ot, rnum&0xff, dx, dy, dz, int32(count))
+			res = w.reg.ToDoMove(c, x, y, z, w.cat.Type(tp), uint8(rnum), dx, dy, dz, count, w)
+		case 1:
+			where += fmt.Sprintf(" ToDoMove(%d → %d,%d,%d ×%d)", obj, dx, dy, dz, count)
+			o = call(t, w.emu, "_ZN9TCreature8ToDoMoveE6Objectiiih", a, emuclient.Bytes(le32(int32(obj))), dx, dy, dz, int32(count))
+			res = w.reg.ToDoMoveObject(c, obj, dx, dy, dz, count, w)
+		case 2:
+			if r.IntN(2) == 0 { // o objeto de cima, que se pega
+				rnum, tp, ot = -1, 0, emuclient.Bytes(le32(0))
+			}
+			partner := []uint32{0, 0x40000999, w.registered[r.IntN(len(w.registered))].ID, w.registered[r.IntN(len(w.registered))].ID}[r.IntN(4)]
+			where += fmt.Sprintf(" ToDoTrade(%d,%d,%d,%d,%d, %d)", x, y, z, tp, rnum, partner)
+			o = call(t, w.emu, "_ZN9TCreature9ToDoTradeEiii10ObjectTypehm", a, x, y, z, ot, rnum&0xff, partner)
+			res = w.reg.ToDoTrade(c, x, y, z, w.cat.Type(tp), uint8(rnum), partner, w)
+		case 3:
+			x2, y2, z2, rnum2, tp2 := w.clientObject(r, c)
+			extra := uint8(r.IntN(4))
+			where += fmt.Sprintf(" ToDoUse(%d, %d,%d,%d,%d,%d, %d, %d,%d,%d,%d,%d)", count, x, y, z, tp, rnum, extra, x2, y2, z2, tp2, rnum2)
+			o = call(t, w.emu, "_ZN9TCreature7ToDoUseEhiii10ObjectTypehhiiiS0_h", a, int32(count), x, y, z, ot, rnum&0xff,
+				int32(extra), x2, y2, z2, emuclient.Bytes(le32(tp2)), rnum2&0xff)
+			res = w.reg.ToDoUse(c, count, x, y, z, w.cat.Type(tp), uint8(rnum), extra, x2, y2, z2, w.cat.Type(tp2), uint8(rnum2), w)
+		case 4:
+			obj2 := w.st.FirstObject(dx, dy, 7)
+			if r.IntN(4) == 0 {
+				obj2 = world.Object(9999998)
+			}
+			where += fmt.Sprintf(" ToDoUse(%d, %d, %d)", count, obj, obj2)
+			o = call(t, w.emu, "_ZN9TCreature7ToDoUseEh6ObjectS0_", a, int32(count), emuclient.Bytes(le32(int32(obj))),
+				emuclient.Bytes(le32(int32(obj2))))
+			res = w.reg.ToDoUseObjects(c, count, obj, obj2, w)
+		default:
+			where += fmt.Sprintf(" ToDoTurn(%d,%d,%d,%d,%d)", x, y, z, tp, rnum)
+			o = call(t, w.emu, "_ZN9TCreature8ToDoTurnEiii10ObjectTypeh", a, x, y, z, ot, rnum&0xff)
+			res = w.reg.ToDoTurn(c, x, y, z, w.cat.Type(tp), uint8(rnum), w)
+		}
 	case 9:
 		where += " ToDoAttack()"
 		o = call(t, w.emu, "_ZN9TCreature10ToDoAttackEv", a)
