@@ -39,6 +39,12 @@ type atWorld struct {
 
 func newAtWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *atWorld {
 	t.Helper()
+	return newAtWorldSkip(t, emu, r, nil)
+}
+
+// newAtWorldSkip é newAtWorld sem os stubs de skip (as funções de verdade).
+func newAtWorldSkip(t *testing.T, emu *emuclient.Client, r *rand.Rand, skip map[string]bool) *atWorld {
+	t.Helper()
 	w := &atWorld{cbWorld: newCBWorld(t, emu, r), pz: map[string]bool{}, peaceful: map[*creature.Creature]bool{},
 		realProf: map[*creature.Creature]uint8{}}
 	for _, fn := range []string{"_Z17SearchFlightFieldmmRiS_S_", "_ZN9TCreature6ToDoGoEiiibi", "_ZN9TCreature14AttackStimulusEm",
@@ -48,6 +54,9 @@ func newAtWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *atWorld {
 		"_Z15GraphicalEffectiiii",
 		"_ZN7TPlayer17IsAttackJustifiedEm", "_ZN9TCreature10IsPeacefulEv", "_ZN9TCreature11BlockLogoutEib",
 		"_ZN7TPlayer12RecordAttackEm", "_ZN9TCreature6DamageEPS_ii", "_Z11SendMessageP11TConnectioniPcz"} {
+		if skip[fn] {
+			continue
+		}
 		if err := emu.Stub(fn); err != nil {
 			t.Fatal(err)
 		}

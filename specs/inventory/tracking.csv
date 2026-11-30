@@ -104,14 +104,14 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080cc060,connections.c,__tcf_1,16,drop,,,todo,gerado pelo compilador
 0x080cc070,connections.c,_GLOBAL__I_Connections,30,drop,,,todo,gerado pelo compilador
 0x080bdf10,cract.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
-0x080bdf30,cract.c,TShortway::TShortway,260,,,,todo,
-0x080be040,cract.c,TShortway::TShortway,260,,,,todo,
-0x080be150,cract.c,TShortway::~TShortway,56,,,,todo,
-0x080be190,cract.c,TShortway::~TShortway,56,,,,todo,
-0x080be1d0,cract.c,TShortway::FillMap,1278,,,,todo,
-0x080be6d0,cract.c,TShortway::ClearMap,522,,,,todo,
-0x080be8e0,cract.c,TShortway::Calculate,832,,,,todo,
-0x080bec20,cract.c,TShortway::Expand,683,,,,todo,
+0x080bdf30,cract.c,TShortway::TShortway,260,rename,game/domain/creature,Registry.NewShortway,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
+0x080be040,cract.c,TShortway::TShortway,260,rename,game/domain/creature,Registry.NewShortway,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
+0x080be150,cract.c,TShortway::~TShortway,56,rename,game/domain/creature,(coletor),verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
+0x080be190,cract.c,TShortway::~TShortway,56,rename,game/domain/creature,(coletor),verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
+0x080be1d0,cract.c,TShortway::FillMap,1278,rename,game/domain/creature,Shortway.fillMap,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
+0x080be6d0,cract.c,TShortway::ClearMap,522,rename,game/domain/creature,Shortway.clearMap,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
+0x080be8e0,cract.c,TShortway::Calculate,832,rename,game/domain/creature,Shortway.Calculate,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
+0x080bec20,cract.c,TShortway::Expand,683,rename,game/domain/creature,Shortway.expand,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
 0x080beed0,cract.c,TCreature::SetOnMap,607,,,,todo,
 0x080bf130,cract.c,TCreature::DelOnMap,142,,,,todo,
 0x080bf1c0,cract.c,TCreature::Go,1291,,,,todo,
@@ -138,7 +138,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c2320,cract.c,TCreature::ToDoWait,166,rename,game/domain/creature,Registry.ToDoWait,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
 0x080c23d0,cract.c,TCreature::ToDoTalk,274,rename,game/domain/creature,Registry.ToDoTalk,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
 0x080c24f0,cract.c,TCreature::ToDoChangeState,152,rename,game/domain/creature,Registry.ToDoChangeState,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
-0x080c2590,cract.c,TCreature::ToDoGo,750,,,,todo,
+0x080c2590,cract.c,TCreature::ToDoGo,750,rename,game/domain/creature,Registry.ToDoGo,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
 0x080c2880,cract.c,TCreature::ToDoRotate,232,rename,game/domain/creature,Registry.ToDoRotate,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
 0x080c2970,cract.c,TCreature::ToDoMove,824,,,,todo,
 0x080c2cb0,cract.c,TCreature::ToDoMove,456,,,,todo,
@@ -148,7 +148,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c3660,cract.c,TCreature::ToDoTurn,522,,,,todo,
 0x080c3870,cract.c,TCreature::ToDoAttack,216,rename,game/domain/creature,Registry.ToDoAttack,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
 0x080c3950,cract.c,_GLOBAL__I__ZN9TShortwayC2EP9TCreatureii,30,drop,,,todo,gerado pelo compilador
-0x080c3970,cract.c,matrix<TShortwayPoint>::matrix,224,,,,todo,
+0x080c3970,cract.c,matrix<TShortwayPoint>::matrix,224,rename,game/domain/creature,Registry.NewShortway,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
 0x080c3a50,cract.c,vector<TToDoEntry>::operator(),926,rename,game/domain/creature,Creature.toDo,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
 0x080c3df0,cract.c,"priority_queue<long unsigned int,long unsigned int>::insert",258,,,,todo,
 0x080c3f00,crcombat.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador

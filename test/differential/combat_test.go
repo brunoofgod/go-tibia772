@@ -28,7 +28,8 @@ const (
 // se gasta, arco, flechas (venenosas e explosivas) e virotes, lança,
 // estrela de arremesso, varinha, armaduras (sem CLOTHES, na posição
 // errada, com valor que estoura 16 bits), o chão macio (UNLAY) e a
-// coluna (UNTHROW).
+// coluna (UNTHROW), e os chãos com WAYPOINTS (estrada, pântano, estrada
+// bloqueada, estrada em chamas).
 var cbSrv = tlSrv + `TypeID = 240
 Name = "a sword"
 Flags = {Weapon, Take}
@@ -103,6 +104,22 @@ Attributes = {ThrowAttackValue=15, ThrowRange=4, ThrowMissile=8, ThrowSpecialEff
 TypeID = 258
 Name = "a pillar"
 Flags = {Unthrow, Unpass}
+TypeID = 259
+Name = "a road"
+Flags = {Bank}
+Attributes = {Waypoints=100}
+TypeID = 260
+Name = "a swamp"
+Flags = {Bank}
+Attributes = {Waypoints=250}
+TypeID = 261
+Name = "a blocked road"
+Flags = {Bank, Unpass}
+Attributes = {Waypoints=100}
+TypeID = 262
+Name = "a burning road"
+Flags = {Bank, Avoid}
+Attributes = {Waypoints=100}
 `
 
 // Os Env do combate.
