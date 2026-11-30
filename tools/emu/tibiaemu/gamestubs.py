@@ -630,6 +630,22 @@ def _is_house(m: "Machine") -> int:
     return 1 if k in (m.libc.qm_data.get("IsHouse") or []) else 0
 
 
+def _spell_known(m: "Machine") -> int:
+    """TPlayer::SpellKnown(int) (crplayer.c): registra e devolve 1 para os
+    pares "endereço:magia" de qm_data["SpellKnown"]."""
+    _record(m, "SpellKnown", {"cr": m.arg(0), "nr": _i32(m.arg(1))})
+    return 1 if f"{m.arg(0)}:{_i32(m.arg(1))}" in (m.libc.qm_data.get("SpellKnown") or []) else 0
+
+
+def _count_inventory(m: "Machine") -> int:
+    """CountInventoryObjects(unsigned long id, ObjectType, unsigned long value)
+    (info.c): o tipo por referência; registra e devolve
+    qm_data["CountInventory"]["id:tipo"] (0 sem)."""
+    tp = m.read_u32(m.arg(1))
+    _record(m, "CountInventoryObjects", {"id": m.arg(0), "type": tp, "value": m.arg(2)})
+    return (m.libc.qm_data.get("CountInventory") or {}).get(f"{m.arg(0)}:{tp}", 0) & 0xFFFFFFFF
+
+
 def _get_real_profession(m: "Machine") -> int:
     # TPlayer::GetRealProfession() (crplayer.c): de qm_data["RealProfession"] ({jogador: profissão}).
     return (m.libc.qm_data.get("RealProfession") or {}).get(str(m.arg(0)), 0) & 0xFF
@@ -970,6 +986,8 @@ STUBS: dict[str, Callable] = {
     "_Z25CheckContainerDestination6ObjectS_": _recorder_throwing("CheckContainerDestination", ("obj", "ref"), ("con", "ref")),
     "_Z5Mergem6ObjectS_iS_": _recorder_throwing("Merge", ("cr", "u32"), ("obj", "ref"), ("dest", "ref"), ("count", "i32"),
                                                 ("ignore", "ref")),
+    "_ZN7TPlayer10SpellKnownEi": _spell_known,
+    "_Z21CountInventoryObjectsm10ObjectTypem": _count_inventory,
     "_ZN7TPlayer16GetOpenContainerEi": _get_open_container,
     "_ZN7TPlayer16SetOpenContainerEi6Object": _recorder("SetOpenContainer", ("cr", "u32"), ("window", "i32"), ("obj", "ref")),
     "_Z7SendRowP11TConnectioni": _recorder("SendRow", ("conn", "u32"), ("direction", "i32")),
