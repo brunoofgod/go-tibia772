@@ -36,7 +36,8 @@ type atWorld struct {
 	weapons    map[int32][]world.Object // as armas à distância e as munições no chão, por tipo
 	// getCreature é o stub de GetCreature(Object) (do mundo das criaturas): objeto → endereço
 	getCreature map[string]any
-	fieldsAt    [][3]int32 // os campos com peças
+	fieldsAt    [][3]int32            // os campos com peças
+	extraQM     func() map[string]any // os dados de mais stubs (de quem estende o mundo)
 }
 
 func newAtWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *atWorld {
@@ -47,7 +48,7 @@ func newAtWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *atWorld {
 // newAtWorldSkip é newAtWorld sem os stubs de skip (as funções de verdade).
 func newAtWorldSkip(t *testing.T, emu *emuclient.Client, r *rand.Rand, skip map[string]bool) *atWorld {
 	t.Helper()
-	w := &atWorld{cbWorld: newCBWorld(t, emu, r), pz: map[string]bool{}, peaceful: map[*creature.Creature]bool{},
+	w := &atWorld{cbWorld: newCBWorldSkip(t, emu, r, skip), pz: map[string]bool{}, peaceful: map[*creature.Creature]bool{},
 		realProf: map[*creature.Creature]uint8{}, getCreature: map[string]any{}}
 	for _, fn := range []string{"_Z17SearchFlightFieldmmRiS_S_", "_ZN9TCreature6ToDoGoEiiibi", "_ZN9TCreature14AttackStimulusEm",
 		"_ZN7TPlayer17GetRealProfessionEv", "_Z16IsProtectionZoneiii", "_Z9CheckManaP9TCreatureiii",
@@ -236,12 +237,18 @@ func (w *atWorld) pushAt() {
 		}
 	}
 	seq := func(q []int32) []int32 { return append([]int32{}, q...) }
-	if err := w.emu.QMData(map[string]any{"CheckRight": rights, "BodyObject": body, "EffProfession": eff,
+	qm := map[string]any{"CheckRight": rights, "BodyObject": body, "EffProfession": eff,
 		"PartyLeader": lead, "Promotion": promo, "ChangeSeq": seq(w.changeSeq), "ChangeTypeSeq": seq(w.changeTypeSeq),
 		"ProtectionZone": pz, "Peaceful": peaceful, "Justified": just, "RealProfession": prof, "FlightField": flight,
 		"ToDoGoSeq": seq(w.toDoGo), "DamageSeq": damage, "CheckManaSeq": seq(w.manaSeq),
 		"ComputeDamageSeq": seq(w.computeSeq), "DeleteSeq": seq(w.deleteSeq), "MoveSeq": seq(w.moveSeq),
-		"GetCreature": w.getCreature}); err != nil {
+		"GetCreature": w.getCreature}
+	if w.extraQM != nil {
+		for k, v := range w.extraQM() {
+			qm[k] = v
+		}
+	}
+	if err := w.emu.QMData(qm); err != nil {
 		w.t.Fatal(err)
 	}
 }

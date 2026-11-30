@@ -7,11 +7,12 @@
 | **1. A fila** | `ToDoClear`, `ToDoStop`, `ToDoAdd`, `ToDoStart`, `ToDoYield`, `ToDoWait`, `ToDoTalk`, `ToDoChangeState`, `ToDoRotate`, `ToDoAttack`, `CalculateDelay`, `vector<TToDoEntry>::operator()` | **feita** (2026-11-29) |
 | **2. O caminho** | `TShortway` (construtores, `FillMap`, `ClearMap`, `Calculate`, `Expand`, destrutores), `matrix<TShortwayPoint>`, `ToDoGo` | **feita** (2026-11-29) |
 | **3. As ações na fila** | `ToDoMove` (×2), `ToDoTrade`, `ToDoUse` (×2), `ToDoTurn` | **feita** (2026-11-30) |
-| 4. A execução | `Execute`, `Go`, `Rotate` (×2), `Move`, `Trade`, `Use`, `Turn`, `Attack` | a fazer |
-| 5. Os avisos | `SetOnMap`, `DelOnMap`, `NotifyGo`, `NotifyTurn`, `NotifyDelete`, `NotifyCreate`, `NotifyChangeInventory`, `CreatureMoveStimulus` | a fazer |
+| **4. A execução** | `Execute`, `Go`, `Rotate` (×2), `Use`, `Turn`, `Attack` | **feita** (2026-11-30) |
+| 5. Mover e trocar | `Move`, `Trade` (que lê o `TPlayer`) | a fazer |
+| 6. Os avisos | `SetOnMap`, `DelOnMap`, `NotifyGo`, `NotifyTurn`, `NotifyDelete`, `NotifyCreate`, `NotifyChangeInventory`, `CreatureMoveStimulus` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/creature`](../../internal/game/domain/creature) (os métodos são do `Registry`, que tem a `ToDoQueue`; a fila fica na própria criatura, em `Creature.ToDoList`).
-- **Prova:** [`test/differential/todo_test.go`](../../test/differential/todo_test.go) (fatias 1 a 3).
+- **Prova:** [`test/differential/todo_test.go`](../../test/differential/todo_test.go) (fatias 1 a 4).
 
 ## 1. Fatia 1: a fila
 
@@ -123,8 +124,41 @@ As ações com objetos (em [`todoactions.go`](../../internal/game/domain/creatur
 ### Emulador (fatia 3)
 - O mesmo mundo, com `GetObject`, `ObjectInRange` e `GetObjectCoordinates` de verdade (no corpo, `GetObject` usa o stub `GetBodyObject` do mundo do combate, e o Go o mesmo) e objetos de criatura com os IDs das criaturas do hash (no stub `GetCreature(Object)`). Sorteia o código do cliente (o campo de cima, um tipo na pilha, o corpo, uma janela de quem não é jogador, um código inválido, um campo com criatura), a criatura em outro andar, o destino (às vezes num andar sem setor), objetos que não existem, os parceiros e as quantidades.
 
+## 1c. Fatia 4: a execução
+
+A execução (em [`execute.go`](../../internal/game/domain/creature/execute.go)) recebe um `ExecEnv`, que junta o `ActionEnv` e o `AttackEnv` com `GetHeight` e `GetObjectCreatureID` (info.c), `AnnounceChangedObject`, `Use`, `Turn` e `Talk` (operate.c), `GetDynamicString`, `SendResult`, o virtual `IdleStimulus` e, até a fatia 5, `TCreature::Move` e `TCreature::Trade`. As exceções `RESULT` do original são o resultado das funções.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `Execute()` | `Registry.Execute` | enquanto a fila está em execução, a criatura vive e `NextWakeup` chegou: a fila acabada esvazia e chama o `IdleStimulus`; uma ação que ainda espera põe a criatura na `ToDoQueue` (parada: esvazia e avisa o jogador); senão faz a ação e passa à próxima (parada depois dela: o mesmo). Um erro esvazia a fila, põe uma espera (1 s com `EXHAUSTED`, senão nenhuma) e recomeça; o jogador recebe o `SendResult` e, se um passo foi jogado fora, o `SendSnapback` (menos com `ENTERPROTECTIONZONE`, `NOTINVITED` e `MOVENOTPOSSIBLE`) |
+| `Go(x, y, z)` | `Registry.Go` | só um campo vizinho no mesmo andar (senão `NOTACCESSIBLE`); bêbada (skill 20 com temporizador e valor 0), com chance 1/(7 − temporizador), tropeça para um lado sorteado, esvazia a fila (o aviso ao jogador com passo) e diz "Hicks!" (monstros no modo 0x10, os outros 1); sem poder andar, um jogador tenta subir (do campo atual com altura > 23, sem chão nem `UNPASS` em cima) e descer (para um campo com altura > 23 embaixo, sem chão nem `UNPASS` no destino), só sem diagonal; sem mudar de andar, `MOVENOTPOSSIBLE`; anda com o `Move` de operate.c |
+| `Rotate(d)` | `Registry.Rotate` | a direção e o anúncio (2) |
+| `Rotate(alvo)` | `Registry.RotateTo` | para o eixo mais longe (no empate, o x); sem alvo, o erro |
+| `Use(obj, obj2, b)` | `Registry.Use` | os objetos existem (senão `DESTROYED`); longe do segundo (a mais de 1) e sem `DISTUSE`: esvazia a fila (o aviso com passo), pega o primeiro se não é a criatura, anda até o segundo, põe o uso de novo e começa; com `DISTUSE`, o segundo a até 7 campos (senão `OUTOFRANGE`); com dois objetos, o próximo multiuso em 1 s; o `Use` de operate.c |
+| `Turn(obj)` | `Registry.Turn` | o objeto existe (senão `DESTROYED`) e o `Turn` de operate.c |
+| `Attack()` | `Registry.CreatureAttack` | o `TCombat::Attack` |
+
+### Quirks preservados (fatia 4)
+| Quirk | Onde |
+|---|---|
+| A bebedeira só vale com o valor do skill 0 (só o temporizador conta); com o temporizador 7, o original divide por zero | `Go` |
+| O tropeço muda só o destino: o andar e o resto do passo seguem como antes | `Go` |
+| Ao subir, a altura é a do campo atual e o teste do chão é sobre ele; ao descer, a altura é a do campo de baixo do destino. As duas tentativas rodam em sequência (depois de subir, ainda tenta descer) | `Go` |
+| O giro da fila não chama o `Rotate`: faz o mesmo direto (e o do `Turn` também) | `Execute` |
+| A fala com texto 0 dá um erro, e com um número que não está na tabela outro; as duas seguem com o texto NULL | `Execute` |
+| A espera depois do erro é de agora (o `ToDoYield` sem conferir a execução), ou de 1 s com `EXHAUSTED`; o teste de execução antes dela é morto (a `ToDoClear` acabou de destravar) | `Execute` |
+
+### Não reproduzido (fatia 4)
+| Diferença | Por quê |
+|---|---|
+| Os campos da espera depois do erro que o original deixa com o lixo da pilha; aqui, zero | ninguém os lê |
+| A divisão por zero da bebedeira com o temporizador 7: o Go entra em pânico, o original morre com SIGFPE | não dá para comparar um crash |
+
+### Emulador (fatia 4)
+- O mesmo mundo, com o `Execute`, o `Go`, os `Rotate`, o `Use`, o `Turn` e o `TCombat::Attack` de verdade, `GetHeight` e `GetObjectCreatureID` de verdade, e `AnnounceChangedObject`, `Use`, `Turn` e `Talk` de operate.c, `SendResult`, `IdleStimulus` e o `Move` e o `Trade` da criatura como stubs (que lançam um `RESULT` sorteado). O mapa tem caixas com `HEIGHT` (elevação 24) e runas com `DISTUSE`. Sorteia a fila para o `Execute` (passos perto e longe, giros, objetos perto, longe, de criatura, NONE e que não existem, falas com texto 0 e fora da tabela, mudanças de estado), `LockToDo`, a morte, o `NextWakeup`, a bebedeira e os erros das operações; e chama o `Go`, os `Rotate` (com o alvo NULL), o `Use` e o `Turn` direto.
+
 ## 2. Dependências
-- **Chama:** `GetObject`, `ObjectInRange`, `GetObjectCoordinates` (info.c), `GetCreature` (crmain.c), `GetFirstObject` (map.c), `TCreature::MovePossible` (virtual), `SendSnapback` (sending.c), `AddDynamicString`/`DeleteDynamicString` (strings.c), `ChangeNPCState` (crnonpl.c), `TCombat::CanToDoAttack` e `GetDistance` (crcombat.c), a `ToDoQueue` (crmain.c).
+- **Chama:** `GetObject`, `ObjectInRange`, `GetObjectCoordinates`, `GetHeight`, `GetObjectCreatureID` (info.c), `Move`, `Use`, `Turn`, `Talk`, `AnnounceChangedObject` (operate.c), `GetMapContainer` (map.c), `GetDynamicString` (strings.c), `SendResult` (sending.c), `TCombat::Attack` (crcombat.c), `GetCreature` (crmain.c), `GetFirstObject` (map.c), `TCreature::MovePossible` (virtual), `SendSnapback` (sending.c), `AddDynamicString`/`DeleteDynamicString` (strings.c), `ChangeNPCState` (crnonpl.c), `TCombat::CanToDoAttack` e `GetDistance` (crcombat.c), a `ToDoQueue` (crmain.c).
 - **É chamado por:** os comandos do cliente (receiving.c), a IA dos monstros e dos NPCs, o combate, a morte e o login.
 
 ## 3. Verificação
@@ -133,6 +167,8 @@ As ações com objetos (em [`todoactions.go`](../../internal/game/domain/creatur
 | CRA-1 | **A fila:** 30 mundos com 200 operações (6.000), em 2 pedaços, cada uma sobre uma fila sorteada. Cobertura de `todo.go`: 100%, menos o texto nulo de `ToDoTalk` | L2 | pass |
 | CRA-2 | **O caminho:** no mesmo teste (agora com `ToDoGo` e o `TShortway` direto em um terço das operações). Cobertura de `shortway.go`: 100%, menos os dois erros internos de `Expand` | L2 | pass |
 | CRA-3 | **As ações na fila:** no mesmo teste (agora seis operações em 22 são as ações com objetos). Cobertura de `todoactions.go`: 100%, menos a troca de um objeto de criatura (o tipo 99 não tem `TAKE` e para antes) | L2 | pass |
+| CRA-4 | **A execução:** no mesmo teste (agora 30 operações, cinco delas o `Execute` e três o `Go`, os giros, o `Use` e o `Turn` direto). Cobertura de `execute.go`: `Execute`, os giros, `Turn` e `Attack` 100%; `Go` 89,7% (subir e descer de fato: o mundo do teste só carrega o andar 7, e o aviso ao jogador bêbado com passo pendente); `Use` 85,7% (o aviso com passo, a falha do `ToDoUse` e o `OUTOFRANGE` do `DISTUSE`) | L2 | pass |
+| Mutação (fatia 4) | 22 mutantes de `execute.go` (o laço: a hora, a morte; a fila acabada; o atraso, o `NextWakeup`, a parada e o aviso; o passo, a fala, o NPC; o erro: o `EXHAUSTED` e os erros sem aviso; o `Go`: o vizinho, a bebedeira, o lado, o modo, o `MovePossible` e o andar; o giro para o alvo; o `Use`: o `DISTUSE`, o dono, o multiuso). **18 detectados.** Equivalente: o byte do teste de spam da fala (o `ToDoTalk` só grava 0 ou 1). Não detectados (combinações raras nos mundos sorteados, pela política de custo): o `NOTINVITED` sem aviso (jogador com passo pendente e esse erro), o `DISTUSE` no caminho até o segundo objeto e o dono do primeiro objeto (usar o próprio objeto de criatura) | L2 | pass |
 | Mutação (fatia 3) | 39 mutantes de `todoactions.go` (as esperas, o alcance, o tipo 99; o `goNear`: o corpo, os dois andares, o `ToDoGo` e seus argumentos; o `goNearObject`; o `ToDoMove`: o `RESULT` do caminho, o chão, o andar do destino, a criatura sem registro, o passo dela, a espera, os campos da ação; o `ToDoMoveObject`: o caminho, a espera, a quantidade; a troca: cada `RESULT`, o parceiro, o tipo dele, a ação; os usos: o segundo objeto, o rnum, a existência, a terceira palavra, o NONE; o giro: a espera e o tipo). **36 detectados**, um depois de sortear o primeiro objeto de criatura de um campo. Equivalentes: o `DOWNSTAIRS` do `goNear` (o `ToDoGo` lança o mesmo), o `ObjectInRange` do `goNearObject` (perto, o `ToDoGo` não faz nada) e `> ms` contra `>= ms+1` | L2 | pass |
 | Mutação (fatia 2) | 62 mutantes de `shortway.go` (os quatro limites; o construtor: o quadrado, a posição, o caminho inicial; o `FillMap`: o `BANK`, o `UNPASS`, o 0, o `MovePossible`, o menor custo, as coordenadas, cada borda; o `ClearMap`; o `Expand`: a lista, o comprimento, a poda, a diagonal, a comparação, o antecessor, a criatura, o bloqueado, a saída da lista, a heurística em três formas, a ordem; o `Calculate`: o quadrado, o próprio campo, o destino, o resultado, o máximo, o `dest`, os campos do passo; o `ToDoGo`: os dois andares, o último passo, a execução, o lado, o passo reto, o quadrado do jogador, o `ToDoClear`, o aviso e o `NOWAY`). **49 detectados.** Equivalentes no Go: o 1000 inicial (sempre há chão com custo), o caminho inicial -1 e as quatro bordas (os campos da borda têm x = y = 0 e nunca entram na lista), o antecessor do `ClearMap` (a matriz é nova a cada busca), o `>=` da poda, o -1 da heurística e o 0 do destino (deslocam tudo por uma constante), o `UNPASS` do `FillMap` (o `MovePossible` da base já o recusa) e o andar fixo do passo (o mapa do teste só tem o andar 7). Não detectado: o menor custo sem exigir `> 0` (muda só a ordem da busca, e o caminho final não muda nos mundos sorteados) | L2 | pass |
 | Mutação (fatia 1) | 53 mutantes de `todo.go` (os 100 ms e o máximo da direção; em `ToDoClear` o resultado, o passo depois da ação atual, os dois textos, o NPC, o estímulo e cada campo zerado; o `ToDoStop` e o aviso; o `ToDoAdd` (o jogador, a execução, a contagem); o `ToDoStart` (a fila vazia, a ação atual, o mínimo, a chave, o `NextWakeup`); a espera do `ToDoYield` e do `ToDoWait`; a fala (o destinatário, o erro, o spam, a ordem e o modo); o tipo da mudança de estado; o giro; o `ToDoAttack` (o `RESULT`, a distância, o tipo); e cada caso do `CalculateDelay`). **52 detectados**, os dois do `DeleteDynamicString` depois de comparar a tabela de strings limpa (apagar só marca a entrada). Equivalente: `<=` no passo (com a hora igual, os dois dão 0) | L2 | pass |

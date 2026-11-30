@@ -120,6 +120,13 @@ TypeID = 262
 Name = "a burning road"
 Flags = {Bank, Avoid}
 Attributes = {Waypoints=100}
+TypeID = 263
+Name = "a crate"
+Flags = {Height, Take}
+Attributes = {Elevation=24}
+TypeID = 264
+Name = "a rune"
+Flags = {DistUse, Take}
 `
 
 // Os Env do combate.
@@ -144,7 +151,17 @@ type cbWorld struct {
 
 func newCBWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *cbWorld {
 	t.Helper()
-	tc := newTCWorldSkip(t, emu, r, cbSrv, map[string]bool{"_ZN7TCombat10StopAttackEi": true})
+	return newCBWorldSkip(t, emu, r, nil)
+}
+
+// newCBWorldSkip é newCBWorld sem os stubs de skip do mundo das criaturas.
+func newCBWorldSkip(t *testing.T, emu *emuclient.Client, r *rand.Rand, skip map[string]bool) *cbWorld {
+	t.Helper()
+	sk := map[string]bool{"_ZN7TCombat10StopAttackEi": true}
+	for k, v := range skip {
+		sk[k] = v
+	}
+	tc := newTCWorldSkip(t, emu, r, cbSrv, sk)
 	w := &cbWorld{tcWorld: tc}
 	w.realStop = true
 	seed := r.Uint32()

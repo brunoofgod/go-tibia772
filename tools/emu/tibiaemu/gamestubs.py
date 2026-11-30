@@ -604,6 +604,18 @@ def _todo_go(m: "Machine") -> object:
     return _throw_result(m, code) if code != 0 else None
 
 
+def _talk(m: "Machine") -> object:
+    """Talk(unsigned long cr, int mode, char* addressee, char* text, bool)
+    (operate.c): registra (os textos NULL como None) e lança o próximo de
+    qm_data["TalkSeq"] (0: não lança)."""
+    def text(p: int) -> object:
+        return m.read_cstr(p).decode("latin-1") if p else None
+    _record(m, "Talk", {"cr": m.arg(0), "mode": _i32(m.arg(1)), "addressee": text(m.arg(2)), "text": text(m.arg(3)),
+                        "check": m.arg(4) & 0xFF})
+    code = _seq(m, "TalkSeq", 0)
+    return _throw_result(m, code) if code != 0 else None
+
+
 def _get_real_profession(m: "Machine") -> int:
     # TPlayer::GetRealProfession() (crplayer.c): de qm_data["RealProfession"] ({jogador: profissão}).
     return (m.libc.qm_data.get("RealProfession") or {}).get(str(m.arg(0)), 0) & 0xFF
@@ -934,6 +946,14 @@ STUBS: dict[str, Callable] = {
     "_Z16SendPlayerSkillsP11TConnection": _send_player_skills,
     "_Z11SendMessageP11TConnectioniPcz": _send_message,
     "_Z23AnnounceChangedCreaturemi": _announce_changed_creature,
+    "_Z21AnnounceChangedObject6Objecti": _recorder("AnnounceChangedObject", ("obj", "ref"), ("kind", "i32")),
+    "_Z3Usem6ObjectS_h": _recorder_throwing("Use", ("cr", "u32"), ("obj", "ref"), ("obj2", "ref"), ("extra", "u8")),
+    "_Z4Turnm6Object": _recorder_throwing("Turn", ("cr", "u32"), ("obj", "ref")),
+    "_Z4TalkmiPcS_b": _talk,
+    "_ZN9TCreature12IdleStimulusEv": _recorder("IdleStimulus", ("cr", "u32")),
+    "_ZN9TCreature4MoveE6Objectiiih": _recorder_throwing("CrMove", ("cr", "u32"), ("obj", "ref"), ("x", "i32"), ("y", "i32"),
+                                                         ("z", "i32"), ("count", "u8")),
+    "_ZN9TCreature5TradeE6Objectm": _recorder_throwing("CrTrade", ("cr", "u32"), ("obj", "ref"), ("partner", "u32")),
     "_ZN7TCombat17CheckCombatValuesEv": _check_combat_values,
     "_Z11GetCreaturem": _get_creature_id,
     "_ZN9TCreature6DamageEPS_ii": _damage,

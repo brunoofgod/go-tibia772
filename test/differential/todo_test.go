@@ -13,10 +13,12 @@ import (
 	"github.com/brunoofgod/go-tibia772/tools/emu/emuclient"
 )
 
-// A fila de ações de cract.c (fatia 1): ToDoClear, ToDoStop, ToDoAdd,
-// ToDoStart, ToDoYield, ToDoWait, ToDoTalk, ToDoChangeState, ToDoRotate,
-// ToDoAttack e CalculateDelay, no mundo do ataque, com o aviso ao cliente
-// e o estado dos NPCs como stubs; as strings dinâmicas são as de verdade.
+// A fila de ações de cract.c: ToDoClear, ToDoStop, ToDoAdd, ToDoStart,
+// ToDoYield, ToDoWait, ToDoTalk, ToDoChangeState, ToDoRotate, ToDoAttack e
+// CalculateDelay (fatia 1), o caminho (2), as ações com objetos (3) e a
+// execução (4: Execute, Go, Rotate, Use, Turn, Attack), no mundo do
+// ataque, com o aviso ao cliente, o estado dos NPCs e as operações como
+// stubs; as strings dinâmicas são as de verdade.
 
 const (
 	tcToDoList = 0x2d4 // vector<TToDoEntry>: +8 o primeiro índice, +0xc o espaço, +0x30 os dados
@@ -26,11 +28,13 @@ const (
 type tqWorld struct {
 	*atWorld
 	crFields [][2]int32 // os campos com objetos de criatura
+	// os resultados das operações (0: não lança)
+	useSeq, turnSeq, talkSeq, crMoveSeq, crTradeSeq []int32
 }
 
 func newTQWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tqWorld {
 	t.Helper()
-	w := &tqWorld{atWorld: newAtWorldSkip(t, emu, r, map[string]bool{"_ZN9TCreature6ToDoGoEiiibi": true})}
+	w := &tqWorld{atWorld: newAtWorldSkip(t, emu, r, map[string]bool{"_ZN9TCreature6ToDoGoEiiibi": true, "_ZN9TCreature7ExecuteEv": true})}
 	// os chãos com WAYPOINTS (e alguns sem, bloqueados, em chamas, ou só
 	// uma peça sem chão) em volta
 	for z := int32(7); z <= 7; z++ {
@@ -44,6 +48,12 @@ func newTQWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tqWorld {
 					w.putType(w.st.MapContainer(x, y, z), []int32{259, 259, 259, 259, 259, 260, 261, 262, 110}[r.IntN(9)])
 				case k == 12:
 					w.putType(w.st.MapContainer(x, y, z), 240)
+				}
+				switch r.IntN(16) { // uma caixa alta (para subir) ou uma runa (DISTUSE)
+				case 0:
+					w.putType(w.st.MapContainer(x, y, z), 263)
+				case 1:
+					w.putType(w.st.MapContainer(x, y, z), 264)
 				}
 			}
 		}
@@ -77,8 +87,16 @@ func newTQWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tqWorld {
 		return &objectinfo.Creature{Object: c.Object, Player: c.Type == creature.TypePlayer, Name: c.Name,
 			X: c.Position.X, Y: c.Position.Y, Z: c.Position.Z}
 	}
+	w.extraQM = func() map[string]any {
+		seq := func(q []int32) []int32 { return append([]int32{}, q...) }
+		return map[string]any{"UseSeq": seq(w.useSeq), "TurnSeq": seq(w.turnSeq), "TalkSeq": seq(w.talkSeq),
+			"CrMoveSeq": seq(w.crMoveSeq), "CrTradeSeq": seq(w.crTradeSeq)}
+	}
 	w.errs = nil
-	for _, fn := range []string{"_Z12SendSnapbackP11TConnection", "_Z14ChangeNPCStateP9TCreatureib"} {
+	for _, fn := range []string{"_Z12SendSnapbackP11TConnection", "_Z14ChangeNPCStateP9TCreatureib",
+		"_Z21AnnounceChangedObject6Objecti", "_Z3Usem6ObjectS_h", "_Z4Turnm6Object", "_Z4TalkmiPcS_b",
+		"_Z10SendResultP11TConnection6RESULT", "_ZN9TCreature12IdleStimulusEv", "_ZN9TCreature4MoveE6Objectiiih",
+		"_ZN9TCreature5TradeE6Objectm"} {
 		if err := emu.Stub(fn); err != nil {
 			t.Fatal(err)
 		}
@@ -94,6 +112,124 @@ func (w *tqWorld) AddDynamicString(s string) uint32 { return w.st.AddText(s) }
 func (w *tqWorld) DeleteDynamicString(n uint32)     { w.st.DeleteText(n) }
 func (w *tqWorld) ChangeNPCState(c *creature.Creature, state int32, stimulus bool) {
 	w.rec(map[string]any{"fn": "ChangeNPCState", "cr": w.addr[c], "state": state, "stimulus": b01(stimulus)})
+}
+
+// O ExecEnv do teste: a altura e o dono de verdade, as operações, o
+// estímulo, o Move e o Trade da criatura como stubs.
+func (w *tqWorld) Height(x, y, z int32) int32               { return w.info.Height(x, y, z) }
+func (w *tqWorld) ObjectCreatureID(obj world.Object) uint32 { return w.info.CreatureID(obj) }
+func (w *tqWorld) DynamicString(n uint32) (string, bool)    { return w.st.Text(n) }
+func (w *tqWorld) AnnounceChangedObject(obj world.Object, kind int32) {
+	w.rec(map[string]any{"fn": "AnnounceChangedObject", "obj": uint32(obj), "kind": kind})
+}
+func (w *tqWorld) Use(cr uint32, obj, obj2 world.Object, extra uint8) result.Result {
+	w.rec(map[string]any{"fn": "Use", "cr": cr, "obj": uint32(obj), "obj2": uint32(obj2), "extra": extra})
+	return result.Result(popInt(&w.useSeq))
+}
+func (w *tqWorld) Turn(cr uint32, obj world.Object) result.Result {
+	w.rec(map[string]any{"fn": "Turn", "cr": cr, "obj": uint32(obj)})
+	return result.Result(popInt(&w.turnSeq))
+}
+func (w *tqWorld) Talk(cr uint32, mode int32, addressee, text *string, check bool) result.Result {
+	w.rec(map[string]any{"fn": "Talk", "cr": cr, "mode": mode, "addressee": addressee, "text": text, "check": b01(check)})
+	return result.Result(popInt(&w.talkSeq))
+}
+func (w *tqWorld) SendResult(c *creature.Creature, res result.Result) {
+	w.rec(map[string]any{"fn": "SendResult", "conn": w.conn[c], "result": int32(res)})
+}
+func (w *tqWorld) IdleStimulus(c *creature.Creature) {
+	w.rec(map[string]any{"fn": "IdleStimulus", "cr": w.addr[c]})
+}
+func (w *tqWorld) CreatureMove(c *creature.Creature, obj world.Object, x, y, z int32, count uint8) result.Result {
+	w.rec(map[string]any{"fn": "CrMove", "cr": w.addr[c], "obj": uint32(obj), "x": x, "y": y, "z": z, "count": count})
+	return result.Result(popInt(&w.crMoveSeq))
+}
+func (w *tqWorld) CreatureTrade(c *creature.Creature, obj world.Object, partner uint32) result.Result {
+	w.rec(map[string]any{"fn": "CrTrade", "cr": w.addr[c], "obj": uint32(obj), "partner": partner})
+	return result.Result(popInt(&w.crTradeSeq))
+}
+
+// randomObject sorteia um objeto para as ações: perto de c (um do campo),
+// um objeto de criatura, NONE ou um que não existe.
+func (w *tqWorld) randomObject(r *rand.Rand, c *creature.Creature) world.Object {
+	switch r.IntN(8) {
+	case 0:
+		return world.None
+	case 1:
+		return world.Object(9999999)
+	case 2:
+		f := w.crFields[r.IntN(len(w.crFields))]
+		return w.st.FirstObjectOfType(f[0], f[1], 7, w.cat.Type(item.CreatureContainer))
+	}
+	d := []int32{1, 1, 2, 9}[r.IntN(4)]
+	x, y := c.Position.X+r.Int32N(2*d+1)-d, c.Position.Y+r.Int32N(2*d+1)-d
+	obj := w.st.FirstObject(x, y, 7)
+	for n := r.IntN(3); n > 0 && obj != world.None && w.st.Next(obj) != world.None; n-- {
+		obj = w.st.Next(obj)
+	}
+	return obj
+}
+
+// execEntry sorteia uma ação para Execute, com o que cada tipo lê.
+func (w *tqWorld) execEntry(r *rand.Rand, c *creature.Creature) creature.ToDoEntry {
+	e := w.randomEntry(r)
+	p := c.Position
+	switch e.Code {
+	case creature.TDGo:
+		d := []int32{1, 1, 1, 2}[r.IntN(4)]
+		e.Data[0], e.Data[1], e.Data[2] = uint32(p.X+r.Int32N(2*d+1)-d), uint32(p.Y+r.Int32N(2*d+1)-d), uint32(p.Z)
+		if r.IntN(8) == 0 {
+			e.Data[2] = uint32([]int32{6, 8}[r.IntN(2)])
+		}
+	case creature.TDRotate:
+		e.Data[0] = r.Uint32N(6) | r.Uint32N(2)<<8
+	case creature.TDMove:
+		e.Data[0], e.Data[1], e.Data[2], e.Data[3], e.Data[4] = uint32(w.randomObject(r, c)), uint32(p.X), uint32(p.Y), 7, r.Uint32N(300)
+	case creature.TDTrade:
+		e.Data[0], e.Data[1] = uint32(w.randomObject(r, c)), w.registered[r.IntN(len(w.registered))].ID
+	case creature.TDUse:
+		e.Data[0], e.Data[1], e.Data[2] = uint32(w.randomObject(r, c)), uint32(world.None), r.Uint32N(300)
+		if r.IntN(2) == 0 {
+			e.Data[1] = uint32(w.randomObject(r, c))
+		}
+		if e.Data[0] == uint32(world.None) && r.IntN(2) == 0 {
+			e.Data[0] = uint32(w.randomObject(r, c))
+		}
+	case creature.TDTurn:
+		e.Data[0] = uint32(w.randomObject(r, c))
+	case creature.TDTalk:
+		switch r.IntN(6) {
+		case 0:
+			e.Data[0] = 0
+		case 1:
+			e.Data[0] = 999999 // um número que não está na tabela
+		}
+		e.Data[1] = r.Uint32N(12)
+	case creature.TDChangeState:
+		e.Data[0] = r.Uint32N(6)
+	}
+	return e
+}
+
+// randomDrunk sorteia a bebedeira de c (o skill 20: Act e o temporizador).
+func (w *tqWorld) randomDrunk(r *rand.Rand, c *creature.Creature) {
+	s := c.Skills.Skills[20]
+	s.Act, s.Cycle = 0, 0
+	if r.IntN(3) == 0 {
+		s.Act, s.Cycle = []int32{0, 0, 0, 1}[r.IntN(4)], []int32{1, 3, 5, 6, 6, 8}[r.IntN(6)]
+	}
+	w.write(w.skAddr[s]+20, le32(s.Act))
+	w.write(w.skAddr[s]+52, le32(s.Cycle))
+}
+
+// randomOps sorteia os resultados das operações.
+func (w *tqWorld) randomOps(r *rand.Rand) {
+	code := func() []int32 {
+		return []int32{[]int32{0, 0, 0, 0, 0, 49, 52, 48, 50, 1, -1}[r.IntN(11)], []int32{0, 0, 49}[r.IntN(3)]}
+	}
+	w.useSeq, w.turnSeq, w.talkSeq, w.crMoveSeq, w.crTradeSeq = code(), code(), code(), code(), code()
+	w.moveSeq = code()
+	w.pushAt()
 }
 
 // O ToDoGo e o MovePossible de verdade (o da base, que as criaturas do
@@ -294,7 +430,7 @@ func (w *tqWorld) tdStep(r *rand.Rand, where string) {
 	var o emuclient.Result
 	res, ret, hasRet := result.NoError, uint32(0), false
 	after := func() {}
-	switch r.IntN(22) {
+	switch r.IntN(30) {
 	case 0:
 		where += " ToDoClear()"
 		o = call(t, w.emu, "_ZN9TCreature9ToDoClearEv", a)
@@ -442,6 +578,68 @@ func (w *tqWorld) tdStep(r *rand.Rand, where string) {
 			o = call(t, w.emu, "_ZN9TCreature8ToDoTurnEiii10ObjectTypeh", a, x, y, z, ot, rnum&0xff)
 			res = w.reg.ToDoTurn(c, x, y, z, w.cat.Type(tp), uint8(rnum), w)
 		}
+	case 22, 23, 24, 25, 26: // a execução, com uma fila sorteada para ela
+		c.Position.X, c.Position.Y, c.Position.Z = 32004+r.Int32N(13), 32004+r.Int32N(13), 7
+		for i := int32(0); i < c.NrToDo; i++ {
+			c.ToDoList[i] = w.execEntry(r, c)
+			w.write(w.entryAddr(c, i), toDoBytes(c.ToDoList[i]))
+		}
+		c.LockToDo = r.IntN(8) != 0
+		c.IsDead = r.IntN(12) == 0
+		c.NextWakeup = w.ms - 200 + r.Uint32N(240)
+		w.fields(c)
+		w.randomDrunk(r, c)
+		w.randomOps(r)
+		where += fmt.Sprintf(" Execute() fila %v ativa %d de %d", c.ToDoList[:c.NrToDo], c.ActToDo, c.NrToDo)
+		o = call(t, w.emu, "_ZN9TCreature7ExecuteEv", a)
+		w.reg.Execute(c, w.races, w)
+	case 27: // um passo direto
+		c.Position.X, c.Position.Y, c.Position.Z = 32004+r.Int32N(13), 32004+r.Int32N(13), 7
+		w.fields(c)
+		w.randomDrunk(r, c)
+		w.randomOps(r)
+		x, y, z := c.Position.X+r.Int32N(5)-2, c.Position.Y+r.Int32N(5)-2, []int32{7, 7, 7, 7, 6, 8}[r.IntN(6)]
+		where += fmt.Sprintf(" Go(%d,%d,%d) de %v", x, y, z, c.Position)
+		o = call(t, w.emu, "_ZN9TCreature2GoEiii", a, x, y, z)
+		res = w.reg.Go(c, x, y, z, w)
+	case 28: // os giros
+		switch r.IntN(3) {
+		case 0:
+			d := r.Int32N(300)
+			where += fmt.Sprintf(" Rotate(%d)", d)
+			o = call(t, w.emu, "_ZN9TCreature6RotateEh", a, d)
+			w.reg.Rotate(c, uint8(d), w)
+		default:
+			tg.Position.X, tg.Position.Y = c.Position.X+r.Int32N(7)-3, c.Position.Y+r.Int32N(7)-3
+			w.fields(tg)
+			var ta any = w.addr[tg]
+			gt := tg
+			if r.IntN(8) == 0 {
+				ta, gt = int32(0), nil
+			}
+			where += fmt.Sprintf(" Rotate(%v → %v)", c.Position, tg.Position)
+			o = call(t, w.emu, "_ZN9TCreature6RotateEPS_", a, ta)
+			w.reg.RotateTo(c, gt, w)
+		}
+	case 29: // usar e girar direto
+		c.Position.X, c.Position.Y, c.Position.Z = 32004+r.Int32N(13), 32004+r.Int32N(13), 7
+		w.fields(c)
+		w.randomOps(r)
+		obj, obj2 := w.randomObject(r, c), w.randomObject(r, c)
+		if r.IntN(3) == 0 {
+			obj2 = world.None
+		}
+		if r.IntN(4) == 0 {
+			where += fmt.Sprintf(" Turn(%d)", obj)
+			o = call(t, w.emu, "_ZN9TCreature4TurnE6Object", a, emuclient.Bytes(le32(int32(obj))))
+			res = w.reg.Turn(c, obj, w)
+			break
+		}
+		extra := uint8(r.IntN(4))
+		where += fmt.Sprintf(" Use(%d, %d, %d)", obj, obj2, extra)
+		o = call(t, w.emu, "_ZN9TCreature3UseE6ObjectS0_h", a, emuclient.Bytes(le32(int32(obj))),
+			emuclient.Bytes(le32(int32(obj2))), int32(extra))
+		res = w.reg.Use(c, obj, obj2, extra, w)
 	case 9:
 		where += " ToDoAttack()"
 		o = call(t, w.emu, "_ZN9TCreature10ToDoAttackEv", a)
