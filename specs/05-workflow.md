@@ -2,6 +2,8 @@
 
 A unidade de trabalho é o **módulo original** (`time.c`, `crcombat.c`…), porque é assim que o binário e o DWARF se organizam. O **destino** é Go, espalhado pelos pacotes da Clean Architecture.
 
+> **Ao começar cada fatia:** leia a [política de custo por fatia](04-verification.md#política-de-custo-por-fatia) (mutação enxuta, sem CI Linux local) e confira o CI do último push (`gh run list --limit 3`).
+
 ```
 1. SPECIFY ─► 2. ANALYZE ─► 3. NAME ─► 4. PLAN ─► 5. PORT ─► 6. VERIFY ─► 7. CLOSE
   (o módulo)  (o que cada    (destino   (ordem,    (Go)       (L1+L2/L3)  (retro)
@@ -50,7 +52,7 @@ Status → `named`. Os nomes propostos são revisados por humano antes de portar
 - Status → `ported`.
 
 ## 6. Verify
-L1 sempre, mais L2 e/ou L3 ([04-verification](04-verification.md)). Status → `verified`.
+L1 sempre, mais L2 e/ou L3 ([04-verification](04-verification.md)), a mutação enxuta e a suíte completa, conforme a [política de custo por fatia](04-verification.md#política-de-custo-por-fatia). Status → `verified`.
 
 ## 7. Close
 Atualizar a spec com as descobertas e o roadmap com as métricas.
