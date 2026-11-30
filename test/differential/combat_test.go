@@ -127,6 +127,22 @@ Attributes = {Elevation=24}
 TypeID = 264
 Name = "a rune"
 Flags = {DistUse, Take}
+TypeID = 265
+Name = "a bag"
+Flags = {Container, Take}
+Attributes = {Capacity=8}
+TypeID = 266
+Name = "a hooked wall"
+Flags = {HookSouth, Unpass}
+TypeID = 267
+Name = "a hooked wall"
+Flags = {HookEast, Unpass}
+TypeID = 268
+Name = "a picture"
+Flags = {Hang, Take}
+TypeID = 269
+Name = "a coin"
+Flags = {Cumulative, Take}
 `
 
 // Os Env do combate.

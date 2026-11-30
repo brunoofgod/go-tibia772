@@ -12,8 +12,9 @@ import (
 // avisa o jogador.
 
 // ExecEnv é o que a execução pede, além das ações na fila e do ataque: a
-// altura e o dono de um objeto (info.c), as operações (operate.c), as
-// strings dinâmicas, o aviso do erro ao cliente e o estímulo virtual.
+// altura, o dono, o corpo e a contagem dos objetos (info.c), as operações
+// e as verificações de destino (operate.c), as strings dinâmicas, a troca
+// dos jogadores (crplayer.c), os avisos ao cliente e o estímulo virtual.
 type ExecEnv interface {
 	ActionEnv
 	AttackEnv
@@ -25,10 +26,20 @@ type ExecEnv interface {
 	Talk(cr uint32, mode int32, addressee, text *string, checkSpamming bool) result.Result
 	DynamicString(n uint32) (string, bool) // GetDynamicString (strings.c); false: NULL
 	SendResult(c *Creature, res result.Result)
-	IdleStimulus(c *Creature) // virtual
-	// TCreature::Move e TCreature::Trade (cract.c, ainda não portados).
-	CreatureMove(c *Creature, obj world.Object, x, y, z int32, count uint8) result.Result
-	CreatureTrade(c *Creature, obj world.Object, partner uint32) result.Result
+	IdleStimulus(c *Creature)                        // virtual
+	BodyContainer(id uint32, pos int32) world.Object // GetBodyContainer (info.c)
+	BodyObject(id uint32, pos int32) world.Object    // GetBodyObject (info.c)
+	ObjectAccessible(id uint32, obj world.Object, rng int32) bool
+	CountObjects(obj world.Object) int32
+	CheckInventoryDestination(obj, con world.Object, split bool) result.Result
+	CheckContainerDestination(obj, con world.Object) result.Result
+	Merge(cr uint32, obj, dest world.Object, count int32, ignore world.Object) result.Result
+	GetPlayer(id uint32) *Creature // GetPlayer (crplayer.c): o jogador, ou nil
+	// PlayerTrade e SetPlayerTrade são TradeObject e TradePartner do
+	// TPlayer (SetPlayerTrade também zera TradeAccepted).
+	PlayerTrade(p *Creature) (obj world.Object, partner uint32)
+	SetPlayerTrade(p *Creature, obj world.Object, partner uint32)
+	SendTradeOffer(c *Creature, name string, own bool, obj world.Object) // sending.c, à conexão de c
 }
 
 const (
@@ -97,9 +108,9 @@ func (r *Registry) executeEntry(c *Creature, e ToDoEntry, races *Races, env Exec
 	case TDRotate:
 		r.Rotate(c, uint8(d[0]), env)
 	case TDMove:
-		return env.CreatureMove(c, world.Object(d[0]), int32(d[1]), int32(d[2]), int32(d[3]), uint8(d[4]))
+		return r.Move(c, world.Object(d[0]), int32(d[1]), int32(d[2]), int32(d[3]), uint8(d[4]), env)
 	case TDTrade:
-		return env.CreatureTrade(c, world.Object(d[0]), d[1])
+		return r.Trade(c, world.Object(d[0]), d[1], env)
 	case TDUse:
 		return r.Use(c, world.Object(d[0]), world.Object(d[1]), uint8(d[2]), env)
 	case TDTurn:
