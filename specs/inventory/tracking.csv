@@ -710,7 +710,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080806b0,magic.c,MassCombat,440,rename,game/domain/spell,Magic.MassCombat,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
 0x08080870,magic.c,AngleCombat,280,rename,game/domain/spell,Magic.AngleCombat,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
 0x08080990,magic.c,Combat,584,rename,game/domain/spell,Magic.Combat,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
-0x08080be0,magic.c,KillAllMonsters,696,,,,todo,
+0x08080be0,magic.c,KillAllMonsters,696,rename,game/domain/spell,Magic.KillAllMonsters,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
 0x08080ea0,magic.c,CreateField,584,rename,game/domain/spell,Magic.CreateFieldRune,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
 0x080810f0,magic.c,CreateField,345,rename,game/domain/spell,Magic.CreateFieldAhead,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
 0x08081250,magic.c,MassCreateField,793,rename,game/domain/spell,Magic.MassCreateField,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
@@ -724,15 +724,15 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08082cd0,magic.c,MagicRope,376,rename,game/domain/spell,Magic.MagicRope,verified,"L2 fatia 5a de magic (20 mundos, 4.000 operações)"
 0x08082e50,magic.c,MagicClimbing,824,rename,game/domain/spell,Magic.MagicClimbing,verified,"L2 fatia 5a de magic (20 mundos, 4.000 operações)"
 0x08083190,magic.c,MagicClimbing,201,rename,game/domain/spell,Magic.MagicClimbingCommand,verified,"L2 fatia 5a de magic (20 mundos, 4.000 operações)"
-0x08083260,magic.c,CreateThing,906,,,,todo,
-0x080835f0,magic.c,CreateMoney,600,,,,todo,
-0x08083850,magic.c,CreateFood,552,,,,todo,
-0x08083a80,magic.c,CreateArrows,441,,,,todo,
-0x08083c40,magic.c,SummonCreature,584,,,,todo,
-0x08083e90,magic.c,SummonCreature,248,,,,todo,
-0x08083f90,magic.c,StartMonsterraid,430,,,,todo,
-0x08084140,magic.c,RaiseDead,760,,,,todo,
-0x08084440,magic.c,MassRaiseDead,1080,,,,todo,
+0x08083260,magic.c,CreateThing,906,rename,game/domain/spell,Magic.CreateThing,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
+0x080835f0,magic.c,CreateMoney,600,rename,game/domain/spell,Magic.CreateMoney,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
+0x08083850,magic.c,CreateFood,552,rename,game/domain/spell,Magic.CreateFood,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
+0x08083a80,magic.c,CreateArrows,441,rename,game/domain/spell,Magic.CreateArrows,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
+0x08083c40,magic.c,SummonCreature,584,rename,game/domain/spell,Magic.SummonCreature,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
+0x08083e90,magic.c,SummonCreature,248,rename,game/domain/spell,Magic.SummonCreatureByName,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
+0x08083f90,magic.c,StartMonsterraid,430,rename,game/domain/spell,Magic.StartMonsterraid,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
+0x08084140,magic.c,RaiseDead,760,rename,game/domain/spell,Magic.RaiseDead,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
+0x08084440,magic.c,MassRaiseDead,1080,rename,game/domain/spell,Magic.MassRaiseDead,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
 0x08084880,magic.c,Heal,328,,,,todo,
 0x080849d0,magic.c,MassHeal,952,,,,todo,
 0x08084d90,magic.c,HealFriend,520,,,,todo,
