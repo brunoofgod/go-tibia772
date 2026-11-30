@@ -143,6 +143,25 @@ Flags = {Hang, Take}
 TypeID = 269
 Name = "a coin"
 Flags = {Cumulative, Take}
+TypeID = 270
+Name = "a ring of speed"
+Flags = {Clothes, SkillBoost, Take}
+Attributes = {BodyPosition=9, SkillNumber=4, SkillModification=10}
+TypeID = 271
+Name = "an amulet of illusion"
+Flags = {Clothes, SkillBoost, Take}
+Attributes = {BodyPosition=2, SkillNumber=16, SkillModification=1}
+TypeID = 272
+Name = "a cursed ring"
+Flags = {Clothes, SkillBoost, Take}
+Attributes = {BodyPosition=9, SkillNumber=6, SkillModification=65531}
+TypeID = 273
+Name = "a loose boost"
+Flags = {SkillBoost, Take}
+TypeID = 274
+Name = "a broken boost"
+Flags = {Clothes, SkillBoost, Take}
+Attributes = {BodyPosition=1, SkillNumber=30, SkillModification=3}
 `
 
 // Os Env do combate.

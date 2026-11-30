@@ -17,7 +17,8 @@ import (
 // A fila de ações de cract.c: ToDoClear, ToDoStop, ToDoAdd, ToDoStart,
 // ToDoYield, ToDoWait, ToDoTalk, ToDoChangeState, ToDoRotate, ToDoAttack e
 // CalculateDelay (fatia 1), o caminho (2), as ações com objetos (3) e a
-// execução (4: Execute, Go, Rotate, Use, Turn, Attack; 5: Move, Trade), no mundo do
+// execução (4: Execute, Go, Rotate, Use, Turn, Attack; 5: Move, Trade) e os
+// avisos (6: SetOnMap, DelOnMap, Notify*, CreatureMoveStimulus), no mundo do
 // ataque, com o aviso ao cliente, o estado dos NPCs e as operações como
 // stubs; as strings dinâmicas são as de verdade.
 
@@ -39,6 +40,14 @@ type tqWorld struct {
 	pictures                                           []world.Object
 	hooks                                              [][2]int32                  // os campos com parede de gancho
 	tradeSet                                           map[*creature.Creature]bool // quem recebeu uma oferta nova nesta operação
+	// os avisos
+	isHouse   map[string]bool
+	exitPos   map[uint16][3]int32
+	createSeq []int32
+	openCon   map[string]world.Object // "endereço:janela"
+	beat      int32
+	boosts    []world.Object // as roupas com SKILLBOOST no chão
+	lastOps   []string
 }
 
 const tpTrade = 0x3b0 // TPlayer: TradeObject, TradePartner, TradeAccepted
@@ -119,6 +128,10 @@ func newTQWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tqWorld {
 		w.bags = append(w.bags, w.putLast(con, 265))
 		w.pictures = append(w.pictures, w.putLast(con, 268))
 	}
+	for _, tp := range []int32{270, 270, 271, 272, 273, 274} {
+		w.boosts = append(w.boosts, w.putLast(w.st.MapContainer(32001+r.Int32N(18), 32001+r.Int32N(18), 7), tp))
+	}
+	w.isHouse, w.exitPos, w.openCon = map[string]bool{}, map[uint16][3]int32{}, map[string]world.Object{}
 	for _, c := range append([]world.Object{}, w.coins...) {
 		w.setAmount(c, 1+r.Uint32N(100))
 	}
@@ -134,16 +147,33 @@ func newTQWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *tqWorld {
 				pl[fmt.Sprint(id)] = w.addr[w.reg.Get(id)]
 			}
 		}
+		houses, exits, open := []string{}, map[string]any{}, map[string]any{}
+		for k, v := range w.isHouse {
+			if v {
+				houses = append(houses, k)
+			}
+		}
+		for h, p := range w.exitPos {
+			exits[fmt.Sprint(h)] = []int32{p[0], p[1], p[2]}
+		}
+		for k, v := range w.openCon {
+			open[k] = uint32(v)
+		}
 		return map[string]any{"UseSeq": seq(w.useSeq), "TurnSeq": seq(w.turnSeq), "TalkSeq": seq(w.talkSeq),
 			"CheckInventoryDestinationSeq": seq(w.invSeq), "CheckContainerDestinationSeq": seq(w.conSeq),
-			"MergeSeq": seq(w.mergeSeq), "BodyContainer": con, "GetPlayer": pl}
+			"MergeSeq": seq(w.mergeSeq), "BodyContainer": con, "GetPlayer": pl, "IsHouse": houses,
+			"ExitPosition": exits, "CreateSeq": seq(w.createSeq), "OpenContainer": open}
 	}
 	w.errs = nil
 	for _, fn := range []string{"_Z12SendSnapbackP11TConnection", "_Z14ChangeNPCStateP9TCreatureib",
 		"_Z21AnnounceChangedObject6Objecti", "_Z3Usem6ObjectS_h", "_Z4Turnm6Object", "_Z4TalkmiPcS_b",
 		"_Z10SendResultP11TConnection6RESULT", "_ZN9TCreature12IdleStimulusEv",
 		"_Z25CheckInventoryDestination6ObjectS_b", "_Z25CheckContainerDestination6ObjectS_", "_Z5Mergem6ObjectS_iS_",
-		"_Z16GetBodyContainermi", "_Z9GetPlayerm", "_Z14SendTradeOfferP11TConnectionPcb6Object"} {
+		"_Z16GetBodyContainermi", "_Z9GetPlayerm", "_Z14SendTradeOfferP11TConnectionPcb6Object",
+		"_ZN7TPlayer16GetOpenContainerEi", "_ZN7TPlayer16SetOpenContainerEi6Object", "_Z7SendRowP11TConnectioni",
+		"_Z10SendFloorsP11TConnectionb", "_Z15GetExitPositiontRiS_S_", "_Z6Create6Object10ObjectTypem",
+		"_Z14SendFullScreenP11TConnection", "_Z18SendCloseContainerP11TConnectioni", "_Z14SendCloseTradeP11TConnection",
+		"_ZN7TPlayer11RejectTradeEv", "_Z16SendPlayerSkillsP11TConnection"} {
 		if err := emu.Stub(fn); err != nil {
 			t.Fatal(err)
 		}
@@ -246,6 +276,121 @@ func (w *tqWorld) SetPlayerTrade(p *creature.Creature, obj world.Object, partner
 func (w *tqWorld) SendTradeOffer(c *creature.Creature, name string, own bool, obj world.Object) {
 	w.rec(map[string]any{"fn": "SendTradeOffer", "conn": w.conn[c], "name": fromLatin1(name), "own": b01(own),
 		"obj": uint32(obj)})
+}
+
+// O NotifyEnv do teste: o campo de login e a casa do campo de verdade, o
+// resto como stubs.
+func (w *tqWorld) SearchLoginField(x, y, z *int32, maxDist int32, player bool) bool {
+	return w.info.SearchLoginField(x, y, z, maxDist, player)
+}
+func (w *tqWorld) IsHouse(x, y, z int32) bool   { return w.st.IsHouse(x, y, z) }
+func (w *tqWorld) HouseID(x, y, z int32) uint16 { return w.st.HouseID(x, y, z) }
+func (w *tqWorld) ExitPosition(house uint16, x, y, z *int32) {
+	w.rec(map[string]any{"fn": "GetExitPosition", "house": house})
+	if p, ok := w.exitPos[house]; ok {
+		*x, *y, *z = p[0], p[1], p[2]
+	}
+}
+func (w *tqWorld) Create(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result) {
+	w.rec(map[string]any{"fn": "Create", "con": uint32(con), "type": t.ID(), "value": value})
+	return world.None, result.Result(popInt(&w.createSeq))
+}
+func (w *tqWorld) Beat() int32 { return w.beat }
+func (w *tqWorld) OpenContainer(p *creature.Creature, window int32) world.Object {
+	return w.openCon[fmt.Sprintf("%d:%d", w.addr[p], window)]
+}
+func (w *tqWorld) SetOpenContainer(p *creature.Creature, window int32, con world.Object) {
+	w.rec(map[string]any{"fn": "SetOpenContainer", "cr": w.addr[p], "window": window, "obj": uint32(con)})
+}
+func (w *tqWorld) RejectTrade(p *creature.Creature) {
+	w.rec(map[string]any{"fn": "RejectTrade", "cr": w.addr[p]})
+}
+func (w *tqWorld) PlayerCheckState(p *creature.Creature) {
+	w.rec(map[string]any{"fn": "CheckState", "cr": w.addr[p]})
+}
+func (w *tqWorld) AnnounceChangedCreature(id uint32, kind int32) { w.AnnounceChanged(id, kind) }
+func (w *tqWorld) SendRow(c *creature.Creature, direction int32) {
+	w.rec(map[string]any{"fn": "SendRow", "conn": w.conn[c], "direction": direction})
+}
+func (w *tqWorld) SendFloors(c *creature.Creature, up bool) {
+	w.rec(map[string]any{"fn": "SendFloors", "conn": w.conn[c], "up": b01(up)})
+}
+func (w *tqWorld) SendFullScreen(c *creature.Creature) {
+	w.rec(map[string]any{"fn": "SendFullScreen", "conn": w.conn[c]})
+}
+func (w *tqWorld) SendCloseContainer(c *creature.Creature, window int32) {
+	w.rec(map[string]any{"fn": "SendCloseContainer", "conn": w.conn[c], "window": window})
+}
+func (w *tqWorld) SendCloseTrade(c *creature.Creature) {
+	w.rec(map[string]any{"fn": "SendCloseTrade", "conn": w.conn[c]})
+}
+func (w *tqWorld) SendPlayerSkills(c *creature.Creature) {
+	w.rec(map[string]any{"fn": "SendPlayerSkills", "conn": w.conn[c]})
+}
+
+// setBeat muda o Beat dos dois lados.
+func (w *tqWorld) setBeat(v int32) {
+	w.beat = v
+	if err := w.emu.WriteGlobalU32("Beat", uint32(v)); err != nil {
+		w.t.Fatal(err)
+	}
+}
+
+// chain põe (in) ou tira c da cadeia do campo dos dois lados.
+func (w *tqWorld) chain(c *creature.Creature, in bool) {
+	if in {
+		o := call(w.t, w.emu, "_Z19InsertChainCreatureP9TCreatureii", w.addr[c], int32(0), int32(0))
+		w.reg.InsertChain(c, 0, 0)
+		w.same("InsertChainCreature", o)
+		return
+	}
+	o := call(w.t, w.emu, "_Z19DeleteChainCreatureP9TCreature", w.addr[c])
+	w.reg.DeleteChain(c)
+	w.same("DeleteChainCreature", o)
+}
+
+// resetChains refaz as cadeias dos campos dos dois lados (as operações do
+// teste mudam a posição das criaturas sem mexer nelas): esvazia cada bloco
+// tirando a primeira criatura (posta no bloco) e põe cada criatura na da
+// posição dela.
+func (w *tqWorld) resetChains() {
+	m := w.u32(0x081ee774) // FirstChainCreature: xmin, ymin, dx, dy, dados
+	xmin, ymin, dx := int32(w.u32(m)), int32(w.u32(m+4)), int32(w.u32(m+8))
+	for i := range w.reg.Blocks() {
+		for n := 0; w.reg.Blocks()[i] != 0; n++ {
+			if n > 100 {
+				var ids []uint32
+				for id, k := w.reg.Blocks()[i], 0; id != 0 && k < 10; k++ {
+					ids = append(ids, id)
+					id = w.reg.Get(id).NextChain
+				}
+				w.t.Fatalf("resetChains: o bloco %d não esvazia: %v (%s)", i, ids, w.lastOps)
+			}
+			q := w.reg.Get(w.reg.Blocks()[i])
+			pos := q.Position
+			q.Position.X, q.Position.Y = (xmin+int32(i)%dx)*16, (ymin+int32(i)/dx)*16
+			w.fields(q)
+			w.chain(q, false)
+			q.Position = pos
+			w.fields(q)
+		}
+	}
+	for _, q := range w.registered {
+		w.chain(q, true)
+	}
+}
+
+// compareDAct confere o DAct (os bônus das roupas) dos skills de c.
+func (w *tqWorld) compareDAct(where string, c *creature.Creature) {
+	for i, s := range c.Skills.Skills {
+		b, err := w.emu.Read(w.skAddr[s]+4, 4)
+		if err != nil {
+			w.t.Fatal(err)
+		}
+		if g := int32(binary.LittleEndian.Uint32(b)); g != s.DAct {
+			w.t.Fatalf("%s: DAct do skill %d Go %d, original %d", where, i, s.DAct, g)
+		}
+	}
 }
 
 // randomTrade sorteia a troca de cada criatura (o objeto e o parceiro) e
@@ -659,7 +804,9 @@ func (w *tqWorld) tdStep(r *rand.Rand, where string) {
 	res, ret, hasRet := result.NoError, uint32(0), false
 	after := func() {}
 	w.tradeSet = map[*creature.Creature]bool{}
-	switch r.IntN(33) {
+	restore := func() {}
+	defer func() { w.lastOps = append(w.lastOps, where)[max(0, len(w.lastOps)-5):] }()
+	switch r.IntN(41) {
 	case 0:
 		where += " ToDoClear()"
 		o = call(t, w.emu, "_ZN9TCreature9ToDoClearEv", a)
@@ -929,6 +1076,151 @@ func (w *tqWorld) tdStep(r *rand.Rand, where string) {
 		where += fmt.Sprintf(" Trade(%d, %d) troca %v parceiro %v", obj, partner, w.trade[c], w.trade[tg])
 		o = call(t, w.emu, "_ZN9TCreature5TradeE6Objectm", a, emuclient.Bytes(le32(int32(obj))), partner)
 		res = w.reg.Trade(c, obj, partner, w)
+	case 33: // pôr no mapa
+		c.Position.X, c.Position.Y, c.Position.Z = 32002+r.Int32N(17), 32002+r.Int32N(17), []int32{7, 7, 7, 6}[r.IntN(4)]
+		c.Start = world.Point{X: 32000 + r.Int32N(21), Y: 32000 + r.Int32N(21), Z: 7}
+		if r.IntN(5) == 0 {
+			c.Start.Z = 6 // sem setor: sem container
+		}
+		w.fields(c)
+		w.isHouse = map[string]bool{fmt.Sprintf("%d,%d,%d", c.Position.X, c.Position.Y, c.Position.Z): r.IntN(2) == 0}
+		w.exitPos = map[uint16][3]int32{}
+		if r.IntN(2) == 0 {
+			w.exitPos[0] = [3]int32{32000 + r.Int32N(21), 32000 + r.Int32N(21), []int32{7, 6}[r.IntN(2)]}
+		}
+		w.createSeq = []int32{[]int32{0, 0, 4, 1}[r.IntN(4)]}
+		w.pushAt()
+		where += fmt.Sprintf(" SetOnMap() em %v início %v", c.Position, c.Start)
+		o = call(t, w.emu, "_ZN9TCreature8SetOnMapEv", a)
+		ret, hasRet = uint32(b01(w.reg.SetOnMap(c, w))), true
+		o.EAX &= 0xff
+		old := c.Object
+		restore = func() { c.Object = old; w.fields(c) }
+	case 34: // tirar do mapa
+		old := c.Object
+		if r.IntN(5) == 0 {
+			c.Object = world.None
+			w.fields(c)
+		}
+		w.deleteSeq = []int32{[]int32{0, 0, 31, 1}[r.IntN(4)]}
+		w.pushAt()
+		where += fmt.Sprintf(" DelOnMap() de %d", c.Object)
+		o = call(t, w.emu, "_ZN9TCreature8DelOnMapEv", a)
+		ret, hasRet = uint32(b01(w.reg.DelOnMap(c, w))), true
+		o.EAX &= 0xff
+		restore = func() { c.Object = old; w.fields(c) }
+	case 35, 36: // andou: a posição antes do passo, longe ou perto do objeto
+		ox, oy, oz := int32(32008), int32(32008), int32(7)
+		if w.st.Exists(c.Object) {
+			ox, oy, oz = w.ObjectCoordinates(c.Object)
+		}
+		d := []int32{1, 1, 1, 2, 9}[r.IntN(5)]
+		c.Position.X, c.Position.Y = ox+r.Int32N(2*d+1)-d, oy+r.Int32N(2*d+1)-d
+		c.Position.Z = oz + []int32{0, 0, 0, 0, 1, -1, 2}[r.IntN(7)]
+		c.Connected = w.conn[c] != 0
+		w.fields(c)
+		w.resetChains() // com a posição de antes do passo
+		w.randomTrade(r, c)
+		if c.Type == creature.TypePlayer && r.IntN(2) == 0 { // uma troca em curso: o objeto (às vezes sumido) e o parceiro
+			t := [2]uint32{uint32(w.tradeObject(r, c)), tg.ID}
+			if r.IntN(4) == 0 {
+				t[0] = 9999999
+			}
+			w.trade[c] = t
+			w.write(w.addr[c]+tpTrade, append(le32(int32(t[0])), le32(int32(t[1]))...))
+			tg.Position.X, tg.Position.Y, tg.Position.Z = ox+r.Int32N(5)-2, oy+r.Int32N(5)-2, 7
+			w.fields(tg)
+		}
+		w.openCon = map[string]world.Object{}
+		for i := int32(0); i < 16; i++ {
+			if r.IntN(4) == 0 {
+				w.openCon[fmt.Sprintf("%d:%d", a, i)] = []world.Object{w.bags[r.IntN(len(w.bags))],
+					w.coins[r.IntN(len(w.coins))], world.Object(9999999)}[r.IntN(3)]
+			}
+		}
+		w.setBeat([]int32{50, 50, 100, 1}[r.IntN(4)])
+		w.pushAt()
+		where += fmt.Sprintf(" NotifyGo() de %v para %d,%d,%d", c.Position, ox, oy, oz)
+		o = call(t, w.emu, "_ZN9TCreature8NotifyGoEv", a)
+		w.reg.NotifyGo(c, w)
+	case 37: // girou para um objeto
+		obj := w.randomObject(r, c)
+		where += fmt.Sprintf(" NotifyTurn(%d)", obj)
+		o = call(t, w.emu, "_ZN9TCreature10NotifyTurnE6Object", a, emuclient.Bytes(le32(int32(obj))))
+		w.reg.NotifyTurn(c, obj, w)
+	case 38: // sumiu (e volta à cadeia depois) ou apareceu (fora da cadeia antes)
+		w.resetChains()
+		c.Connected = w.conn[c] != 0
+		c.LoggingOut = false
+		w.fields(c)
+		if r.IntN(2) == 0 {
+			where += " NotifyDelete()"
+			o = call(t, w.emu, "_ZN9TCreature12NotifyDeleteEv", a)
+			w.reg.NotifyDelete(c, w)
+			restore = func() { w.chain(c, true) }
+			break
+		}
+		w.chain(c, false)
+		where += " NotifyCreate()"
+		o = call(t, w.emu, "_ZN9TCreature12NotifyCreateEv", a)
+		w.reg.NotifyCreate(c)
+	case 39: // mudou o inventário: as roupas no corpo, os bônus, a roupa e a ilusão
+		for p := int32(1); p <= 10; p++ {
+			k := fmt.Sprintf("%d:%d", c.ID, p)
+			switch r.IntN(4) {
+			case 0:
+				w.body[k] = w.boosts[r.IntN(len(w.boosts))]
+			case 1:
+				w.body[k] = world.None
+			}
+		}
+		for _, s := range c.Skills.Skills {
+			s.DAct = []int32{0, 0, 0, 10, 1, -5}[r.IntN(6)]
+			w.write(w.skAddr[s]+4, le32(s.DAct))
+		}
+		ill := c.Skills.Skills[16]
+		ill.Cycle = []int32{0, 0, 5}[r.IntN(3)]
+		w.write(w.skAddr[ill]+52, le32(ill.Cycle))
+		if r.IntN(3) == 0 {
+			c.Outfit = creature.Outfit{}
+			c.Outfit.Colors[2] = byte(r.IntN(3))
+		}
+		if r.IntN(8) == 0 { // o objeto que não existe (e volta depois)
+			old := c.Object
+			c.Object = world.Object(9999999)
+			restore = func() { c.Object = old; w.fields(c) }
+		}
+		c.Connected = w.conn[c] != 0
+		w.fields(c)
+		w.pushAt()
+		where += fmt.Sprintf(" NotifyChangeInventory() roupa %v", c.Outfit)
+		o = call(t, w.emu, "_ZN9TCreature21NotifyChangeInventoryEv", a)
+		w.reg.NotifyChangeInventory(c, w)
+		after = func() { w.compareDAct(where, c) }
+	case 40: // o alvo se mexeu, no meio de um ataque
+		c.AttackDest = []uint32{tg.ID, tg.ID, tg.ID, 0x40000999}[r.IntN(4)]
+		c.ChaseMode = []uint8{1, 1, 1, 0}[r.IntN(4)]
+		c.EarliestAttackTime = w.ms + []uint32{0, 150, 200, 201, 500, 1500, 1500, 800}[r.IntN(8)]
+		c.LockToDo, c.IsDead = r.IntN(6) != 0, r.IntN(10) == 0
+		if c.NrToDo > 0 {
+			c.ActToDo = r.Int32N(c.NrToDo)
+			if r.IntN(4) != 0 {
+				c.ToDoList[c.ActToDo] = creature.ToDoEntry{Code: creature.TDAttack}
+				w.write(w.entryAddr(c, c.ActToDo), toDoBytes(c.ToDoList[c.ActToDo]))
+			}
+		}
+		if r.IntN(4) != 0 {
+			tg.Position.X, tg.Position.Y = c.Position.X+r.Int32N(9)-4, c.Position.Y+r.Int32N(9)-4
+			w.fields(tg)
+		}
+		w.writeCombat(c)
+		w.fields(c)
+		w.pushAt()
+		id := []uint32{c.AttackDest, c.AttackDest, c.AttackDest, c.ID, 0, tg.ID}[r.IntN(6)]
+		kind := []int32{2, 2, 2, 1}[r.IntN(4)]
+		where += fmt.Sprintf(" CreatureMoveStimulus(%d, %d)", id, kind)
+		o = call(t, w.emu, "_ZN9TCreature20CreatureMoveStimulusEmi", a, id, kind)
+		w.reg.CreatureMoveStimulus(c, id, kind, w)
 	case 9:
 		where += " ToDoAttack()"
 		o = call(t, w.emu, "_ZN9TCreature10ToDoAttackEv", a)
@@ -946,6 +1238,7 @@ func (w *tqWorld) tdStep(r *rand.Rand, where string) {
 	w.compareToDo(where, c)
 	w.compareQueue(where)
 	w.compareTrade(where)
+	restore()
 	if r.IntN(4) == 0 {
 		w.compareStrings(where)
 	}

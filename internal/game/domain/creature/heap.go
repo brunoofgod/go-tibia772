@@ -35,7 +35,8 @@ func (q *Heap[T]) Min() HeapEntry[T] { return *q.at(1) }
 
 // Insert põe a entrada e a sobe até o lugar.
 //
-// origin: priority_queue<unsigned long, TAttackWave*>::insert @0x080a67d0 (crmain.c)
+// origin: priority_queue<unsigned long, TAttackWave*>::insert @0x080a67d0 (crmain.c),
+// priority_queue<unsigned long, unsigned long>::insert @0x080c3df0 (cract.c)
 func (q *Heap[T]) Insert(key uint32, data T) {
 	q.N++
 	*q.at(q.N) = HeapEntry[T]{Key: key, Data: data}

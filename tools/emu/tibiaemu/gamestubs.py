@@ -616,6 +616,20 @@ def _talk(m: "Machine") -> object:
     return _throw_result(m, code) if code != 0 else None
 
 
+def _get_open_container(m: "Machine") -> object:
+    """Object TPlayer::GetOpenContainer(int) (crplayer.c): o de
+    qm_data["OpenContainer"]["endereço:janela"] (ou NONE), por valor (arg 0
+    é o retorno, arg 1 o jogador)."""
+    obj = (m.libc.qm_data.get("OpenContainer") or {}).get(f"{m.arg(1)}:{_i32(m.arg(2))}", 0)
+    return _return_object(m, obj)
+
+
+def _is_house(m: "Machine") -> int:
+    # IsHouse(x, y, z) (map.c): 1 para os campos "x,y,z" de qm_data["IsHouse"].
+    k = f"{_i32(m.arg(0))},{_i32(m.arg(1))},{_i32(m.arg(2))}"
+    return 1 if k in (m.libc.qm_data.get("IsHouse") or []) else 0
+
+
 def _get_real_profession(m: "Machine") -> int:
     # TPlayer::GetRealProfession() (crplayer.c): de qm_data["RealProfession"] ({jogador: profissão}).
     return (m.libc.qm_data.get("RealProfession") or {}).get(str(m.arg(0)), 0) & 0xFF
@@ -956,6 +970,11 @@ STUBS: dict[str, Callable] = {
     "_Z25CheckContainerDestination6ObjectS_": _recorder_throwing("CheckContainerDestination", ("obj", "ref"), ("con", "ref")),
     "_Z5Mergem6ObjectS_iS_": _recorder_throwing("Merge", ("cr", "u32"), ("obj", "ref"), ("dest", "ref"), ("count", "i32"),
                                                 ("ignore", "ref")),
+    "_ZN7TPlayer16GetOpenContainerEi": _get_open_container,
+    "_ZN7TPlayer16SetOpenContainerEi6Object": _recorder("SetOpenContainer", ("cr", "u32"), ("window", "i32"), ("obj", "ref")),
+    "_Z7SendRowP11TConnectioni": _recorder("SendRow", ("conn", "u32"), ("direction", "i32")),
+    "_Z10SendFloorsP11TConnectionb": _recorder("SendFloors", ("conn", "u32"), ("up", "u8")),
+    "_Z7IsHouseiii": _is_house,
     "_Z14SendTradeOfferP11TConnectionPcb6Object": _recorder("SendTradeOffer", ("conn", "u32"), ("name", "str"),
                                                             ("own", "u8"), ("obj", "ref")),
     "_ZN7TCombat17CheckCombatValuesEv": _check_combat_values,
