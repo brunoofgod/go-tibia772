@@ -701,15 +701,15 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0807f9d0,magic.c,TSummonImpact::TSummonImpact,116,rename,game/domain/spell,Magic.NewSummonImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
 0x0807fa50,magic.c,TSummonImpact::TSummonImpact,116,rename,game/domain/spell,Magic.NewSummonImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
 0x0807fad0,magic.c,TSummonImpact::handleField,164,rename,game/domain/spell,SummonImpact.HandleField,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
-0x0807fb80,magic.c,ActorShapeSpell,176,,,,todo,
-0x0807fc30,magic.c,VictimShapeSpell,449,,,,todo,
-0x0807fe00,magic.c,OriginShapeSpell,539,,,,todo,
-0x08080020,magic.c,DestinationShapeSpell,147,,,,todo,
-0x080800c0,magic.c,CircleShapeSpell,801,,,,todo,
-0x080803f0,magic.c,AngleShapeSpell,699,,,,todo,
-0x080806b0,magic.c,MassCombat,440,,,,todo,
-0x08080870,magic.c,AngleCombat,280,,,,todo,
-0x08080990,magic.c,Combat,584,,,,todo,
+0x0807fb80,magic.c,ActorShapeSpell,176,rename,game/domain/spell,Magic.ActorShapeSpell,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
+0x0807fc30,magic.c,VictimShapeSpell,449,rename,game/domain/spell,Magic.VictimShapeSpell,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
+0x0807fe00,magic.c,OriginShapeSpell,539,rename,game/domain/spell,Magic.OriginShapeSpell,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
+0x08080020,magic.c,DestinationShapeSpell,147,rename,game/domain/spell,Magic.DestinationShapeSpell,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
+0x080800c0,magic.c,CircleShapeSpell,801,rename,game/domain/spell,Magic.CircleShapeSpell,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
+0x080803f0,magic.c,AngleShapeSpell,699,rename,game/domain/spell,Magic.AngleShapeSpell,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
+0x080806b0,magic.c,MassCombat,440,rename,game/domain/spell,Magic.MassCombat,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
+0x08080870,magic.c,AngleCombat,280,rename,game/domain/spell,Magic.AngleCombat,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
+0x08080990,magic.c,Combat,584,rename,game/domain/spell,Magic.Combat,verified,"L2 fatia 3 de magic (20 mundos, 4.000 operações)"
 0x08080be0,magic.c,KillAllMonsters,696,,,,todo,
 0x08080ea0,magic.c,CreateField,584,,,,todo,
 0x080810f0,magic.c,CreateField,345,,,,todo,

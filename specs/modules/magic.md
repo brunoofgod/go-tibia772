@@ -6,7 +6,7 @@
 |---|---|---|
 | **1. As verificações** | `Direction`, `CheckSpellbook`, `CheckAccount`, `CheckLevel`, `CheckRuneLevel`, `CheckMagicItem`, `CheckRing`, `CheckAffectedPlayers`, `CheckMana`, `ComputeDamage`, `IsAggressiveSpell` | **feita** (2026-11-30) |
 | **2. Os impactos** | `TImpact` e `TDamageImpact`, `TFieldImpact`, `THealingImpact`, `TSpeedImpact`, `TDrunkenImpact`, `TStrengthImpact`, `TOutfitImpact`, `TSummonImpact` | **feita** (2026-11-30) |
-| 3. As formas | `ActorShapeSpell`, `VictimShapeSpell`, `OriginShapeSpell`, `DestinationShapeSpell`, `CircleShapeSpell`, `AngleShapeSpell`, `MassCombat`, `AngleCombat`, `Combat` | a fazer |
+| **3. As formas** | `ActorShapeSpell`, `VictimShapeSpell`, `OriginShapeSpell`, `DestinationShapeSpell`, `CircleShapeSpell`, `AngleShapeSpell`, `MassCombat`, `AngleCombat`, `Combat` | **feita** (2026-11-30) |
 | 4. Os campos | `CreateField` (×3), `MassCreateField`, `CreateFieldWall`, `DeleteField`, `CleanupField` (×2) | a fazer |
 | 5. Mover e criar | `Teleport`, `TeleportToCreature`, `TeleportPlayerToMe`, `MagicRope`, `MagicClimbing` (×2), `CreateThing`, `CreateMoney`, `CreateFood`, `CreateArrows`, `SummonCreature` (×2), `StartMonsterraid`, `RaiseDead`, `MassRaiseDead`, `KillAllMonsters` | a fazer |
 | 6. Curar e mudar | `Heal`, `MassHeal`, `HealFriend`, `RefreshMana`, `MagicGoStrength`, `Shielding`, `NegatePoison`, `Enlight`, `Invisibility`, `CancelInvisibility`, `CreatureIllusion`, `ObjectIllusion`, `ChangeData`, `EnchantObject`, `Convince`, `Challenge` | a fazer |
@@ -15,7 +15,7 @@
 | 9. A lista | `InitCircles`, `CreateSpell`, `InitSpells`, `InitMagic`, `ExitMagic` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/spell`](../../internal/game/domain/spell) (o estado do módulo é `spell.Magic`: a `SpellList` e o mapa).
-- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2).
+- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3).
 
 ## 1. Fatia 1: as verificações
 
@@ -81,6 +81,39 @@ Em [`impacts.go`](../../internal/game/domain/spell/impacts.go). Um `Impact` é o
 ### Emulador (fatia 2)
 - O mundo das verificações, com os construtores e os métodos de verdade (chamados direto, sobre uma memória alocada; os dois construtores sorteados), `GetDefendDamage`, `SearchSummonField` e `GetRaceNoParalyze` de verdade (a flag `NoParalyze` escrita na `RaceData` dos dois lados), e `Damage`, `IsPeaceful`, `CreateField` e `CreateMonster` como stubs. O `IsProtectionZone` do mundo do ataque é um stub: na invocação, ele recebe as zonas do mapa em volta (que o Go lê direto). Sorteia o ator (às vezes NULL, às vezes a vítima), a vítima (às vezes NULL), o tipo de mundo, os pacíficos, a invulnerabilidade, a vida, a velocidade (com paralisia), os skills de luta, a bebedeira, as invocações e os argumentos. Compara os campos do impacto construído, o resultado, as chamadas, os erros, as duas criaturas e os skills (`MDAct`, `Act` e o temporizador).
 
+## 1b. Fatia 3: as formas
+
+Em [`shapes.go`](../../internal/game/domain/spell/shapes.go). A tabela dos círculos (`0x081c0780`, lida de `circles.dat` pelo `InitCircles`, fatia 9) tem 10 anéis, cada um com até 32 deslocamentos e a contagem (`Magic.Circles`). As formas recebem um `ShapeEnv`: o `ImpactEnv`, o `spell.Env` e o mapa (`IsProtectionZone`, `ThrowPossible`, `GetMapContainer`, `GetObjectCoordinates`) e os efeitos (`Missile`, `GraphicalEffect`). Um impacto que ataca não cai num campo protegido; num campo, o impacto cai no campo, depois em cada criatura (o objeto seguinte é lido antes de cada uma), e o efeito aparece.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `ActorShapeSpell(ator, impacto, efeito)` | `Magic.ActorShapeSpell` | no próprio ator |
+| `VictimShapeSpell(ator, vítima, alcance, projétil, impacto, efeito)` | `Magic.VictimShapeSpell` | na vítima, no mesmo andar, a até o alcance (o maior dos eixos) e à vista; o projétil do ator à vítima, se não estão no mesmo campo |
+| `OriginShapeSpell(ator, raio, impacto, efeito)` | `Magic.OriginShapeSpell` | nos anéis 0 a raio em volta do ator, nos campos à vista dele |
+| `DestinationShapeSpell(ator, vítima, alcance, projétil, raio, impacto, efeito)` | `Magic.DestinationShapeSpell` | o círculo em volta da vítima |
+| `CircleShapeSpell(ator, x, y, z, alcance, projétil, raio, impacto, efeito)` | `Magic.CircleShapeSpell` | no andar do ator, a até o alcance e à vista; o projétil até o container do centro; nos anéis 0 a raio em volta do centro, nos campos à vista do centro |
+| `AngleShapeSpell(ator, ângulo, alcance, impacto, efeito)` | `Magic.AngleShapeSpell` | o leque à frente: em cada distância d de 1 ao alcance, os campos de −ângulo·d/90 a ângulo·d/90 de lado, na direção do ator (0 norte, 1 leste, 2 sul, 3 oeste; outra, o erro), à vista do ator |
+| `MassCombat(ator, alvo, mana, alma, dano, efeito, raio, tipo, projétil)` | `Magic.MassCombat` | a runa de área: o alvo existe e o ator também (senão o erro e -1); os jogadores do campo (`CheckAffectedPlayers`); à vista (`CANNOTTHROW`); a mana (próxima magia em 2 s, 1 s num mundo de PvP sem punição); o dano sem defesa nos anéis em volta |
+| `AngleCombat(ator, mana, alma, dano, efeito, alcance, ângulo, tipo)` | `Magic.AngleCombat` | a magia de leque: a mana (1 s com alcance 1 e ângulo 0) e o dano no leque |
+| `Combat(ator, alvo, mana, alma, dano, efeito, projétil, tipo)` | `Magic.Combat` | a runa de alvo: a primeira criatura do campo do alvo, se o alvo não é uma (sem ela, `NOCREATURE`); como `MassCombat`, só no anel 0 |
+
+### Quirks preservados (fatia 3)
+| Quirk | Onde |
+|---|---|
+| Os campos dos anéis são vistos do centro, não do ator | `CircleShapeSpell` |
+| O alcance é o maior dos eixos (o quadrado, não o círculo) | `VictimShapeSpell`, `CircleShapeSpell` |
+| A direção do ator é lida de novo a cada campo; uma inválida dá o erro e para tudo (os campos de antes já sofreram) | `AngleShapeSpell` |
+| O impacto dos combates é montado sem o construtor (sem o erro do ator nulo) e sem defesa | `MassCombat`, `AngleCombat`, `Combat` |
+| O alcance dos combates de alvo é ilimitado (a linha de tiro decide) | `MassCombat`, `Combat` |
+
+### Não reproduzido (fatia 3)
+| Diferença | Por quê |
+|---|---|
+| Um raio acima de 9 lê fora da tabela no original; aqui, o Go entra em pânico | as magias usam raios até 9 |
+
+### Emulador (fatia 3)
+- O mundo dos impactos, com as nove funções de verdade (o `CircleShapeSpell` deixa de ser stub), a tabela dos círculos sorteada nos dois lados (anéis com até 32 campos), um impacto de verdade construído no original (dano, cura, campo, velocidade), os objetos de criatura no stub do `GetCreature(Object)`, e as zonas de proteção do stub iguais às do mapa (às vezes uma a mais). Sorteia as posições (a vítima às vezes noutro andar), a direção (às vezes inválida), o modo seguro, os pacíficos, a mana, o tipo de mundo, o alcance, o raio, o ângulo, o projétil, o efeito, o alvo (a vítima, um objeto de criatura, o chão, um que não existe) e o ator e a vítima NULL.
+
 ## 2. Dependências
 - **Chama:** `CheckRight` (rights), `TPlayer::SpellKnown`, `TPlayer::IsAttackJustified` (crplayer.c), `CountInventoryObjects`, `GetFirstObject` (info.c, map.c), `IsCreaturePlayer` (crmain.c), `TSkill::Get`, `Change`, `Increase` (crskill.c), `random` (utils.c).
 - **É chamado por:** o ataque à distância (crcombat.c: `CheckMana`, `ComputeDamage`), as magias e as runas (o resto deste módulo), o combate dos monstros (crnonpl.c).
@@ -90,5 +123,7 @@ Em [`impacts.go`](../../internal/game/domain/spell/impacts.go). Um `Impact` é o
 |---|---|---|---|
 | MAG-1 | **As verificações:** 20 mundos com 300 operações (6.000), em 2 pedaços. Cobertura de `checks.go`: 100%, menos os erros sem o skill (as criaturas têm sempre os 25) | L2 | pass |
 | MAG-2 | **Os impactos:** 20 mundos com 300 operações (6.000), em 2 pedaços. Cobertura de `impacts.go`: 100%, menos o erro do `GetDefendDamage` no dano | L2 | pass |
+| MAG-3 | **As formas:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `shapes.go`: 100%, menos os erros dos impactos no meio de uma forma | L2 | pass |
+| Mutação (fatia 3) | 23 mutantes de `shapes.go` (o campo protegido, o objeto seguinte, o efeito, a linha de tiro dos anéis, o raio, o andar e o alcance da vítima, o projétil, o centro, o leque, as direções, a linha do leque, o atraso, os jogadores atingidos, `CANNOTTHROW`, o atraso do golpe, a criatura do campo, `NOCREATURE`, o anel 0, a defesa). **21 detectados.** Equivalente: buscar sempre a criatura do campo no `Combat` (um alvo que é criatura garante uma). Não detectado: o andar da vítima (no mapa do teste, o `ThrowPossible` também recusa o outro andar) | L2 | pass |
 | Mutação (fatia 2) | 23 mutantes de `impacts.go` (a base, os pacíficos, a invulnerabilidade, o limite de −100%, o −20, o próprio ator, a defesa e o tipo físico, o campo pacífico, a cura negativa, a paralisia, a agressividade da cura, os temporizadores, o limite da bebedeira, os bits dos skills, a raça, o máximo, a distância da invocação). **23 detectados** | L2 | pass |
 | Mutação (fatia 1) | 23 mutantes de `checks.go` (cada limite e direção de `Direction`; o direito 64, o número da conta, a flag premium, os níveis, o objeto, o modo seguro, o jogador atingido, a mana negativa, a mana e a alma, a experiência, a próxima magia, o fator, o teto, o piso, a flag agressiva). **22 detectados**, oito depois de reforçar o teste (os limites da tangente, os objetos de criatura no mapa, os níveis iguais, a mana 1, a hora igual, o fator 101). Equivalente: `d >= 9` contra `d > 9` (d nunca vale 9) | L2 | pass |

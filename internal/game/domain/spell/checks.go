@@ -59,6 +59,7 @@ type Env interface {
 // Magic é o estado do magic.c: a lista das magias e o mapa.
 type Magic struct {
 	Spells   [MaxSpell + 1]Spell // SpellList
+	Circles  [NumCircles]Circle  // os anéis (circles.dat)
 	Store    *world.Store
 	Registry *creature.Registry
 	Log      Log

@@ -36,7 +36,8 @@ type mgWorld struct {
 func newMgWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *mgWorld {
 	t.Helper()
 	w := &mgWorld{atWorld: newAtWorldSkip(t, emu, r, map[string]bool{"_Z9CheckManaP9TCreatureiii": true,
-		"_Z13ComputeDamageP9TCreatureiii": true, "_ZN13TDamageImpactC1EP9TCreatureiib": true}), known: map[string]bool{}, inventory: map[string]int32{}}
+		"_Z13ComputeDamageP9TCreatureiii": true, "_ZN13TDamageImpactC1EP9TCreatureiib": true,
+		"_Z16CircleShapeSpellP9TCreatureiiiiiiP7TImpacti": true}), known: map[string]bool{}, inventory: map[string]int32{}}
 	w.magic = &spell.Magic{Store: w.st, Registry: w.reg, Log: w.log}
 	for nr := 1; nr <= spell.MaxSpell; nr++ {
 		s := spell.Spell{Level: uint16(r.IntN(60)), RuneLevel: uint16(r.IntN(30)), Flags: uint16(r.IntN(16))}
@@ -61,7 +62,7 @@ func newMgWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *mgWorld {
 				emuclient.Bytes(le32(item.CreatureContainer)), int(id))
 			w.same("SetObject", o)
 			w.crObjs = append(w.crObjs, [2]int32{x, y})
-			_ = obj
+			w.getCreature[fmt.Sprint(uint32(obj))] = w.addr[w.reg.Get(id)] // o stub de GetCreature(Object)
 		}
 	}
 	for _, fn := range []string{"_ZN7TPlayer10SpellKnownEi", "_Z21CountInventoryObjectsm10ObjectTypem"} {
