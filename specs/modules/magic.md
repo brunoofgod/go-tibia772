@@ -8,14 +8,15 @@
 | **2. Os impactos** | `TImpact` e `TDamageImpact`, `TFieldImpact`, `THealingImpact`, `TSpeedImpact`, `TDrunkenImpact`, `TStrengthImpact`, `TOutfitImpact`, `TSummonImpact` | **feita** (2026-11-30) |
 | **3. As formas** | `ActorShapeSpell`, `VictimShapeSpell`, `OriginShapeSpell`, `DestinationShapeSpell`, `CircleShapeSpell`, `AngleShapeSpell`, `MassCombat`, `AngleCombat`, `Combat` | **feita** (2026-11-30) |
 | **4. Os campos** | `CreateField` (×3), `MassCreateField`, `CreateFieldWall`, `DeleteField`, `CleanupField` (×2) | **feita** (2026-11-30) |
-| 5. Mover e criar | `Teleport`, `TeleportToCreature`, `TeleportPlayerToMe`, `MagicRope`, `MagicClimbing` (×2), `CreateThing`, `CreateMoney`, `CreateFood`, `CreateArrows`, `SummonCreature` (×2), `StartMonsterraid`, `RaiseDead`, `MassRaiseDead`, `KillAllMonsters` | a fazer |
+| **5a. Mover** | `Teleport`, `TeleportToCreature`, `TeleportPlayerToMe`, `MagicRope`, `MagicClimbing` (×2) | **feita** (2026-11-30) |
+| 5b. Criar | `CreateThing`, `CreateMoney`, `CreateFood`, `CreateArrows`, `SummonCreature` (×2), `StartMonsterraid`, `RaiseDead`, `MassRaiseDead`, `KillAllMonsters` | a fazer |
 | 6. Curar e mudar | `Heal`, `MassHeal`, `HealFriend`, `RefreshMana`, `MagicGoStrength`, `Shielding`, `NegatePoison`, `Enlight`, `Invisibility`, `CancelInvisibility`, `CreatureIllusion`, `ObjectIllusion`, `ChangeData`, `EnchantObject`, `Convince`, `Challenge` | a fazer |
 | 7. Informação e administração | `FindPerson`, `GetPosition`, `GetQuestValue`, `SetQuestValue`, `ClearQuestValues`, `CreateKnowledge`, `ChangeProfession`, `EditGuests`, `EditSubowners`, `KickGuest`, `EditNameDoor`, `Notation`, `NameLock`, `BanishAccount`, `DeleteAccount`, `BanishCharacter`, `DeleteCharacter`, `IPBanishment`, `SetNameRule`, `KickPlayer`, `HomeTeleport` | a fazer |
 | 8. Conjurar | `SpellFailed`, `CharacterRightSpell`, `AccountRightSpell`, `CastSpell`, `RuneSpell`, `TypeOfSpell`, `FindSpell` (×2), `GetSpellString`, `GetMagicItemDescription`, `GetSpellbook`, `GetSpellLevel`, `CheckForSpell`, `DeleteRune`, `UseMagicItem`, `DrinkPotion` | a fazer |
 | 9. A lista | `InitCircles`, `CreateSpell`, `InitSpells`, `InitMagic`, `ExitMagic` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/spell`](../../internal/game/domain/spell) (o estado do módulo é `spell.Magic`: a `SpellList` e o mapa).
-- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4).
+- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4), [`magicmove_test.go`](../../test/differential/magicmove_test.go) (fatia 5a).
 
 ## 1. Fatia 1: as verificações
 
@@ -142,6 +143,31 @@ Em [`fields.go`](../../internal/game/domain/spell/fields.go). Os campos recebem 
 ### Emulador (fatia 4)
 - O mundo das formas sem o stub do `CreateField` de baixo, com `Create` como stub (`CreateSeq` e `CreateRet`), e os onze tipos novos no catálogo (os oito campos 41 a 48, os dois cadáveres e a pedra), 60 deles no chão. Sorteia o tipo de campo (às vezes 0 ou 6), o raio (0 a 10), a largura, os direitos 67 e 80, as zonas de proteção, os pacíficos, o tipo de mundo, a direção, os resultados de `Create` (`DESTROYED`, `NOROOM`) e de `Delete`, o alvo e o ator NULL.
 
+## 1d. Fatia 5a: mover
+
+Em [`movement.go`](../../internal/game/domain/spell/movement.go). As magias de mover recebem um `MoveEnv`: o `FieldEnv`, o `SearchFreeField` (info.c), `Move` (operate.c), `IdentifyPlayer` (crplayer.c: `0` achou, `-1` nenhum, `-2` mais de um), `GetMarkPosition` (map.c), o virtual `MovePossible`, `SendMessage`, `AnnounceChangedCreature`, o efeito num objeto e o `Log`. Comparar palavras é o `stricmp` (`text.CompareFold`). Mover é sempre `Move(0, objeto, container do campo, -1, false, NONE)`, com o efeito 11. As magias dos administradores são só de jogadores (senão o erro) e, sem o direito, não fazem nada.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `Teleport(ator, param)` | `Magic.Teleport` | param NULL, o erro. `up`/`down` (direito 52): um andar acima ou abaixo, no campo livre mais perto (a até 1 campo, pulando, qualquer casa; senão `NOROOM`). `fast`, `fastest`, `slow`, `normal` (direito 56): o `MDAct` da velocidade 100, 200 ou 0, o anúncio 4 e o efeito 13. `x,y,z` ou `[x,y,z]` (direito 53): absolutas se as três são positivas e estão no mapa; senão relativas ao ator (fora do mapa, a mensagem "Invalid coordinates."). Outro texto (direito 51): a marca de nome param (sem ela, "There is no mark of this name."), na casa do campo dela |
+| `TeleportToCreature(ator, nome)` | `Magic.TeleportToCreature` | direito 50; sem nome, "You must enter a name."; o jogador (`IdentifyPlayer` não exato, com os escondidos só com o direito 14; `PLAYERNOTONLINE`, `NAMEAMBIGUOUS`, outro código o erro); a si mesmo, só o efeito 11; senão o efeito 3 no ator, o campo livre perto do jogador (na casa do campo dele) e o log `banish` |
+| `TeleportPlayerToMe(ator, nome)` | `Magic.TeleportPlayerToMe` | direito 58; o jogador vai para o campo livre perto do ator (sem pular), com o efeito 3 onde estava |
+| `MagicRope(ator, mana, alma)` | `Magic.MagicRope` | só num buraco de corda (`ROPESPOT`; senão `NOTACCESSIBLE`); a mana (1 s); o ator vai para o campo ao sul, um andar acima; o efeito onde estava |
+| `MagicClimbing(ator, mana, alma, dir)` | `Magic.MagicClimbing` | dir NULL, o erro; o campo da frente (sem direção válida, o próprio); `up` (acima do andar 0): o campo de cima do ator sem chão nem `UNPASS` e o `MovePossible` no campo da frente, um acima; `down` (até o andar 14): o campo da frente sem chão nem `UNPASS` e o `MovePossible` um abaixo; nada disso, `NOTACCESSIBLE`; a mana (1 s) e o movimento, com o efeito onde estava |
+| `MagicClimbing(ator, dir)` | `Magic.MagicClimbingCommand` | direito 54; a escalada sem mana |
+
+### Quirks preservados (fatia 5a)
+| Quirk | Onde |
+|---|---|
+| Coordenadas com uma delas zero ou negativa são relativas, mesmo as outras sendo absolutas | `Teleport` |
+| O `sscanf` aceita espaços antes de cada número e o sinal, e satura no limite do int; o que vem depois do terceiro número é ignorado | `Teleport` |
+| Sem campo livre fora de uma zona protegida, o administrador vai assim mesmo para onde o `SearchFreeField` deixou as coordenadas | `TeleportToCreature` |
+| Trazer a si mesmo não é tratado: o efeito 3 e o movimento para perto de si | `TeleportPlayerToMe` |
+| A corda e a escalada mostram o efeito no campo de onde o ator sai | `MagicRope`, `MagicClimbing` |
+
+### Emulador (fatia 5a)
+- O mundo dos campos, com `IdentifyPlayer`, `GetMarkPosition` (stub novo: `qm_data["Marks"]`), o `MovePossible` de `TCreature`, `TPlayer`, `TMonster` e `TNPC` (stubs novos para os dois últimos), o efeito num objeto e o anúncio como stubs; o `SearchFreeField`, as casas e o mapa de verdade, com os jogadores do `JumpPossible` dados pelo stub do `GetCreature(Object)`, como no original. Os buracos de corda (um tipo novo) no chão e sob metade das criaturas. O `Log` é comparado pelo stream `log:`. Sorteia o parâmetro (as palavras em maiúsculas e minúsculas, coordenadas absolutas, relativas, entre colchetes, com espaços, sinais, estouro e lixo, as marcas), os direitos, as respostas do `IdentifyPlayer`, os `MovePossible`, a direção e o resultado do `Move`. O ator está sempre no mapa: sem objeto, o original lê coordenadas que não foram escritas.
+
 ## 2. Dependências
 - **Chama:** `CheckRight` (rights), `TPlayer::SpellKnown`, `TPlayer::IsAttackJustified` (crplayer.c), `CountInventoryObjects`, `GetFirstObject` (info.c, map.c), `IsCreaturePlayer` (crmain.c), `TSkill::Get`, `Change`, `Increase` (crskill.c), `random` (utils.c).
 - **É chamado por:** o ataque à distância (crcombat.c: `CheckMana`, `ComputeDamage`), as magias e as runas (o resto deste módulo), o combate dos monstros (crnonpl.c).
@@ -153,6 +179,8 @@ Em [`fields.go`](../../internal/game/domain/spell/fields.go). Os campos recebem 
 | MAG-2 | **Os impactos:** 20 mundos com 300 operações (6.000), em 2 pedaços. Cobertura de `impacts.go`: 100%, menos o erro do `GetDefendDamage` no dano | L2 | pass |
 | MAG-3 | **As formas:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `shapes.go`: 100%, menos os erros dos impactos no meio de uma forma | L2 | pass |
 | MAG-4 | **Os campos:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `fields.go`: 100%, menos a direção inválida da parede (o `Direction` dá sempre 0 a 8) | L2 | pass |
+| MAG-5a | **Mover:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `movement.go`: 100% | L2 | pass |
+| Mutação (fatia 5a) | 26 mutantes de `movement.go` (o alcance, o efeito, os espaços, o sinal, a saturação, os colchetes, a vírgula, o anúncio, cima e baixo, `normal`, os direitos, a casa da marca, as coordenadas, o `IdentifyPlayer`, `NAMEAMBIGUOUS`, o nome vazio, a si mesmo, a zona protegida, o log, o pulo, a corda, o `UNPASS`, o `MovePossible`, o andar 14, o direito 54). **19 detectados.** Equivalentes: os colchetes (sem eles, o segundo `sscanf` falha como o primeiro) e o terceiro número positivo (o andar 0 não está no mapa). Não detectados, por o mapa de teste ter só o andar 7 e nenhuma casa: os espaços que não são `' '`, cima e baixo trocados, a casa da marca, o campo da corda e o `UNPASS` acima do ator | L2 | pass |
 | Mutação (fatia 4) | 26 mutantes de `fields.go` (o campo pacífico, o mato, os campos que ferem, o projétil, a ordem do pacífico, o `FieldPossible`, os campos mágicos apagados, `DESTROYED`, o `FieldPossible` da runa, o projétil no campo do ator, a direção, o direito 67, os anéis, o centro da linha de tiro, o andar do projétil, o passo da parede, a diagonal, os campos do meio, `NOROOM`, o atraso de apagar, a distância da limpeza, as criaturas, o `CORPSETYPE`, a zona do bloqueio, o direito 80); um não compila (o objeto seguinte). **23 de 25 detectados.** Não detectados: o andar no projétil (os alvos do teste estão todos no andar do ator) e o passo (1, −1) em vez de (−1, 1) na parede noroeste (os mesmos campos, com os dois lados trocados de ordem) | L2 | pass |
 | Mutação (fatia 3) | 23 mutantes de `shapes.go` (o campo protegido, o objeto seguinte, o efeito, a linha de tiro dos anéis, o raio, o andar e o alcance da vítima, o projétil, o centro, o leque, as direções, a linha do leque, o atraso, os jogadores atingidos, `CANNOTTHROW`, o atraso do golpe, a criatura do campo, `NOCREATURE`, o anel 0, a defesa). **21 detectados.** Equivalente: buscar sempre a criatura do campo no `Combat` (um alvo que é criatura garante uma). Não detectado: o andar da vítima (no mapa do teste, o `ThrowPossible` também recusa o outro andar) | L2 | pass |
 | Mutação (fatia 2) | 23 mutantes de `impacts.go` (a base, os pacíficos, a invulnerabilidade, o limite de −100%, o −20, o próprio ator, a defesa e o tipo físico, o campo pacífico, a cura negativa, a paralisia, a agressividade da cura, os temporizadores, o limite da bebedeira, os bits dos skills, a raça, o máximo, a distância da invocação). **23 detectados** | L2 | pass |

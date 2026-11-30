@@ -718,12 +718,12 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08081b70,magic.c,DeleteField,472,rename,game/domain/spell,Magic.DeleteField,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
 0x08081d50,magic.c,CleanupField,648,rename,game/domain/spell,Magic.CleanupField,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
 0x08081fe0,magic.c,CleanupField,360,rename,game/domain/spell,Magic.CleanupFieldAhead,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
-0x08082150,magic.c,Teleport,1544,,,,todo,
-0x08082760,magic.c,TeleportToCreature,745,,,,todo,
-0x08082a50,magic.c,TeleportPlayerToMe,633,,,,todo,
-0x08082cd0,magic.c,MagicRope,376,,,,todo,
-0x08082e50,magic.c,MagicClimbing,824,,,,todo,
-0x08083190,magic.c,MagicClimbing,201,,,,todo,
+0x08082150,magic.c,Teleport,1544,rename,game/domain/spell,Magic.Teleport,verified,"L2 fatia 5a de magic (20 mundos, 4.000 operações)"
+0x08082760,magic.c,TeleportToCreature,745,rename,game/domain/spell,Magic.TeleportToCreature,verified,"L2 fatia 5a de magic (20 mundos, 4.000 operações)"
+0x08082a50,magic.c,TeleportPlayerToMe,633,rename,game/domain/spell,Magic.TeleportPlayerToMe,verified,"L2 fatia 5a de magic (20 mundos, 4.000 operações)"
+0x08082cd0,magic.c,MagicRope,376,rename,game/domain/spell,Magic.MagicRope,verified,"L2 fatia 5a de magic (20 mundos, 4.000 operações)"
+0x08082e50,magic.c,MagicClimbing,824,rename,game/domain/spell,Magic.MagicClimbing,verified,"L2 fatia 5a de magic (20 mundos, 4.000 operações)"
+0x08083190,magic.c,MagicClimbing,201,rename,game/domain/spell,Magic.MagicClimbingCommand,verified,"L2 fatia 5a de magic (20 mundos, 4.000 operações)"
 0x08083260,magic.c,CreateThing,906,,,,todo,
 0x080835f0,magic.c,CreateMoney,600,,,,todo,
 0x08083850,magic.c,CreateFood,552,,,,todo,

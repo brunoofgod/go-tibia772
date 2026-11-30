@@ -204,6 +204,9 @@ Flags = {Corpse}
 TypeID = 285
 Name = "a boulder"
 Flags = {Unmove}
+TypeID = 286
+Name = "a rope spot"
+Flags = {RopeSpot}
 `
 
 // Os Env do combate.

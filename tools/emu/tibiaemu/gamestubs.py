@@ -513,6 +513,20 @@ def _get_house_id(m: "Machine") -> int:
     return _seq(m, "GetHouseID", 0) & 0xFFFF
 
 
+def _get_mark_position(m: "Machine") -> int:
+    """GetMarkPosition(char* name, int& x, int& y, int& z) (map.c): registra;
+    se name está em qm_data["Marks"] (nome -> [x, y, z]), escreve a posição
+    e devolve 1; senão 0."""
+    name = m.read_cstr(m.arg(0)).decode("latin-1")
+    _record(m, "GetMarkPosition", {"name": name})
+    p = (m.libc.qm_data.get("Marks") or {}).get(name)
+    if not p:
+        return 0
+    for i in range(3):
+        m.write_u32(m.arg(1 + i), p[i] & 0xFFFFFFFF)
+    return 1
+
+
 def _house_text(name: str) -> Callable:
     """GetHouseName / GetHouseOwner(id) (houses.c): registra e devolve o
     próximo texto de qm_data[name] (None: NULL)."""
@@ -1023,6 +1037,8 @@ STUBS: dict[str, Callable] = {
     "_Z15PlayerlistOrderiPcPiS0_": _playerlist_order,
     "_Z16GetDynamicStringm": _get_dynamic_string,
     "_ZN7TPlayer12MovePossibleEiiibb": _move_possible,
+    "_ZN8TMonster12MovePossibleEiiibb": _move_possible,
+    "_ZN4TNPC12MovePossibleEiiibb": _move_possible,
     "_ZN9TCreature11BlockLogoutEib": _block_logout,
     "_Z16IsInvitedToPartymm": _is_invited_to_party,
     "_Z22IncrementNewbiesOnlinev": _increment_newbies_online,
@@ -1065,6 +1081,7 @@ STUBS: dict[str, Callable] = {
     "_Z9UseObjectm6Object": _recorder_throwing("UseObject", ("cr", "u32"), ("obj", "ref")),
     # Look (operate.c): a casa de um campo, o nome e o dono dela, e a descrição de uma runa
     "_Z10GetHouseIDiii": _get_house_id,
+    "_Z15GetMarkPositionPcRiS0_S0_": _get_mark_position,
     "_Z12GetHouseNamet": _house_text("GetHouseName"),
     "_Z13GetHouseOwnert": _house_text("GetHouseOwner"),
     "_Z23GetMagicItemDescription6ObjectPcRi": _get_magic_item_description,
