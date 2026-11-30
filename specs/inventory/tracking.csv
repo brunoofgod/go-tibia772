@@ -677,30 +677,30 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0807ebd0,magic.c,CheckMana,373,rename,game/domain/spell,Magic.CheckMana,verified,"L2 fatia 1 de magic (20 mundos, 6.000 operações)"
 0x0807ed50,magic.c,ComputeDamage,213,rename,game/domain/spell,Magic.ComputeDamage,verified,"L2 fatia 1 de magic (20 mundos, 6.000 operações)"
 0x0807ee30,magic.c,IsAggressiveSpell,68,rename,game/domain/spell,Magic.IsAggressiveSpell,verified,"L2 fatia 1 de magic (20 mundos, 6.000 operações)"
-0x0807ee80,magic.c,TDamageImpact::TDamageImpact,81,,,,todo,
-0x0807eee0,magic.c,TDamageImpact::TDamageImpact,81,,,,todo,
-0x0807ef40,magic.c,TDamageImpact::handleCreature,174,,,,todo,
-0x0807eff0,magic.c,TFieldImpact::TFieldImpact,61,,,,todo,
-0x0807f030,magic.c,TFieldImpact::TFieldImpact,61,,,,todo,
-0x0807f070,magic.c,TFieldImpact::handleField,141,,,,todo,
-0x0807f100,magic.c,THealingImpact::THealingImpact,112,,,,todo,
-0x0807f170,magic.c,THealingImpact::THealingImpact,112,,,,todo,
-0x0807f1e0,magic.c,THealingImpact::handleCreature,163,,,,todo,
-0x0807f290,magic.c,TSpeedImpact::TSpeedImpact,67,,,,todo,
-0x0807f2e0,magic.c,TSpeedImpact::TSpeedImpact,67,,,,todo,
-0x0807f330,magic.c,TSpeedImpact::handleCreature,330,,,,todo,
-0x0807f480,magic.c,TDrunkenImpact::TDrunkenImpact,101,,,,todo,
-0x0807f4f0,magic.c,TDrunkenImpact::TDrunkenImpact,101,,,,todo,
-0x0807f560,magic.c,TDrunkenImpact::handleCreature,237,,,,todo,
-0x0807f650,magic.c,TStrengthImpact::TStrengthImpact,73,,,,todo,
-0x0807f6a0,magic.c,TStrengthImpact::TStrengthImpact,73,,,,todo,
-0x0807f6f0,magic.c,TStrengthImpact::handleCreature,405,,,,todo,
-0x0807f890,magic.c,TOutfitImpact::TOutfitImpact,82,,,,todo,
-0x0807f8f0,magic.c,TOutfitImpact::TOutfitImpact,82,,,,todo,
-0x0807f950,magic.c,TOutfitImpact::handleCreature,114,,,,todo,
-0x0807f9d0,magic.c,TSummonImpact::TSummonImpact,116,,,,todo,
-0x0807fa50,magic.c,TSummonImpact::TSummonImpact,116,,,,todo,
-0x0807fad0,magic.c,TSummonImpact::handleField,164,,,,todo,
+0x0807ee80,magic.c,TDamageImpact::TDamageImpact,81,rename,game/domain/spell,Magic.NewDamageImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807eee0,magic.c,TDamageImpact::TDamageImpact,81,rename,game/domain/spell,Magic.NewDamageImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807ef40,magic.c,TDamageImpact::handleCreature,174,rename,game/domain/spell,DamageImpact.HandleCreature,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807eff0,magic.c,TFieldImpact::TFieldImpact,61,rename,game/domain/spell,Magic.NewFieldImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f030,magic.c,TFieldImpact::TFieldImpact,61,rename,game/domain/spell,Magic.NewFieldImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f070,magic.c,TFieldImpact::handleField,141,rename,game/domain/spell,FieldImpact.HandleField,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f100,magic.c,THealingImpact::THealingImpact,112,rename,game/domain/spell,Magic.NewHealingImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f170,magic.c,THealingImpact::THealingImpact,112,rename,game/domain/spell,Magic.NewHealingImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f1e0,magic.c,THealingImpact::handleCreature,163,rename,game/domain/spell,HealingImpact.HandleCreature,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f290,magic.c,TSpeedImpact::TSpeedImpact,67,rename,game/domain/spell,Magic.NewSpeedImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f2e0,magic.c,TSpeedImpact::TSpeedImpact,67,rename,game/domain/spell,Magic.NewSpeedImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f330,magic.c,TSpeedImpact::handleCreature,330,rename,game/domain/spell,SpeedImpact.HandleCreature,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f480,magic.c,TDrunkenImpact::TDrunkenImpact,101,rename,game/domain/spell,Magic.NewDrunkenImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f4f0,magic.c,TDrunkenImpact::TDrunkenImpact,101,rename,game/domain/spell,Magic.NewDrunkenImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f560,magic.c,TDrunkenImpact::handleCreature,237,rename,game/domain/spell,DrunkenImpact.HandleCreature,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f650,magic.c,TStrengthImpact::TStrengthImpact,73,rename,game/domain/spell,Magic.NewStrengthImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f6a0,magic.c,TStrengthImpact::TStrengthImpact,73,rename,game/domain/spell,Magic.NewStrengthImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f6f0,magic.c,TStrengthImpact::handleCreature,405,rename,game/domain/spell,StrengthImpact.HandleCreature,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f890,magic.c,TOutfitImpact::TOutfitImpact,82,rename,game/domain/spell,Magic.NewOutfitImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f8f0,magic.c,TOutfitImpact::TOutfitImpact,82,rename,game/domain/spell,Magic.NewOutfitImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f950,magic.c,TOutfitImpact::handleCreature,114,rename,game/domain/spell,OutfitImpact.HandleCreature,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807f9d0,magic.c,TSummonImpact::TSummonImpact,116,rename,game/domain/spell,Magic.NewSummonImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807fa50,magic.c,TSummonImpact::TSummonImpact,116,rename,game/domain/spell,Magic.NewSummonImpact,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0807fad0,magic.c,TSummonImpact::handleField,164,rename,game/domain/spell,SummonImpact.HandleField,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
 0x0807fb80,magic.c,ActorShapeSpell,176,,,,todo,
 0x0807fc30,magic.c,VictimShapeSpell,449,,,,todo,
 0x0807fe00,magic.c,OriginShapeSpell,539,,,,todo,
@@ -793,10 +793,10 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0808db50,magic.c,ExitMagic,5,,,,todo,
 0x0808db60,magic.c,CreateField,654,,,,todo,
 0x0808ddf0,magic.c,_GLOBAL__I_SpellSyllable,30,drop,,,todo,gerado pelo compilador
-0x0808de10,magic.c,TImpact::handleField,5,,,,todo,
-0x0808de20,magic.c,TImpact::handleCreature,5,,,,todo,
-0x0808de30,magic.c,TImpact::isAggressive,10,,,,todo,
-0x0808de40,magic.c,THealingImpact::isAggressive,7,,,,todo,
+0x0808de10,magic.c,TImpact::handleField,5,rename,game/domain/spell,baseImpact.HandleField,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0808de20,magic.c,TImpact::handleCreature,5,rename,game/domain/spell,baseImpact.HandleCreature,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0808de30,magic.c,TImpact::isAggressive,10,rename,game/domain/spell,baseImpact.IsAggressive,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
+0x0808de40,magic.c,THealingImpact::isAggressive,7,rename,game/domain/spell,HealingImpact.IsAggressive,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
 0x0808de50,magic.c,"basic_stringbuf<char,std::char_traits<char>,std::allocator<char> >::~basic_stringbuf",128,,,,todo,
 0x0808ded0,magic.c,"basic_string<char,std::char_traits<char>,std::allocator<char> >::_S_construct<const char*>",138,,,,todo,
 0x0804b2b0,main.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador

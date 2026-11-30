@@ -58,9 +58,10 @@ type Env interface {
 
 // Magic é o estado do magic.c: a lista das magias e o mapa.
 type Magic struct {
-	Spells [MaxSpell + 1]Spell // SpellList
-	Store  *world.Store
-	Log    Log
+	Spells   [MaxSpell + 1]Spell // SpellList
+	Store    *world.Store
+	Registry *creature.Registry
+	Log      Log
 }
 
 func (m *Magic) errorf(format string, args ...any) { m.Log.Error(fmt.Sprintf(format, args...)) }

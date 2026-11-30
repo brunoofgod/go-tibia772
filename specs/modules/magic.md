@@ -5,7 +5,7 @@
 | Fatia | Conteúdo | Status |
 |---|---|---|
 | **1. As verificações** | `Direction`, `CheckSpellbook`, `CheckAccount`, `CheckLevel`, `CheckRuneLevel`, `CheckMagicItem`, `CheckRing`, `CheckAffectedPlayers`, `CheckMana`, `ComputeDamage`, `IsAggressiveSpell` | **feita** (2026-11-30) |
-| 2. Os impactos | `TImpact` e `TDamageImpact`, `TFieldImpact`, `THealingImpact`, `TSpeedImpact`, `TDrunkenImpact`, `TStrengthImpact`, `TOutfitImpact`, `TSummonImpact` | a fazer |
+| **2. Os impactos** | `TImpact` e `TDamageImpact`, `TFieldImpact`, `THealingImpact`, `TSpeedImpact`, `TDrunkenImpact`, `TStrengthImpact`, `TOutfitImpact`, `TSummonImpact` | **feita** (2026-11-30) |
 | 3. As formas | `ActorShapeSpell`, `VictimShapeSpell`, `OriginShapeSpell`, `DestinationShapeSpell`, `CircleShapeSpell`, `AngleShapeSpell`, `MassCombat`, `AngleCombat`, `Combat` | a fazer |
 | 4. Os campos | `CreateField` (×3), `MassCreateField`, `CreateFieldWall`, `DeleteField`, `CleanupField` (×2) | a fazer |
 | 5. Mover e criar | `Teleport`, `TeleportToCreature`, `TeleportPlayerToMe`, `MagicRope`, `MagicClimbing` (×2), `CreateThing`, `CreateMoney`, `CreateFood`, `CreateArrows`, `SummonCreature` (×2), `StartMonsterraid`, `RaiseDead`, `MassRaiseDead`, `KillAllMonsters` | a fazer |
@@ -15,7 +15,7 @@
 | 9. A lista | `InitCircles`, `CreateSpell`, `InitSpells`, `InitMagic`, `ExitMagic` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/spell`](../../internal/game/domain/spell) (o estado do módulo é `spell.Magic`: a `SpellList` e o mapa).
-- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1).
+- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2).
 
 ## 1. Fatia 1: as verificações
 
@@ -53,6 +53,34 @@ Em [`checks.go`](../../internal/game/domain/spell/checks.go). A `SpellList` (`0x
 ### Emulador (fatia 1)
 - O mundo do ataque, com `CheckMana` e `ComputeDamage` de verdade (que eram stubs nos testes do ataque), objetos de criatura no mapa com os IDs das criaturas do hash, e `TPlayer::SpellKnown` e `CountInventoryObjects` como stubs. A `SpellList` é sorteada nos dois lados (às vezes com o nível igual ao da criatura). Sorteia o nível, o nível mágico, a mana, a alma, a próxima magia (às vezes na hora do atraso), o modo seguro, o tipo de mundo, os direitos 0, 62 e 64, o livro, o inventário, as justificativas, a criatura NULL, as direções (com a tangente nos limites) e os números fora da faixa. Compara o resultado, o `RESULT` lançado, as chamadas, os erros, a criatura e os skills.
 
+## 1a. Fatia 2: os impactos
+
+Em [`impacts.go`](../../internal/game/domain/spell/impacts.go). Um `Impact` é o `TImpact`: `HandleField`, `HandleCreature` (que devolvem o `RESULT` que o original lança) e `IsAggressive`; a base não faz nada e ataca. Os construtores (as duas cópias de cada um, C1 e C2, são iguais) recebem o `ImpactEnv`: o `CombatEnv`, o tipo de mundo, os direitos, o `IsPeaceful` virtual, o `TCreature::Damage`, o `CreateField` (a fatia dos campos), o `SearchSummonField` (info.c) e o `CreateMonster` (crnonpl.c). O `DamageImpact` simples do ataque (em `creature`) continua até a fatia das formas.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `TImpact::handleField`, `handleCreature`, `isAggressive` | `baseImpact` | nada; ataca |
+| `TDamageImpact(ator, tipo, força, defesa)` | `Magic.NewDamageImpact`, `DamageImpact.HandleCreature` | fere a vítima (não o ator; num mundo sem PvP, não entre dois pacíficos); o físico com defesa tira a defesa da vítima (`GetDefendDamage`, 16 bits com sinal); o `Damage` |
+| `TFieldImpact(ator, tipo)` | `Magic.NewFieldImpact`, `FieldImpact.HandleField` | cria o campo do ator, pacífico se o ator é pacífico num mundo sem PvP; o erro é engolido (`catch (...)`) |
+| `THealingImpact(ator, força)` | `Magic.NewHealingImpact`, `HealingImpact.HandleCreature` | cura uma vítima viva (com ator e força ≥ 0) e tira a paralisia (para o temporizador da velocidade com `MDAct` negativo); não ataca. A força negativa dá o erro (com o nome do ator ou "(unknown)") |
+| `TSpeedImpact(ator, pct, tempo)` | `Magic.NewSpeedImpact`, `SpeedImpact.HandleCreature` | o `MDAct` da velocidade em pct% do `Act` (abaixo de −100%, −20 − `Act`) e o temporizador; negativo, não contra si, entre pacíficos sem PvP, raças sem paralisia e jogadores invulneráveis (direito 61) |
+| `TDrunkenImpact(ator, força, tempo)` | `Magic.NewDrunkenImpact`, `DrunkenImpact.HandleCreature` | a bebedeira (força até 6, acima o erro) por um tempo, nas mesmas condições da paralisia, se a vítima não está mais bêbada |
+| `TStrengthImpact(ator, skills, pct, tempo)` | `Magic.NewStrengthImpact`, `StrengthImpact.HandleCreature` | os skills de luta pelos bits (1 corpo a corpo 8–11, 2 distância 7, 4 escudo 6) em pct%, como a velocidade |
+| `TOutfitImpact(ator, roupa, tempo)` | `Magic.NewOutfitImpact`, `OutfitImpact.HandleCreature` | a roupa e o temporizador da ilusão |
+| `TSummonImpact(ator, raça, máximo)` | `Magic.NewSummonImpact`, `SummonImpact.HandleField` | com o ator abaixo do máximo de invocações e a raça de 1 a 511 (senão o erro no construtor), num campo livre a até 2, o `CreateMonster` |
+
+### Quirks preservados (fatia 2)
+| Quirk | Onde |
+|---|---|
+| Abaixo de −100% o skill vai a −20 − `Act` (não a −100%) | velocidade, força |
+| A roupa não confere o ator | `TOutfitImpact` |
+| O campo engole qualquer exceção do `CreateField` | `TFieldImpact` |
+| A defesa é truncada em 16 bits com sinal | `TDamageImpact` |
+| O construtor guarda os valores inválidos (a força negativa, a raça fora da faixa) depois do erro; a bebedeira é cortada em 6 | construtores |
+
+### Emulador (fatia 2)
+- O mundo das verificações, com os construtores e os métodos de verdade (chamados direto, sobre uma memória alocada; os dois construtores sorteados), `GetDefendDamage`, `SearchSummonField` e `GetRaceNoParalyze` de verdade (a flag `NoParalyze` escrita na `RaceData` dos dois lados), e `Damage`, `IsPeaceful`, `CreateField` e `CreateMonster` como stubs. O `IsProtectionZone` do mundo do ataque é um stub: na invocação, ele recebe as zonas do mapa em volta (que o Go lê direto). Sorteia o ator (às vezes NULL, às vezes a vítima), a vítima (às vezes NULL), o tipo de mundo, os pacíficos, a invulnerabilidade, a vida, a velocidade (com paralisia), os skills de luta, a bebedeira, as invocações e os argumentos. Compara os campos do impacto construído, o resultado, as chamadas, os erros, as duas criaturas e os skills (`MDAct`, `Act` e o temporizador).
+
 ## 2. Dependências
 - **Chama:** `CheckRight` (rights), `TPlayer::SpellKnown`, `TPlayer::IsAttackJustified` (crplayer.c), `CountInventoryObjects`, `GetFirstObject` (info.c, map.c), `IsCreaturePlayer` (crmain.c), `TSkill::Get`, `Change`, `Increase` (crskill.c), `random` (utils.c).
 - **É chamado por:** o ataque à distância (crcombat.c: `CheckMana`, `ComputeDamage`), as magias e as runas (o resto deste módulo), o combate dos monstros (crnonpl.c).
@@ -61,4 +89,6 @@ Em [`checks.go`](../../internal/game/domain/spell/checks.go). A `SpellList` (`0x
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
 | MAG-1 | **As verificações:** 20 mundos com 300 operações (6.000), em 2 pedaços. Cobertura de `checks.go`: 100%, menos os erros sem o skill (as criaturas têm sempre os 25) | L2 | pass |
+| MAG-2 | **Os impactos:** 20 mundos com 300 operações (6.000), em 2 pedaços. Cobertura de `impacts.go`: 100%, menos o erro do `GetDefendDamage` no dano | L2 | pass |
+| Mutação (fatia 2) | 23 mutantes de `impacts.go` (a base, os pacíficos, a invulnerabilidade, o limite de −100%, o −20, o próprio ator, a defesa e o tipo físico, o campo pacífico, a cura negativa, a paralisia, a agressividade da cura, os temporizadores, o limite da bebedeira, os bits dos skills, a raça, o máximo, a distância da invocação). **23 detectados** | L2 | pass |
 | Mutação (fatia 1) | 23 mutantes de `checks.go` (cada limite e direção de `Direction`; o direito 64, o número da conta, a flag premium, os níveis, o objeto, o modo seguro, o jogador atingido, a mana negativa, a mana e a alma, a experiência, a próxima magia, o fator, o teto, o piso, a flag agressiva). **22 detectados**, oito depois de reforçar o teste (os limites da tangente, os objetos de criatura no mapa, os níveis iguais, a mana 1, a hora igual, o fator 101). Equivalente: `d >= 9` contra `d > 9` (d nunca vale 9) | L2 | pass |

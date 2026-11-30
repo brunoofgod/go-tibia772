@@ -987,6 +987,8 @@ STUBS: dict[str, Callable] = {
     "_Z5Mergem6ObjectS_iS_": _recorder_throwing("Merge", ("cr", "u32"), ("obj", "ref"), ("dest", "ref"), ("count", "i32"),
                                                 ("ignore", "ref")),
     "_ZN7TPlayer10SpellKnownEi": _spell_known,
+    "_Z11CreateFieldiiiimb": _recorder_throwing("CreateField", ("x", "i32"), ("y", "i32"), ("z", "i32"), ("type", "i32"),
+                                                ("owner", "u32"), ("peaceful", "u8")),
     "_Z21CountInventoryObjectsm10ObjectTypem": _count_inventory,
     "_ZN7TPlayer16GetOpenContainerEi": _get_open_container,
     "_ZN7TPlayer16SetOpenContainerEi6Object": _recorder("SetOpenContainer", ("cr", "u32"), ("window", "i32"), ("obj", "ref")),

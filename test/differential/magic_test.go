@@ -36,8 +36,8 @@ type mgWorld struct {
 func newMgWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *mgWorld {
 	t.Helper()
 	w := &mgWorld{atWorld: newAtWorldSkip(t, emu, r, map[string]bool{"_Z9CheckManaP9TCreatureiii": true,
-		"_Z13ComputeDamageP9TCreatureiii": true}), known: map[string]bool{}, inventory: map[string]int32{}}
-	w.magic = &spell.Magic{Store: w.st, Log: w.log}
+		"_Z13ComputeDamageP9TCreatureiii": true, "_ZN13TDamageImpactC1EP9TCreatureiib": true}), known: map[string]bool{}, inventory: map[string]int32{}}
+	w.magic = &spell.Magic{Store: w.st, Registry: w.reg, Log: w.log}
 	for nr := 1; nr <= spell.MaxSpell; nr++ {
 		s := spell.Spell{Level: uint16(r.IntN(60)), RuneLevel: uint16(r.IntN(30)), Flags: uint16(r.IntN(16))}
 		w.magic.Spells[nr] = s
