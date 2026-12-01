@@ -527,6 +527,25 @@ def _get_mark_position(m: "Machine") -> int:
     return 1
 
 
+def _quest_value(m: "Machine") -> int:
+    """TPlayer::GetQuestValue(int nr) (crplayer.c): registra e devolve o
+    próximo de qm_data["GetQuestValueSeq"] (0 sem)."""
+    _record(m, "GetQuestValue", {"cr": m.arg(0), "nr": _i32(m.arg(1))})
+    return _seq(m, "GetQuestValueSeq", 0) & 0xFFFFFFFF
+
+
+def _list_text(name: str, arg0: str) -> Callable:
+    """ShowGuestList/ShowSubownerList(unsigned short, TPlayer*, char* buf) e
+    ShowNameDoor(Object, TPlayer*, char* buf) (houses.c): registram e escrevem
+    em buf o texto de qm_data[name] (vazio sem)."""
+    def stub(m: "Machine") -> None:
+        first = m.arg(0) & 0xFFFF if arg0 == "house" else m.read_u32(m.arg(0))
+        _record(m, name, {arg0: first, "cr": m.arg(1)})
+        text = (m.libc.qm_data.get(name) or "").encode("latin-1")
+        m.write(m.arg(2), text + bytes(1))
+    return stub
+
+
 def _house_text(name: str) -> Callable:
     """GetHouseName / GetHouseOwner(id) (houses.c): registra e devolve o
     próximo texto de qm_data[name] (None: NULL)."""
@@ -1082,6 +1101,15 @@ STUBS: dict[str, Callable] = {
     # Look (operate.c): a casa de um campo, o nome e o dono dela, e a descrição de uma runa
     "_Z10GetHouseIDiii": _get_house_id,
     "_Z15GetMarkPositionPcRiS0_S0_": _get_mark_position,
+    "_ZN7TPlayer13GetQuestValueEi": _quest_value,
+    "_ZN7TPlayer13SetQuestValueEii": _recorder("SetQuestValue", ("cr", "u32"), ("nr", "i32"), ("value", "i32")),
+    "_ZN7TPlayer15ClearProfessionEv": _recorder("ClearProfession", ("cr", "u32")),
+    "_ZN7TPlayer13SetProfessionEh": _recorder("SetProfession", ("cr", "u32"), ("prof", "u8")),
+    "_Z13ShowGuestListtP7TPlayerPc": _list_text("ShowGuestList", "house"),
+    "_Z16ShowSubownerListtP7TPlayerPc": _list_text("ShowSubownerList", "house"),
+    "_Z12ShowNameDoor6ObjectP7TPlayerPc": _list_text("ShowNameDoor", "obj"),
+    "_Z12SendEditListP11TConnectionhmPc": _recorder("SendEditList", ("conn", "u32"), ("kind", "u8"), ("id", "u32"), ("text", "str")),
+    "_Z9KickGuesttP7TPlayerS0_": _recorder_throwing("KickGuest", ("house", "u32"), ("host", "u32"), ("guest", "u32")),
     "_Z12GetHouseNamet": _house_text("GetHouseName"),
     "_Z13GetHouseOwnert": _house_text("GetHouseOwner"),
     "_Z23GetMagicItemDescription6ObjectPcRi": _get_magic_item_description,

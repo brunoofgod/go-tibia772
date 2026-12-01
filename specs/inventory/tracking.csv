@@ -749,27 +749,27 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080863e0,magic.c,EnchantObject,568,rename,game/domain/spell,Magic.EnchantObject,verified,"L2 fatia 6b de magic (20 mundos, 4.000 operações)"
 0x08086620,magic.c,Convince,363,rename,game/domain/spell,Magic.Convince,verified,"L2 fatia 6b de magic (20 mundos, 4.000 operações)"
 0x08086790,magic.c,Challenge,442,rename,game/domain/spell,Magic.Challenge,verified,"L2 fatia 6b de magic (20 mundos, 4.000 operações)"
-0x08086950,magic.c,FindPerson,891,,,,todo,
-0x08086cd0,magic.c,GetPosition,216,,,,todo,
-0x08086db0,magic.c,GetQuestValue,328,,,,todo,
-0x08086f00,magic.c,SetQuestValue,408,,,,todo,
-0x080870a0,magic.c,ClearQuestValues,232,,,,todo,
-0x08087190,magic.c,CreateKnowledge,344,,,,todo,
-0x080872f0,magic.c,ChangeProfession,603,,,,todo,
-0x08087550,magic.c,EditGuests,264,,,,todo,
-0x08087660,magic.c,EditSubowners,264,,,,todo,
-0x08087770,magic.c,KickGuest,344,,,,todo,
-0x080878d0,magic.c,EditNameDoor,681,,,,todo,
-0x08087b80,magic.c,Notation,184,,,,todo,
-0x08087c40,magic.c,NameLock,155,,,,todo,
-0x08087ce0,magic.c,BanishAccount,184,,,,todo,
-0x08087da0,magic.c,DeleteAccount,184,,,,todo,
-0x08087e60,magic.c,BanishCharacter,184,,,,todo,
-0x08087f20,magic.c,DeleteCharacter,184,,,,todo,
-0x08087fe0,magic.c,IPBanishment,184,,,,todo,
-0x080880a0,magic.c,SetNameRule,155,,,,todo,
-0x08088140,magic.c,KickPlayer,424,,,,todo,
-0x080882f0,magic.c,HomeTeleport,552,,,,todo,
+0x08086950,magic.c,FindPerson,891,rename,game/domain/spell,Magic.FindPerson,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08086cd0,magic.c,GetPosition,216,rename,game/domain/spell,Magic.GetPosition,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08086db0,magic.c,GetQuestValue,328,rename,game/domain/spell,Magic.GetQuestValue,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08086f00,magic.c,SetQuestValue,408,rename,game/domain/spell,Magic.SetQuestValue,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x080870a0,magic.c,ClearQuestValues,232,rename,game/domain/spell,Magic.ClearQuestValues,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087190,magic.c,CreateKnowledge,344,rename,game/domain/spell,Magic.CreateKnowledge,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x080872f0,magic.c,ChangeProfession,603,rename,game/domain/spell,Magic.ChangeProfession,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087550,magic.c,EditGuests,264,rename,game/domain/spell,Magic.EditGuests,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087660,magic.c,EditSubowners,264,rename,game/domain/spell,Magic.EditSubowners,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087770,magic.c,KickGuest,344,rename,game/domain/spell,Magic.KickGuest,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x080878d0,magic.c,EditNameDoor,681,rename,game/domain/spell,Magic.EditNameDoor,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087b80,magic.c,Notation,184,rename,game/domain/spell,Magic.Notation,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087c40,magic.c,NameLock,155,rename,game/domain/spell,Magic.NameLock,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087ce0,magic.c,BanishAccount,184,rename,game/domain/spell,Magic.BanishAccount,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087da0,magic.c,DeleteAccount,184,rename,game/domain/spell,Magic.DeleteAccount,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087e60,magic.c,BanishCharacter,184,rename,game/domain/spell,Magic.BanishCharacter,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087f20,magic.c,DeleteCharacter,184,rename,game/domain/spell,Magic.DeleteCharacter,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08087fe0,magic.c,IPBanishment,184,rename,game/domain/spell,Magic.IPBanishment,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x080880a0,magic.c,SetNameRule,155,rename,game/domain/spell,Magic.SetNameRule,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x08088140,magic.c,KickPlayer,424,rename,game/domain/spell,Magic.KickPlayer,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
+0x080882f0,magic.c,HomeTeleport,552,rename,game/domain/spell,Magic.HomeTeleport,verified,"L2 fatia 7 de magic (20 mundos, 4.000 operações)"
 0x08088520,magic.c,SpellFailed,67,,,,todo,
 0x08088570,magic.c,CharacterRightSpell,632,,,,todo,
 0x080887f0,magic.c,AccountRightSpell,520,,,,todo,

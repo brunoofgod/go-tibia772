@@ -223,6 +223,9 @@ TypeID = 291
 Name = "a hidden trap"
 Flags = {Disguise, Take}
 Attributes = {DisguiseTarget=263}
+TypeID = 292
+Name = "a name door"
+Flags = {NameDoor, Unpass}
 `
 
 // Os Env do combate.

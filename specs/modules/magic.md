@@ -12,12 +12,12 @@
 | **5b. Criar** | `CreateThing`, `CreateMoney`, `CreateFood`, `CreateArrows`, `SummonCreature` (×2), `StartMonsterraid`, `RaiseDead`, `MassRaiseDead`, `KillAllMonsters` | **feita** (2026-11-30) |
 | **6a. Curar** | `Heal`, `MassHeal`, `HealFriend`, `RefreshMana`, `MagicGoStrength`, `Shielding`, `NegatePoison`, `Enlight`, `Invisibility`, `CancelInvisibility` | **feita** (2026-12-01) |
 | **6b. Mudar** | `CreatureIllusion`, `ObjectIllusion`, `ChangeData`, `EnchantObject`, `Convince`, `Challenge` | **feita** (2026-12-01) |
-| 7. Informação e administração | `FindPerson`, `GetPosition`, `GetQuestValue`, `SetQuestValue`, `ClearQuestValues`, `CreateKnowledge`, `ChangeProfession`, `EditGuests`, `EditSubowners`, `KickGuest`, `EditNameDoor`, `Notation`, `NameLock`, `BanishAccount`, `DeleteAccount`, `BanishCharacter`, `DeleteCharacter`, `IPBanishment`, `SetNameRule`, `KickPlayer`, `HomeTeleport` | a fazer |
+| **7. Informação e administração** | `FindPerson`, `GetPosition`, `GetQuestValue`, `SetQuestValue`, `ClearQuestValues`, `CreateKnowledge`, `ChangeProfession`, `EditGuests`, `EditSubowners`, `KickGuest`, `EditNameDoor`, `Notation`, `NameLock`, `BanishAccount`, `DeleteAccount`, `BanishCharacter`, `DeleteCharacter`, `IPBanishment`, `SetNameRule`, `KickPlayer`, `HomeTeleport` | **feita** (2026-12-01) |
 | 8. Conjurar | `SpellFailed`, `CharacterRightSpell`, `AccountRightSpell`, `CastSpell`, `RuneSpell`, `TypeOfSpell`, `FindSpell` (×2), `GetSpellString`, `GetMagicItemDescription`, `GetSpellbook`, `GetSpellLevel`, `CheckForSpell`, `DeleteRune`, `UseMagicItem`, `DrinkPotion` | a fazer |
 | 9. A lista | `InitCircles`, `CreateSpell`, `InitSpells`, `InitMagic`, `ExitMagic` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/spell`](../../internal/game/domain/spell) (o estado do módulo é `spell.Magic`: a `SpellList` e o mapa).
-- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4), [`magicmove_test.go`](../../test/differential/magicmove_test.go) (fatia 5a), [`magiccreate_test.go`](../../test/differential/magiccreate_test.go) (fatia 5b), [`magicheal_test.go`](../../test/differential/magicheal_test.go) (fatia 6a), [`magicchange_test.go`](../../test/differential/magicchange_test.go) (fatia 6b).
+- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4), [`magicmove_test.go`](../../test/differential/magicmove_test.go) (fatia 5a), [`magiccreate_test.go`](../../test/differential/magiccreate_test.go) (fatia 5b), [`magicheal_test.go`](../../test/differential/magicheal_test.go) (fatia 6a), [`magicchange_test.go`](../../test/differential/magicchange_test.go) (fatia 6b), [`magicadmin_test.go`](../../test/differential/magicadmin_test.go) (fatia 7).
 
 ## 1. Fatia 1: as verificações
 
@@ -258,6 +258,37 @@ Em [`transform.go`](../../internal/game/domain/spell/transform.go). As magias de
 ### Emulador (fatia 6b)
 - O mundo de curar, com `ConvinceMonster` e `ChallengeMonster` (stubs novos) e `Change` como stubs; os tipos novos no catálogo (o recipiente, a chave, a porta, a runa com cargas e o disfarce), as portas no chão e os objetos nas mãos sorteados; as roupas das raças e as que não aceitam ilusão nem convencer, dos dois lados.
 
+## 1h. Fatia 7: informação e administração
+
+Em [`admin.go`](../../internal/game/domain/spell/admin.go). Recebem um `AdminEnv`: o `ChangeEnv`, o jogador (crplayer.c: a vocação real, os valores de missão, tirar e dar a vocação), as casas (houses.c: as listas de convidados, de subdonos e da porta com nome, expulsar um convidado), a lista para editar (sending.c) e a saída (`TCreature::StartLogout`). São só de jogadores (senão o erro) e, com um direito, sem ele não fazem nada. O jogador de um nome é o `IdentifyPlayer` não exato, com os escondidos só com o direito 14 (`PLAYERNOTONLINE`, `NAMEAMBIGUOUS`; os outros códigos são tomados como achado).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `FindPerson(ator, mana, alma, nome)` | `Magic.FindPerson` | o jogador (NULL, o erro); a mana (1 s); a até 4 campos (o maior dos eixos): acima, abaixo ou ao lado; mais longe, a direção (`Direction`) e, até 99, o andar; depois "far", e "very far" a partir de 251; a mensagem 22 e o efeito 13 |
+| `GetPosition(ator)` | `Magic.GetPosition` | direito 57; a posição na mensagem 19 |
+| `GetQuestValue(ator, param)` | `Magic.GetQuestValue` | direito 79; o número 0 a 499 (senão "Invalid quest number.") e o valor |
+| `SetQuestValue(ator, p1, p2)` | `Magic.SetQuestValue` | direito 79; o número e o valor |
+| `ClearQuestValues(ator)` | `Magic.ClearQuestValues` | direito 79; os 500 valores a 0 |
+| `CreateKnowledge(ator, p1, p2)` | `Magic.CreateKnowledge` | direito 79; só p1, positivo: a experiência do nível; senão p2 (positivo) no skill p1 (0 a 24), pelo `Increase` virtual; o efeito 15 |
+| `ChangeProfession(ator, param)` | `Magic.ChangeProfession` | direito 73; `male`, `female` (o sexo), `none` (tira a vocação), `knight`, `paladin`, `sorcerer`, `druid` (tira e dá), `promote` (de uma vocação real 1 a 9, a 10); outro, nada; o efeito 13 |
+| `EditGuests(ator)` / `EditSubowners(ator)` | `Magic.EditGuests` / `Magic.EditSubowners` | a casa do campo do ator (nenhuma, `NOTACCESSIBLE`); a lista 1 ou 2 para editar |
+| `KickGuest(ator, nome)` | `Magic.KickGuest` | o jogador; a casa do campo dele (nenhuma, `NOTACCESSIBLE`); `KickGuest(casa, ator, jogador)` |
+| `EditNameDoor(ator)` | `Magic.EditNameDoor` | a primeira porta com nome do campo do ator, senão a do da frente (sem direção válida, o próprio de novo); nenhuma, o `print` 3 e `NOTACCESSIBLE`; a lista 3 da porta |
+| `Notation`, `NameLock`, `BanishAccount`, `DeleteAccount`, `BanishCharacter`, `DeleteCharacter`, `IPBanishment`, `SetNameRule` | os mesmos nomes | conferem o ator, o nome e o motivo (os erros) e mandam "Spell is not available any more. Press Ctrl+Y for the dialog." (`SetNameRule`: só "Spell is not available any more.") |
+| `KickPlayer(ator, nome)` | `Magic.KickPlayer` | direito 7; o jogador: o efeito 15, a saída forçada já, a mensagem e o log `banish` |
+| `HomeTeleport(ator, nome)` | `Magic.HomeTeleport` | o nome vazio, o erro; direito 8; o jogador: o efeito 3, o movimento ao templo (o campo de começo dele), o efeito 13, a mensagem e o log `banish` |
+
+### Quirks preservados (fatia 7)
+| Quirk | Onde |
+|---|---|
+| Os parâmetros NULL só registram o erro, sem exceção | `GetQuestValue`, `SetQuestValue` |
+| O ator é conferido antes dos parâmetros, e o tipo depois deles | todas |
+| `promote` pergunta a vocação real duas vezes | `ChangeProfession` |
+| As punições não punem mais: viraram o diálogo do Ctrl+Y | `Notation` e as outras |
+
+### Emulador (fatia 7)
+- O mundo de mudar, com `TPlayer::GetQuestValue`, `SetQuestValue`, `ClearProfession` e `SetProfession`, `ShowGuestList`, `ShowSubownerList` e `ShowNameDoor` (que escrevem o texto de `qm_data`), `SendEditList`, `KickGuest(casa, …)` (stubs novos) e `StartLogout` como stubs; duas casas no mapa e as portas com nome (um tipo novo) no chão, dos dois lados. Sorteia as posições (perto, longe, muito longe, noutro andar, numa casa), a direção, os direitos, a vocação real, as respostas do `IdentifyPlayer` e os parâmetros.
+
 ## 2. Dependências
 - **Chama:** `CheckRight` (rights), `TPlayer::SpellKnown`, `TPlayer::IsAttackJustified` (crplayer.c), `CountInventoryObjects`, `GetFirstObject` (info.c, map.c), `IsCreaturePlayer` (crmain.c), `TSkill::Get`, `Change`, `Increase` (crskill.c), `random` (utils.c).
 - **É chamado por:** o ataque à distância (crcombat.c: `CheckMana`, `ComputeDamage`), as magias e as runas (o resto deste módulo), o combate dos monstros (crnonpl.c).
@@ -274,6 +305,8 @@ Em [`transform.go`](../../internal/game/domain/spell/transform.go). As magias de
 | MAG-6a | **Curar:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `healing.go`: 100%, menos o erro do `Delete` no meio de `CancelInvisibility` | L2 | pass |
 | Mutação (fatia 6a) | 26 mutantes de `healing.go` (a paralisia, a vida, o pacífico, o efeito, os anéis, o andar e o alcance do amigo, a mana, a raça, os pacíficos, o temporizador, o bloqueio, o escudo, o veneno, a luz, a roupa, o anel 1, a zona protegida, a invisibilidade, o skill, o mundo, o lugar do objeto, a chance, o aviso). **25 detectados.** Não detectado: quebrar o amuleto também no mundo sem PvP (o caso é raro no sorteio) | L2 | pass |
 | MAG-6b | **Mudar:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `transform.go`: 100% | L2 | pass |
+| MAG-7 | **Informação e administração:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `admin.go`: 100%, menos o jogador NULL e a direção 0 de `FindPerson` (inalcançáveis) | L2 | pass |
+| Mutação (fatia 7) | 26 mutantes de `admin.go` (o nome exato, a distância, perto, acima, longe, muito longe, os nomes das direções, o direito 57, o número da missão, o parâmetro NULL, o valor, a missão 0, o nível, o skill, o sexo, tirar a vocação, a promoção, a casa, a lista 2, a casa do convidado, a porta da frente, a saída, o nome vazio, o movimento, o tipo do ator, o direito 7). **24 detectados.** Não detectados: os limites exatos de longe (99) e de muito longe (251), que o sorteio não acerta | L2 | pass |
 | Mutação (fatia 6b) | 25 mutantes de `transform.go` (o temporizador, o primeiro nome, a ilusão, a ilusão ativa, o `UNMOVE`, o disfarce, a união, as duas mãos, a mão esquerda, a porta do campo, a chave, a quantidade, as cargas, a fechadura, o tipo na mão direita, `MAGICITEM`, a troca, o monstro, as invocações, os pacíficos, o atraso, o efeito, o efeito do campo, o desafio, a zona protegida). **24 detectados.** Equivalente: a mão esquerda só sem a direita (as duas já saíram antes) | L2 | pass |
 | Mutação (fatia 5b) | 26 mutantes de `creation.go` (a saturação, o nome, o tipo 99, o `UNMOVE`, o limite de 100, o `TAKE`, o `CUMULATIVE`, o dinheiro, as moedas de 100, as comidas, a tabela das comidas e das flechas, a raça, as invocações, o direito 78, o custo, o primeiro nome, as minúsculas, o `CORPSETYPE`, o alcance, o efeito do esqueleto, o projétil, o efeito dos anéis, o pulo, o próprio ator, a zona protegida). **21 detectados.** Equivalente: a saturação a partir de 2^30 (outro dígito já passa de 2^31). Não detectados: as tabelas das comidas e das flechas (o catálogo do teste não converte o formato antigo), o nome dos que se movem e a quantidade 1 de um que não se pega (pouco sorteados) | L2 | pass |
 | Mutação (fatia 5a) | 26 mutantes de `movement.go` (o alcance, o efeito, os espaços, o sinal, a saturação, os colchetes, a vírgula, o anúncio, cima e baixo, `normal`, os direitos, a casa da marca, as coordenadas, o `IdentifyPlayer`, `NAMEAMBIGUOUS`, o nome vazio, a si mesmo, a zona protegida, o log, o pulo, a corda, o `UNPASS`, o `MovePossible`, o andar 14, o direito 54). **19 detectados.** Equivalentes: os colchetes (sem eles, o segundo `sscanf` falha como o primeiro) e o terceiro número positivo (o andar 0 não está no mapa). Não detectados, por o mapa de teste ter só o andar 7 e nenhuma casa: os espaços que não são `' '`, cima e baixo trocados, a casa da marca, o campo da corda e o `UNPASS` acima do ator | L2 | pass |
