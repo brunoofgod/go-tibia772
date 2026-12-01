@@ -268,24 +268,24 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080a6af0,crmain.c,"vector<priority_queue_entry<long unsigned int, long unsigned int> >::operator()",575,merge,game/domain/creature,Heap,verified,o vector vira slice; L2 das fatias de crmain
 0x080a6d30,crmain.c,"vector<priority_queue_entry<long unsigned int, TAttackWave*> >::operator()",575,merge,game/domain/creature,Heap,verified,o vector vira slice; L2 das fatias de crmain
 0x080afe90,crnonpl.c,__static_initialization_and_destruction_0,338,drop,,,todo,gerado pelo compilador
-0x080afff0,crnonpl.c,NewNode,40,,,,todo,
-0x080b0020,crnonpl.c,NewNode,48,,,,todo,
-0x080b0050,crnonpl.c,DeleteNode,59,,,,todo,
-0x080b0090,crnonpl.c,TCondition::set,549,,,,todo,
-0x080b02c0,crnonpl.c,TCondition::clear,111,,,,todo,
-0x080b0330,crnonpl.c,TAction::set,149,,,,todo,
-0x080b03d0,crnonpl.c,TAction::clear,250,,,,todo,
-0x080b04d0,crnonpl.c,TBehaviour::TBehaviour,137,,,,todo,
-0x080b0560,crnonpl.c,TBehaviour::TBehaviour,137,,,,todo,
-0x080b05f0,crnonpl.c,TBehaviour::~TBehaviour,140,,,,todo,
-0x080b0680,crnonpl.c,TBehaviour::~TBehaviour,140,,,,todo,
-0x080b0710,crnonpl.c,TBehaviour::addCondition,72,,,,todo,
-0x080b0760,crnonpl.c,TBehaviour::addAction,100,,,,todo,
-0x080b07d0,crnonpl.c,TBehaviourDatabase::TBehaviourDatabase,5496,,,,todo,
-0x080b1d50,crnonpl.c,TBehaviourDatabase::TBehaviourDatabase,5496,,,,todo,
-0x080b32d0,crnonpl.c,TBehaviourDatabase::readValue,2955,,,,todo,
-0x080b3e60,crnonpl.c,TBehaviourDatabase::readFactor,139,,,,todo,
-0x080b3ef0,crnonpl.c,TBehaviourDatabase::readTerm,355,,,,todo,
+0x080afff0,crnonpl.c,NewNode,40,merge,game/domain/npc,Node,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b0020,crnonpl.c,NewNode,48,merge,game/domain/npc,Node,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b0050,crnonpl.c,DeleteNode,59,rename,game/domain/npc,(coletor),verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b0090,crnonpl.c,TCondition::set,549,rename,game/domain/npc,Behaviour.addProperty,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b02c0,crnonpl.c,TCondition::clear,111,rename,game/domain/npc,(coletor),verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b0330,crnonpl.c,TAction::set,149,merge,game/domain/npc,Action,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b03d0,crnonpl.c,TAction::clear,250,rename,game/domain/npc,(coletor),verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b04d0,crnonpl.c,TBehaviour::TBehaviour,137,merge,game/domain/npc,Behaviour,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b0560,crnonpl.c,TBehaviour::TBehaviour,137,merge,game/domain/npc,Behaviour,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b05f0,crnonpl.c,TBehaviour::~TBehaviour,140,rename,game/domain/npc,(coletor),verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b0680,crnonpl.c,TBehaviour::~TBehaviour,140,rename,game/domain/npc,(coletor),verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b0710,crnonpl.c,TBehaviour::addCondition,72,merge,game/domain/npc,Behaviour.Conditions,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b0760,crnonpl.c,TBehaviour::addAction,100,merge,game/domain/npc,Behaviour.Actions,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b07d0,crnonpl.c,TBehaviourDatabase::TBehaviourDatabase,5496,rename,game/domain/npc,NewBehaviourDatabase,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b1d50,crnonpl.c,TBehaviourDatabase::TBehaviourDatabase,5496,rename,game/domain/npc,NewBehaviourDatabase,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b32d0,crnonpl.c,TBehaviourDatabase::readValue,2955,rename,game/domain/npc,BehaviourDatabase.readValue,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b3e60,crnonpl.c,TBehaviourDatabase::readFactor,139,rename,game/domain/npc,BehaviourDatabase.readFactor,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080b3ef0,crnonpl.c,TBehaviourDatabase::readTerm,355,rename,game/domain/npc,BehaviourDatabase.readTerm,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080b4060,crnonpl.c,TBehaviourDatabase::evaluate,1323,,,,todo,
 0x080b4590,crnonpl.c,TBehaviourDatabase::react,4431,,,,todo,
 0x080b56e0,crnonpl.c,StartMonsterhomeTimer,274,,,,todo,
@@ -343,17 +343,17 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080bc7d0,crnonpl.c,__tcf_1,25,drop,,,todo,gerado pelo compilador
 0x080bc7f0,crnonpl.c,_GLOBAL__I_NonplayerList,30,drop,,,todo,gerado pelo compilador
 0x080bc810,crnonpl.c,TMonster::GetMaster,14,,,,todo,
-0x080bc820,crnonpl.c,"store<TNode,256>::getFreeItem",216,,,,todo,
-0x080bc900,crnonpl.c,vector<TCondition>::vector,186,,,,todo,
-0x080bc9c0,crnonpl.c,vector<TAction>::vector,186,,,,todo,
-0x080bca80,crnonpl.c,vector<TCondition>::operator(),983,,,,todo,
-0x080bce60,crnonpl.c,vector<TAction>::operator(),1022,,,,todo,
-0x080bd260,crnonpl.c,vector<TBehaviour>::vector,317,,,,todo,
-0x080bd3a0,crnonpl.c,vector<TBehaviour>::operator(),1123,,,,todo,
+0x080bc820,crnonpl.c,"store<TNode,256>::getFreeItem",216,merge,game/domain/npc,Node,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080bc900,crnonpl.c,vector<TCondition>::vector,186,merge,game/domain/npc,Behaviour.Conditions,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080bc9c0,crnonpl.c,vector<TAction>::vector,186,merge,game/domain/npc,Behaviour.Actions,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080bca80,crnonpl.c,vector<TCondition>::operator(),983,merge,game/domain/npc,Behaviour.Conditions,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080bce60,crnonpl.c,vector<TAction>::operator(),1022,merge,game/domain/npc,Behaviour.Actions,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080bd260,crnonpl.c,vector<TBehaviour>::vector,317,merge,game/domain/npc,BehaviourDatabase.Behaviours,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080bd3a0,crnonpl.c,vector<TBehaviour>::operator(),1123,merge,game/domain/npc,BehaviourDatabase.Behaviours,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080bd810,crnonpl.c,vector<TMonsterhome>::operator(),1094,,,,todo,
 0x080bdc60,crnonpl.c,vector<TNonplayer*>::operator(),472,,,,todo,
-0x080bde40,crnonpl.c,"list<storeunit<TNode, 256> >::remove",73,,,,todo,
-0x080bde90,crnonpl.c,"list<storeunit<TNode, 256> >::append",125,,,,todo,
+0x080bde40,crnonpl.c,"list<storeunit<TNode, 256> >::remove",73,rename,game/domain/npc,(coletor),verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
+0x080bde90,crnonpl.c,"list<storeunit<TNode, 256> >::append",125,merge,game/domain/npc,Node,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080a6f70,crplayer.c,__static_initialization_and_destruction_0,499,drop,,,todo,gerado pelo compilador
 0x080a7170,crplayer.c,GetNumberOfPlayers,10,rename,game/domain/player,List.Count,verified,L2 fatia 2 de jogadores (400 mundos)
 0x080a7180,crplayer.c,GetPlayer,95,rename,game/domain/player,List.ByName,verified,L2 fatia 2 de jogadores (400 mundos)
