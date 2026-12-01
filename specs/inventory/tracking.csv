@@ -318,31 +318,31 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080b8540,crnonpl.c,TNPC::TurnToInterlocutor,151,rename,game/domain/npc,NPC.TurnToInterlocutor,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
 0x080b85e0,crnonpl.c,TNPC::ChangeState,32,rename,game/domain/npc,NPC.ChangeState,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
 0x080b8600,crnonpl.c,ChangeNPCState,70,rename,game/domain/npc,ChangeNPCState,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
-0x080b8650,crnonpl.c,TMonster::TMonster,1557,,,,todo,
-0x080b8c70,crnonpl.c,TMonster::TMonster,1557,,,,todo,
-0x080b9290,crnonpl.c,TMonster::~TMonster,223,,,,todo,
-0x080b9370,crnonpl.c,TMonster::~TMonster,223,,,,todo,
-0x080b9450,crnonpl.c,TMonster::~TMonster,223,,,,todo,
+0x080b8650,crnonpl.c,TMonster::TMonster,1557,rename,game/domain/monster,New,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
+0x080b8c70,crnonpl.c,TMonster::TMonster,1557,rename,game/domain/monster,New,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
+0x080b9290,crnonpl.c,TMonster::~TMonster,223,rename,game/domain/monster,Monster.Destroy,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
+0x080b9370,crnonpl.c,TMonster::~TMonster,223,rename,game/domain/monster,Monster.Destroy,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
+0x080b9450,crnonpl.c,TMonster::~TMonster,223,rename,game/domain/monster,Monster.Destroy,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080b9530,crnonpl.c,TMonster::IdleStimulus,6591,,,,todo,
-0x080baef0,crnonpl.c,TMonster::CreatureMoveStimulus,253,,,,todo,
-0x080baff0,crnonpl.c,TMonster::DamageStimulus,113,,,,todo,
+0x080baef0,crnonpl.c,TMonster::CreatureMoveStimulus,253,rename,game/domain/monster,Monster.CreatureMoveStimulus,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
+0x080baff0,crnonpl.c,TMonster::DamageStimulus,113,rename,game/domain/monster,Monster.DamageStimulus,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080bb070,crnonpl.c,TMonster::MovePossible,2040,,,,todo,
-0x080bb870,crnonpl.c,TMonster::IsPeaceful,31,,,,todo,
-0x080bb890,crnonpl.c,TMonster::CanKickBoxes,98,,,,todo,
+0x080bb870,crnonpl.c,TMonster::IsPeaceful,31,rename,game/domain/monster,Monster.IsPeaceful,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
+0x080bb890,crnonpl.c,TMonster::CanKickBoxes,98,rename,game/domain/monster,Monster.CanKickBoxes,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080bb900,crnonpl.c,TMonster::KickBoxes,1055,,,,todo,
 0x080bbd20,crnonpl.c,TMonster::KickCreature,1287,,,,todo,
-0x080bc230,crnonpl.c,TMonster::Convince,142,,,,todo,
-0x080bc2c0,crnonpl.c,TMonster::SetTarget,110,,,,todo,
-0x080bc330,crnonpl.c,CreateMonster,281,,,,todo,
-0x080bc450,crnonpl.c,ConvinceMonster,69,,,,todo,
-0x080bc4a0,crnonpl.c,ChallengeMonster,135,,,,todo,
+0x080bc230,crnonpl.c,TMonster::Convince,142,rename,game/domain/monster,Monster.Convince,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
+0x080bc2c0,crnonpl.c,TMonster::SetTarget,110,rename,game/domain/monster,Monster.SetTarget,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
+0x080bc330,crnonpl.c,CreateMonster,281,rename,game/domain/monster,CreateMonster,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
+0x080bc450,crnonpl.c,ConvinceMonster,69,rename,game/domain/monster,ConvinceMonster,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
+0x080bc4a0,crnonpl.c,ChallengeMonster,135,rename,game/domain/monster,ChallengeMonster,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080bc530,crnonpl.c,InitNPCs,295,rename,game/interfaces/persistence/npcscript,InitNPCs,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
 0x080bc660,crnonpl.c,InitNonplayer,190,,,,todo,
 0x080bc720,crnonpl.c,ExitNonplayer,140,,,,todo,
 0x080bc7b0,crnonpl.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
 0x080bc7d0,crnonpl.c,__tcf_1,25,drop,,,todo,gerado pelo compilador
 0x080bc7f0,crnonpl.c,_GLOBAL__I_NonplayerList,30,drop,,,todo,gerado pelo compilador
-0x080bc810,crnonpl.c,TMonster::GetMaster,14,,,,todo,
+0x080bc810,crnonpl.c,TMonster::GetMaster,14,rename,game/domain/monster,Monster.GetMaster,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080bc820,crnonpl.c,"store<TNode,256>::getFreeItem",216,merge,game/domain/npc,Node,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080bc900,crnonpl.c,vector<TCondition>::vector,186,merge,game/domain/npc,Behaviour.Conditions,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080bc9c0,crnonpl.c,vector<TAction>::vector,186,merge,game/domain/npc,Behaviour.Actions,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)

@@ -336,6 +336,13 @@ def _skill_data_at(m: "Machine") -> int:
     return (m.read_u32(m.arg(0)) + 28 * (_i32(m.arg(1)) - 1)) & 0xFFFFFFFF
 
 
+def _item_data_at(m: "Machine") -> int:
+    """vector<TItemData>::operator()(int i) (crmain.c): no lugar do vetor o
+    teste põe o endereço de um arranjo de TItemData (12 bytes cada), a
+    partir do índice 1."""
+    return (m.read_u32(m.arg(0)) + 12 * (_i32(m.arg(1)) - 1)) & 0xFFFFFFFF
+
+
 def _cstr(m: "Machine", addr: int) -> str:
     return m.read_cstr(addr).decode("latin-1") if addr else None
 
@@ -1089,6 +1096,7 @@ STUBS: dict[str, Callable] = {
     "_ZN7TPlayer19GetActiveProfessionEv": _get_active_profession,
     "_Z18NotifyAllCreatures6ObjectiS_": _notify_all_creatures,
     "_ZN6vectorI10TSkillDataEclEi": _skill_data_at,
+    "_ZN6vectorI9TItemDataEclEi": _item_data_at,
     "_Z16SendCloseRequestP11TConnection": _send_close_request,
     "_Z13SendBuddyDataP11TConnectionmPcb": _send_buddy_data,
     "_Z15SendBuddyStatusP11TConnectionmb": _send_buddy_status,
@@ -1183,6 +1191,9 @@ STUBS: dict[str, Callable] = {
     "_ZN9TCreature8ToDoTalkEiPcS0_b": _recorder("ToDoTalk", ("cr", "u32"), ("mode", "i32"), ("addressee", "u32"),
                                                   ("text", "str"), ("spam", "u8")),
     "_ZN9TCreature6RotateEh": _recorder("Rotate", ("cr", "u32"), ("dir", "u8")),
+    "_ZN9TCreature6RotateEPS_": _recorder("RotateTo", ("cr", "u32"), ("target", "u32")),
+    "_ZN7TCombat13SetAttackModeEh": _recorder("SetAttackMode", ("combat", "u32"), ("mode", "u8")),
+    "_Z24NotifyMonsterhomeOfDeathi": _recorder("NotifyMonsterhomeOfDeath", ("home", "i32")),
     "_ZN9TCreature9ToDoYieldEv": _recorder("ToDoYield", ("cr", "u32")),
     "_ZN14TFindCreaturesC1Eiimi": _find_creatures_near,
     "_ZN9TCreature15ToDoChangeStateEi": _recorder("ToDoChangeState", ("cr", "u32"), ("state", "i32")),

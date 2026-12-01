@@ -8,12 +8,13 @@
 | **2. Reagir** | `TBehaviourDatabase::evaluate`, `TBehaviourDatabase::react` | **feita** (2026-12-01) |
 | **3a. A conversa e o comércio** | `TNPC::TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, `DamageStimulus`, `MovePossible`, `GiveTo`, `GetFrom`, `GiveMoney`, `GetMoney`, `Enqueue`, `TurnToInterlocutor`, `ChangeState`, `ChangeNPCState` | **feita** (2026-12-01) |
 | **3b. A carga dos NPCs** | `TNonplayer` (construtor, destrutor, `SetInList`, `DelInList`), `TNPC` (construtor, destrutor), `InitNPCs` | **feita** (2026-12-01) |
-| 4. Os monstros | `TMonster` (construtor, destrutor, `CreatureMoveStimulus`, `DamageStimulus`, `MovePossible`, `IsPeaceful`, `CanKickBoxes`, `KickBoxes`, `KickCreature`, `Convince`, `SetTarget`, `GetMaster`), `CreateMonster`, `ConvinceMonster`, `ChallengeMonster` | a fazer |
+| **4a. Os monstros** | `TMonster` (construtor, destrutor, `CreatureMoveStimulus`, `DamageStimulus`, `IsPeaceful`, `CanKickBoxes`, `Convince`, `SetTarget`, `GetMaster`), `CreateMonster`, `ConvinceMonster`, `ChallengeMonster` | **feita** (2026-12-01) |
+| 4b. Andar e empurrar | `TMonster::MovePossible`, `KickBoxes`, `KickCreature` | a fazer |
 | 5. A IA dos monstros | `TMonster::IdleStimulus` | a fazer |
 | 6. Os ninhos | `StartMonsterhomeTimer`, `LoadMonsterhomes`, `ProcessMonsterhomes`, `NotifyMonsterhomeOfDeath`, `MonsterhomeInRange`, `InitNonplayer`, `ExitNonplayer` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/npc`](../../internal/game/domain/npc) (o banco de comportamento, os NPCs e a lista dos nonplayers), [`internal/game/interfaces/persistence/npcscript`](../../internal/game/interfaces/persistence/npcscript) (o arquivo `.npc` e `InitNPCs`) e [`internal/game/domain/monster`](../../internal/game/domain/monster) (os monstros e os ninhos).
-- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2), [`npcconv_test.go`](../../test/differential/npcconv_test.go) (fatia 3a), [`npcload_test.go`](../../test/differential/npcload_test.go) (fatia 3b).
+- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2), [`npcconv_test.go`](../../test/differential/npcconv_test.go) (fatia 3a), [`npcload_test.go`](../../test/differential/npcload_test.go) (fatia 3b), [`monster_test.go`](../../test/differential/monster_test.go) (fatia 4a).
 
 ## 1. Fatia 1: o banco de comportamento
 
@@ -165,6 +166,40 @@ O `npc.NPC` passa a embutir o `npc.Nonplayer` (a criatura e o estado, o que os N
 - **As operações:** `InitNPCs` (às vezes sem o diretório, com nomes que não são `.npc`), o construtor direto (às vezes sem o arquivo), o construtor de `TNonplayer` com `SetInList`, `DelInList` (às vezes de quem não está na lista) e os destrutores.
 - **O que o teste compara:** as chamadas (os NPCs que o original cria com `new` pela ordem da carga), os erros, a exceção, cada NPC novo (a criatura, os skills, o estado, os campos de `TNPC` e o banco), a `NonplayerList`, a `CreatureList` e a tabela dos IDs.
 
+## 1d. Fatia 4a: os monstros
+
+Em [`monster.go`](../../internal/game/domain/monster/monster.go). O `monster.Monster` embute o `npc.Nonplayer` e tem o ninho (`Home`), o mestre (`Master`) e o alvo (`Target`). Os estados: 0 dormindo, 1 parado, 2 com alvo, 6 sem alvo (atacado). O resto do mundo é o `monster.Env`.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `TMonster(raça, x, y, z, ninho, mestre)` | `monster.New` | monstro, parado, a raça, a posição e o início. O mestre: sem ele, o erro e volta (sem ID, fora das listas); um mestre que é um invocado passa o lugar para o mestre dele (com o erro "Kinder dürfen keine eigenen Kinder erschaffen"); o mestre ganha um invocado e passa o fim da vida. O nome (com o artigo, até 29 letras), `SetSkills`, a roupa, `SetID(0)`, as listas e `SetOnMap` (sem lugar, o erro e volta). Sem mestre, o inventário sorteado da raça. Por fim `CheckCombatValues`, o modo de ataque 2, `ToDoWait(0)` e `ToDoStart` |
+| (o inventário) | `Monster.inventory` | uma mochila nova (`INVENTORY_CONTAINER`) no lugar 3 do corpo; cada objeto com `random(0, 999) <= Probability`, `random(1, Maximum)` de uma vez (empilhável) ou um a um; as armas, os escudos, os arcos, os de arremesso, as varinhas e os que se gastam ou expiram na mochila (`Create` com valor 0), o resto com `CreateAtCreature`. O que cai no mapa (o container de tipo 0) é apagado com o erro. Um `RESULT` na mochila (o erro "ggf. CarryStrength erhöhen") passa ao próximo objeto; os outros interrompem (o erro "Exception %d bei Rasse %d"). A mochila vazia é apagada |
+| `~TMonster()` | `Monster.Destroy` | morto e sem mestre, `DistributeExperiencePoints` da raça; vivo, o efeito 3; o ninho (`NotifyMonsterhomeOfDeath`); o mestre perde um invocado (se tem); o destrutor de `TNonplayer` |
+| `CreatureMoveStimulus(id, tipo)` | `Monster.CreatureMoveStimulus` | o próprio monstro dormindo acorda (`ToDoYield`) com um tipo diferente de 0, e só. Dormindo, quem se mexe (tipo ≠ 0) acorda o monstro, se é um jogador ou o invocado de um jogador; sem a criatura, o erro; um NPC ou outro monstro não acorda e não segue. Depois, o de `TCreature` |
+| `DamageStimulus(atacante, dano, tipo)` | `Monster.DamageStimulus` | sem atacante ou sem dano, nada. Dormindo: com alvo 2, sem alvo 6, e `ToDoYield`. Parado: 2. Sem alvo, 6 |
+| `IsPeaceful()`, `GetMaster()` | `Monster.IsPeaceful`, `Monster.GetMaster` | o mestre é um jogador (o ID abaixo de 0x40000000); o mestre |
+| `CanKickBoxes()` | `Monster.CanKickBoxes` | a raça empurra caixas, ou o mestre é um monstro que empurra |
+| `Convince(mestre)` | `Monster.Convince` | sai do ninho (`NotifyMonsterhomeOfDeath`), o mestre antigo perde um invocado, o novo ganha; `ToDoClear`, `ToDoWait(100)`, `ToDoStart` |
+| `SetTarget(alvo)` | `Monster.SetTarget` | sem alvo, o erro; com mestre, nada; senão vira para ele, o alvo e `ToDoYield` |
+| `CreateMonster(raça, x, y, z, ninho, mestre, efeito)` | `monster.CreateMonster` | a raça inválida ou sem nome é o erro e NULL; `SearchFreeField` (até 2), o construtor e, com efeito, o efeito 11 |
+| `ConvinceMonster(mestre, escravo)`, `ChallengeMonster(desafiante, monstro)` | `monster.ConvinceMonster`, `monster.ChallengeMonster` | os erros de quem falta ou não é monstro; `Convince`; o `SetTarget` (sem o erro do alvo NULL) |
+
+### Quirks preservados (fatia 4a)
+| Quirk | Onde |
+|---|---|
+| Sem o mestre, o monstro fica construído, sem ID e fora das listas; `CreateMonster` o devolve mesmo assim | `New` |
+| Sem lugar no mapa, o monstro fica nas listas, com ID, sem o inventário, os valores de combate e a fila de ações | `New` |
+| Os objetos da mochila são criados com o valor 0 (a quantidade dos empilháveis se perde) | `inventory` |
+| Um `RESULT` fora da mochila também pula a conferência da mochila vazia | `inventory` |
+| O `ConvinceMonster` não confere se o monstro já tem o mesmo mestre (ele perde e ganha o invocado) | `Convince` |
+| O mestre perde o invocado sem conferir se tinha algum no `Convince` (pode ficar negativo) | `Convince` |
+
+### Emulador (fatia 4a)
+- **O mundo:** o da carga dos NPCs, com nove raças (o artigo, a roupa, a experiência, empurrar caixas e o inventário: objetos comuns, empilháveis, armas e os que expiram), as criaturas monstro do mundo com o ninho e o mestre (nenhum ou um jogador) e três mochilas no mapa (uma vazia) com objetos dentro e no chão.
+- **O real e os stubs:** `TCreature::TCreature`, `SetID`, `SetInCrList`, `SetSkills`, `GetCreature`, `GetSpecialObject`, `SearchFreeField`, `random` e o mapa (o container e o tipo do objeto, `GetFirstContainerObject`) são os de verdade. `Create`, `CreateAtCreature`, `Delete` (com os resultados e os `RESULT` sorteados), `GetBodyContainer`, `SetOnMap`, os ToDo, `Rotate`, os efeitos, `CheckCombatValues`, `SetAttackMode`, `DistributeExperiencePoints`, o ninho, o `CreatureMoveStimulus` de `TCreature` e o destrutor de `TCreature` são stubs.
+- **As operações:** o construtor direto e `CreateMonster` (com raças inválidas, sem dados, mestres que faltam, jogadores e monstros com e sem mestre), o destrutor (morto ou não), os estímulos (com o estado e o alvo sorteados), `IsPeaceful`, `GetMaster`, `CanKickBoxes`, `ConvinceMonster`, `SetTarget` e `ChallengeMonster` (às vezes com NULL ou quem não é monstro).
+- **O que o teste compara:** as chamadas, os erros, cada monstro (a criatura, os skills, o estado, o ninho, o mestre e o alvo), os mestres (os invocados e o fim da vida), a `NonplayerList`, a `CreatureList` e a tabela dos IDs.
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), as strings dinâmicas e `SearchForWord`/`SearchForNumber` (strings.c), os skills (crskill.c), `TPlayer` (crplayer.c), os ToDo (cract.c), o inventário (info.c), `Move` e `GraphicalEffect` (operate.c), `GetSpellLevel` (magic.c).
 - **É chamado por:** a carga dos NPCs e os estímulos do NPC (`TNPC::TNPC`, `TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, fatia 3).
@@ -179,4 +214,6 @@ O `npc.NPC` passa a embutir o `npc.Nonplayer` (a criatura e o estado, o que os N
 | Mutação (fatia 3a) | 26 mutantes de `npc.go` (o lado do giro, o empate, o alcance, a conversa nova com fila, virar depois da saudação, o interlocutor devolvido, as 30 rodadas, parado depois de sumir, a fala vazia da fila, a rodada ao atender, o LockToDo, a direção do passo, as 10 tentativas, a fila no movimento, o índice depois de tirar, o sair e o sumir, acordar, o andar e as casas do MovePossible, as pilhas de 100, o Data, o GetFrom sem quantidade, o troco de 100, a ordem das moedas, a fila sem repetir, o tipo do ChangeNPCState), no modo completo. **26 detectados** (17 no modo curto do runner, com 2 mundos) | L2 | pass |
 | NPL-3b | **A carga dos NPCs:** 16 mundos com 60 operações (960), em 2 pedaços. Cobertura de `nonplayer.go` e `npcscript/load.go`: 100% | L2 | pass |
 | Mutação (fatia 3b) | 22 mutantes de `nonplayer.go` e `npcscript/load.go` (o estado 0, a troca com o último, o fim da lista, o `SetInCrList`, o `DelInList` do destrutor, os padrões do sexo e da direção, a roupa original, o `SetID(0)`, o `ToDoYield`, o aviso fora do mapa, o `home` ausente, o início, a raça 0 do `gostrength`, o `Max` da velocidade, o `female`, o `SetSkills`, o tamanho do nome do arquivo, a ordem dos destrutores, a interrupção da carga, o `close`), no modo completo. **19 de 20 detectados** (2 não compilaram). Não detectado (raro no sorteio): a ordem entre o destrutor do léxico e o do NPC numa exceção com o arquivo aberto | L2 | pass |
+| NPL-4a | **Os monstros:** 16 mundos com 120 operações (1.920), em 2 pedaços. Cobertura de `monster.go`: 100% | L2 | pass |
+| Mutação (fatia 4a) | 22 mutantes de `monster.go` (o estado inicial, o mestre do mestre, os invocados e o fim da vida do mestre, o tamanho do nome, a roupa original, o inventário com mestre, a probabilidade, a quantidade dos não empilháveis, o RESULT na mochila, a mochila vazia, a experiência com mestre, o invocado a menos, o próprio monstro com o tipo 0, o mestre jogador, o parado atacado, o IsPeaceful, o SetTarget com mestre, a espera do Convince, a raça 0 do CreateMonster, o efeito, o mestre que empurra), no modo completo. **19 de 21 detectados** (1 não compilou; 18 na primeira rodada: o objeto comum do teste às vezes era uma arma, e o gerador foi corrigido). Não detectados (fronteiras raras): um nome de exatamente 30 letras e o sorteio igual à `Probability` | L2 | pass |
 | Mutação (fatia 1) | 24 mutantes de `behaviour.go` (o fim do bloco, a regra sem condições, o número da condição, os operadores, os lados da comparação, as propriedades, a regra anterior, o NOP, passar da atribuição, as ações sem argumentos, o HP, o Burning e o Poison, o terceiro argumento, o + e o -, a ordem do *, o fator, as propriedades e as funções dos valores, o %n, o erro do especial, passar do valor). **23 detectados.** Não detectado: aceitar `%4` numa condição (o sorteio estraga com `%0` e `%7`) | L2 | pass |
