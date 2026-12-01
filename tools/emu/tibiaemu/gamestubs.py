@@ -50,6 +50,13 @@ def _find_creatures(m: "Machine") -> None:
     m.libc.qm_data["_find_next"] = 0
 
 
+def _find_creatures_near(m: "Machine") -> None:
+    """TFindCreatures(int rx, int ry, unsigned long id, int mask) (crmain.c):
+    a busca devolve, em getNext, os IDs de qm_data["TFindCreatures"]."""
+    _record(m, "TFindCreaturesNear", {"rx": m.arg(1), "ry": m.arg(2), "id": m.arg(3), "mask": m.arg(4)})
+    m.libc.qm_data["_find_next"] = 0
+
+
 def _find_next(m: "Machine") -> int:
     # TFindCreatures::getNext(): o próximo ID, ou 0 no fim.
     ids = m.libc.qm_data.get("TFindCreatures") or []
@@ -1164,6 +1171,9 @@ STUBS: dict[str, Callable] = {
     "_ZN9TCreature8ToDoWaitEi": _recorder("ToDoWait", ("cr", "u32"), ("ms", "i32")),
     "_ZN9TCreature8ToDoTalkEiPcS0_b": _recorder("ToDoTalk", ("cr", "u32"), ("mode", "i32"), ("addressee", "u32"),
                                                   ("text", "str"), ("spam", "u8")),
+    "_ZN9TCreature6RotateEh": _recorder("Rotate", ("cr", "u32"), ("dir", "u8")),
+    "_ZN9TCreature9ToDoYieldEv": _recorder("ToDoYield", ("cr", "u32")),
+    "_ZN14TFindCreaturesC1Eiimi": _find_creatures_near,
     "_ZN9TCreature15ToDoChangeStateEi": _recorder("ToDoChangeState", ("cr", "u32"), ("state", "i32")),
     "_ZN4TNPC6GiveToE10ObjectTypei": _recorder("GiveTo", ("npc", "u32"), ("type", "ref"), ("amount", "i32")),
     "_ZN4TNPC8GetMoneyEi": _recorder("GetMoney", ("npc", "u32"), ("amount", "i32")),

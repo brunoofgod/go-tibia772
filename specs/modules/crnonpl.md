@@ -6,13 +6,14 @@
 |---|---|---|
 | **1. O banco de comportamento** | `NewNode` (×2), `DeleteNode`, `TCondition::set`/`clear`, `TAction::set`/`clear`, `TBehaviour` (construtor, destrutor, `addCondition`, `addAction`), `TBehaviourDatabase::TBehaviourDatabase`, `readValue`, `readFactor`, `readTerm` | **feita** (2026-12-01) |
 | **2. Reagir** | `TBehaviourDatabase::evaluate`, `TBehaviourDatabase::react` | **feita** (2026-12-01) |
-| 3. Os NPCs | `TNonplayer`, `TNPC` (construtor, destrutor, `TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, `DamageStimulus`, `MovePossible`, `GiveTo`, `GetFrom`, `GiveMoney`, `GetMoney`, `Enqueue`, `TurnToInterlocutor`, `ChangeState`), `ChangeNPCState`, `InitNPCs` | a fazer |
+| **3a. A conversa e o comércio** | `TNPC::TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, `DamageStimulus`, `MovePossible`, `GiveTo`, `GetFrom`, `GiveMoney`, `GetMoney`, `Enqueue`, `TurnToInterlocutor`, `ChangeState`, `ChangeNPCState` | **feita** (2026-12-01) |
+| 3b. A carga dos NPCs | `TNonplayer` (construtor, destrutor, `SetInList`, `DelInList`), `TNPC` (construtor, destrutor), `InitNPCs` | a fazer |
 | 4. Os monstros | `TMonster` (construtor, destrutor, `CreatureMoveStimulus`, `DamageStimulus`, `MovePossible`, `IsPeaceful`, `CanKickBoxes`, `KickBoxes`, `KickCreature`, `Convince`, `SetTarget`, `GetMaster`), `CreateMonster`, `ConvinceMonster`, `ChallengeMonster` | a fazer |
 | 5. A IA dos monstros | `TMonster::IdleStimulus` | a fazer |
 | 6. Os ninhos | `StartMonsterhomeTimer`, `LoadMonsterhomes`, `ProcessMonsterhomes`, `NotifyMonsterhomeOfDeath`, `MonsterhomeInRange`, `InitNonplayer`, `ExitNonplayer` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/npc`](../../internal/game/domain/npc) (o banco de comportamento e os NPCs) e [`internal/game/domain/monster`](../../internal/game/domain/monster) (os monstros e os ninhos).
-- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2).
+- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2), [`npcconv_test.go`](../../test/differential/npcconv_test.go) (fatia 3a).
 
 ## 1. Fatia 1: o banco de comportamento
 
@@ -86,6 +87,46 @@ Em [`react.go`](../../internal/game/domain/npc/react.go). O `npc.NPC` tem a part
 - **O que o teste compara:** as chamadas, os erros, os `Log`, os campos do NPC, o interlocutor e os skills dele (vida, veneno, fogo).
 - **Detalhe do mundo de teste:** o virtual `Death` do jogador cai no `TCreature::Death`, porque as criaturas do teste têm a vtable de `TCreature`.
 
+## 1b. Fatia 3a: a conversa e o comércio
+
+Em [`npc.go`](../../internal/game/domain/npc/npc.go). O `npc.NPC` ganha a fila de quem espera (`Queue`: o ID e a fala; no original, dois `vector<unsigned long>` com as strings dinâmicas) e o banco de regras. Os estados (`TNonplayer::State`): 0 dormindo, 1 parado, 3 conversando, 4 saindo (a última fala). O resto do mundo é o `npc.NPCEnv`.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `TalkStimulus(quem, fala)` | `NPC.TalkStimulus` | a fala do próprio NPC é ignorada; sem a fala, o erro. Quem fala com um NPC que não conversa e não tem fila começa a conversa: `ToDoClear`, conversando, o interlocutor, a rodada da última fala, `react` (saudação) e, se ainda conversa, vira para ele. A fala do interlocutor continua a conversa (a rodada e `react`); a de outro é a de quem espera (`react` "busy" com ele como interlocutor por um momento) |
+| `IdleStimulus()` | `NPC.IdleStimulus` | conversando: o interlocutor calado há mais de 30 rodadas some (`react` "vanish" com a fala vazia, parado); senão espera 2 s. Parado: atende o primeiro da fila (`react` com a fala dele, ou o erro sem a criatura) até alguém ficar conversando (vira para ele); depois, com o `LockToDo` não faz nada; sem jogadores a até 10 campos dorme; senão tenta até 10 passos (`rand() % 4`: x−1, x+1, y−1, y+1), anda (`ToDoGo`, com o `RESULT` virando o erro) e espera 2 s |
+| `CreatureMoveStimulus(id, tipo)` | `NPC.CreatureMoveStimulus` | quem está na fila (todos, se é o próprio NPC que anda) perde o lugar se sumiu (tipo 0) ou saiu de perto (4 campos em x, 3 em y, o mesmo andar). Conversando ou saindo, se é o interlocutor (ou o próprio NPC): sem ele, o erro, parado e `ToDoYield`; vira para ele (se não sumiu); conversando, se sumiu ou saiu de perto, `react` "vanish", parado e `ToDoYield`. Dormindo, acorda (`ToDoYield`) com quem anda |
+| `DamageStimulus` | `NPC.DamageStimulus` | nada |
+| `MovePossible(x, y, z, …)` | `NPC.MovePossible` | o chão (`BANK`) sem `UNPASS` nem `AVOID`, a até `Radius` da posição de início em x e y, no mesmo andar, fora das casas |
+| `TurnToInterlocutor()` | `NPC.TurnToInterlocutor` | `Rotate` para o eixo em que o interlocutor está mais longe (no empate, x): 0 norte, 1 leste, 2 sul, 3 oeste |
+| `GiveTo(tipo, n)` | `NPC.GiveTo` | o `Log` "npc" e `CreateAtCreature` no interlocutor: os empilháveis em pilhas de até 100, os outros um a um com o `Data` do NPC. O tipo 0 ou sem nome é o erro; um `RESULT` interrompe e vira o erro |
+| `GetFrom(tipo, n)` | `NPC.GetFrom` | o `Log` e `DeleteAtCreature` com o `Data` (o `RESULT` vira o erro) |
+| `GiveMoney(n)`, `GetMoney(n)` | `NPC.GiveMoney`, `NPC.GetMoney` | as moedas dos significados 3 (10000), 2 (100) e 1; `GetMoney` conta as do interlocutor, troca com `CalculateChange`, toma as positivas e devolve o troco (as negativas de 1 e de 100) |
+| `Enqueue(id, fala)` | `NPC.Enqueue` | põe no fim da fila quem ainda não está nela (sem id ou sem a fala, o erro) |
+| `ChangeState(estado, yield)`, `ChangeNPCState(c, …)` | `NPC.ChangeState`, `npc.ChangeNPCState` | o estado e, com yield, `ToDoYield`; `ChangeNPCState` confere a criatura (NULL ou outro tipo é o erro) |
+
+### Quirks preservados (fatia 3a)
+| Quirk | Onde |
+|---|---|
+| A fala vazia de quem espera fica como a string dinâmica 0 e volta como NULL (`react`: "Text existiert nicht") | `IdleStimulus` |
+| Quando o próprio NPC anda, toda a fila é conferida | `CreatureMoveStimulus` |
+| Os empilháveis são criados com a quantidade no lugar do `Data` | `GiveTo` |
+| O troco só volta em moedas de 1 e de 100 | `GetMoney` |
+| `GiveTo` e `GetFrom` com quantidade negativa seguem (o `Log`; nada criado; `DeleteAtCreature` com o negativo) | `GiveTo`, `GetFrom` |
+
+### Não reproduzido (fatia 3a)
+| Diferença | Por quê |
+|---|---|
+| Com o tipo 1 (andou), alguém da fila que não existe mais é lido no endereço NULL no original; aqui, perde o lugar | memória inválida |
+| Um `RESULT` de `ToDoWait` ou `ToDoStart` fora do `catch` sai do estímulo | os ToDo do NPC não lançam aqui |
+
+### Emulador (fatia 3a)
+- **O mundo:** o de reagir. O NPC é um `TNPC` na memória do emulador, num campo andável fora das casas: a vtable, o ID, o tipo, o início, o raio, os vetores da fila (construídos pelo original) e o banco de regras. As moedas são os tipos empilháveis do catálogo.
+- **O real e os stubs:** `react` (o da fatia 2) e o `MovePossible` do `TNPC` são os de verdade. `Rotate`, `ToDoYield`, `ToDoClear`, `ToDoGo`, a busca de jogadores, `CreateAtCreature` e `DeleteAtCreature` são stubs.
+- **O sorteio, a cada operação:** os jogadores perto ou longe (às vezes em outro andar), o estado, o interlocutor, o `LockToDo`, o raio, as variáveis, a rodada, os jogadores por perto, o inventário e os `RESULT`.
+- **As operações:** todos os métodos, com a fila montada pelos `Enqueue`, pelos `Queue` do `react` e pelas falas de quem espera.
+- **O que o teste compara:** as chamadas, os erros, os `Log`, os campos do NPC e a fila inteira.
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), as strings dinâmicas e `SearchForWord`/`SearchForNumber` (strings.c), os skills (crskill.c), `TPlayer` (crplayer.c), os ToDo (cract.c), o inventário (info.c), `Move` e `GraphicalEffect` (operate.c), `GetSpellLevel` (magic.c).
 - **É chamado por:** a carga dos NPCs e os estímulos do NPC (`TNPC::TNPC`, `TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, fatia 3).
@@ -95,5 +136,7 @@ Em [`react.go`](../../internal/game/domain/npc/react.go). O `npc.NPC` tem a part
 |---|---|---|---|
 | NPL-1 | **O banco de comportamento:** 1.500 blocos sorteados (cerca de 30% com erro), em 2 pedaços. Cobertura de `behaviour.go`: 96% no modo curto (os ramos restantes são erros raros no sorteio) | L2 | pass |
 | NPL-2 | **Reagir:** 20 mundos com 200 falas (4.000), em 2 pedaços, com um banco novo a cada 40 falas. Cobertura de `react.go`: 90% (o resto são os NPC, nó e números ausentes e os erros que o compilador do banco impede) | L2 | pass |
-| Mutação (fatia 2) | 25 mutantes de `react.go` (os operadores, o %n 0, o HP, o Count com Data, a ordem do Random, a busca depois do texto e do número, o teto 500, o desempate, o Topic zerado, o address, o pzblock, o promovido, o atraso, as moedas, o Idle, o SetTimer, o texto longo, a hora, o Summon, o Delete sem quantidade, o *). **20 detectados** (11 na primeira versão do teste, em que as regras com `!` e sem condições dominavam a escolha: o gerador foi corrigido). Equivalentes no teste: a ordem do Random (os argumentos não têm efeito) e o último argumento do SetTimer (não comparado). Não detectados (raros no sorteio): o `-` invertido, a busca que não pula o texto achado e o texto de exatos 256 bytes | L2 | pass |
+| Mutação (fatia 2) | 25 mutantes de `react.go` (os operadores, o %n 0, o HP, o Count com Data, a ordem do Random, a busca depois do texto e do número, o teto 500, o desempate, o Topic zerado, o address, o pzblock, o promovido, o atraso, as moedas, o Idle, o SetTimer, o texto longo, a hora, o Summon, o Delete sem quantidade, o *), no modo completo. **22 detectados** (11 na primeira versão do teste, em que as regras com `!` e sem condições dominavam a escolha: o gerador foi corrigido). Equivalentes no teste: a ordem do Random (os argumentos não têm efeito) e o último argumento do SetTimer (não comparado). Não detectado (raro no sorteio): o texto de exatos 256 bytes | L2 | pass |
+| NPL-3a | **A conversa e o comércio:** 20 mundos com 200 operações (4.000), em 2 pedaços, com um banco novo a cada 50. Cobertura de `npc.go`: 100%, menos o `(null)` de um tipo sem nome | L2 | pass |
+| Mutação (fatia 3a) | 26 mutantes de `npc.go` (o lado do giro, o empate, o alcance, a conversa nova com fila, virar depois da saudação, o interlocutor devolvido, as 30 rodadas, parado depois de sumir, a fala vazia da fila, a rodada ao atender, o LockToDo, a direção do passo, as 10 tentativas, a fila no movimento, o índice depois de tirar, o sair e o sumir, acordar, o andar e as casas do MovePossible, as pilhas de 100, o Data, o GetFrom sem quantidade, o troco de 100, a ordem das moedas, a fila sem repetir, o tipo do ChangeNPCState), no modo completo. **26 detectados** (17 no modo curto do runner, com 2 mundos) | L2 | pass |
 | Mutação (fatia 1) | 24 mutantes de `behaviour.go` (o fim do bloco, a regra sem condições, o número da condição, os operadores, os lados da comparação, as propriedades, a regra anterior, o NOP, passar da atribuição, as ações sem argumentos, o HP, o Burning e o Poison, o terceiro argumento, o + e o -, a ordem do *, o fator, as propriedades e as funções dos valores, o %n, o erro do especial, passar do valor). **23 detectados.** Não detectado: aceitar `%4` numa condição (o sorteio estraga com `%0` e `%7`) | L2 | pass |

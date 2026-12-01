@@ -42,6 +42,8 @@ type NPC struct {
 	Data         int32
 	// TalkEndRound é a rodada em que as falas da última reação terminam.
 	TalkEndRound uint32
+	Queue        []QueueEntry       // quem espera para falar
+	Behaviour    *BehaviourDatabase // as regras
 }
 
 // ReactEnv é o mundo que evaluate e react usam.

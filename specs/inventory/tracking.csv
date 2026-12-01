@@ -305,19 +305,19 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080b71c0,crnonpl.c,TNPC::~TNPC,186,,,,todo,
 0x080b7280,crnonpl.c,TNPC::~TNPC,186,,,,todo,
 0x080b7340,crnonpl.c,TNPC::~TNPC,186,,,,todo,
-0x080b7400,crnonpl.c,TNPC::TalkStimulus,404,,,,todo,
-0x080b75a0,crnonpl.c,TNPC::IdleStimulus,1092,,,,todo,
-0x080b79f0,crnonpl.c,TNPC::CreatureMoveStimulus,898,,,,todo,
-0x080b7d80,crnonpl.c,TNPC::DamageStimulus,5,,,,todo,
-0x080b7d90,crnonpl.c,TNPC::MovePossible,296,,,,todo,
-0x080b7ec0,crnonpl.c,TNPC::GiveTo,520,,,,todo,
-0x080b80d0,crnonpl.c,TNPC::GetFrom,245,,,,todo,
-0x080b81d0,crnonpl.c,TNPC::GiveMoney,214,,,,todo,
-0x080b82b0,crnonpl.c,TNPC::GetMoney,442,,,,todo,
-0x080b8470,crnonpl.c,TNPC::Enqueue,201,,,,todo,
-0x080b8540,crnonpl.c,TNPC::TurnToInterlocutor,151,,,,todo,
-0x080b85e0,crnonpl.c,TNPC::ChangeState,32,,,,todo,
-0x080b8600,crnonpl.c,ChangeNPCState,70,,,,todo,
+0x080b7400,crnonpl.c,TNPC::TalkStimulus,404,rename,game/domain/npc,NPC.TalkStimulus,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b75a0,crnonpl.c,TNPC::IdleStimulus,1092,rename,game/domain/npc,NPC.IdleStimulus,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b79f0,crnonpl.c,TNPC::CreatureMoveStimulus,898,rename,game/domain/npc,NPC.CreatureMoveStimulus,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b7d80,crnonpl.c,TNPC::DamageStimulus,5,rename,game/domain/npc,NPC.DamageStimulus,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b7d90,crnonpl.c,TNPC::MovePossible,296,rename,game/domain/npc,NPC.MovePossible,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b7ec0,crnonpl.c,TNPC::GiveTo,520,rename,game/domain/npc,NPC.GiveTo,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b80d0,crnonpl.c,TNPC::GetFrom,245,rename,game/domain/npc,NPC.GetFrom,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b81d0,crnonpl.c,TNPC::GiveMoney,214,rename,game/domain/npc,NPC.GiveMoney,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b82b0,crnonpl.c,TNPC::GetMoney,442,rename,game/domain/npc,NPC.GetMoney,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b8470,crnonpl.c,TNPC::Enqueue,201,rename,game/domain/npc,NPC.Enqueue,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b8540,crnonpl.c,TNPC::TurnToInterlocutor,151,rename,game/domain/npc,NPC.TurnToInterlocutor,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b85e0,crnonpl.c,TNPC::ChangeState,32,rename,game/domain/npc,NPC.ChangeState,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
+0x080b8600,crnonpl.c,ChangeNPCState,70,rename,game/domain/npc,ChangeNPCState,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
 0x080b8650,crnonpl.c,TMonster::TMonster,1557,,,,todo,
 0x080b8c70,crnonpl.c,TMonster::TMonster,1557,,,,todo,
 0x080b9290,crnonpl.c,TMonster::~TMonster,223,,,,todo,
