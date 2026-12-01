@@ -531,6 +531,14 @@ def _set_on_map(m: "Machine") -> object:
     return _seq(m, "SetOnMapRet", 1) & 0xFF
 
 
+def _monsterhome_in_range(m: "Machine") -> int:
+    """MonsterhomeInRange(int home, int x, int y, int z) (crnonpl.c):
+    registra e devolve o próximo de qm_data["MonsterhomeInRangeSeq"] (1 sem)."""
+    _record(m, "MonsterhomeInRange", {"home": _i32(m.arg(0)), "x": _i32(m.arg(1)), "y": _i32(m.arg(2)),
+                                      "z": _i32(m.arg(3))})
+    return _seq(m, "MonsterhomeInRangeSeq", 1) & 0xFF
+
+
 def _get_house_id(m: "Machine") -> int:
     """GetHouseID(x, y, z) (map.c): registra e devolve o próximo de
     qm_data["GetHouseID"] (0 sem)."""
@@ -1194,6 +1202,7 @@ STUBS: dict[str, Callable] = {
     "_ZN9TCreature6RotateEPS_": _recorder("RotateTo", ("cr", "u32"), ("target", "u32")),
     "_ZN7TCombat13SetAttackModeEh": _recorder("SetAttackMode", ("combat", "u32"), ("mode", "u8")),
     "_Z24NotifyMonsterhomeOfDeathi": _recorder("NotifyMonsterhomeOfDeath", ("home", "i32")),
+    "_Z18MonsterhomeInRangeiiii": _monsterhome_in_range,
     "_ZN9TCreature9ToDoYieldEv": _recorder("ToDoYield", ("cr", "u32")),
     "_ZN14TFindCreaturesC1Eiimi": _find_creatures_near,
     "_ZN9TCreature15ToDoChangeStateEi": _recorder("ToDoChangeState", ("cr", "u32"), ("state", "i32")),

@@ -181,7 +181,7 @@ func (w *ldWorld) ldSame(where string, o emuclient.Result, err error) {
 			k++
 		}
 		if v, ok := m["cr"].(float64); ok {
-			if _, known := w.byAddr[uint32(v)]; !known {
+			if _, known := w.byAddr[uint32(v)]; !known && w.reg.Get(uint32(v)) == nil {
 				m["cr"] = fmt.Sprintf("new:%d", k)
 			}
 		}

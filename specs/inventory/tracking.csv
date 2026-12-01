@@ -326,11 +326,11 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080b9530,crnonpl.c,TMonster::IdleStimulus,6591,,,,todo,
 0x080baef0,crnonpl.c,TMonster::CreatureMoveStimulus,253,rename,game/domain/monster,Monster.CreatureMoveStimulus,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080baff0,crnonpl.c,TMonster::DamageStimulus,113,rename,game/domain/monster,Monster.DamageStimulus,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
-0x080bb070,crnonpl.c,TMonster::MovePossible,2040,,,,todo,
+0x080bb070,crnonpl.c,TMonster::MovePossible,2040,rename,game/domain/monster,Monster.MovePossible,verified,"L2 fatia 4b de crnonpl (16 mundos, 2.400 operações)"
 0x080bb870,crnonpl.c,TMonster::IsPeaceful,31,rename,game/domain/monster,Monster.IsPeaceful,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080bb890,crnonpl.c,TMonster::CanKickBoxes,98,rename,game/domain/monster,Monster.CanKickBoxes,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
-0x080bb900,crnonpl.c,TMonster::KickBoxes,1055,,,,todo,
-0x080bbd20,crnonpl.c,TMonster::KickCreature,1287,,,,todo,
+0x080bb900,crnonpl.c,TMonster::KickBoxes,1055,rename,game/domain/monster,Monster.KickBoxes,verified,"L2 fatia 4b de crnonpl (16 mundos, 2.400 operações)"
+0x080bbd20,crnonpl.c,TMonster::KickCreature,1287,rename,game/domain/monster,Monster.KickCreature,verified,"L2 fatia 4b de crnonpl (16 mundos, 2.400 operações)"
 0x080bc230,crnonpl.c,TMonster::Convince,142,rename,game/domain/monster,Monster.Convince,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080bc2c0,crnonpl.c,TMonster::SetTarget,110,rename,game/domain/monster,Monster.SetTarget,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080bc330,crnonpl.c,CreateMonster,281,rename,game/domain/monster,CreateMonster,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
