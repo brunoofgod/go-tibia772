@@ -670,6 +670,28 @@ def _spell_known(m: "Machine") -> int:
     return 1 if f"{m.arg(0)}:{_i32(m.arg(1))}" in (m.libc.qm_data.get("SpellKnown") or []) else 0
 
 
+def _count_inventory_money(m: "Machine") -> int:
+    """CountInventoryMoney(unsigned long id) (info.c): registra e devolve o
+    próximo de qm_data["CountInventoryMoneySeq"] (0 sem)."""
+    _record(m, "CountInventoryMoney", {"id": m.arg(0)})
+    return _seq(m, "CountInventoryMoneySeq", 0) & 0xFFFFFFFF
+
+
+def _new_monster(m: "Machine") -> None:
+    """TMonster::TMonster(int race, int x, int y, int z, int home, unsigned
+    long master) (crnonpl.c): registra (sem o this, que é do heap)."""
+    _record(m, "NewMonster", {"race": _i32(m.arg(1)), "x": _i32(m.arg(2)), "y": _i32(m.arg(3)),
+                              "z": _i32(m.arg(4)), "home": _i32(m.arg(5)), "master": m.arg(6)})
+
+
+def _get_time(m: "Machine") -> None:
+    """GetTime(int& hour, int& minute) (time.c): de qm_data["GameTime"]
+    ([hora, minuto])."""
+    h, mi = m.libc.qm_data.get("GameTime") or [0, 0]
+    m.write_u32(m.arg(0), h & 0xFFFFFFFF)
+    m.write_u32(m.arg(1), mi & 0xFFFFFFFF)
+
+
 def _count_inventory(m: "Machine") -> int:
     """CountInventoryObjects(unsigned long id, ObjectType, unsigned long value)
     (info.c): o tipo por referência; registra e devolve
@@ -1140,6 +1162,20 @@ STUBS: dict[str, Callable] = {
     "_ZN9TCreature9ToDoStartEv": _throwing("ToDoStart"),
     "_ZN9TCreature9ToDoClearEv": _recorder("ToDoClear", ("cr", "u32")),
     "_ZN9TCreature8ToDoWaitEi": _recorder("ToDoWait", ("cr", "u32"), ("ms", "i32")),
+    "_ZN9TCreature8ToDoTalkEiPcS0_b": _recorder("ToDoTalk", ("cr", "u32"), ("mode", "i32"), ("addressee", "u32"),
+                                                  ("text", "str"), ("spam", "u8")),
+    "_ZN9TCreature15ToDoChangeStateEi": _recorder("ToDoChangeState", ("cr", "u32"), ("state", "i32")),
+    "_ZN4TNPC6GiveToE10ObjectTypei": _recorder("GiveTo", ("npc", "u32"), ("type", "ref"), ("amount", "i32")),
+    "_ZN4TNPC8GetMoneyEi": _recorder("GetMoney", ("npc", "u32"), ("amount", "i32")),
+    "_ZN4TNPC7EnqueueEmPc": _recorder("Enqueue", ("npc", "u32"), ("id", "u32"), ("text", "str")),
+    "_ZN7TPlayer10LearnSpellEi": _recorder("LearnSpell", ("cr", "u32"), ("nr", "i32")),
+    "_ZN7TPlayer8SaveDataEv": _recorder("SaveData", ("cr", "u32")),
+    "_ZN7TPlayer5DeathEv": _recorder("PlayerDeath", ("cr", "u32")),
+    "_Z19CountInventoryMoneym": _count_inventory_money,
+    "_Z16DeleteAtCreaturem10ObjectTypeim": _recorder_throwing("DeleteAtCreature", ("id", "u32"), ("type", "ref"),
+                                                              ("amount", "i32"), ("value", "u32")),
+    "_ZN8TMonsterC1Eiiiiim": _new_monster,
+    "_Z7GetTimeRiS_": _get_time,
     "_ZN7TCombat10StopAttackEi": _recorder("StopAttack", ("combat", "u32"), ("delay", "i32")),
     "_ZN7TCombat26DistributeExperiencePointsEm": _recorder("DistributeExperiencePoints", ("combat", "u32"), ("exp", "u32")),
     "_ZN9TCreature5DeathEv": _recorder("CreatureDeath", ("cr", "u32")),

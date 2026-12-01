@@ -198,6 +198,9 @@ func (b bdbReader) node(where string, addr uint32, g *npc.Node) {
 }
 
 func (b bdbReader) text(handle uint32) string {
+	if handle == 0 { // AddDynamicString("") dá 0 (o texto NULL)
+		return ""
+	}
 	o, err := b.emu.CallString("_Z16GetDynamicStringm", handle)
 	if err != nil {
 		b.t.Fatal(err)

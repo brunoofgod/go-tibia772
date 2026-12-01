@@ -286,8 +286,8 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080b32d0,crnonpl.c,TBehaviourDatabase::readValue,2955,rename,game/domain/npc,BehaviourDatabase.readValue,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080b3e60,crnonpl.c,TBehaviourDatabase::readFactor,139,rename,game/domain/npc,BehaviourDatabase.readFactor,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080b3ef0,crnonpl.c,TBehaviourDatabase::readTerm,355,rename,game/domain/npc,BehaviourDatabase.readTerm,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
-0x080b4060,crnonpl.c,TBehaviourDatabase::evaluate,1323,,,,todo,
-0x080b4590,crnonpl.c,TBehaviourDatabase::react,4431,,,,todo,
+0x080b4060,crnonpl.c,TBehaviourDatabase::evaluate,1323,rename,game/domain/npc,BehaviourDatabase.Evaluate,verified,"L2 fatia 2 de crnonpl (20 mundos, 4.000 falas)"
+0x080b4590,crnonpl.c,TBehaviourDatabase::react,4431,rename,game/domain/npc,BehaviourDatabase.React,verified,"L2 fatia 2 de crnonpl (20 mundos, 4.000 falas)"
 0x080b56e0,crnonpl.c,StartMonsterhomeTimer,274,,,,todo,
 0x080b5800,crnonpl.c,LoadMonsterhomes,1102,,,,todo,
 0x080b5c50,crnonpl.c,ProcessMonsterhomes,798,,,,todo,

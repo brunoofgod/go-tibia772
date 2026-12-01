@@ -5,14 +5,14 @@
 | Fatia | Conteúdo | Status |
 |---|---|---|
 | **1. O banco de comportamento** | `NewNode` (×2), `DeleteNode`, `TCondition::set`/`clear`, `TAction::set`/`clear`, `TBehaviour` (construtor, destrutor, `addCondition`, `addAction`), `TBehaviourDatabase::TBehaviourDatabase`, `readValue`, `readFactor`, `readTerm` | **feita** (2026-12-01) |
-| 2. Reagir | `TBehaviourDatabase::evaluate`, `TBehaviourDatabase::react` | a fazer |
+| **2. Reagir** | `TBehaviourDatabase::evaluate`, `TBehaviourDatabase::react` | **feita** (2026-12-01) |
 | 3. Os NPCs | `TNonplayer`, `TNPC` (construtor, destrutor, `TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, `DamageStimulus`, `MovePossible`, `GiveTo`, `GetFrom`, `GiveMoney`, `GetMoney`, `Enqueue`, `TurnToInterlocutor`, `ChangeState`), `ChangeNPCState`, `InitNPCs` | a fazer |
 | 4. Os monstros | `TMonster` (construtor, destrutor, `CreatureMoveStimulus`, `DamageStimulus`, `MovePossible`, `IsPeaceful`, `CanKickBoxes`, `KickBoxes`, `KickCreature`, `Convince`, `SetTarget`, `GetMaster`), `CreateMonster`, `ConvinceMonster`, `ChallengeMonster` | a fazer |
 | 5. A IA dos monstros | `TMonster::IdleStimulus` | a fazer |
 | 6. Os ninhos | `StartMonsterhomeTimer`, `LoadMonsterhomes`, `ProcessMonsterhomes`, `NotifyMonsterhomeOfDeath`, `MonsterhomeInRange`, `InitNonplayer`, `ExitNonplayer` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/npc`](../../internal/game/domain/npc) (o banco de comportamento e os NPCs) e [`internal/game/domain/monster`](../../internal/game/domain/monster) (os monstros e os ninhos).
-- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1).
+- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2).
 
 ## 1. Fatia 1: o banco de comportamento
 
@@ -49,12 +49,51 @@ Em [`behaviour.go`](../../internal/game/domain/npc/behaviour.go). O bloco `Behav
   - às vezes um token inserido, apagado ou trocado (parênteses, vírgulas, setas, coordenadas, sequências de bytes, `%`, `%0`, `%7`, nomes desconhecidos).
 - **O que o teste compara:** a exceção do léxico, ou as regras inteiras: as condições, as ações com os textos (lidos com `GetDynamicString`), os números e as árvores das expressões.
 
+## 1a. Fatia 2: reagir
+
+Em [`react.go`](../../internal/game/domain/npc/react.go). O `npc.NPC` tem a parte de `TNPC` que a conversa usa (o estado, o interlocutor, as variáveis `Topic`, `Price`, `Amount`, `Type`, `Data` e a rodada em que as falas terminam). O resto do mundo é o `npc.ReactEnv`.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `evaluate(npc, nó, números)` | `BehaviourDatabase.Evaluate` | calcula a expressão: as comparações dão 0 ou 1, `+ - *` em int32 (a esquerda antes da direita), `%n` é o n-ésimo número da fala (não lido: o erro e 0), as variáveis do NPC, `Level`, `MagLevel` e `HP` (`TSkill::Get`), `Poison` e `Burning` (`TimerValue`), `Count(t)` (`CountInventoryObjects` com `Data`), `CountMoney`, `SpellKnown`, `SpellLevel`, `Random`, `QuestValue`. Sem o nó, os números, o NPC ou o interlocutor (um jogador), o erro e 0 |
+| `react(npc, fala, situação)` | `BehaviourDatabase.React` | entre as regras cujas condições todas valem (na ordem, parando na primeira que falha), a de mais condições (a primeira, no empate); `!` escolhe a regra na hora. Fora da situação "busy" (3), zera o `Topic`. Executa as ações; se falou, `ToDoWait` do atraso total, `ToDoStart` e, fora de "busy", o fim das falas em `RoundNr + atraso/1000` |
+| (as condições) | `React`, `property` | o texto com `SearchForWord` a partir de onde o anterior parou; a propriedade (`address`: as situações 1 e 2; `busy`: 3; `vanish`: 4; o sexo; a vocação efetiva; a conta premium (direito 0); promovido: a vocação real acima de 9; `pzblock`: a rodada antes de `EarliestProtectionZoneRound`; o tipo de mundo); `%n` com `SearchForNumber`, lido com `strtol` (teto 500); a comparação diferente de 0 |
+| (as ações) | `act`, `function` | a fala (`%N` o nome, `%A` a quantidade, `%P` o preço, `%T` a hora "h:mm am/pm"; outra letra some): `ToDoWait` do atraso e `ToDoTalk`, e o atraso cresce 3100 + 100·(tamanho/2) ms; as variáveis; `HP` (`TSkill::Set`; com a vida a 0, o erro e `Death`); `SetQuestValue`; `EffectMe`, `EffectOpp`, `Profession`, `TeachSpell`, `Summon` (raça de 1 a 511 com nome: `SearchFreeField` a 2 campos, `new TMonster` e o efeito 11), `Create` (`GiveTo` de `Amount`), `Delete` (com `Amount`: o `Log` "npc" e `DeleteAtCreature`, com o `RESULT` virando o erro); `CreateMoney` (`GiveTo` das moedas de 10000, 100 e 1), `DeleteMoney` (`GetMoney`), `Queue` (`Enqueue`); `Idle`; `Burning` e `Poison` (`SetTimer`, se o ciclo é 0 ou passa do atual, e a origem do dano zerada); `*` (as ações da regra anterior, no lugar das que faltam); `Teleport` (`Move`, com o `RESULT` virando o erro) e `StartPosition` (a posição de início e `SaveData`) |
+
+### Quirks preservados (fatia 2)
+| Quirk | Onde |
+|---|---|
+| Depois de `"palavra$"`, a busca continua um caractere adiante (o `strlen` conta o `$`); depois de `%n`, continua só um caractere depois do começo do número | `React` |
+| `Idle` antes de qualquer fala muda o estado na hora e conta como fala; na saudação da fila (situação 2) é o erro "reagiert nicht auf Anrede" | `act` |
+| `Idle` depois de uma fala põe o estado 4 e pede `ToDoChangeState(1)` | `act` |
+| Cada fala espera o atraso acumulado (1000, depois 1000 + 3100 + …), e o fim espera o total de novo | `React`, `act` |
+| O `Random(a, b)` calcula `b` antes de `a` | `Evaluate` |
+| `*` larga as ações que vêm depois dele | `React` |
+| O resultado de `SearchFreeField` no `Summon` é ignorado | `function` |
+| O texto longo (mais de 256 bytes) larga a fala e mostra só os 20 primeiros bytes no erro | `act` |
+
+### Não reproduzido (fatia 2)
+| Diferença | Por quê |
+|---|---|
+| Depois de `"palavra$"` no fim da fala, o original continua a busca depois do fim (na memória que vem depois); aqui, no fim | memória fora da fala |
+| Uma fala `""` do NPC é o texto NULL no original (`strlen(NULL)`) | o banco do teste não tem |
+| Um `RESULT` de `ToDoWait`, `ToDoTalk` ou `ToDoStart` sai de `react` | os ToDo do NPC não lançam aqui |
+
+### Emulador (fatia 2)
+- **O mundo:** o das magias, com um NPC sintético na memória do emulador (o nome, a posição, o objeto e os campos da conversa) e um banco de regras compilado nos dois lados. As condições são feitas para casar com as falas sorteadas, e o banco muda a cada 40 falas. As raças 1 a 5 têm nome.
+- **Os stubs:** `ToDoWait`, `ToDoTalk`, `ToDoStart`, `ToDoChangeState`, `TNPC::GiveTo`, `GetMoney` e `Enqueue`, `LearnSpell`, `SaveData`, `CountInventoryMoney`, `DeleteAtCreature` (às vezes lançando), o construtor de `TMonster` e `GetTime`.
+- **O sorteio, a cada fala:** o interlocutor (às vezes ninguém), o sexo, a rodada, a zona de proteção, a vida, o veneno e o fogo, o tipo de mundo, a conta premium, as vocações, as magias conhecidas, o inventário, as missões, o dinheiro, o `Move`, a hora e a situação.
+- **O que o teste compara:** as chamadas, os erros, os `Log`, os campos do NPC, o interlocutor e os skills dele (vida, veneno, fogo).
+- **Detalhe do mundo de teste:** o virtual `Death` do jogador cai no `TCreature::Death`, porque as criaturas do teste têm a vtable de `TCreature`.
+
 ## 2. Dependências
-- **Chama:** o léxico (`TReadScriptFile`, script.c), as strings dinâmicas (strings.c).
-- **É chamado por:** a carga dos NPCs (`TNPC::TNPC`, fatia 3).
+- **Chama:** o léxico (`TReadScriptFile`, script.c), as strings dinâmicas e `SearchForWord`/`SearchForNumber` (strings.c), os skills (crskill.c), `TPlayer` (crplayer.c), os ToDo (cract.c), o inventário (info.c), `Move` e `GraphicalEffect` (operate.c), `GetSpellLevel` (magic.c).
+- **É chamado por:** a carga dos NPCs e os estímulos do NPC (`TNPC::TNPC`, `TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, fatia 3).
 
 ## 3. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
 | NPL-1 | **O banco de comportamento:** 1.500 blocos sorteados (cerca de 30% com erro), em 2 pedaços. Cobertura de `behaviour.go`: 96% no modo curto (os ramos restantes são erros raros no sorteio) | L2 | pass |
+| NPL-2 | **Reagir:** 20 mundos com 200 falas (4.000), em 2 pedaços, com um banco novo a cada 40 falas. Cobertura de `react.go`: 90% (o resto são os NPC, nó e números ausentes e os erros que o compilador do banco impede) | L2 | pass |
+| Mutação (fatia 2) | 25 mutantes de `react.go` (os operadores, o %n 0, o HP, o Count com Data, a ordem do Random, a busca depois do texto e do número, o teto 500, o desempate, o Topic zerado, o address, o pzblock, o promovido, o atraso, as moedas, o Idle, o SetTimer, o texto longo, a hora, o Summon, o Delete sem quantidade, o *). **20 detectados** (11 na primeira versão do teste, em que as regras com `!` e sem condições dominavam a escolha: o gerador foi corrigido). Equivalentes no teste: a ordem do Random (os argumentos não têm efeito) e o último argumento do SetTimer (não comparado). Não detectados (raros no sorteio): o `-` invertido, a busca que não pula o texto achado e o texto de exatos 256 bytes | L2 | pass |
 | Mutação (fatia 1) | 24 mutantes de `behaviour.go` (o fim do bloco, a regra sem condições, o número da condição, os operadores, os lados da comparação, as propriedades, a regra anterior, o NOP, passar da atribuição, as ações sem argumentos, o HP, o Burning e o Poison, o terceiro argumento, o + e o -, a ordem do *, o fator, as propriedades e as funções dos valores, o %n, o erro do especial, passar do valor). **23 detectados.** Não detectado: aceitar `%4` numa condição (o sorteio estraga com `%0` e `%7`) | L2 | pass |
