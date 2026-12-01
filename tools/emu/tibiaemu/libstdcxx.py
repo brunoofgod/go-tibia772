@@ -1,4 +1,5 @@
-"""Stubs mínimos da libstdc++ 3.2: um std::ifstream que lê inteiros do FakeOS.
+"""Stubs mínimos da libstdc++ 3.2: um std::ifstream que lê inteiros do FakeOS
+e um std::istringstream que lê caracteres (CheckForSpell, magic.c).
 
 Só o necessário para LoadConversionList (objects.c): construir e destruir o
 ifstream, open/close do filebuf e operator>>(int&). O estado do stream
@@ -96,6 +97,87 @@ def _extract_int(m: "Machine") -> int:
     return this
 
 
+# std::istringstream (CheckForSpell): o istream na pilha, o stringbuf em
+# +0x08, o basic_ios em +0x5c (o estado em +0x70 do istream).
+ISS_STRINGBUF = 0x08
+ISS_IOS = 0x5c
+
+
+def _string_create(m: "Machine") -> int:
+    """std::string::_Rep::_S_create(capacidade, alloc): o _Rep (12 bytes de
+    cabeçalho) e os caracteres; _S_construct preenche."""
+    return m.malloc(12 + m.arg(0) + 1)
+
+
+def _stringbuf_ctor(m: "Machine") -> int:
+    """basic_stringbuf(const string&, openmode): o texto da string (o tamanho
+    no _Rep, 12 bytes antes dos caracteres)."""
+    data = m.read_u32(m.arg(1))
+    n = m.read_u32(data - 12)
+    m.libc.sstreams[m.arg(0)] = [bytes(m.read(data, n)) if n else b"", 0]
+    return 0
+
+
+def _iss(m: "Machine", this: int) -> tuple[list, int]:
+    return m.libc.sstreams.setdefault(this + ISS_STRINGBUF, [b"", 0]), this + ISS_IOS + IOS_STATE
+
+
+def _iss_get(m: "Machine") -> int:
+    """istream::get(): o caractere, ou EOF (eofbit|failbit); fora do estado
+    bom, failbit e EOF."""
+    st, sp = _iss(m, m.arg(0))
+    state = m.read_u32(sp)
+    if state != GOODBIT:
+        m.write_u32(sp, state | FAILBIT)
+        return 0xFFFFFFFF
+    data, pos = st
+    if pos >= len(data):
+        m.write_u32(sp, state | EOFBIT | FAILBIT)
+        return 0xFFFFFFFF
+    st[1] = pos + 1
+    return data[pos]
+
+
+def _iss_peek(m: "Machine") -> int:
+    """istream::peek(): o caractere sem tirar; no fim, eofbit e EOF; fora do
+    estado bom, failbit e EOF."""
+    st, sp = _iss(m, m.arg(0))
+    state = m.read_u32(sp)
+    if state != GOODBIT:
+        m.write_u32(sp, state | FAILBIT)
+        return 0xFFFFFFFF
+    data, pos = st
+    if pos >= len(data):
+        m.write_u32(sp, state | EOFBIT)
+        return 0xFFFFFFFF
+    return data[pos]
+
+
+def _iss_getline(m: "Machine") -> int:
+    """istream::get(char* s, n, delim): até n-1 caracteres antes de delim (que
+    fica); EOF depois deles liga o eofbit; o NUL sempre; nenhum caractere,
+    failbit."""
+    this, s, n, delim = m.arg(0), m.arg(1), m.arg(2), m.arg(3) & 0xFF
+    st, sp = _iss(m, this)
+    state = m.read_u32(sp)
+    out = b""
+    if state == GOODBIT:
+        data, pos = st
+        while len(out) + 1 < n and pos < len(data) and data[pos] != delim:
+            out += data[pos:pos + 1]
+            pos += 1
+        st[1] = pos
+        if pos >= len(data):
+            state |= EOFBIT
+    else:
+        state |= FAILBIT
+    m.write(s, out + bytes(1))
+    if not out:
+        state |= FAILBIT
+    m.write_u32(sp, state)
+    return this
+
+
 def _noop(_m: "Machine") -> int:
     return 0
 
@@ -116,4 +198,11 @@ def stubs() -> dict[str, Callable]:
         "_ZNSt13basic_filebufIcSt11char_traitsIcEE4openEPKcSt13_Ios_Openmode": _filebuf_open,
         "_ZNSt13basic_filebufIcSt11char_traitsIcEE5closeEv": _filebuf_close,
         "_ZNSirsERi": _extract_int,
+        "_ZNSs4_Rep9_S_createEjRKSaIcE": _string_create,
+        "_ZNSs4_Rep10_M_disposeERKSaIcE": _noop,
+        "_ZNSt24__default_alloc_templateILb1ELi0EE10deallocateEPvj": _noop,
+        "_ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEEC1ERKSsSt13_Ios_Openmode": _stringbuf_ctor,
+        "_ZNSi3getEv": _iss_get,
+        "_ZNSi4peekEv": _iss_peek,
+        "_ZNSi3getEPcic": _iss_getline,
     }

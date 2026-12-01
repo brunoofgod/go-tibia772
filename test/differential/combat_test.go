@@ -226,6 +226,34 @@ Attributes = {DisguiseTarget=263}
 TypeID = 292
 Name = "a name door"
 Flags = {NameDoor, Unpass}
+TypeID = 293
+Name = "a blank rune"
+Flags = {Take}
+Attributes = {Meaning=40}
+TypeID = 294
+Name = "a rune 294"
+Flags = {Rune, Take}
+TypeID = 295
+Name = "a rune 295"
+Flags = {Rune, Take}
+TypeID = 296
+Name = "a rune 296"
+Flags = {Rune, Take}
+TypeID = 297
+Name = "a rune 297"
+Flags = {Rune, Take}
+TypeID = 298
+Name = "a rune 298"
+Flags = {Rune, Take}
+TypeID = 299
+Name = "a rune 299"
+Flags = {Rune, Take}
+TypeID = 300
+Name = "a rune 300"
+Flags = {Rune, Take}
+TypeID = 301
+Name = "a rune 301"
+Flags = {Rune, Take}
 `
 
 // Os Env do combate.

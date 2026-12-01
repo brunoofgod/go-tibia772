@@ -773,8 +773,8 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08088520,magic.c,SpellFailed,67,rename,game/domain/spell,Magic.SpellFailed,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
 0x08088570,magic.c,CharacterRightSpell,632,rename,game/domain/spell,Magic.CharacterRightSpell,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
 0x080887f0,magic.c,AccountRightSpell,520,rename,game/domain/spell,Magic.AccountRightSpell,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
-0x08088a00,magic.c,CastSpell,2809,,,,todo,
-0x08089500,magic.c,RuneSpell,840,,,,todo,
+0x08088a00,magic.c,CastSpell,2809,rename,game/domain/spell,Magic.CastSpell,verified,"L2 fatia 8b de magic (20 mundos, 4.000 operações)"
+0x08089500,magic.c,RuneSpell,840,rename,game/domain/spell,Magic.RuneSpell,verified,"L2 fatia 8b de magic (20 mundos, 4.000 operações)"
 0x08089850,magic.c,TypeOfSpell,75,rename,game/domain/spell,TypeOfSpell,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
 0x080898a0,magic.c,FindSpell,152,rename,game/domain/spell,Magic.FindSpell,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
 0x08089940,magic.c,FindSpell,211,rename,game/domain/spell,Magic.FindRuneSpell,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
@@ -782,9 +782,9 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08089ad0,magic.c,GetMagicItemDescription,212,rename,game/domain/spell,Magic.MagicItemDescription,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
 0x08089bb0,magic.c,GetSpellbook,650,rename,game/domain/spell,Magic.Spellbook,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
 0x08089e40,magic.c,GetSpellLevel,58,rename,game/domain/spell,Magic.SpellLevel,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
-0x08089e80,magic.c,CheckForSpell,1895,,,,todo,
+0x08089e80,magic.c,CheckForSpell,1895,rename,game/domain/spell,Magic.CheckForSpell,verified,"L2 fatia 8b de magic (20 mundos, 4.000 operações)"
 0x0808a5f0,magic.c,DeleteRune,200,rename,game/domain/spell,Magic.DeleteRune,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
-0x0808a6c0,magic.c,UseMagicItem,3176,,,,todo,
+0x0808a6c0,magic.c,UseMagicItem,3176,rename,game/domain/spell,Magic.UseMagicItem,verified,"L2 fatia 8b de magic (20 mundos, 4.000 operações)"
 0x0808b330,magic.c,DrinkPotion,408,rename,game/domain/spell,Magic.DrinkPotion,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
 0x0808b4d0,magic.c,InitCircles,1112,,,,todo,
 0x0808b930,magic.c,CreateSpell,232,,,,todo,

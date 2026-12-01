@@ -275,17 +275,17 @@ func (w *sbWorld) sbStep(r *rand.Rand, where string) {
 }
 
 // sbParams sorteia os textos 2 a 5 de uma fala de administrador.
-func (w *sbWorld) sbParams(r *rand.Rand) [6]string {
-	var p [6]string
+func (w *sbWorld) sbParams(r *rand.Rand) spell.SpellParams {
+	var p spell.SpellParams
 	for k := 2; k < 6; k++ {
 		p[k] = []string{"", "1", "50", "human", "up", "fast", "Someone", "spam", "3", "male", "17"}[r.IntN(11)]
 	}
 	return p
 }
 
-// sbParamBytes é o char[6][512] dos textos.
-func sbParamBytes(p [6]string) []byte {
-	b := make([]byte, 6*512)
+// sbParamBytes é o char[11][512] dos textos.
+func sbParamBytes(p spell.SpellParams) []byte {
+	b := make([]byte, len(p)*512)
 	for k, s := range p {
 		copy(b[512*k:], s)
 	}

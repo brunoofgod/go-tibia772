@@ -63,7 +63,7 @@ func (m *Magic) SpellFailed(id uint32, env CastEnv) {
 // CharacterRightSpell são as magias dos direitos de personagem, só de
 // jogadores: os parâmetros são os textos 2 a 5 da fala.
 // origin: CharacterRightSpell @0x08088570 (magic.c)
-func (m *Magic) CharacterRightSpell(id uint32, nr int32, params *[6]string, races *creature.Races, env CastEnv) result.Result {
+func (m *Magic) CharacterRightSpell(id uint32, nr int32, params *SpellParams, races *creature.Races, env CastEnv) result.Result {
 	c := m.Registry.Get(id)
 	if c == nil {
 		m.errorf("CharacterRightSpell: Kreatur existiert nicht.\n")
@@ -126,7 +126,7 @@ func (m *Magic) CharacterRightSpell(id uint32, nr int32, params *[6]string, race
 
 // AccountRightSpell são as magias dos direitos de conta, só de jogadores.
 // origin: AccountRightSpell @0x080887f0 (magic.c)
-func (m *Magic) AccountRightSpell(id uint32, nr int32, params *[6]string, env CastEnv) result.Result {
+func (m *Magic) AccountRightSpell(id uint32, nr int32, params *SpellParams, env CastEnv) result.Result {
 	c := m.Registry.Get(id)
 	if c == nil {
 		m.errorf("AccountRightSpell: Kreatur existiert nicht.\n")

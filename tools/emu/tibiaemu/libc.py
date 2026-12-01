@@ -80,6 +80,7 @@ class LibcState:
         self.stdout_obj = m.ext_object("stdout", 160)
         self.stderr_obj = m.ext_object("stderr", 160)
         self.os = FakeOS()
+        self.sstreams: dict[int, list] = {}  # os std::istringstream (libstdcxx.py)
         self._next_handle = 0
         self._free_handles: dict[str, list[int]] = {}
         # exceções C++ em voo ou capturadas: objeto -> (typeinfo, símbolo, valor)
