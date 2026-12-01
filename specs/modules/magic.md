@@ -1,6 +1,6 @@
 # Módulo original: `magic.c` (as magias)
 
-- **Status da spec:** em andamento. O módulo são as magias e as runas: a lista delas (`SpellList`, com as palavras, os círculos, os requisitos), as verificações antes de conjurar (o livro, a conta, o nível, a mana), os impactos (dano, cura, velocidade, bebedeira, força, roupa, campo, invocação), as formas (no próprio, na vítima, num círculo, num ângulo), os campos, e cada magia (teletransporte, criar coisas, curar, invisibilidade, ilusão, as de administração). É portado em fatias:
+- **Status da spec:** completo (2026-12-01). O módulo são as magias e as runas: a lista delas (`SpellList`, com as palavras, os círculos, os requisitos), as verificações antes de conjurar (o livro, a conta, o nível, a mana), os impactos (dano, cura, velocidade, bebedeira, força, roupa, campo, invocação), as formas (no próprio, na vítima, num círculo, num ângulo), os campos, e cada magia (teletransporte, criar coisas, curar, invisibilidade, ilusão, as de administração). É portado em fatias:
 
 | Fatia | Conteúdo | Status |
 |---|---|---|
@@ -15,10 +15,10 @@
 | **7. Informação e administração** | `FindPerson`, `GetPosition`, `GetQuestValue`, `SetQuestValue`, `ClearQuestValues`, `CreateKnowledge`, `ChangeProfession`, `EditGuests`, `EditSubowners`, `KickGuest`, `EditNameDoor`, `Notation`, `NameLock`, `BanishAccount`, `DeleteAccount`, `BanishCharacter`, `DeleteCharacter`, `IPBanishment`, `SetNameRule`, `KickPlayer`, `HomeTeleport` | **feita** (2026-12-01) |
 | **8a. O apoio de conjurar** | `SpellFailed`, `CharacterRightSpell`, `AccountRightSpell`, `TypeOfSpell`, `FindSpell` (×2), `GetSpellString`, `GetMagicItemDescription`, `GetSpellbook`, `GetSpellLevel`, `DeleteRune`, `DrinkPotion` | **feita** (2026-12-01) |
 | **8b. Conjurar** | `CastSpell`, `RuneSpell`, `CheckForSpell`, `UseMagicItem` | **feita** (2026-12-01) |
-| 9. A lista | `InitCircles`, `CreateSpell`, `InitSpells`, `InitMagic`, `ExitMagic` | a fazer |
+| **9. A lista** | `InitCircles`, `CreateSpell`, `InitSpells`, `InitMagic`, `ExitMagic` | **feita** (2026-12-01) |
 
 - **Destino Go:** [`internal/game/domain/spell`](../../internal/game/domain/spell) (o estado do módulo é `spell.Magic`: a `SpellList` e o mapa).
-- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4), [`magicmove_test.go`](../../test/differential/magicmove_test.go) (fatia 5a), [`magiccreate_test.go`](../../test/differential/magiccreate_test.go) (fatia 5b), [`magicheal_test.go`](../../test/differential/magicheal_test.go) (fatia 6a), [`magicchange_test.go`](../../test/differential/magicchange_test.go) (fatia 6b), [`magicadmin_test.go`](../../test/differential/magicadmin_test.go) (fatia 7), [`magicbook_test.go`](../../test/differential/magicbook_test.go) (fatia 8a), [`magiccast_test.go`](../../test/differential/magiccast_test.go) (fatia 8b).
+- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4), [`magicmove_test.go`](../../test/differential/magicmove_test.go) (fatia 5a), [`magiccreate_test.go`](../../test/differential/magiccreate_test.go) (fatia 5b), [`magicheal_test.go`](../../test/differential/magicheal_test.go) (fatia 6a), [`magicchange_test.go`](../../test/differential/magicchange_test.go) (fatia 6b), [`magicadmin_test.go`](../../test/differential/magicadmin_test.go) (fatia 7), [`magicbook_test.go`](../../test/differential/magicbook_test.go) (fatia 8a), [`magiccast_test.go`](../../test/differential/magiccast_test.go) (fatia 8b), [`magiclist_test.go`](../../test/differential/magiclist_test.go) (fatia 9).
 
 ## 1. Fatia 1: as verificações
 
@@ -354,6 +354,34 @@ Em [`cast.go`](../../internal/game/domain/spell/cast.go). Recebem um `SendEnv`: 
 ### Emulador (fatia 8b)
 - Um `std::istringstream` mínimo em `libstdcxx.py` (a string do `_S_create`, o `basic_stringbuf`, `get()`, `peek()` e `get(char*, n, delim)` com os bits de estado da libstdc++ 3.2), para o `CheckForSpell`. O mundo do apoio de conjurar, com `SendResult` como stub, as runas em branco (um tipo novo) e oito tipos de runa novos, associados em cada mundo a oito runas sorteadas do despacho; as fórmulas de 5 a 7 sílabas; as falas montadas delas (as duas primeiras sílabas juntas ou não, os parâmetros com aspas, aspas vazias, aspas abertas, 99 letras, tabs, maiúsculas, lixo antes e depois).
 
+## 1k. Fatia 9: a lista
+
+Em [`spelllist.go`](../../internal/game/domain/spell/spelllist.go) e [`spelltable.go`](../../internal/game/domain/spell/spelltable.go). A tabela das 99 magias é gerada do asm de `InitSpells` (cada chamada de `CreateSpell`, com o número e as sílabas, e os campos escritos depois dela) pelo script `gen_spells.py`, e conferida inteira no teste. As exceções de texto do original viram erros (`ErrCannotOpenCircles`, `ErrCannotProcessCircles`, `ErrTooManySyllables`).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `InitCircles()` | `Magic.InitCircles` | apaga os anéis; lê `<DATAPATH>/circles.dat` (sem ele, o erro e "Cannot open"): a largura (1 a 21), a altura (1 a 21) e o centro (fora da faixa, o erro e "Cannot process"), e o anel de cada campo; os anéis 0 a 9 ganham o campo, relativo ao centro |
+| `CreateSpell(nr, sílabas…, "")` | `Magic.CreateSpell` | as sílabas que existem (`strcmp`, as outras puladas); a 11ª cai em `RuneGr` e é o erro "Spell has too many syllables" |
+| `InitSpells()` | `Magic.InitSpells` | apaga as magias 1 a 255 e cria as 99 do jogo |
+| `InitMagic()` | `Magic.InitMagic` | os anéis, as magias e o log `banish` |
+| `ExitMagic()` | `Magic.ExitMagic` | nada |
+
+### Quirks preservados (fatia 9)
+| Quirk | Onde |
+|---|---|
+| Um número que não se lê repete o anterior (o `operator>>` não muda o destino, e a falha fica) | `InitCircles` |
+| Um anel com mais de 32 campos escreve por cima do resto da tabela (os Y, a contagem, o anel seguinte), na ordem X, contagem, Y | `InitCircles` |
+| A magia 0 não é apagada | `InitSpells` |
+
+### Não reproduzido (fatia 9)
+| Diferença | Por quê |
+|---|---|
+| Um anel negativo, ou uma escrita além do fim da tabela, escreve fora dela no original | memória fora da tabela |
+| Um cabeçalho ou um primeiro anel que não se leem usam o que estava na pilha; aqui, 0 | memória não inicializada |
+
+### Emulador (fatia 9)
+- O mundo das verificações, com `circles.dat` sorteado no sistema de arquivos falso (anéis pela distância ao centro, outros acima de 9, às vezes lixo ou o fim depois do primeiro anel, o cabeçalho fora da faixa, o arquivo ausente) e a lista de magias suja antes de cada operação. A vtable do `ifstream` é uma relocação de cópia da libstdc++ (em `.bss`) que o emulador não preenche: o teste escreve nela o deslocamento da base virtual (0x90), senão o `clear(failbit)` do arquivo ausente cai no lugar errado.
+
 ## 2. Dependências
 - **Chama:** `CheckRight` (rights), `TPlayer::SpellKnown`, `TPlayer::IsAttackJustified` (crplayer.c), `CountInventoryObjects`, `GetFirstObject` (info.c, map.c), `IsCreaturePlayer` (crmain.c), `TSkill::Get`, `Change`, `Increase` (crskill.c), `random` (utils.c).
 - **É chamado por:** o ataque à distância (crcombat.c: `CheckMana`, `ComputeDamage`), as magias e as runas (o resto deste módulo), o combate dos monstros (crnonpl.c).
@@ -373,6 +401,8 @@ Em [`cast.go`](../../internal/game/domain/spell/cast.go). Recebem um `SendEnv`: 
 | MAG-7 | **Informação e administração:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `admin.go`: 100%, menos o jogador NULL e a direção 0 de `FindPerson` (inalcançáveis) | L2 | pass |
 | MAG-8a | **O apoio de conjurar:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `spellbook.go`: 100%, menos a runa sem magia (as runas do teste sempre têm alguma) | L2 | pass |
 | MAG-8b | **Conjurar:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `cast.go`: 100%, menos as falas de 10 sílabas, a runa ou a magia que não existem em `UseMagicItem`, o alvo fora do chão e a runa 4 | L2 | pass |
+| MAG-9 | **A lista:** 10 mundos com 40 operações (400), em 2 pedaços, com a tabela dos anéis e a lista de magias inteiras conferidas depois de cada uma. Cobertura de `spelllist.go`: 100%, menos o erro de `InitSpells` (os dados do jogo não o causam) e o estouro de um número | L2 | pass |
+| Mutação (fatia 9) | 22 mutantes de `spelllist.go` e `spelltable.go` (apagar os anéis, a largura, a altura, o anel 9, o X, o Y, a ordem das escritas, o estouro, o número que falha, a falha que fica, o `strcmp`, a 11ª sílaba, o `RuneGr`, a magia 1, a magia 0, as cargas, a runa, o erro dos anéis, a mana e as sílabas de uma magia, o Y da tabela, o fim da tabela). **16 detectados.** Equivalentes no teste: a falha que fica (o lixo não sai do lugar) e apagar a magia 0 (o teste não a suja). Não detectados (raros no sorteio): o anel 9, o estouro de um número, um número que falha e o estouro do último anel | L2 | pass |
 | Mutação (fatia 8b) | 28 mutantes de `cast.go` (a próxima magia, o tipo do ator, o bloqueio, os números das magias 2, 6, 11, 19, 24, 80 (o divisor e o raio), 48, 84, 94, a mão direita, o `catch` da esquerda, o efeito da runa, o efeito com `ERROR`, os espaços, o corte das palavras, as 99 letras, o −tipo, a vítima das runas que atacam, o direito 69, a zona do jogador, a runa gasta, as runas 21 e 33, a paralisia dos druidas). **23 detectados.** Não detectados (pouco sorteados): o divisor da magia 80 (pego numa rodada anterior do teste, que achou a divergência), o tipo do campo da magia 94, o `catch` da mão esquerda, a vítima entre várias criaturas e a zona protegida do jogador | L2 | pass |
 | Mutação (fatia 8a) | 25 mutantes de `spellbook.go` (o efeito, as magias 35, 46, 53, 102, o tipo do ator, o motivo, `KickPlayer`, as duas letras, o fim no parâmetro, o empate, a runa, o espaço, o corte, o nível mágico, a fórmula curta, o comentário, a magia 12, a linha em branco, o nível 1, as cargas, as duas poções, o erro da poção, o recipiente); um não compila. **18 de 24 detectados.** Equivalentes no teste: a invasão do texto 3 ou 4 (só existe um arquivo, que os textos não citam) e o motivo da punição (nunca NULL). Não detectados (pouco sorteados): as magias 35 e 53, o fim de uma fórmula no lugar de um parâmetro e a magia 12 no livro | L2 | pass |
 | Mutação (fatia 7) | 26 mutantes de `admin.go` (o nome exato, a distância, perto, acima, longe, muito longe, os nomes das direções, o direito 57, o número da missão, o parâmetro NULL, o valor, a missão 0, o nível, o skill, o sexo, tirar a vocação, a promoção, a casa, a lista 2, a casa do convidado, a porta da frente, a saída, o nome vazio, o movimento, o tipo do ator, o direito 7). **24 detectados.** Não detectados: os limites exatos de longe (99) e de muito longe (251), que o sorteio não acerta | L2 | pass |

@@ -786,11 +786,11 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0808a5f0,magic.c,DeleteRune,200,rename,game/domain/spell,Magic.DeleteRune,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
 0x0808a6c0,magic.c,UseMagicItem,3176,rename,game/domain/spell,Magic.UseMagicItem,verified,"L2 fatia 8b de magic (20 mundos, 4.000 operações)"
 0x0808b330,magic.c,DrinkPotion,408,rename,game/domain/spell,Magic.DrinkPotion,verified,"L2 fatia 8a de magic (20 mundos, 4.000 operações)"
-0x0808b4d0,magic.c,InitCircles,1112,,,,todo,
-0x0808b930,magic.c,CreateSpell,232,,,,todo,
-0x0808ba20,magic.c,InitSpells,8427,,,,todo,
-0x0808db10,magic.c,InitMagic,56,,,,todo,
-0x0808db50,magic.c,ExitMagic,5,,,,todo,
+0x0808b4d0,magic.c,InitCircles,1112,rename,game/domain/spell,Magic.InitCircles,verified,"L2 fatia 9 de magic (10 mundos, 400 operações)"
+0x0808b930,magic.c,CreateSpell,232,rename,game/domain/spell,Magic.CreateSpell,verified,"L2 fatia 9 de magic (10 mundos, 400 operações)"
+0x0808ba20,magic.c,InitSpells,8427,rename,game/domain/spell,Magic.InitSpells,verified,"L2 fatia 9 de magic (10 mundos, 400 operações)"
+0x0808db10,magic.c,InitMagic,56,rename,game/domain/spell,Magic.InitMagic,verified,"L2 fatia 9 de magic (10 mundos, 400 operações)"
+0x0808db50,magic.c,ExitMagic,5,rename,game/domain/spell,Magic.ExitMagic,verified,"L2 fatia 9 de magic (10 mundos, 400 operações)"
 0x0808db60,magic.c,CreateField,654,rename,game/domain/spell,Magic.CreateField,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
 0x0808ddf0,magic.c,_GLOBAL__I_SpellSyllable,30,drop,,,todo,gerado pelo compilador
 0x0808de10,magic.c,TImpact::handleField,5,rename,game/domain/spell,baseImpact.HandleField,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
