@@ -513,6 +513,17 @@ def _throwing(name: str) -> Callable:
     return stub
 
 
+def _set_on_map(m: "Machine") -> object:
+    """TCreature::SetOnMap() (cract.c): registra; lança o próximo RESULT de
+    qm_data["SetOnMapSeq"] (0: não lança) e devolve o próximo de
+    qm_data["SetOnMapRet"] (1 sem)."""
+    _record(m, "SetOnMap", {"cr": m.arg(0)})
+    code = _seq(m, "SetOnMapSeq", 0)
+    if code != 0:
+        return _throw_result(m, code)
+    return _seq(m, "SetOnMapRet", 1) & 0xFF
+
+
 def _get_house_id(m: "Machine") -> int:
     """GetHouseID(x, y, z) (map.c): registra e devolve o próximo de
     qm_data["GetHouseID"] (0 sem)."""
@@ -1206,7 +1217,7 @@ STUBS: dict[str, Callable] = {
     "_ZN7TPlayer23ClearPlayerkillingMarksEv": _recorder("ClearPlayerkillingMarks", ("cr", "u32")),
     "_ZN9TCreature7ExecuteEv": _recorder("Execute", ("cr", "u32")),
     "_ZN9TCreatureD0Ev": _creature_delete,
-    "_ZN9TCreature8SetOnMapEv": _throwing("SetOnMap"),
+    "_ZN9TCreature8SetOnMapEv": _set_on_map,
     "_ZN9TCreature21NotifyChangeInventoryEv": _recorder("NotifyChangeInventory", ("cr", "u32")),
     "_Z10SendOutfitP11TConnection": _recorder("SendOutfit", ("conn", "u32")),
     "_Z11LogoutOrderP7TPlayer": _recorder("LogoutOrder", ("cr", "u32")),

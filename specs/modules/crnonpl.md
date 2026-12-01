@@ -7,13 +7,13 @@
 | **1. O banco de comportamento** | `NewNode` (×2), `DeleteNode`, `TCondition::set`/`clear`, `TAction::set`/`clear`, `TBehaviour` (construtor, destrutor, `addCondition`, `addAction`), `TBehaviourDatabase::TBehaviourDatabase`, `readValue`, `readFactor`, `readTerm` | **feita** (2026-12-01) |
 | **2. Reagir** | `TBehaviourDatabase::evaluate`, `TBehaviourDatabase::react` | **feita** (2026-12-01) |
 | **3a. A conversa e o comércio** | `TNPC::TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, `DamageStimulus`, `MovePossible`, `GiveTo`, `GetFrom`, `GiveMoney`, `GetMoney`, `Enqueue`, `TurnToInterlocutor`, `ChangeState`, `ChangeNPCState` | **feita** (2026-12-01) |
-| 3b. A carga dos NPCs | `TNonplayer` (construtor, destrutor, `SetInList`, `DelInList`), `TNPC` (construtor, destrutor), `InitNPCs` | a fazer |
+| **3b. A carga dos NPCs** | `TNonplayer` (construtor, destrutor, `SetInList`, `DelInList`), `TNPC` (construtor, destrutor), `InitNPCs` | **feita** (2026-12-01) |
 | 4. Os monstros | `TMonster` (construtor, destrutor, `CreatureMoveStimulus`, `DamageStimulus`, `MovePossible`, `IsPeaceful`, `CanKickBoxes`, `KickBoxes`, `KickCreature`, `Convince`, `SetTarget`, `GetMaster`), `CreateMonster`, `ConvinceMonster`, `ChallengeMonster` | a fazer |
 | 5. A IA dos monstros | `TMonster::IdleStimulus` | a fazer |
 | 6. Os ninhos | `StartMonsterhomeTimer`, `LoadMonsterhomes`, `ProcessMonsterhomes`, `NotifyMonsterhomeOfDeath`, `MonsterhomeInRange`, `InitNonplayer`, `ExitNonplayer` | a fazer |
 
-- **Destino Go:** [`internal/game/domain/npc`](../../internal/game/domain/npc) (o banco de comportamento e os NPCs) e [`internal/game/domain/monster`](../../internal/game/domain/monster) (os monstros e os ninhos).
-- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2), [`npcconv_test.go`](../../test/differential/npcconv_test.go) (fatia 3a).
+- **Destino Go:** [`internal/game/domain/npc`](../../internal/game/domain/npc) (o banco de comportamento, os NPCs e a lista dos nonplayers), [`internal/game/interfaces/persistence/npcscript`](../../internal/game/interfaces/persistence/npcscript) (o arquivo `.npc` e `InitNPCs`) e [`internal/game/domain/monster`](../../internal/game/domain/monster) (os monstros e os ninhos).
+- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2), [`npcconv_test.go`](../../test/differential/npcconv_test.go) (fatia 3a), [`npcload_test.go`](../../test/differential/npcload_test.go) (fatia 3b).
 
 ## 1. Fatia 1: o banco de comportamento
 
@@ -127,6 +127,44 @@ Em [`npc.go`](../../internal/game/domain/npc/npc.go). O `npc.NPC` ganha a fila d
 - **As operações:** todos os métodos, com a fila montada pelos `Enqueue`, pelos `Queue` do `react` e pelas falas de quem espera.
 - **O que o teste compara:** as chamadas, os erros, os `Log`, os campos do NPC e a fila inteira.
 
+## 1c. Fatia 3b: a carga dos NPCs
+
+O `npc.NPC` passa a embutir o `npc.Nonplayer` (a criatura e o estado, o que os NPCs e os monstros têm em comum). A `NonplayerList` (até `FirstFreeNonplayer`) é o `npc.Nonplayers`. A leitura do arquivo fica em [`npcscript/load.go`](../../internal/game/interfaces/persistence/npcscript/load.go); o mundo é o `npcscript.Env`.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `TNonplayer::TNonplayer()` | `Nonplayer.Init` | o construtor de `TCreature` e o estado 0 |
+| `TNonplayer::SetInList()` | `Nonplayers.SetInList` | `SetInCrList` e o fim da lista |
+| `TNonplayer::DelInList()` | `Nonplayers.DelInList` | o último vai para o lugar dele; sem ele na lista, o erro "Kreatur nicht gefunden" |
+| `TNonplayer::~TNonplayer()` | `Nonplayer.Destroy` | `DelInList` e o destrutor de `TCreature` |
+| `TNPC::~TNPC()` | `NPC.Destroy` | o banco de regras, a fila e o destrutor de `TNonplayer` |
+| `TNPC::TNPC(arquivo)` | `npcscript.Load` | o `print` "Lade NPC-Daten"; os padrões (NPC, masculino, a roupa 0, a raça 0, o sul, `Amount` 1); as chaves `name`, `sex` (`male`/`female`, senão "unknown constant"), `race` (com `SetSkills`), `outfit`, `home` (a posição e o início), `radius`, `gostrength` (o `Act` e o `Max` da velocidade; antes da raça, a exceção) e `behaviour` (duas vezes, a exceção). Sem nome, sem `home` ou sem banco, a exceção. Fora do mapa (`IsOnMap`), só o aviso. Senão a roupa original, `SetID(0)`, as listas, `SetOnMap` (sem lugar, o aviso) e `ToDoYield` |
+| `InitNPCs()` | `npcscript.InitNPCs` | os arquivos com mais de 4 letras terminados em `.npc` do diretório, na ordem do `readdir`; sem o diretório, o erro e a exceção "Cannot init NPCs"; a exceção de um NPC interrompe a carga |
+
+### Quirks preservados (fatia 3b)
+| Quirk | Onde |
+|---|---|
+| Uma chave desconhecida é ignorada, mas o valor dela é lido como a próxima chave ("identifier expected" se não for um identificador) | `Load` |
+| Na exceção, o destrutor de `TNonplayer` procura o NPC na lista, onde ele ainda não está, e registra "Kreatur nicht gefunden" | `Load` |
+| O NPC fora do mapa fica construído, fora das listas e sem ID (vaza no original) | `Load` |
+| O NPC que `SetOnMap` não põe fica nas duas listas, com ID, fora do mapa | `Load` |
+| `gostrength` só confere a raça 0 (a raça inválida passa) | `Load` |
+| Com o tipo 0 na roupa, o objeto fica no lugar das cores (uma union no original; aqui, `ObjectType`) | `readOutfit` |
+
+### Não reproduzido (fatia 3b)
+| Diferença | Por quê |
+|---|---|
+| O `Interlocutor` não é inicializado no original (o lixo do `operator new`); aqui é 0 | memória não inicializada |
+| Um nome com mais de 30 bytes transborda para os campos seguintes no original; aqui fica inteiro | estouro de buffer |
+| Uma exceção de `SetOnMap` sairia do construtor e de `InitNPCs`; aqui `SetOnMap` não lança | o `SetOnMap` do Go trata os erros do `Create` |
+
+### Emulador (fatia 3b)
+- **O mundo:** o de reagir, com a `NonplayerList` montada como no construtor estático e os skills das raças 1 a 9 sorteados nos dois lados.
+- **O real e os stubs:** `TCreature::TCreature`, `SetID`, `SetInCrList`, `IsOnMap`, `SetSkills`, `TOutfit::load`, o banco de regras e o léxico são os de verdade. `SetOnMap` (com o resultado sorteado), `ToDoYield` e o destrutor de `TCreature` são stubs.
+- **Os arquivos:** sorteados, com as chaves em qualquer ordem e às vezes faltando, repetidas ou estragadas (nome vazio, sexo desconhecido, raça 0 ou inválida, roupa com objeto, fora do mapa, banco duplicado ou com erro, chaves desconhecidas).
+- **As operações:** `InitNPCs` (às vezes sem o diretório, com nomes que não são `.npc`), o construtor direto (às vezes sem o arquivo), o construtor de `TNonplayer` com `SetInList`, `DelInList` (às vezes de quem não está na lista) e os destrutores.
+- **O que o teste compara:** as chamadas (os NPCs que o original cria com `new` pela ordem da carga), os erros, a exceção, cada NPC novo (a criatura, os skills, o estado, os campos de `TNPC` e o banco), a `NonplayerList`, a `CreatureList` e a tabela dos IDs.
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), as strings dinâmicas e `SearchForWord`/`SearchForNumber` (strings.c), os skills (crskill.c), `TPlayer` (crplayer.c), os ToDo (cract.c), o inventário (info.c), `Move` e `GraphicalEffect` (operate.c), `GetSpellLevel` (magic.c).
 - **É chamado por:** a carga dos NPCs e os estímulos do NPC (`TNPC::TNPC`, `TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, fatia 3).
@@ -139,4 +177,6 @@ Em [`npc.go`](../../internal/game/domain/npc/npc.go). O `npc.NPC` ganha a fila d
 | Mutação (fatia 2) | 25 mutantes de `react.go` (os operadores, o %n 0, o HP, o Count com Data, a ordem do Random, a busca depois do texto e do número, o teto 500, o desempate, o Topic zerado, o address, o pzblock, o promovido, o atraso, as moedas, o Idle, o SetTimer, o texto longo, a hora, o Summon, o Delete sem quantidade, o *), no modo completo. **22 detectados** (11 na primeira versão do teste, em que as regras com `!` e sem condições dominavam a escolha: o gerador foi corrigido). Equivalentes no teste: a ordem do Random (os argumentos não têm efeito) e o último argumento do SetTimer (não comparado). Não detectado (raro no sorteio): o texto de exatos 256 bytes | L2 | pass |
 | NPL-3a | **A conversa e o comércio:** 20 mundos com 200 operações (4.000), em 2 pedaços, com um banco novo a cada 50. Cobertura de `npc.go`: 100%, menos o `(null)` de um tipo sem nome | L2 | pass |
 | Mutação (fatia 3a) | 26 mutantes de `npc.go` (o lado do giro, o empate, o alcance, a conversa nova com fila, virar depois da saudação, o interlocutor devolvido, as 30 rodadas, parado depois de sumir, a fala vazia da fila, a rodada ao atender, o LockToDo, a direção do passo, as 10 tentativas, a fila no movimento, o índice depois de tirar, o sair e o sumir, acordar, o andar e as casas do MovePossible, as pilhas de 100, o Data, o GetFrom sem quantidade, o troco de 100, a ordem das moedas, a fila sem repetir, o tipo do ChangeNPCState), no modo completo. **26 detectados** (17 no modo curto do runner, com 2 mundos) | L2 | pass |
+| NPL-3b | **A carga dos NPCs:** 16 mundos com 60 operações (960), em 2 pedaços. Cobertura de `nonplayer.go` e `npcscript/load.go`: 100% | L2 | pass |
+| Mutação (fatia 3b) | 22 mutantes de `nonplayer.go` e `npcscript/load.go` (o estado 0, a troca com o último, o fim da lista, o `SetInCrList`, o `DelInList` do destrutor, os padrões do sexo e da direção, a roupa original, o `SetID(0)`, o `ToDoYield`, o aviso fora do mapa, o `home` ausente, o início, a raça 0 do `gostrength`, o `Max` da velocidade, o `female`, o `SetSkills`, o tamanho do nome do arquivo, a ordem dos destrutores, a interrupção da carga, o `close`), no modo completo. **19 de 20 detectados** (2 não compilaram). Não detectado (raro no sorteio): a ordem entre o destrutor do léxico e o do NPC numa exceção com o arquivo aberto | L2 | pass |
 | Mutação (fatia 1) | 24 mutantes de `behaviour.go` (o fim do bloco, a regra sem condições, o número da condição, os operadores, os lados da comparação, as propriedades, a regra anterior, o NOP, passar da atribuição, as ações sem argumentos, o HP, o Burning e o Poison, o terceiro argumento, o + e o -, a ordem do *, o fator, as propriedades e as funções dos valores, o %n, o erro do especial, passar do valor). **23 detectados.** Não detectado: aceitar `%4` numa condição (o sorteio estraga com `%0` e `%7`) | L2 | pass |

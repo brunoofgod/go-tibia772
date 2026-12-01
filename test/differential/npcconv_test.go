@@ -457,4 +457,3 @@ func TestNPCConversationAgainstOriginal(t *testing.T) {
 		}
 	})
 }
-

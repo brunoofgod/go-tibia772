@@ -32,8 +32,7 @@ const (
 //
 // origin: TNPC (crnonpl.c), os campos da conversa
 type NPC struct {
-	Creature     *creature.Creature
-	State        int32  // o estado (Idle 1, falando 4…)
+	Nonplayer           // a criatura e o estado (Idle 1, falando 4…)
 	Interlocutor uint32 // o ID de quem fala com o NPC
 	Topic        int32
 	Price        int32

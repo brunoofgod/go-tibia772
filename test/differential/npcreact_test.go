@@ -73,7 +73,7 @@ func newRcWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *rcWorld {
 	host := w.registered[0]
 	c := &creature.Creature{Name: "Npc " + fmt.Sprint(r.IntN(100)), Position: world.Point{X: 32005, Y: 32006, Z: 7},
 		Object: host.Object}
-	w.npcAddr, w.n = a, &npc.NPC{Creature: c}
+	w.npcAddr, w.n = a, &npc.NPC{Nonplayer: npc.Nonplayer{Creature: c}}
 	w.addr[c] = a
 	b := make([]byte, 0x2d4-rcName)
 	copy(b, c.Name)

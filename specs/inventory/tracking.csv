@@ -293,18 +293,18 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080b5c50,crnonpl.c,ProcessMonsterhomes,798,,,,todo,
 0x080b5f70,crnonpl.c,NotifyMonsterhomeOfDeath,153,,,,todo,
 0x080b6010,crnonpl.c,MonsterhomeInRange,161,,,,todo,
-0x080b60c0,crnonpl.c,TNonplayer::TNonplayer,41,,,,todo,
-0x080b60f0,crnonpl.c,TNonplayer::TNonplayer,41,,,,todo,
-0x080b6120,crnonpl.c,TNonplayer::~TNonplayer,168,,,,todo,
-0x080b61d0,crnonpl.c,TNonplayer::~TNonplayer,168,,,,todo,
-0x080b6280,crnonpl.c,TNonplayer::~TNonplayer,175,,,,todo,
-0x080b6330,crnonpl.c,TNonplayer::SetInList,56,,,,todo,
-0x080b6370,crnonpl.c,TNonplayer::DelInList,164,,,,todo,
-0x080b6420,crnonpl.c,TNPC::TNPC,1742,,,,todo,
-0x080b6af0,crnonpl.c,TNPC::TNPC,1742,,,,todo,
-0x080b71c0,crnonpl.c,TNPC::~TNPC,186,,,,todo,
-0x080b7280,crnonpl.c,TNPC::~TNPC,186,,,,todo,
-0x080b7340,crnonpl.c,TNPC::~TNPC,186,,,,todo,
+0x080b60c0,crnonpl.c,TNonplayer::TNonplayer,41,rename,game/domain/npc,Nonplayer.Init,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b60f0,crnonpl.c,TNonplayer::TNonplayer,41,rename,game/domain/npc,Nonplayer.Init,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b6120,crnonpl.c,TNonplayer::~TNonplayer,168,rename,game/domain/npc,Nonplayer.Destroy,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b61d0,crnonpl.c,TNonplayer::~TNonplayer,168,rename,game/domain/npc,Nonplayer.Destroy,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b6280,crnonpl.c,TNonplayer::~TNonplayer,175,rename,game/domain/npc,Nonplayer.Destroy,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b6330,crnonpl.c,TNonplayer::SetInList,56,rename,game/domain/npc,Nonplayers.SetInList,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b6370,crnonpl.c,TNonplayer::DelInList,164,rename,game/domain/npc,Nonplayers.DelInList,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b6420,crnonpl.c,TNPC::TNPC,1742,rename,game/interfaces/persistence/npcscript,Load,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b6af0,crnonpl.c,TNPC::TNPC,1742,rename,game/interfaces/persistence/npcscript,Load,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b71c0,crnonpl.c,TNPC::~TNPC,186,rename,game/domain/npc,NPC.Destroy,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b7280,crnonpl.c,TNPC::~TNPC,186,rename,game/domain/npc,NPC.Destroy,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
+0x080b7340,crnonpl.c,TNPC::~TNPC,186,rename,game/domain/npc,NPC.Destroy,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
 0x080b7400,crnonpl.c,TNPC::TalkStimulus,404,rename,game/domain/npc,NPC.TalkStimulus,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
 0x080b75a0,crnonpl.c,TNPC::IdleStimulus,1092,rename,game/domain/npc,NPC.IdleStimulus,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
 0x080b79f0,crnonpl.c,TNPC::CreatureMoveStimulus,898,rename,game/domain/npc,NPC.CreatureMoveStimulus,verified,"L2 fatia 3a de crnonpl (20 mundos, 4.000 operações)"
@@ -336,7 +336,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080bc330,crnonpl.c,CreateMonster,281,,,,todo,
 0x080bc450,crnonpl.c,ConvinceMonster,69,,,,todo,
 0x080bc4a0,crnonpl.c,ChallengeMonster,135,,,,todo,
-0x080bc530,crnonpl.c,InitNPCs,295,,,,todo,
+0x080bc530,crnonpl.c,InitNPCs,295,rename,game/interfaces/persistence/npcscript,InitNPCs,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
 0x080bc660,crnonpl.c,InitNonplayer,190,,,,todo,
 0x080bc720,crnonpl.c,ExitNonplayer,140,,,,todo,
 0x080bc7b0,crnonpl.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
@@ -351,7 +351,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080bd260,crnonpl.c,vector<TBehaviour>::vector,317,merge,game/domain/npc,BehaviourDatabase.Behaviours,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080bd3a0,crnonpl.c,vector<TBehaviour>::operator(),1123,merge,game/domain/npc,BehaviourDatabase.Behaviours,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080bd810,crnonpl.c,vector<TMonsterhome>::operator(),1094,,,,todo,
-0x080bdc60,crnonpl.c,vector<TNonplayer*>::operator(),472,,,,todo,
+0x080bdc60,crnonpl.c,vector<TNonplayer*>::operator(),472,merge,game/domain/npc,Nonplayers.List,verified,"o vector vira slice; L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
 0x080bde40,crnonpl.c,"list<storeunit<TNode, 256> >::remove",73,rename,game/domain/npc,(coletor),verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080bde90,crnonpl.c,"list<storeunit<TNode, 256> >::append",125,merge,game/domain/npc,Node,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080a6f70,crplayer.c,__static_initialization_and_destruction_0,499,drop,,,todo,gerado pelo compilador
