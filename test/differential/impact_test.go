@@ -89,7 +89,12 @@ func (w *ipWorld) setTimerSkill(c *creature.Creature, nr int, mdact, act, cycle 
 
 // compareImpactSkills confere os skills que os impactos mudam.
 func (w *ipWorld) compareImpactSkills(where string, c *creature.Creature) {
-	for _, nr := range []int{skill.NrHitpoints, skill.NrGoStrength, 6, 7, 8, 9, 10, 11, 16, 20} {
+	w.compareSkillList(where, c, skill.NrHitpoints, skill.NrGoStrength, 6, 7, 8, 9, 10, 11, 16, 20)
+}
+
+// compareSkillList confere os skills nrs de c.
+func (w *ipWorld) compareSkillList(where string, c *creature.Creature, nrs ...int) {
+	for _, nr := range nrs {
 		s := c.Skills.Skills[nr]
 		b, err := w.emu.Read(w.skAddr[s], 0x48)
 		if err != nil {

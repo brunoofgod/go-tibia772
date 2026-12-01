@@ -207,6 +207,22 @@ Flags = {Unmove}
 TypeID = 286
 Name = "a rope spot"
 Flags = {RopeSpot}
+TypeID = 287
+Name = "a vial"
+Flags = {LiquidContainer, Take}
+TypeID = 288
+Name = "a key"
+Flags = {Key, Take}
+TypeID = 289
+Name = "a locked door"
+Flags = {KeyDoor, Unpass}
+TypeID = 290
+Name = "a charged rune"
+Flags = {Rune, Take}
+TypeID = 291
+Name = "a hidden trap"
+Flags = {Disguise, Take}
+Attributes = {DisguiseTarget=263}
 `
 
 // Os Env do combate.

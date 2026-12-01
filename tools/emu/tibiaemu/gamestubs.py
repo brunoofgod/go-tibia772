@@ -1167,6 +1167,8 @@ STUBS: dict[str, Callable] = {
     "_Z16BroadcastMessageiPcz": _broadcast_message,
     "_Z16LoadMonsterRaidsv": _throwing_noarg("LoadMonsterRaids"),
     "_Z15LoadMonsterRaidPciPbPiS1_S1_": _recorder_throwing("LoadMonsterRaid", ("path", "str"), ("start", "i32")),
+    "_Z15ConvinceMonsterP9TCreatureS0_": _recorder_throwing("ConvinceMonster", ("cr", "u32"), ("target", "u32")),
+    "_Z16ChallengeMonsterP9TCreatureS0_": _recorder_throwing("ChallengeMonster", ("cr", "u32"), ("target", "u32")),
     "_Z9LoadRacesv": _throwing_noarg("LoadRaces"),
     "_Z10InitPlayerv": _recorder("InitPlayer"),
     "_Z10ExitPlayerv": _recorder("ExitPlayer"),

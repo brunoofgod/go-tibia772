@@ -733,22 +733,22 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08083f90,magic.c,StartMonsterraid,430,rename,game/domain/spell,Magic.StartMonsterraid,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
 0x08084140,magic.c,RaiseDead,760,rename,game/domain/spell,Magic.RaiseDead,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
 0x08084440,magic.c,MassRaiseDead,1080,rename,game/domain/spell,Magic.MassRaiseDead,verified,"L2 fatia 5b de magic (20 mundos, 4.000 operações)"
-0x08084880,magic.c,Heal,328,,,,todo,
-0x080849d0,magic.c,MassHeal,952,,,,todo,
-0x08084d90,magic.c,HealFriend,520,,,,todo,
-0x08084fa0,magic.c,RefreshMana,200,,,,todo,
-0x08085070,magic.c,MagicGoStrength,504,,,,todo,
-0x08085270,magic.c,Shielding,216,,,,todo,
-0x08085350,magic.c,NegatePoison,232,,,,todo,
-0x08085440,magic.c,Enlight,232,,,,todo,
-0x08085530,magic.c,Invisibility,232,,,,todo,
-0x08085620,magic.c,CancelInvisibility,1544,,,,todo,
-0x08085c30,magic.c,CreatureIllusion,440,,,,todo,
-0x08085df0,magic.c,ObjectIllusion,456,,,,todo,
-0x08085fc0,magic.c,ChangeData,1050,,,,todo,
-0x080863e0,magic.c,EnchantObject,568,,,,todo,
-0x08086620,magic.c,Convince,363,,,,todo,
-0x08086790,magic.c,Challenge,442,,,,todo,
+0x08084880,magic.c,Heal,328,rename,game/domain/spell,Magic.Heal,verified,"L2 fatia 6a de magic (20 mundos, 4.000 operações)"
+0x080849d0,magic.c,MassHeal,952,rename,game/domain/spell,Magic.MassHeal,verified,"L2 fatia 6a de magic (20 mundos, 4.000 operações)"
+0x08084d90,magic.c,HealFriend,520,rename,game/domain/spell,Magic.HealFriend,verified,"L2 fatia 6a de magic (20 mundos, 4.000 operações)"
+0x08084fa0,magic.c,RefreshMana,200,rename,game/domain/spell,Magic.RefreshMana,verified,"L2 fatia 6a de magic (20 mundos, 4.000 operações)"
+0x08085070,magic.c,MagicGoStrength,504,rename,game/domain/spell,Magic.MagicGoStrength,verified,"L2 fatia 6a de magic (20 mundos, 4.000 operações)"
+0x08085270,magic.c,Shielding,216,rename,game/domain/spell,Magic.Shielding,verified,"L2 fatia 6a de magic (20 mundos, 4.000 operações)"
+0x08085350,magic.c,NegatePoison,232,rename,game/domain/spell,Magic.NegatePoison,verified,"L2 fatia 6a de magic (20 mundos, 4.000 operações)"
+0x08085440,magic.c,Enlight,232,rename,game/domain/spell,Magic.Enlight,verified,"L2 fatia 6a de magic (20 mundos, 4.000 operações)"
+0x08085530,magic.c,Invisibility,232,rename,game/domain/spell,Magic.Invisibility,verified,"L2 fatia 6a de magic (20 mundos, 4.000 operações)"
+0x08085620,magic.c,CancelInvisibility,1544,rename,game/domain/spell,Magic.CancelInvisibility,verified,"L2 fatia 6a de magic (20 mundos, 4.000 operações)"
+0x08085c30,magic.c,CreatureIllusion,440,rename,game/domain/spell,Magic.CreatureIllusion,verified,"L2 fatia 6b de magic (20 mundos, 4.000 operações)"
+0x08085df0,magic.c,ObjectIllusion,456,rename,game/domain/spell,Magic.ObjectIllusion,verified,"L2 fatia 6b de magic (20 mundos, 4.000 operações)"
+0x08085fc0,magic.c,ChangeData,1050,rename,game/domain/spell,Magic.ChangeData,verified,"L2 fatia 6b de magic (20 mundos, 4.000 operações)"
+0x080863e0,magic.c,EnchantObject,568,rename,game/domain/spell,Magic.EnchantObject,verified,"L2 fatia 6b de magic (20 mundos, 4.000 operações)"
+0x08086620,magic.c,Convince,363,rename,game/domain/spell,Magic.Convince,verified,"L2 fatia 6b de magic (20 mundos, 4.000 operações)"
+0x08086790,magic.c,Challenge,442,rename,game/domain/spell,Magic.Challenge,verified,"L2 fatia 6b de magic (20 mundos, 4.000 operações)"
 0x08086950,magic.c,FindPerson,891,,,,todo,
 0x08086cd0,magic.c,GetPosition,216,,,,todo,
 0x08086db0,magic.c,GetQuestValue,328,,,,todo,

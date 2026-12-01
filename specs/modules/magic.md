@@ -10,13 +10,14 @@
 | **4. Os campos** | `CreateField` (×3), `MassCreateField`, `CreateFieldWall`, `DeleteField`, `CleanupField` (×2) | **feita** (2026-11-30) |
 | **5a. Mover** | `Teleport`, `TeleportToCreature`, `TeleportPlayerToMe`, `MagicRope`, `MagicClimbing` (×2) | **feita** (2026-11-30) |
 | **5b. Criar** | `CreateThing`, `CreateMoney`, `CreateFood`, `CreateArrows`, `SummonCreature` (×2), `StartMonsterraid`, `RaiseDead`, `MassRaiseDead`, `KillAllMonsters` | **feita** (2026-11-30) |
-| 6. Curar e mudar | `Heal`, `MassHeal`, `HealFriend`, `RefreshMana`, `MagicGoStrength`, `Shielding`, `NegatePoison`, `Enlight`, `Invisibility`, `CancelInvisibility`, `CreatureIllusion`, `ObjectIllusion`, `ChangeData`, `EnchantObject`, `Convince`, `Challenge` | a fazer |
+| **6a. Curar** | `Heal`, `MassHeal`, `HealFriend`, `RefreshMana`, `MagicGoStrength`, `Shielding`, `NegatePoison`, `Enlight`, `Invisibility`, `CancelInvisibility` | **feita** (2026-12-01) |
+| **6b. Mudar** | `CreatureIllusion`, `ObjectIllusion`, `ChangeData`, `EnchantObject`, `Convince`, `Challenge` | **feita** (2026-12-01) |
 | 7. Informação e administração | `FindPerson`, `GetPosition`, `GetQuestValue`, `SetQuestValue`, `ClearQuestValues`, `CreateKnowledge`, `ChangeProfession`, `EditGuests`, `EditSubowners`, `KickGuest`, `EditNameDoor`, `Notation`, `NameLock`, `BanishAccount`, `DeleteAccount`, `BanishCharacter`, `DeleteCharacter`, `IPBanishment`, `SetNameRule`, `KickPlayer`, `HomeTeleport` | a fazer |
 | 8. Conjurar | `SpellFailed`, `CharacterRightSpell`, `AccountRightSpell`, `CastSpell`, `RuneSpell`, `TypeOfSpell`, `FindSpell` (×2), `GetSpellString`, `GetMagicItemDescription`, `GetSpellbook`, `GetSpellLevel`, `CheckForSpell`, `DeleteRune`, `UseMagicItem`, `DrinkPotion` | a fazer |
 | 9. A lista | `InitCircles`, `CreateSpell`, `InitSpells`, `InitMagic`, `ExitMagic` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/spell`](../../internal/game/domain/spell) (o estado do módulo é `spell.Magic`: a `SpellList` e o mapa).
-- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4), [`magicmove_test.go`](../../test/differential/magicmove_test.go) (fatia 5a), [`magiccreate_test.go`](../../test/differential/magiccreate_test.go) (fatia 5b).
+- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4), [`magicmove_test.go`](../../test/differential/magicmove_test.go) (fatia 5a), [`magiccreate_test.go`](../../test/differential/magiccreate_test.go) (fatia 5b), [`magicheal_test.go`](../../test/differential/magicheal_test.go) (fatia 6a), [`magicchange_test.go`](../../test/differential/magicchange_test.go) (fatia 6b).
 
 ## 1. Fatia 1: as verificações
 
@@ -198,6 +199,65 @@ Em [`creation.go`](../../internal/game/domain/spell/creation.go). As magias de c
 ### Emulador (fatia 5b)
 - O mundo de mover, com `CreateAtCreature`, `CreateMonster`, `TCreature::Death` e `LoadMonsterRaid` (stub novo, que só lança RESULT: o `catch` de texto não é exercitado) como stubs; o arquivo `mon/orcs.evt` no sistema de arquivos falso e o `MONSTERPATH` escrito; o custo e as raças proibidas sorteados nos dois lados. As zonas de proteção do stub são as do mapa: o `SearchSummonField` lê as do mapa. Às vezes um cadáver que levanta ao lado do ator. Sorteia os parâmetros (números, nomes, sinais, estouro, lixo), os direitos, as invocações do ator, as raças, os resultados de `CreateAtCreature`, `Delete` e `LoadMonsterRaid`, e confere os pontos de vida de todas as criaturas.
 
+## 1f. Fatia 6a: curar
+
+Em [`healing.go`](../../internal/game/domain/spell/healing.go). As magias de curar recebem um `HealEnv`: o `CreateEnv` e o `NotifyAllCreatures` (operate.c). Todas gastam a mana com o atraso de 1 s. Curar é, numa criatura viva (`Get` dos pontos de vida acima de 0), o `Change` dos pontos de vida e o fim da paralisia (o temporizador da velocidade parado, se o `MDAct` dela é negativo).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `Heal(ator, mana, alma, n)` | `Magic.Heal` | num mundo sem PvP, só um ator pacífico (`NOTACCESSIBLE`); a cura e, se ele está vivo, o efeito 13 |
+| `MassHeal(ator, alvo, mana, alma, n, raio)` | `Magic.MassHeal` | à vista (`CANNOTTHROW`); o projétil 5 até o campo, se não é o do ator; nos anéis 0 a raio à vista do centro, o efeito 13 e a cura de cada criatura (num mundo sem PvP, só as pacíficas); um objeto de criatura sem criatura, o erro |
+| `HealFriend(ator, nome, mana, alma, n)` | `Magic.HealFriend` | o jogador (`IdentifyPlayer` não exato, com os escondidos; `PLAYERNOTONLINE`, `NAMEAMBIGUOUS`); no andar, a até 7 de lado e 5 de frente (`OUTOFRANGE`); vivo (senão `PLAYERNOTONLINE`); a cura e os efeitos 13 no ator e 15 nele |
+| `RefreshMana(ator, mana, alma, n)` | `Magic.RefreshMana` | o `Change` da mana; o efeito 13 |
+| `MagicGoStrength(ator, alvo, mana, alma, pct, dur)` | `Magic.MagicGoStrength` | o alvo NULL e o ator NULL, os erros (o alvo antes); um pct negativo não pega numa raça sem paralisia (`NOTACCESSIBLE`) nem, num mundo sem PvP, entre dois pacíficos (`ATTACKNOTALLOWED`); o `MDAct` da velocidade (pct% do `Act`; abaixo de −100%, −20 − `Act`), o temporizador (dur, 10, 10); um pct negativo bloqueia a saída do ator por 60 rodadas (com a zona, contra um jogador); os efeitos 15 no ator e 14 no alvo |
+| `Shielding(ator, mana, alma, dur)` | `Magic.Shielding` | o escudo de mana (o temporizador do skill 21: 1, dur, dur); o efeito 13 |
+| `NegatePoison(ator, mana, alma, alvo)` | `Magic.NegatePoison` | o veneno do alvo parado (skill 17); o efeito 13 nele |
+| `Enlight(ator, mana, alma, nível, dur)` | `Magic.Enlight` | se o nível não é menor que a luz de agora (`TimerValue` do skill 15), a luz (nível, dur/nível, dur/nível); o efeito 13 sempre |
+| `Invisibility(ator, mana, alma, dur)` | `Magic.Invisibility` | a roupa 0/0 (o tipo da união zerado) e o temporizador do skill 16 (1, dur, dur); o efeito 13 |
+| `CancelInvisibility(ator, alvo, mana, alma, raio)` | `Magic.CancelInvisibility` | à vista (`CANNOTTHROW`); o projétil 5; nos anéis 1 a raio à vista do centro e fora das zonas protegidas, cada invisível (num mundo sem PvP, não os pacíficos) tem o skill 16 parado; sem nada que ainda o deixe invisível, volta à roupa original, com o anúncio 3 e o aviso 2; senão o efeito 4 e, num mundo de PvP sem punição, o primeiro objeto do corpo que dá o skill 16 (no lugar dele) se quebra 1 em 5. Os campos sem um invisível que resiste têm o efeito 13 |
+
+### Quirks preservados (fatia 6a)
+| Quirk | Onde |
+|---|---|
+| Um código do `IdentifyPlayer` fora de 0, −1 e −2 é tomado como 0 | `HealFriend` |
+| Um amigo morto é `PLAYERNOTONLINE` | `HealFriend` |
+| A cura em área não tem efeito em cada criatura, só no campo | `MassHeal` |
+| O anel 0 (o próprio campo do alvo) fica fora | `CancelInvisibility` |
+| Só o primeiro objeto que dá a invisibilidade é tentado | `CancelInvisibility` |
+
+### Não reproduzido (fatia 6a)
+| Diferença | Por quê |
+|---|---|
+| A luz de nível 0, com a de agora em 0, divide por zero no original; aqui, o Go entra em pânico | as magias usam níveis positivos |
+
+### Emulador (fatia 6a)
+- O mundo de criar, com `NotifyAllCreatures` como stub; as roupas de todas as criaturas sorteadas (visíveis, invisíveis, disfarces, com o tipo nos dois primeiros bytes das cores, como a união do original), os skills (a vida, a paralisia, a luz, a invisibilidade com e sem `MDAct`, o veneno) e os amuletos da ilusão no corpo (no lugar certo e no errado). Confere a criatura e os skills de todas as criaturas.
+
+## 1g. Fatia 6b: mudar
+
+Em [`transform.go`](../../internal/game/domain/spell/transform.go). As magias de mudar recebem um `ChangeEnv`: o `HealEnv`, o `GetName` (info.c) e `ConvinceMonster` e `ChallengeMonster` (crnonpl.c).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `CreatureIllusion(ator, mana, alma, nome, dur)` | `Magic.CreatureIllusion` | a primeira raça de nome igual (`CREATURENOTEXISTING`); uma sem ilusão, `NOTACCESSIBLE`; a mana (1 s); sem ilusão ativa (o `Get` do skill 16 em 0), a roupa da raça e o temporizador (1, dur, dur); o efeito 13 |
+| `ObjectIllusion(ator, mana, alma, obj, dur)` | `Magic.ObjectIllusion` | nem criatura nem `UNMOVE` (`NOTMOVABLE`); a mana; sem ilusão ativa, a roupa 0 com o tipo do objeto (ou o `DISGUISETARGET` de um `DISGUISE`) e o temporizador; o efeito 13 |
+| `ChangeData(ator, param)` | `Magic.ChangeData` | só jogadores; direito 76; o objeto da mão direita ou da esquerda (nas duas, "First drop one object."; nenhuma, a primeira `KEYDOOR` do campo do ator; nada, nada); `LIQUIDCONTAINER`: o líquido; `KEY`: o número; `KEYDOOR`: o da fechadura; `CUMULATIVE`: a quantidade de 1 a 100; `RUNE`: as cargas de 1 a 99 (os outros, um valor diferente de 0); senão "You can't change %s in this way."; o efeito 15 |
+| `EnchantObject(ator, mana, alma, de, para)` | `Magic.EnchantObject` | o objeto do tipo de na mão direita, senão na esquerda (nenhum, `MAGICITEM`); a mana; a troca de tipo; o efeito 15 |
+| `Convince(ator, alvo)` | `Magic.Convince` | só monstros (`ATTACKNOTALLOWED`); um jogador com 2 invocações não (`TOOMANYSLAVES`); num mundo sem PvP, não entre dois pacíficos; uma raça que não se convence, `NOTACCESSIBLE`; a mana é o custo da raça (2 s, 1 s no PvP sem punição); `ConvinceMonster` e os efeitos 13 no ator e 10 no monstro |
+| `Challenge(ator, mana, alma, raio)` | `Magic.Challenge` | a mana; nos anéis 0 a raio em volta do ator, à vista dele: o efeito 13 e o desafio ao monstro que é a primeira criatura do campo |
+
+### Quirks preservados (fatia 6b)
+| Quirk | Onde |
+|---|---|
+| Com uma ilusão ativa, a mana é gasta e só o efeito aparece | `CreatureIllusion`, `ObjectIllusion` |
+| O disfarce muda só o tipo e as duas primeiras cores da roupa (a união) | `ObjectIllusion` |
+| O líquido do recipiente aceita qualquer valor, até 0 | `ChangeData` |
+| Nem o ator nem o alvo são conferidos (NULL derruba o original) | `Convince`, `Challenge` |
+| Só a primeira criatura de cada campo é desafiada; as zonas protegidas não contam | `Challenge` |
+
+### Emulador (fatia 6b)
+- O mundo de curar, com `ConvinceMonster` e `ChallengeMonster` (stubs novos) e `Change` como stubs; os tipos novos no catálogo (o recipiente, a chave, a porta, a runa com cargas e o disfarce), as portas no chão e os objetos nas mãos sorteados; as roupas das raças e as que não aceitam ilusão nem convencer, dos dois lados.
+
 ## 2. Dependências
 - **Chama:** `CheckRight` (rights), `TPlayer::SpellKnown`, `TPlayer::IsAttackJustified` (crplayer.c), `CountInventoryObjects`, `GetFirstObject` (info.c, map.c), `IsCreaturePlayer` (crmain.c), `TSkill::Get`, `Change`, `Increase` (crskill.c), `random` (utils.c).
 - **É chamado por:** o ataque à distância (crcombat.c: `CheckMana`, `ComputeDamage`), as magias e as runas (o resto deste módulo), o combate dos monstros (crnonpl.c).
@@ -211,6 +271,10 @@ Em [`creation.go`](../../internal/game/domain/spell/creation.go). As magias de c
 | MAG-4 | **Os campos:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `fields.go`: 100%, menos a direção inválida da parede (o `Direction` dá sempre 0 a 8) | L2 | pass |
 | MAG-5a | **Mover:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `movement.go`: 100% | L2 | pass |
 | MAG-5b | **Criar:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `creation.go`: 100%, menos o erro de `CreateMonster` (o stub não lança), o corte do caminho, o `catch` de texto e os erros raros depois de achar o cadáver em `RaiseDead` (`NOROOM`, a mana, o `Delete`) | L2 | pass |
+| MAG-6a | **Curar:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `healing.go`: 100%, menos o erro do `Delete` no meio de `CancelInvisibility` | L2 | pass |
+| Mutação (fatia 6a) | 26 mutantes de `healing.go` (a paralisia, a vida, o pacífico, o efeito, os anéis, o andar e o alcance do amigo, a mana, a raça, os pacíficos, o temporizador, o bloqueio, o escudo, o veneno, a luz, a roupa, o anel 1, a zona protegida, a invisibilidade, o skill, o mundo, o lugar do objeto, a chance, o aviso). **25 detectados.** Não detectado: quebrar o amuleto também no mundo sem PvP (o caso é raro no sorteio) | L2 | pass |
+| MAG-6b | **Mudar:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `transform.go`: 100% | L2 | pass |
+| Mutação (fatia 6b) | 25 mutantes de `transform.go` (o temporizador, o primeiro nome, a ilusão, a ilusão ativa, o `UNMOVE`, o disfarce, a união, as duas mãos, a mão esquerda, a porta do campo, a chave, a quantidade, as cargas, a fechadura, o tipo na mão direita, `MAGICITEM`, a troca, o monstro, as invocações, os pacíficos, o atraso, o efeito, o efeito do campo, o desafio, a zona protegida). **24 detectados.** Equivalente: a mão esquerda só sem a direita (as duas já saíram antes) | L2 | pass |
 | Mutação (fatia 5b) | 26 mutantes de `creation.go` (a saturação, o nome, o tipo 99, o `UNMOVE`, o limite de 100, o `TAKE`, o `CUMULATIVE`, o dinheiro, as moedas de 100, as comidas, a tabela das comidas e das flechas, a raça, as invocações, o direito 78, o custo, o primeiro nome, as minúsculas, o `CORPSETYPE`, o alcance, o efeito do esqueleto, o projétil, o efeito dos anéis, o pulo, o próprio ator, a zona protegida). **21 detectados.** Equivalente: a saturação a partir de 2^30 (outro dígito já passa de 2^31). Não detectados: as tabelas das comidas e das flechas (o catálogo do teste não converte o formato antigo), o nome dos que se movem e a quantidade 1 de um que não se pega (pouco sorteados) | L2 | pass |
 | Mutação (fatia 5a) | 26 mutantes de `movement.go` (o alcance, o efeito, os espaços, o sinal, a saturação, os colchetes, a vírgula, o anúncio, cima e baixo, `normal`, os direitos, a casa da marca, as coordenadas, o `IdentifyPlayer`, `NAMEAMBIGUOUS`, o nome vazio, a si mesmo, a zona protegida, o log, o pulo, a corda, o `UNPASS`, o `MovePossible`, o andar 14, o direito 54). **19 detectados.** Equivalentes: os colchetes (sem eles, o segundo `sscanf` falha como o primeiro) e o terceiro número positivo (o andar 0 não está no mapa). Não detectados, por o mapa de teste ter só o andar 7 e nenhuma casa: os espaços que não são `' '`, cima e baixo trocados, a casa da marca, o campo da corda e o `UNPASS` acima do ator | L2 | pass |
 | Mutação (fatia 4) | 26 mutantes de `fields.go` (o campo pacífico, o mato, os campos que ferem, o projétil, a ordem do pacífico, o `FieldPossible`, os campos mágicos apagados, `DESTROYED`, o `FieldPossible` da runa, o projétil no campo do ator, a direção, o direito 67, os anéis, o centro da linha de tiro, o andar do projétil, o passo da parede, a diagonal, os campos do meio, `NOROOM`, o atraso de apagar, a distância da limpeza, as criaturas, o `CORPSETYPE`, a zona do bloqueio, o direito 80); um não compila (o objeto seguinte). **23 de 25 detectados.** Não detectados: o andar no projétil (os alvos do teste estão todos no andar do ator) e o passo (1, −1) em vez de (−1, 1) na parede noroeste (os mesmos campos, com os dois lados trocados de ordem) | L2 | pass |
