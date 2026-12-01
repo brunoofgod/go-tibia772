@@ -13,11 +13,12 @@
 | **6a. Curar** | `Heal`, `MassHeal`, `HealFriend`, `RefreshMana`, `MagicGoStrength`, `Shielding`, `NegatePoison`, `Enlight`, `Invisibility`, `CancelInvisibility` | **feita** (2026-12-01) |
 | **6b. Mudar** | `CreatureIllusion`, `ObjectIllusion`, `ChangeData`, `EnchantObject`, `Convince`, `Challenge` | **feita** (2026-12-01) |
 | **7. Informação e administração** | `FindPerson`, `GetPosition`, `GetQuestValue`, `SetQuestValue`, `ClearQuestValues`, `CreateKnowledge`, `ChangeProfession`, `EditGuests`, `EditSubowners`, `KickGuest`, `EditNameDoor`, `Notation`, `NameLock`, `BanishAccount`, `DeleteAccount`, `BanishCharacter`, `DeleteCharacter`, `IPBanishment`, `SetNameRule`, `KickPlayer`, `HomeTeleport` | **feita** (2026-12-01) |
-| 8. Conjurar | `SpellFailed`, `CharacterRightSpell`, `AccountRightSpell`, `CastSpell`, `RuneSpell`, `TypeOfSpell`, `FindSpell` (×2), `GetSpellString`, `GetMagicItemDescription`, `GetSpellbook`, `GetSpellLevel`, `CheckForSpell`, `DeleteRune`, `UseMagicItem`, `DrinkPotion` | a fazer |
+| **8a. O apoio de conjurar** | `SpellFailed`, `CharacterRightSpell`, `AccountRightSpell`, `TypeOfSpell`, `FindSpell` (×2), `GetSpellString`, `GetMagicItemDescription`, `GetSpellbook`, `GetSpellLevel`, `DeleteRune`, `DrinkPotion` | **feita** (2026-12-01) |
+| 8b. Conjurar | `CastSpell`, `RuneSpell`, `CheckForSpell`, `UseMagicItem` | a fazer |
 | 9. A lista | `InitCircles`, `CreateSpell`, `InitSpells`, `InitMagic`, `ExitMagic` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/spell`](../../internal/game/domain/spell) (o estado do módulo é `spell.Magic`: a `SpellList` e o mapa).
-- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4), [`magicmove_test.go`](../../test/differential/magicmove_test.go) (fatia 5a), [`magiccreate_test.go`](../../test/differential/magiccreate_test.go) (fatia 5b), [`magicheal_test.go`](../../test/differential/magicheal_test.go) (fatia 6a), [`magicchange_test.go`](../../test/differential/magicchange_test.go) (fatia 6b), [`magicadmin_test.go`](../../test/differential/magicadmin_test.go) (fatia 7).
+- **Prova:** [`test/differential/magic_test.go`](../../test/differential/magic_test.go) (fatia 1), [`impact_test.go`](../../test/differential/impact_test.go) (fatia 2), [`shape_test.go`](../../test/differential/shape_test.go) (fatia 3), [`magicfield_test.go`](../../test/differential/magicfield_test.go) (fatia 4), [`magicmove_test.go`](../../test/differential/magicmove_test.go) (fatia 5a), [`magiccreate_test.go`](../../test/differential/magiccreate_test.go) (fatia 5b), [`magicheal_test.go`](../../test/differential/magicheal_test.go) (fatia 6a), [`magicchange_test.go`](../../test/differential/magicchange_test.go) (fatia 6b), [`magicadmin_test.go`](../../test/differential/magicadmin_test.go) (fatia 7), [`magicbook_test.go`](../../test/differential/magicbook_test.go) (fatia 8a).
 
 ## 1. Fatia 1: as verificações
 
@@ -289,6 +290,42 @@ Em [`admin.go`](../../internal/game/domain/spell/admin.go). Recebem um `AdminEnv
 ### Emulador (fatia 7)
 - O mundo de mudar, com `TPlayer::GetQuestValue`, `SetQuestValue`, `ClearProfession` e `SetProfession`, `ShowGuestList`, `ShowSubownerList` e `ShowNameDoor` (que escrevem o texto de `qm_data`), `SendEditList`, `KickGuest(casa, …)` (stubs novos) e `StartLogout` como stubs; duas casas no mapa e as portas com nome (um tipo novo) no chão, dos dois lados. Sorteia as posições (perto, longe, muito longe, noutro andar, numa casa), a direção, os direitos, a vocação real, as respostas do `IdentifyPlayer` e os parâmetros.
 
+## 1i. Fatia 8a: o apoio de conjurar
+
+Em [`spellbook.go`](../../internal/game/domain/spell/spellbook.go). `Spell` ganha o resto de `TSpellList` (36 bytes, no DWARF): as 10 sílabas, o tipo da runa no formato antigo (`RuneGr`, `RuneNr`), o comentário, a mana, a alma e as cargas. As sílabas são `SpellSyllable` (0 a 40: `al`, `ad`, `ex`, `ut`, `om`, `para`, `ana`, `evo`…); a 6 (`para`) é um parâmetro. Recebem um `CastEnv`: o `AdminEnv` e o `GetPlayer` (crplayer.c).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `SpellFailed(id)` | `Magic.SpellFailed` | o efeito 3 na criatura (sem ela, o erro) |
+| `CharacterRightSpell(id, nr, params)` | `Magic.CharacterRightSpell` | só jogadores: as magias 34, 35, 37, 40, 41, 46, 47, 52, 53, 58, 63, 64, 71 a 74 e 96 a 102 com os textos 2 a 5 da fala (`CreateThing`, `Teleport`, `CreateKnowledge`, `ChangeData`, o teleporte até e de um jogador, a invocação de deus, a posição, o dinheiro, a vocação, as listas da casa, expulsar um convidado, a porta com nome, as missões, limpar o campo da frente, a escalada, matar os monstros com o efeito 18 no raio 2, a invasão) |
+| `AccountRightSpell(id, nr, params)` | `Magic.AccountRightSpell` | só jogadores: as magias 57, 60 a 62 e 65 a 70 (as punições, o templo, expulsar), o número de dias pelo `strtol` |
+| `TypeOfSpell(s)` | `TypeOfSpell` | as duas primeiras letras: `al` 1, `ad` 2, `ex` 3, `ut` 4, `om` 5; outras (ou NULL), 0 |
+| `FindSpell(sílabas)` | `Magic.FindSpell` | a magia que casa, com o `para` casando qualquer sílaba (não o fim), a de menos parâmetros (a primeira no empate); 10 sílabas sem fim não casam |
+| `FindSpell(Object)` | `Magic.FindRuneSpell` | a primeira magia cuja runa (`GetNewObjectType`) é o tipo do objeto; não existe ou não é runa, o erro e 0 |
+| `GetSpellString(nr, buf)` | `Magic.SpellString` | as duas primeiras sílabas juntas, as outras separadas por espaço (o último caractere cortado) |
+| `GetMagicItemDescription(obj, buf, &nível)` | `Magic.MagicItemDescription` | a fórmula e o nível mágico da runa |
+| `GetSpellbook(id, buf)` | `Magic.Spellbook` | por nível (1 a 60), "Spells for Level %d", e as magias que ele conhece: a fórmula (sem ela, o erro), " - " e o comentário e a mana (" : var" nas magias 9 e 12, " : 4*Level" na 80); uma linha em branco depois de cada nível |
+| `GetSpellLevel(nr)` | `Magic.SpellLevel` | o nível; inválida, o erro e 1 |
+| `DeleteRune(obj)` | `Magic.DeleteRune` | uma carga a menos; a última apaga a runa |
+| `DrinkPotion(id, obj)` | `Magic.DrinkPotion` | o líquido 10: `RefreshMana` de 100 ± 50; o 11: `Heal` de 50 ± 25 (sem multiplicador, como a magia 0); outro, o erro; o recipiente fica vazio |
+
+### Quirks preservados (fatia 8a)
+| Quirk | Onde |
+|---|---|
+| A busca pela runa chama `GetNewObjectType` para cada magia até achar, com o erro das que não têm conversão | `FindRuneSpell` |
+| Sem comentário, o livro não mostra a mana | `Spellbook` |
+| O cabeçalho do nível sai mesmo se a única magia dele não tem fórmula | `Spellbook` |
+| As magias de direitos de criaturas que não são jogadores não fazem nada | `CharacterRightSpell`, `AccountRightSpell` |
+
+### Não reproduzido (fatia 8a)
+| Diferença | Por quê |
+|---|---|
+| Uma sílaba acima de 40 lê o que vem depois de `SpellSyllable` no original; aqui, o Go entra em pânico | as magias usam só as 41 |
+| O buffer NULL de `GetSpellbook` (o erro) não existe em Go | o texto é devolvido |
+
+### Emulador (fatia 8a)
+- O mundo da administração, com `GetPlayer` como stub, a lista de magias inteira sorteada e escrita dos dois lados (as sílabas, poucas para repetir fórmulas, com parâmetros e às vezes sem fim; as runas em dois tipos antigos convertidos; os comentários em memória do emulador; o nível, a mana, a alma, as cargas), as runas com cargas e os recipientes com os líquidos no chão. Os textos de saída (`GetSpellString`, `GetMagicItemDescription`, `GetSpellbook`) são comparados pelo buffer.
+
 ## 2. Dependências
 - **Chama:** `CheckRight` (rights), `TPlayer::SpellKnown`, `TPlayer::IsAttackJustified` (crplayer.c), `CountInventoryObjects`, `GetFirstObject` (info.c, map.c), `IsCreaturePlayer` (crmain.c), `TSkill::Get`, `Change`, `Increase` (crskill.c), `random` (utils.c).
 - **É chamado por:** o ataque à distância (crcombat.c: `CheckMana`, `ComputeDamage`), as magias e as runas (o resto deste módulo), o combate dos monstros (crnonpl.c).
@@ -306,6 +343,8 @@ Em [`admin.go`](../../internal/game/domain/spell/admin.go). Recebem um `AdminEnv
 | Mutação (fatia 6a) | 26 mutantes de `healing.go` (a paralisia, a vida, o pacífico, o efeito, os anéis, o andar e o alcance do amigo, a mana, a raça, os pacíficos, o temporizador, o bloqueio, o escudo, o veneno, a luz, a roupa, o anel 1, a zona protegida, a invisibilidade, o skill, o mundo, o lugar do objeto, a chance, o aviso). **25 detectados.** Não detectado: quebrar o amuleto também no mundo sem PvP (o caso é raro no sorteio) | L2 | pass |
 | MAG-6b | **Mudar:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `transform.go`: 100% | L2 | pass |
 | MAG-7 | **Informação e administração:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `admin.go`: 100%, menos o jogador NULL e a direção 0 de `FindPerson` (inalcançáveis) | L2 | pass |
+| MAG-8a | **O apoio de conjurar:** 20 mundos com 200 operações (4.000), em 2 pedaços. Cobertura de `spellbook.go`: 100%, menos a runa sem magia (as runas do teste sempre têm alguma) | L2 | pass |
+| Mutação (fatia 8a) | 25 mutantes de `spellbook.go` (o efeito, as magias 35, 46, 53, 102, o tipo do ator, o motivo, `KickPlayer`, as duas letras, o fim no parâmetro, o empate, a runa, o espaço, o corte, o nível mágico, a fórmula curta, o comentário, a magia 12, a linha em branco, o nível 1, as cargas, as duas poções, o erro da poção, o recipiente); um não compila. **18 de 24 detectados.** Equivalentes no teste: a invasão do texto 3 ou 4 (só existe um arquivo, que os textos não citam) e o motivo da punição (nunca NULL). Não detectados (pouco sorteados): as magias 35 e 53, o fim de uma fórmula no lugar de um parâmetro e a magia 12 no livro | L2 | pass |
 | Mutação (fatia 7) | 26 mutantes de `admin.go` (o nome exato, a distância, perto, acima, longe, muito longe, os nomes das direções, o direito 57, o número da missão, o parâmetro NULL, o valor, a missão 0, o nível, o skill, o sexo, tirar a vocação, a promoção, a casa, a lista 2, a casa do convidado, a porta da frente, a saída, o nome vazio, o movimento, o tipo do ator, o direito 7). **24 detectados.** Não detectados: os limites exatos de longe (99) e de muito longe (251), que o sorteio não acerta | L2 | pass |
 | Mutação (fatia 6b) | 25 mutantes de `transform.go` (o temporizador, o primeiro nome, a ilusão, a ilusão ativa, o `UNMOVE`, o disfarce, a união, as duas mãos, a mão esquerda, a porta do campo, a chave, a quantidade, as cargas, a fechadura, o tipo na mão direita, `MAGICITEM`, a troca, o monstro, as invocações, os pacíficos, o atraso, o efeito, o efeito do campo, o desafio, a zona protegida). **24 detectados.** Equivalente: a mão esquerda só sem a direita (as duas já saíram antes) | L2 | pass |
 | Mutação (fatia 5b) | 26 mutantes de `creation.go` (a saturação, o nome, o tipo 99, o `UNMOVE`, o limite de 100, o `TAKE`, o `CUMULATIVE`, o dinheiro, as moedas de 100, as comidas, a tabela das comidas e das flechas, a raça, as invocações, o direito 78, o custo, o primeiro nome, as minúsculas, o `CORPSETYPE`, o alcance, o efeito do esqueleto, o projétil, o efeito dos anéis, o pulo, o próprio ator, a zona protegida). **21 detectados.** Equivalente: a saturação a partir de 2^30 (outro dígito já passa de 2^31). Não detectados: as tabelas das comidas e das flechas (o catálogo do teste não converte o formato antigo), o nome dos que se movem e a quantidade 1 de um que não se pega (pouco sorteados) | L2 | pass |

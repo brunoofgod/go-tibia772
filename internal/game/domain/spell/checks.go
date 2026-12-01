@@ -15,13 +15,19 @@ import (
 // o nível mágico, o objeto mágico, os jogadores atingidos e a mana; e o
 // dano pelo nível.
 
-// Spell é uma entrada de SpellList (36 bytes): o que esta fatia lê.
+// Spell é uma entrada de SpellList (36 bytes).
 //
 // origin: TSpellList (magic.c)
 type Spell struct {
-	Level     uint16 // o nível para conjurar
-	RuneLevel uint16 // o nível mágico para usar a runa
-	Flags     uint16 // FlagAggressive, FlagPremium, FlagCapFactor, FlagMinFactor
+	Syllable       [10]byte // as sílabas da fórmula (SpellSyllable; 0 no fim, 6 um parâmetro)
+	RuneGr, RuneNr byte     // o tipo da runa, no formato antigo
+	Comment        string   // o que o livro mostra
+	Level          uint16   // o nível para conjurar
+	RuneLevel      uint16   // o nível mágico para usar a runa
+	Flags          uint16   // FlagAggressive, FlagPremium, FlagCapFactor, FlagMinFactor
+	Mana           int32
+	SoulPoints     int32
+	Amount         int32 // as cargas de uma runa nova
 }
 
 // Os bits de Spell.Flags.
