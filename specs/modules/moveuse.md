@@ -8,12 +8,12 @@
 | **2. As condições** | `GetEventObject`, `Compare`, `CheckCondition` | **feita** (2026-12-02) |
 | **3. As ações simples** | `CreateObject`, `ChangeObject`, `MoveOneObject`, `MoveAllObjects`, `DeleteAllObjects`, `ClearField`, `TextEffect` | **feita** (2026-12-02) |
 | **4. Executar** | `ExecuteAction`, `HandleEvent` | **feita** (2026-12-02) |
-| 5. Os depots e as cartas | `LoadDepotBox`, `SaveDepotBox`, `SendMail`, `SendMails` | a fazer |
+| **5. Os depots e as cartas** | `LoadDepotBox`, `SaveDepotBox`, `SendMail`, `SendMails` | **feita** (2026-12-02) |
 | 6. Usar | `UseContainer`, `UseChest`, `UseLiquidContainer`, `UseFood`, `UseTextObject`, `UseAnnouncer`, `UseKeyDoor`, `UseNameDoor`, `UseLevelDoor`, `UseQuestDoor`, `UseWeapon`, `UseChangeObject`, `UseObject`, `UseObjects` | a fazer |
 | 7. Os eventos de movimento | `MovementEvent`, `SeparationEvent`, `CollisionEvent` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/moveuse`](../../internal/game/domain/moveuse) (o banco e as regras) e [`internal/game/interfaces/persistence/moveusefile`](../../internal/game/interfaces/persistence/moveusefile) (a leitura de `moveuse.dat`).
-- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3), [`moveuseexec_test.go`](../../test/differential/moveuseexec_test.go) (fatia 4).
+- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3), [`moveuseexec_test.go`](../../test/differential/moveuseexec_test.go) (fatia 4), [`moveusemail_test.go`](../../test/differential/moveusemail_test.go) (fatia 5).
 
 ## 1. Fatia 1: a carga
 
@@ -156,6 +156,37 @@ Em [`execute.go`](../../internal/game/domain/moveuse/execute.go); o mundo é o `
 - **O sorteio:** a ação de cada tipo (às vezes desconhecido) com os parâmetros da carga (os objetos, às vezes um número ruim; coordenadas de objetos ou de campos; os tipos do campo; vetores; textos com `%N`, alguns longos demais) sobre quatro objetos (criaturas, coisas, textos, nenhum); no evento, de 1 a 4 regras com até 2 condições e 3 ações escritas nos vetores do original, e a profundidade (0, 3, 10, 11).
 - **O que o teste compara:** o `temp`, o resultado e a profundidade do evento, as posições de partida, o `Log`, as chamadas e os erros.
 
+## 1d. Fatia 5: os depots e as cartas
+
+Em [`mail.go`](../../internal/game/domain/moveuse/mail.go); o mundo é o `moveuse.MailEnv`. O `TPlayer` ganhou `DepotNr` (`+0x3a0`) e a carta guardada (`TDelayedMail`) ganhou o depot e os dados.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `LoadDepotBox(id, nr, con)` | `LoadDepotBox` | confere a criatura, o container e o jogador; `LoadDepot` em `con`; o depot aberto (`Depot`, `DepotNr`) e o espaço livre (`GetDepotSize` com o premium menos os objetos); o print e as mensagens ("Your depot contains…", e "Your depot is full…" com o espaço negativo) |
+| `SaveDepotBox(id, nr, con)` | `SaveDepotBox` | as mesmas conferências; o `Log` e o print; `SaveDepot`; fecha o depot e apaga tudo de `con` |
+| `SendMail(obj)` | `Database.SendMail` | só a carta nova ou o pacote novo (a etiqueta é o primeiro objeto `PARCEL_LABEL` dentro); o nome (até 29 letras) e a cidade nas duas primeiras linhas do texto, com `Trim`; a cidade dá o depot; o destinatário com `IdentifyPlayer` (exato) ou `GetCharacterID`. Com o depot certo aberto: `Move` para ele, carimba (`Change`), o espaço livre e "New mail has arrived." (um RESULT é o erro, menos `CONTAINERFULL`, e o print). Senão: carimba, grava (`SaveObjects`), apaga e põe na fila; entrega na hora se o destinatário está no jogo (`SendMails`), senão pede o personagem (`LoadCharacterOrder`) |
+| `SendMails(pd)` | `Database.SendMails` | as cartas do personagem vão para a frente do depot delas (um depot nunca gravado ganha o baú vazio depois); `Dirty`; a carta sai da fila (a última toma o lugar) |
+
+### Quirks preservados (fatia 5)
+| Quirk | Onde |
+|---|---|
+| A segunda linha começa depois do caractere que encerrou a primeira, mesmo que seja o 257º de um nome comprido | `SendMail` |
+| Uma cidade de 256 letras ou mais estoura o buffer e apaga o nome (a carta não vai) | `SendMail` |
+| Um número de depot inválido na fila vira o depot 0 | `SendMails` |
+| `LoadDepotBox`, `SaveDepotBox` e `SendMail` têm `throw()`: uma exceção fora dos `catch` (de `LoadDepot`, `SaveDepot`, do `Delete` de `SaveDepotBox`, do `Change` da carta guardada) derruba o servidor; aqui é o `panic` | as três |
+| "Your depot contains 1 item." sem o "s" só com exatamente um | `LoadDepotBox` |
+
+### Não reproduzido (fatia 5)
+| Diferença | Por quê |
+|---|---|
+| Um texto sem a segunda linha faz o original ler além do fim da string (a cidade é o que vier depois na memória); aqui é vazia | memória fora do texto |
+
+### Emulador (fatia 5)
+- **O mundo:** o mapa das caixas, com as cartas, os pacotes e a etiqueta (os tipos especiais 22 a 26), quatro criaturas (três jogadores) com o `TPlayer` e a `TPlayerData` no emulador, depots gravados ou não, e cartas já na fila (algumas com depot inválido, uma sem dados).
+- **O real e os stubs:** o mapa, os objetos, as strings dinâmicas, `CountObjects`, `SaveObjects`, o buffer, a fila e `SendMails` são os de verdade; `GetCreature(id)`, `LoadDepot`, `SaveDepot`, `GetDepotNumber`, `GetDepotSize`, `CheckRight`, `IdentifyPlayer`, `GetCharacterID`, `LoadCharacterOrder`, `Move`, `Change`, `Delete`, `SendMessage` e `print` são stubs (os que lançam, com a sequência sorteada de RESULTs). Em `SaveDepotBox`, `GetFirstContainerObject` também é stub, com os objetos de verdade em sequência (o `Delete` do stub não apaga).
+- **O sorteio:** abrir e fechar depots de containers, de coisas e de objetos que não existem; cartas e pacotes (a etiqueta às vezes depois de outros objetos, às vezes sem) com o nome e a cidade às vezes estragados (sem a segunda linha, espaços, nomes de 29 e 30 letras, linhas de 255 a 258); jogadores com o depot aberto ou não; `SendMails` com a `TPlayerData` vazia, travada por outro ou NULL. Uma carta cujo `Change` derruba o original não é comparada.
+- **O que o teste compara:** as chamadas, o `Log`, os erros, o depot aberto e o espaço de cada jogador, os depots gravados e o `Dirty`, e a fila de cartas (o personagem, o depot e os bytes).
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), os nomes de flags e atributos (objects.c, map.c), os nomes de skills (crskill.c), as strings dinâmicas (strings.c), `PackAbsoluteCoordinate` e `PackRelativeCoordinate` (utils.c).
 - **É chamado por:** a inicialização do jogo (`InitMoveUse`, `ExitMoveUse`).
@@ -163,6 +194,8 @@ Em [`execute.go`](../../internal/game/domain/moveuse/execute.go); o mundo é o `
 ## 3. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
+| MU-5 | **Os depots e as cartas:** 12 mundos com 300 operações (3.600), em 2 pedaços. Cobertura de `mail.go`: `SendMails`, `mailAddress` e `deliverMail` 100%, `SendMail` 90% (faltam o texto NULL e o erro de `SaveObjects`), `LoadDepotBox` 94% e `SaveDepotBox` 88% (o `panic` de `LoadDepot`, `SaveDepot` e `Delete`) | L2 | pass |
+| Mutação (fatia 5) | 25 mutantes de `mail.go` (o jogador, o número do depot, o "-1" da contagem, o premium, o plural, o depot cheio, fechar o depot, a contagem do `Delete`, o estouro da cidade, o começo da segunda linha, as 256 letras, as 29 letras, o depot -1, o `ignoreGM`, o depot aberto certo, o carimbo do pacote, gravar só o objeto, o erro do `Delete`, entregar na hora, o espaço livre, o `CONTAINERFULL`, o depot inválido, a ordem do baú vazio, tirar da fila, o índice depois de tirar), no modo completo. **24 de 25 detectados**. Não detectado: `depot < 0` no lugar de `depot == -1` (equivalente: `GetDepotNumber` só devolve -1 como negativo) | L2 | pass |
 | MU-4 | **Executar:** 16 mundos com 500 operações (8.000; um sexto são eventos), em 2 pedaços. Cobertura de `execute.go`: `ExecuteAction` 98% (faltam o campo mágico com dono, `ChangeAttribute` até 1 e o texto NULL), `HandleEvent` e `writeText` 100% | L2 | pass |
 | Mutação (fatia 4) | 25 mutantes de `execute.go` (o `temp` do `CreateOnMap`, o container do `Create`, o efeito do monstro, o campo do efeito, o raio do texto, o erro do `CHANGEONMAP`, o tipo do `CHANGEREL`, o ≤ 0 do `ChangeAttribute`, o jogador da missão, o atacante, a ordem do dano, a partida, o `%N`, o limite de 200, o logout, o `except` do `MoveAll`, o `Next` do `MoveTopOnMap`, o `UNMOVE` do `Retrieve`, o flag do `DeleteTopOnMap`, a contagem do `Delete`, o `DeleteAtCreature`, o "(null)", a profundidade, o `temp` da regra, o verdadeiro do evento), no modo completo. **24 de 25 detectados** (o gerador ganhou textos com `%` sem `N` e de 200 e 201 letras). Não detectado: o limite de 200 com exatamente 200 (raro no sorteio) | L2 | pass |
 | MU-3 | **As ações simples:** 16 mundos com 500 operações (8.000), em 2 pedaços. Cobertura de `simple.go`: 100% menos `CreateObject` (92%) e `ChangeObject` (76%) | L2 | pass |

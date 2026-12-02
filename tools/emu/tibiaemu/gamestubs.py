@@ -205,6 +205,43 @@ def _throw_result(m: "Machine", code: int) -> object:
     return NO_RETURN
 
 
+def _player_depot(name: str) -> Callable:
+    """LoadDepot/SaveDepot(TPlayerData*, int nr, Object con) (crplayer.c):
+    registra o personagem (0 com NULL), o depot e o container."""
+    def stub(m: "Machine") -> None:
+        pd = m.arg(0)
+        _record(m, name, {"char": m.read_u32(pd) if pd else 0, "nr": _i32(m.arg(1)), "con": m.read_u32(m.arg(2))})
+    return stub
+
+
+def _get_depot_number(m: "Machine") -> int:
+    # GetDepotNumber(char* town) (map.c): qm_data["DepotNumber"][town], ou -1.
+    town = m.read_cstr(m.arg(0)).decode("latin-1")
+    _record(m, "GetDepotNumber", {"town": town})
+    return (m.libc.qm_data.get("DepotNumber") or {}).get(town, -1) & 0xFFFFFFFF
+
+
+def _get_depot_size(m: "Machine") -> int:
+    # GetDepotSize(int nr, bool premium) (map.c): o próximo de qm_data["DepotSizeSeq"] (1 sem).
+    _record(m, "GetDepotSize", {"nr": _i32(m.arg(0)), "premium": m.arg(1) & 0xFF})
+    return _seq(m, "DepotSizeSeq", 1) & 0xFFFFFFFF
+
+
+def _first_container_seq(m: "Machine") -> object:
+    """Object GetFirstContainerObject(Object con) (map.c): registra e devolve
+    o próximo de qm_data["FirstContainerSeq"] (NONE sem), por valor."""
+    from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
+    from .machine import NO_RETURN
+    ret = m.arg(0)
+    _record(m, "GetFirstContainerObject", {"con": m.read_u32(m.arg(1))})
+    m.write_u32(ret, _seq(m, "FirstContainerSeq", 0))
+    esp = m.uc.reg_read(UC_X86_REG_ESP)
+    m.uc.reg_write(UC_X86_REG_EAX, ret)
+    m.uc.reg_write(UC_X86_REG_EIP, m.read_u32(esp))
+    m.uc.reg_write(UC_X86_REG_ESP, esp + 8)
+    return NO_RETURN
+
+
 def _send_mails(m: "Machine") -> None:
     # SendMails(TPlayerData*) (mail.c): entrega as cartas do personagem.
     _record(m, "SendMails", {"char": m.read_u32(m.arg(0))})
@@ -1401,4 +1438,10 @@ STUBS: dict[str, Callable] = {
     "_ZN9TCreature8NotifyGoEv": _recorder("NotifyGo", ("cr", "u32")),
     "_ZN9TCreature10NotifyTurnE6Object": _recorder("NotifyTurn", ("cr", "u32"), ("dest", "ref")),
     "_ZN9TCreature20CreatureMoveStimulusEmi": _recorder("CreatureMoveStimulus", ("cr", "u32"), ("id", "u32"), ("kind", "i32")),
+    "_Z9LoadDepotP11TPlayerDatai6Object": _player_depot("LoadDepot"),
+    "_Z9SaveDepotP11TPlayerDatai6Object": _player_depot("SaveDepot"),
+    "_Z14GetDepotNumberPc": _get_depot_number,
+    "_Z12GetDepotSizeib": _get_depot_size,
+    "_Z23GetFirstContainerObject6Object": _first_container_seq,
+    "_Z18LoadCharacterOrderm": _recorder("LoadCharacterOrder", ("char", "u32")),
 }

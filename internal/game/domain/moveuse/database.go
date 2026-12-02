@@ -129,6 +129,8 @@ type Rule struct {
 // DelayedMail é uma carta que espera o destinatário (TDelayedMail).
 type DelayedMail struct {
 	CharacterID uint32
+	DepotNumber int32
+	Data        []byte // a carta, no formato de world.Store.SaveObjects
 }
 
 // Database é o banco: MoveUseConditions, MoveUseActions,

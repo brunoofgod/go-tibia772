@@ -916,10 +916,10 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08073ef0,moveuse.c,MoveAllObjects,549,rename,game/domain/moveuse,MoveAllObjects,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
 0x08074120,moveuse.c,DeleteAllObjects,435,rename,game/domain/moveuse,DeleteAllObjects,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
 0x080742e0,moveuse.c,ClearField,1036,rename,game/domain/moveuse,ClearField,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
-0x080746f0,moveuse.c,LoadDepotBox,440,,,,todo,
-0x080748b0,moveuse.c,SaveDepotBox,424,,,,todo,
-0x08074a60,moveuse.c,SendMail,1982,,,,todo,
-0x08075220,moveuse.c,SendMails,648,,,,todo,
+0x080746f0,moveuse.c,LoadDepotBox,440,rename,game/domain/moveuse,LoadDepotBox,verified,"L2 fatia 5 de moveuse (12 mundos, 3.600 operações)"
+0x080748b0,moveuse.c,SaveDepotBox,424,rename,game/domain/moveuse,SaveDepotBox,verified,"L2 fatia 5 de moveuse (12 mundos, 3.600 operações)"
+0x08074a60,moveuse.c,SendMail,1982,rename,game/domain/moveuse,Database.SendMail,verified,"QUIRK: a cidade de 256 letras apaga o nome; L2 fatia 5 de moveuse (12 mundos, 3.600 operações)"
+0x08075220,moveuse.c,SendMails,648,rename,game/domain/moveuse,Database.SendMails,verified,"L2 fatia 5 de moveuse (12 mundos, 3.600 operações)"
 0x080754b0,moveuse.c,TextEffect,262,rename,game/domain/moveuse,TextEffect,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
 0x080755c0,moveuse.c,ExecuteAction,10419,rename,game/domain/moveuse,ExecuteAction,verified,"L2 fatia 4 de moveuse (16 mundos, 8.000 operações)"
 0x08077e80,moveuse.c,HandleEvent,387,rename,game/domain/moveuse,Database.HandleEvent,verified,"L2 fatia 4 de moveuse (16 mundos, 8.000 operações)"
