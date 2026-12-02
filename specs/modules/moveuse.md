@@ -10,11 +10,11 @@
 | **4. Executar** | `ExecuteAction`, `HandleEvent` | **feita** (2026-12-02) |
 | **5. Os depots e as cartas** | `LoadDepotBox`, `SaveDepotBox`, `SendMail`, `SendMails` | **feita** (2026-12-02) |
 | **6a. Usar (containers, baús, líquidos, comida, textos, informação)** | `UseContainer`, `UseChest`, `UseLiquidContainer`, `UseFood`, `UseTextObject`, `UseAnnouncer` | **feita** (2026-12-02) |
-| 6b. Usar (portas, armas, trocas e a escolha) | `UseKeyDoor`, `UseNameDoor`, `UseLevelDoor`, `UseQuestDoor`, `UseWeapon`, `UseChangeObject`, `UseObject`, `UseObjects` | a fazer |
+| **6b. Usar (portas, armas, trocas e a escolha)** | `UseKeyDoor`, `UseNameDoor`, `UseLevelDoor`, `UseQuestDoor`, `UseWeapon`, `UseChangeObject`, `UseObject`, `UseObjects` | **feita** (2026-12-02) |
 | 7. Os eventos de movimento | `MovementEvent`, `SeparationEvent`, `CollisionEvent` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/moveuse`](../../internal/game/domain/moveuse) (o banco e as regras) e [`internal/game/interfaces/persistence/moveusefile`](../../internal/game/interfaces/persistence/moveusefile) (a leitura de `moveuse.dat`).
-- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3), [`moveuseexec_test.go`](../../test/differential/moveuseexec_test.go) (fatia 4), [`moveusemail_test.go`](../../test/differential/moveusemail_test.go) (fatia 5), [`moveuseuse_test.go`](../../test/differential/moveuseuse_test.go) (fatia 6a).
+- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3), [`moveuseexec_test.go`](../../test/differential/moveuseexec_test.go) (fatia 4), [`moveusemail_test.go`](../../test/differential/moveusemail_test.go) (fatia 5), [`moveuseuse_test.go`](../../test/differential/moveuseuse_test.go) (fatia 6a), [`moveuseuse2_test.go`](../../test/differential/moveuseuse2_test.go) (fatia 6b).
 
 ## 1. Fatia 1: a carga
 
@@ -221,6 +221,31 @@ Em [`use.go`](../../internal/game/domain/moveuse/use.go); o mundo é o `moveuse.
 - **O sorteio:** cada função com o objeto certo ou um qualquer (às vezes que não existe); baús com números válidos e inválidos e com 0, 1 ou 2 objetos; os líquidos de 0 a 13 e os destinos (a fonte, outra caneca, o jogador, o campo dele, o chão); o corpo com containers, coisas e posições vazias; às vezes nenhum `Move` dá certo; o peso, a carga e os direitos de capacidade.
 - **O que o teste compara:** o RESULT, as chamadas, o `Log`, os erros (com os dois endereços de "nicht nehmbar" mascarados).
 
+## 1f. Fatia 6b: as portas, as armas, as trocas e a escolha
+
+Em [`use2.go`](../../internal/game/domain/moveuse/use2.go), com o mesmo `moveuse.UseEnv`.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `UseKeyDoor(cr, chave, porta)` | `UseKeyDoor` | a porta que não é de chave é `NOTUSABLE`; a fechadura e a chave com número e iguais (senão `NOKEYMATCH`); a porta vira `KEYDOORTARGET` (sem ele, o erro); a que fecha (`UNPASS`) limpa o campo antes |
+| `UseNameDoor(cr, porta)` | `UseNameDoor` | a porta de casa com texto; a coordenada de uma casa (senão o erro); o dono, o direito 60 ou quem a porta deixa (`MayOpenDoor`), senão `NOTACCESSIBLE`; depois, como a de chave (`NAMEDOORTARGET`) |
+| `UseLevelDoor(cr, porta)`, `UseQuestDoor(cr, porta)` | `UseLevelDoor`, `UseQuestDoor` | a porta num campo do mapa; aberta é `NOTUSABLE`; sem o nível (ou o valor da missão) o jogador recebe a descrição da porta ("%s."); senão ela vira o alvo (que tem de existir e deixar passar) e o jogador vai para o campo dela (`Move`) |
+| `UseWeapon(cr, arma, alvo)` | `UseWeapon` | a arma de tipo 1 a 3 e o alvo destrutível num campo do mapa (senão `NOTACCESSIBLE`); o efeito 3 e, com `random(1,3) == 1`, o alvo vira `DESTROYTARGET` (o container esvazia antes, até a capacidade do novo tipo) |
+| `UseChangeObject(cr, obj)` | `UseChangeObject` | obj vira `CHANGETARGET`; se o novo tipo passa a bloquear, o campo é limpo (menos obj); se passa a não deixar pôr (`UNLAY`), o que está em cima vai para o primeiro vizinho (leste, sul, oeste, norte) com chão e sem `UNLAY` |
+| `UseObject(cr, obj)`, `UseObjects(cr, obj1, obj2)` | `UseObject`, `UseObjects` | `HandleEvent` de `USE` ou de `MULTIUSE` com a criatura (sem ela, `NONE`); sem regra que valha, `NOTUSABLE` |
+
+### Quirks preservados (fatia 6b)
+| Quirk | Onde |
+|---|---|
+| Os erros de `UseObject` começam com "UseObjects:" | `UseObject` |
+| A porta de nível e a de missão sem descrição mandam "(null)." | `UseLevelDoor`, `UseQuestDoor` |
+| O tipo de `DESTROYTARGET` que não é container esvazia o container todo (capacidade 0) | `UseWeapon` |
+
+### Emulador (fatia 6b)
+- **O mundo:** o de usar, com as chaves, as portas (abertas, fechadas, quebradas, sem texto, presas), as armas (uma de tipo inválido), os alvos (um container com e sem alvo container, uma cerca), as alavancas, alçapões e escotilhas e um sino; coisas em cima das portas e dos objetos.
+- **O real e os stubs:** `ClearField`, `MoveAllObjects`, `JumpPossible`, `GetInfo` e `GetMapContainer` são os de verdade; `GetHouseID`, `IsOwner`, `MayOpenDoor`, `Empty`, `random`, `GraphicalEffect`, `HandleEvent`, `GetCreature(id)`, o skill de nível e os de antes são stubs.
+- **O que o teste compara:** o RESULT, as chamadas, o `Log` e os erros.
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), os nomes de flags e atributos (objects.c, map.c), os nomes de skills (crskill.c), as strings dinâmicas (strings.c), `PackAbsoluteCoordinate` e `PackRelativeCoordinate` (utils.c).
 - **É chamado por:** a inicialização do jogo (`InitMoveUse`, `ExitMoveUse`).
@@ -228,6 +253,8 @@ Em [`use.go`](../../internal/game/domain/moveuse/use.go); o mundo é o `moveuse.
 ## 3. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
+| MU-6b | **As portas, as armas, as trocas e a escolha:** 12 mundos com 300 operações (3.600), em 2 pedaços. Cobertura de `use2.go`: 100% | L2 | pass |
+| Mutação (fatia 6b) | 24 mutantes de `use2.go` (limpar só a porta que fecha, o `except` da porta, a porta que não é de chave, o número zero, a casa, o direito 60, o `NOTACCESSIBLE`, o campo do mapa, a porta aberta, o "(null)", o alvo que bloqueia, o `noMerge` do `Move`, o nível, o valor da missão, o tipo da arma, o alvo fora do mapa, o terço, a capacidade, o que passa a bloquear, o `except` da troca, a ordem dos vizinhos, o `UNLAY` do vizinho, a criatura 0, o `MULTIUSE`), no modo completo. **20 de 24 detectados** (o gerador ganhou um objeto que bloqueia e vira outro que bloqueia). Não detectados: os dois `except` de `ClearField` e a criatura 0 (equivalentes: o `except` nunca está entre os objetos movidos, e a criatura 0 não existe), e o `noMerge` do `Move` (o stub de `Move` não registra o flag) | L2 | pass |
 | MU-6a | **Usar:** 12 mundos com 300 operações (3.600), em 2 pedaços. Cobertura de `use.go`: 100% menos o gole (94%: o jogador que some entre o campo e o gole, e a poção que lança, rara) | L2 | pass |
 | Mutação (fatia 6a) | 23 mutantes de `use.go` (a janela 16, o container de criatura, a janela que fecha, o número 0 do baú, o baú com mais de um, a missão feita, o `ZERO_CAPACITY`, os centésimos do peso, o flag que escolhe a passada, a 10ª posição, o recomeço da segunda passada, a missão marcada, encher só vazio, esvaziar ao despejar, o `break` do jogador no campo, o `UNLAY`, o vinho, o limite da bebedeira, o limite da comida, apagar uma comida, a ordem da data, nenhuma bênção, o texto do anúncio), no modo completo. **22 de 23 detectados** (o gerador ganhou um peso que não é múltiplo de 10, um container sem `MOVEMENTEVENT` e o limite exato da comida). Não detectado: o `break` do jogador no campo (equivalente: só há um objeto de cada jogador no campo) | L2 | pass |
 | MU-5 | **Os depots e as cartas:** 12 mundos com 300 operações (3.600), em 2 pedaços. Cobertura de `mail.go`: `SendMails`, `mailAddress` e `deliverMail` 100%, `SendMail` 90% (faltam o texto NULL e o erro de `SaveObjects`), `LoadDepotBox` e `SaveDepotBox` 100%; os stubs de `LoadDepot`, `SaveDepot`, `Delete` e `Change` lançam RESULTs sorteados, e o teste compara o que sobe | L2 | pass |

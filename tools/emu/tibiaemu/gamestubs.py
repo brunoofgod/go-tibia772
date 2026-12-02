@@ -282,6 +282,20 @@ def _get_date(m: "Machine") -> None:
         m.write_u32(m.arg(i), v & 0xFFFFFFFF)
 
 
+def _handle_event(m: "Machine") -> int:
+    """HandleEvent(EventType, Object user, Object obj1, Object obj2)
+    (moveuse.c): registra; devolve o próximo de qm_data["HandleEventSeq"]."""
+    _record(m, "HandleEvent", {"event": m.arg(0), "user": m.read_u32(m.arg(1)), "obj1": m.read_u32(m.arg(2)),
+                               "obj2": m.read_u32(m.arg(3))})
+    return _seq(m, "HandleEventSeq", 0) & 0xFF
+
+
+def _may_open_door(m: "Machine") -> int:
+    # MayOpenDoor(Object door, TPlayer*) (houses.c): registra; o próximo de qm_data["MayOpenDoorSeq"].
+    _record(m, "MayOpenDoor", {"door": m.read_u32(m.arg(0)), "player": m.arg(1)})
+    return _seq(m, "MayOpenDoorSeq", 0) & 0xFF
+
+
 def _send_mails(m: "Machine") -> None:
     # SendMails(TPlayerData*) (mail.c): entrega as cartas do personagem.
     _record(m, "SendMails", {"char": m.read_u32(m.arg(0))})
@@ -1492,4 +1506,7 @@ STUBS: dict[str, Callable] = {
     "_Z4Copy6ObjectS_": _copy,
     "_Z18GetInventoryWeightm": _inventory_weight,
     "_Z7GetDateRiS_S_": _get_date,
+    "_Z11HandleEvent9EventType6ObjectS0_S0_": _handle_event,
+    "_Z11MayOpenDoor6ObjectP7TPlayer": _may_open_door,
+    "_Z5Empty6Objecti": _recorder_throwing("Empty", ("obj", "ref"), ("remaining", "i32")),
 }

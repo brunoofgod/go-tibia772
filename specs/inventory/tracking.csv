@@ -929,14 +929,14 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08078f60,moveuse.c,UseFood,424,rename,game/domain/moveuse,UseFood,verified,"L2 fatia 6a de moveuse (12 mundos, 3.600 operações)"
 0x08079110,moveuse.c,UseTextObject,232,rename,game/domain/moveuse,UseTextObject,verified,"L2 fatia 6a de moveuse (12 mundos, 3.600 operações)"
 0x08079200,moveuse.c,UseAnnouncer,1049,rename,game/domain/moveuse,UseAnnouncer,verified,"L2 fatia 6a de moveuse (12 mundos, 3.600 operações)"
-0x08079620,moveuse.c,UseKeyDoor,584,,,,todo,
-0x08079870,moveuse.c,UseNameDoor,664,,,,todo,
-0x08079b10,moveuse.c,UseLevelDoor,666,,,,todo,
-0x08079db0,moveuse.c,UseQuestDoor,683,,,,todo,
-0x0807a060,moveuse.c,UseWeapon,648,,,,todo,
-0x0807a2f0,moveuse.c,UseChangeObject,1400,,,,todo,
-0x0807a870,moveuse.c,UseObject,296,,,,todo,
-0x0807a9a0,moveuse.c,UseObjects,328,,,,todo,
+0x08079620,moveuse.c,UseKeyDoor,584,rename,game/domain/moveuse,UseKeyDoor,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
+0x08079870,moveuse.c,UseNameDoor,664,rename,game/domain/moveuse,UseNameDoor,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
+0x08079b10,moveuse.c,UseLevelDoor,666,rename,game/domain/moveuse,UseLevelDoor,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
+0x08079db0,moveuse.c,UseQuestDoor,683,rename,game/domain/moveuse,UseQuestDoor,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
+0x0807a060,moveuse.c,UseWeapon,648,rename,game/domain/moveuse,UseWeapon,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
+0x0807a2f0,moveuse.c,UseChangeObject,1400,rename,game/domain/moveuse,UseChangeObject,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
+0x0807a870,moveuse.c,UseObject,296,rename,game/domain/moveuse,UseObject,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
+0x0807a9a0,moveuse.c,UseObjects,328,rename,game/domain/moveuse,UseObjects,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
 0x0807aaf0,moveuse.c,MovementEvent,488,,,,todo,
 0x0807ace0,moveuse.c,SeparationEvent,1176,,,,todo,
 0x0807b180,moveuse.c,CollisionEvent,1832,,,,todo,

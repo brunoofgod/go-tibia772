@@ -49,12 +49,23 @@ type UseEnv interface {
 	SetTimer(p *creature.Creature, nr, cycle, count, maxCount, extra int32)
 	Date() (year, cycle, day int32)
 	Time() (hour, minute int32)
+	// fatia 6b
+	CreatureByID(id uint32) *creature.Creature // GetCreature(unsigned long)
+	GraphicalEffect(obj world.Object, effect int32)
+	Random(min, max int32) int32
+	Empty(obj world.Object, remaining int32) result.Result
+	HouseID(x, y, z int32) uint16
+	IsOwner(house uint16, p *creature.Creature) bool
+	MayOpenDoor(door world.Object, p *creature.Creature) bool
+	Info(obj world.Object) (string, bool) // GetInfo (NULL é falso)
+	HandleEvent(event int, user, obj1, obj2 world.Object) bool
 }
 
 const (
 	maxWindows        = 16
 	maxChestQuest     = 499
 	numBodyPositions  = 10
+	skillLevel        = 0  // LEVEL
 	skillCarry        = 5  // CARRYSTRENGTH
 	skillFed          = 14 // FED
 	skillDrunken      = 20 // DRUNKEN

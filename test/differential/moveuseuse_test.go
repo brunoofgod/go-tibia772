@@ -130,7 +130,12 @@ type usWorld struct {
 
 func newUsWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *usWorld {
 	t.Helper()
-	w := &usWorld{mlWorld: newMlWorldSrv(t, emu, r, useSrv), usByC: map[*creature.Creature]*usPlayer{},
+	return newUsWorldSrv(t, emu, r, useSrv)
+}
+
+func newUsWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *usWorld {
+	t.Helper()
+	w := &usWorld{mlWorld: newMlWorldSrv(t, emu, r, srv), usByC: map[*creature.Creature]*usPlayer{},
 		objs: map[int32][]world.Object{}}
 	for _, fn := range []string{"_Z9GetPlayerm", "_ZN7TPlayer13GetQuestValueEi", "_ZN7TPlayer13SetQuestValueEii",
 		"_ZN7TPlayer16GetOpenContainerEi", "_ZN7TPlayer16SetOpenContainerEi6Object", "_Z13SendContainerP11TConnectioni",
@@ -192,8 +197,22 @@ func (e usEnv) CoordinateFlag(x, y, z int32, f item.Flag) bool {
 	return e.w.st.CoordinateFlag(x, y, z, f)
 }
 func (e usEnv) MapContainerOf(obj world.Object) world.Object { return e.w.st.MapContainerOf(obj) }
-func (e usEnv) info() objectinfo.Info                        { return objectinfo.Info{Store: e.w.st, Catalog: e.w.cat} }
-func (e usEnv) CreatureID(obj world.Object) uint32           { return e.w.st.CreatureID(obj) }
+
+// O que só a fatia 6b usa (us2Env).
+func (e usEnv) CreatureByID(uint32) *creature.Creature            { panic("não usado") }
+func (e usEnv) GraphicalEffect(world.Object, int32)               { panic("não usado") }
+func (e usEnv) Random(int32, int32) int32                         { panic("não usado") }
+func (e usEnv) Empty(world.Object, int32) result.Result           { panic("não usado") }
+func (e usEnv) HouseID(int32, int32, int32) uint16                { panic("não usado") }
+func (e usEnv) IsOwner(uint16, *creature.Creature) bool           { panic("não usado") }
+func (e usEnv) MayOpenDoor(world.Object, *creature.Creature) bool { panic("não usado") }
+func (e usEnv) Info(world.Object) (string, bool)                  { panic("não usado") }
+func (e usEnv) HandleEvent(int, world.Object, world.Object, world.Object) bool {
+	panic("não usado")
+}
+
+func (e usEnv) info() objectinfo.Info              { return objectinfo.Info{Store: e.w.st, Catalog: e.w.cat} }
+func (e usEnv) CreatureID(obj world.Object) uint32 { return e.w.st.CreatureID(obj) }
 func (e usEnv) ChangeAttribute(obj world.Object, a item.InstanceAttribute, value uint32) result.Result {
 	e.w.rec(map[string]any{"fn": "Change", "obj": uint32(obj), "attr": uint32(a), "value": value})
 	return result.Result(popInt(&e.w.chgSq))
@@ -305,6 +324,12 @@ func (e usEnv) CheckRight(id uint32, right int32) bool {
 }
 
 func (w *usWorld) usQM() {
+	if err := w.emu.QMData(w.usQMData()); err != nil {
+		w.t.Fatal(err)
+	}
+}
+
+func (w *usWorld) usQMData() map[string]any {
 	ids, open, body, bodyCon, timers, carry, invW, rights := map[string]any{}, map[string]any{}, map[string]any{},
 		map[string]any{}, map[string]any{}, map[string]any{}, map[string]any{}, []string{}
 	for _, up := range w.us {
@@ -339,14 +364,12 @@ func (w *usWorld) usQM() {
 			dmg = append(dmg, 0)
 		}
 	}
-	if err := w.emu.QMData(map[string]any{"GetPlayer": ids, "OpenContainer": open, "BodyObject": body,
+	return map[string]any{"GetPlayer": ids, "OpenContainer": open, "BodyObject": body,
 		"BodyContainer": bodyCon, "TimerValue": timers, "SkillGet": carry, "InventoryWeight": invW, "CheckRight": rights,
 		"GetQuestValueSeq": seq(w.questSq), "CopySeq": seq(w.copySq), "CopyRet": seq(w.copyRet),
 		"ChangeSeq": seq(w.chgSq), "DamageSeq": dmg, "DrinkPotionSeq": seq(w.potionSq),
 		"TalkSeq": seq(w.talkSq), "CreatePoolSeq": seq(w.poolSq), "MoveSeq": seq(w.moveSq),
-		"DeleteSeq": seq(w.delSq), "GameDate": w.date[:], "GameTime": w.time[:]}); err != nil {
-		w.t.Fatal(err)
-	}
+		"DeleteSeq": seq(w.delSq), "GameDate": w.date[:], "GameTime": w.time[:]}
 }
 
 // usField sorteia um campo do mapa.
