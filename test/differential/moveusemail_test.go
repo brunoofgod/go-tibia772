@@ -89,6 +89,7 @@ type mlWorld struct {
 	calls   []string
 	premium []string
 
+	loadSq, saveSq          []int32
 	firstMode               bool // GetFirstContainerObject é o stub (SaveDepotBox)
 	moveSq, changeSq, delSq []int32
 	identSq                 [][2]int64
@@ -322,6 +323,13 @@ func (e mlEnv) depot(fn string, d *player.Data, nr int32, con world.Object) erro
 		id = d.CharacterID
 	}
 	e.w.rec(map[string]any{"fn": fn, "char": id, "nr": nr, "con": uint32(con)})
+	q := &e.w.loadSq
+	if fn == "SaveDepot" {
+		q = &e.w.saveSq
+	}
+	if r := result.Result(popInt(q)); r != result.NoError {
+		return r
+	}
 	return nil
 }
 func (e mlEnv) LoadDepot(d *player.Data, nr int32, con world.Object) error {
@@ -450,7 +458,7 @@ func (w *mlWorld) qm() {
 	if err := w.emu.QMData(map[string]any{"GetCreatureID": ids, "CheckRight": w.premium, "DepotNumber": mlTowns,
 		"DepotSizeSeq": seq(w.sizeSq), "IdentifyPlayer": ident, "GetCharacterID": seq(w.charSq),
 		"MoveSeq": seq(w.moveSq), "ChangeTypeSeq": seq(w.changeSq),
-		"DeleteSeq": seq(w.delSq), "FirstContainerSeq": seq(w.firstSq)}); err != nil {
+		"DeleteSeq": seq(w.delSq), "LoadDepotSeq": seq(w.loadSq), "SaveDepotSeq": seq(w.saveSq), "FirstContainerSeq": seq(w.firstSq)}); err != nil {
 		w.t.Fatal(err)
 	}
 }
@@ -470,6 +478,7 @@ func (w *mlWorld) mlStep(r *rand.Rand, where string) {
 		return s
 	}
 	w.moveSq, w.changeSq, w.delSq = fail(2, 4), fail(2, 6), fail(2, 5)
+	w.loadSq, w.saveSq = fail(1, 6), fail(1, 6)
 	w.sizeSq = []int32{[]int32{1, 2, 5, 10, 30}[r.IntN(5)]}
 	w.firstSq, w.identSq, w.charSq = nil, nil, []int32{0}
 	// às vezes um jogador abre (ou fecha) um depot
@@ -489,16 +498,17 @@ func (w *mlWorld) mlStep(r *rand.Rand, where string) {
 	}
 	nr := r.Int32N(player.NumDepots)
 	var o emuclient.Result
+	res := result.NoError
 	switch k := r.IntN(20); {
 	case k < 5:
 		con := w.mlContainer(r)
 		where += fmt.Sprintf(" LoadDepotBox(%#x, %d, %d)", id, nr, con)
 		w.qm()
 		o = call(t, w.emu, "_Z12LoadDepotBoxmi6Object", id, nr, w.objArg(con))
-		moveuse.LoadDepotBox(id, nr, con, env)
+		res = moveuse.LoadDepotBox(id, nr, con, env)
 	case k < 9:
 		con := w.mlContainer(r)
-		w.delSq = nil // um Delete que lança derruba o servidor (throw())
+		w.delSq = fail(6, 5)
 		// CountObjects (cada container da árvore) e depois o laço de Delete
 		var count func(o world.Object)
 		count = func(o world.Object) {
@@ -526,7 +536,7 @@ func (w *mlWorld) mlStep(r *rand.Rand, where string) {
 			t.Fatal(err)
 		}
 		w.firstMode = true
-		moveuse.SaveDepotBox(id, nr, con, env)
+		res = moveuse.SaveDepotBox(id, nr, con, env)
 		w.firstMode = false
 	case k < 17:
 		obj := w.mlMailObject(r)
@@ -544,38 +554,9 @@ func (w *mlWorld) mlStep(r *rand.Rand, where string) {
 			w.charSq = []int32{int32(w.players[r.IntN(len(w.players))].p.ID)}
 		}
 		where += fmt.Sprintf(" SendMail(%d %q)", obj, w.mlObjText(obj))
-		// o Go primeiro: um Change que lança antes do buffer derruba o
-		// servidor (throw()); aí a operação não vale
-		calls, logs, errs := len(w.calls), len(w.hlog.logs), len(w.log.errors)
-		saved := struct {
-			id              [][2]int64
-			ch, mv, del, cs []int32
-		}{w.identSq, w.changeSq, w.moveSq, w.delSq, w.charSq}
-		mails := append([]moveuse.DelayedMail{}, w.db.DelayedMails...)
-		if terminated := func() (b bool) {
-			defer func() {
-				if x := recover(); x != nil {
-					if !strings.Contains(fmt.Sprint(x), "std::unexpected") {
-						panic(x)
-					}
-					b = true
-				}
-			}()
-			w.identSq, w.changeSq, w.moveSq = append([][2]int64{}, saved.id...), append([]int32{}, saved.ch...),
-				append([]int32{}, saved.mv...)
-			w.delSq, w.charSq = append([]int32{}, saved.del...), append([]int32{}, saved.cs...)
-			w.db.SendMail(obj, env)
-			return false
-		}(); terminated {
-			w.calls, w.hlog.logs, w.log.errors = w.calls[:calls], w.hlog.logs[:logs], w.log.errors[:errs]
-			w.db.DelayedMails = mails
-			return
-		}
-		goCalls, goLogs, goErrs := w.calls, w.hlog.logs, w.log.errors
-		w.identSq, w.changeSq, w.moveSq, w.delSq, w.charSq = saved.id, saved.ch, saved.mv, saved.del, saved.cs
 		w.qm()
 		o = call(t, w.emu, "_Z8SendMail6Object", w.objArg(obj))
-		w.calls, w.hlog.logs, w.log.errors = goCalls, goLogs, goErrs
+		res = w.db.SendMail(obj, env)
 	default:
 		pd, pa := mp.p.Data, mp.data
 		if r.IntN(8) == 0 {
@@ -586,7 +567,7 @@ func (w *mlWorld) mlStep(r *rand.Rand, where string) {
 		o = call(t, w.emu, "_Z9SendMailsP11TPlayerData", pa)
 		w.db.SendMails(pd, env)
 	}
-	w.mlCompare(where, o)
+	w.mlCompare(where, o, res)
 }
 
 func (w *mlWorld) mlObjText(obj world.Object) string {
@@ -598,9 +579,15 @@ func (w *mlWorld) mlObjText(obj world.Object) string {
 
 // mlCompare confere as chamadas, o Log, os erros, os jogadores (o depot
 // aberto e os depots gravados) e a fila de cartas.
-func (w *mlWorld) mlCompare(where string, o emuclient.Result) {
+func (w *mlWorld) mlCompare(where string, o emuclient.Result, res result.Result) {
 	t := w.t
 	t.Helper()
+	if res != result.NoError {
+		if o.Thrown == nil || o.Thrown.Type != "_ZTI6RESULT" || o.ThrownText() != fmt.Sprint(int(res)) {
+			t.Fatalf("%s: Go lançou %d, original %v", where, res, o.Thrown)
+		}
+		o.Thrown = nil
+	}
 	var calls []string
 	for _, x := range o.Output {
 		if x[0] == "call" {

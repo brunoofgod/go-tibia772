@@ -49,10 +49,15 @@ const (
 	maxMailName    = 29
 )
 
-// terminate é o std::unexpected do original: as funções com throw() que
-// recebem uma exceção derrubam o servidor.
-func terminate(fn string, err any) {
-	panic(fmt.Sprintf("%s: Exception %v (std::unexpected)", fn, err))
+// resultOf é o RESULT de um erro: LoadDepotBox, SaveDepotBox e SendMail
+// têm throw(RESULT), e outra exceção derruba o servidor (std::unexpected;
+// aqui, o panic).
+func resultOf(fn string, err error) result.Result {
+	var r result.Result
+	if !errors.As(err, &r) {
+		panic(fmt.Sprintf("%s: Exception %v (std::unexpected)", fn, err))
+	}
+	return r
 }
 
 // depotCheck confere a criatura e o container de LoadDepotBox e
@@ -75,17 +80,17 @@ func depotCheck(fn string, id uint32, con world.Object, env MailEnv) *creature.C
 }
 
 // LoadDepotBox abre o depot nr do jogador id em con: os objetos do depot,
-// o espaço livre e as mensagens.
+// o espaço livre e as mensagens. O RESULT de LoadDepot sobe.
 //
 // origin: LoadDepotBox @0x080746f0 (moveuse.c)
-func LoadDepotBox(id uint32, nr int32, con world.Object, env MailEnv) {
+func LoadDepotBox(id uint32, nr int32, con world.Object, env MailEnv) result.Result {
 	c := depotCheck("LoadDepotBox", id, con, env)
 	if c == nil {
-		return
+		return result.NoError
 	}
 	p := env.Player(c)
 	if err := env.LoadDepot(p.Data, nr, con); err != nil {
-		terminate("LoadDepotBox", err)
+		return resultOf("LoadDepotBox", err)
 	}
 	p.Depot, p.DepotNr = con, nr
 	n := env.CountObjects(con) - 1 // sem o próprio container
@@ -99,15 +104,17 @@ func LoadDepotBox(id uint32, nr int32, con world.Object, env MailEnv) {
 	if p.DepotSpace < 0 {
 		env.SendMessage(c, talkInfo, "Your depot is full. Remove surplus items before storing new ones.")
 	}
+	return result.NoError
 }
 
-// SaveDepotBox grava o depot nr do jogador id e esvazia con.
+// SaveDepotBox grava o depot nr do jogador id e esvazia con. O RESULT de
+// SaveDepot e de Delete sobe.
 //
 // origin: SaveDepotBox @0x080748b0 (moveuse.c)
-func SaveDepotBox(id uint32, nr int32, con world.Object, env MailEnv) {
+func SaveDepotBox(id uint32, nr int32, con world.Object, env MailEnv) result.Result {
 	c := depotCheck("SaveDepotBox", id, con, env)
 	if c == nil {
-		return
+		return result.NoError
 	}
 	p := env.Player(c)
 	n := env.CountObjects(con) - 1
@@ -115,16 +122,16 @@ func SaveDepotBox(id uint32, nr int32, con world.Object, env MailEnv) {
 	env.Print(3, fmt.Sprintf("Depot von %s: berechnete freie Pl\xe4tze %d, tats\xe4chliche Objekte %d.\n",
 		c.Name, p.DepotSpace, n))
 	if err := env.SaveDepot(p.Data, nr, con); err != nil {
-		terminate("SaveDepotBox", err)
+		return resultOf("SaveDepotBox", err)
 	}
 	p.Depot = world.None
 	for {
 		o := env.FirstContainerObject(con)
 		if o == world.None {
-			return
+			return result.NoError
 		}
 		if r := env.Delete(o, -1); r != result.NoError {
-			terminate("SaveDepotBox", r)
+			return r
 		}
 	}
 }
@@ -164,20 +171,21 @@ func mailAddress(s string) (name, town string) {
 
 // SendMail manda a carta ou o pacote obj (com a etiqueta dentro) ao
 // endereço escrito: direto para o depot aberto do destinatário ou, senão,
-// para a fila de cartas guardadas (o objeto some do mapa).
+// para a fila de cartas guardadas (o objeto some do mapa). O RESULT do
+// carimbo da carta guardada sobe.
 //
 // origin: SendMail @0x08074a60 (moveuse.c)
-func (d *Database) SendMail(obj world.Object, env MailEnv) {
+func (d *Database) SendMail(obj world.Object, env MailEnv) result.Result {
 	if !env.Exists(obj) {
 		env.Error("SendMail: \xdcbergebenes Objekt existiert nicht.\n")
-		return
+		return result.NoError
 	}
 	cat := env.Catalog()
 	is := func(o world.Object, m item.SpecialMeaning) bool {
 		return env.Type(o).ID() == cat.SpecialObject(m).ID()
 	}
 	if !is(obj, item.MeaningParcelNew) && !is(obj, item.MeaningLetterNew) {
-		return
+		return result.NoError
 	}
 	env.Print(3, "Versende Post...\n")
 	label := obj
@@ -187,21 +195,21 @@ func (d *Database) SendMail(obj world.Object, env MailEnv) {
 			label = env.Next(label)
 		}
 		if label == world.None {
-			return
+			return result.NoError
 		}
 	}
 	s := env.Text(env.Attribute(label, item.InstanceTextString))
 	if s == nil {
-		return
+		return result.NoError
 	}
 	name, town := mailAddress(*s)
 	if name == "" || len(name) > maxMailName || town == "" {
-		return
+		return result.NoError
 	}
 	env.Log("game", fmt.Sprintf("Post an %s in %s.\n", name, town))
 	depot := env.DepotNumber(town)
 	if depot == -1 {
-		return
+		return result.NoError
 	}
 	c, code := env.IdentifyPlayer(name, true, true)
 	online := code == 0
@@ -209,7 +217,7 @@ func (d *Database) SendMail(obj world.Object, env MailEnv) {
 	if online {
 		id = c.ID
 	} else if id = env.CharacterID(name); id == 0 {
-		return
+		return result.NoError
 	}
 	stamped := func() item.ObjectType {
 		if is(obj, item.MeaningLetterNew) {
@@ -220,12 +228,12 @@ func (d *Database) SendMail(obj world.Object, env MailEnv) {
 	if online {
 		if p := env.Player(c); p.DepotNr == depot && p.Depot != world.None {
 			d.deliverMail(obj, c, p, name, town, stamped, env)
-			return
+			return result.NoError
 		}
 	}
 	env.Print(3, "Adressat ist nicht eingeloggt oder hat Depot geschlossen.\n")
 	if r := env.Change(obj, stamped(), 0); r != result.NoError {
-		terminate("SendMail", r)
+		return r
 	}
 	w := stream.NewDynamicWriteBuffer(mailBufferSize)
 	if err := env.SaveObjects(obj, w, true); err != nil {
@@ -235,11 +243,11 @@ func (d *Database) SendMail(obj world.Object, env MailEnv) {
 		} else {
 			env.Error(fmt.Sprintf("SendMail: Kann Paket nicht schreiben (%s).\n", err))
 		}
-		return
+		return result.NoError
 	}
 	if r := env.Delete(obj, -1); r != result.NoError {
 		env.Error(fmt.Sprintf("SendMail: Kann Paket nicht l\xf6schen (%d).\n", r))
-		return
+		return result.NoError
 	}
 	d.DelayedMails = append(d.DelayedMails, DelayedMail{CharacterID: id, DepotNumber: depot,
 		Data: append([]byte{}, w.Bytes()...)})
@@ -250,6 +258,7 @@ func (d *Database) SendMail(obj world.Object, env MailEnv) {
 	} else {
 		env.LoadCharacterOrder(id)
 	}
+	return result.NoError
 }
 
 // deliverMail põe obj no depot aberto do destinatário. Um RESULT é o erro

@@ -207,10 +207,13 @@ def _throw_result(m: "Machine", code: int) -> object:
 
 def _player_depot(name: str) -> Callable:
     """LoadDepot/SaveDepot(TPlayerData*, int nr, Object con) (crplayer.c):
-    registra o personagem (0 com NULL), o depot e o container."""
-    def stub(m: "Machine") -> None:
+    registra o personagem (0 com NULL), o depot e o container; lança o
+    próximo RESULT de qm_data[name + "Seq"] (0: não lança)."""
+    def stub(m: "Machine") -> object:
         pd = m.arg(0)
         _record(m, name, {"char": m.read_u32(pd) if pd else 0, "nr": _i32(m.arg(1)), "con": m.read_u32(m.arg(2))})
+        code = _seq(m, name + "Seq", 0)
+        return _throw_result(m, code) if code != 0 else None
     return stub
 
 
