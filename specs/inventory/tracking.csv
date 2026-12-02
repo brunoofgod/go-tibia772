@@ -940,22 +940,22 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0807aaf0,moveuse.c,MovementEvent,488,,,,todo,
 0x0807ace0,moveuse.c,SeparationEvent,1176,,,,todo,
 0x0807b180,moveuse.c,CollisionEvent,1832,,,,todo,
-0x0807b8b0,moveuse.c,LoadParameters,1080,,,,todo,
-0x0807bcf0,moveuse.c,LoadCondition,2059,,,,todo,
-0x0807c500,moveuse.c,LoadAction,3064,,,,todo,
-0x0807d100,moveuse.c,LoadDataBase,1054,,,,todo,
-0x0807d520,moveuse.c,InitMoveUse,56,,,,todo,
-0x0807d560,moveuse.c,ExitMoveUse,77,,,,todo,
+0x0807b8b0,moveuse.c,LoadParameters,1080,rename,game/interfaces/persistence/moveusefile,loadParameters,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
+0x0807bcf0,moveuse.c,LoadCondition,2059,rename,game/interfaces/persistence/moveusefile,loadCondition,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
+0x0807c500,moveuse.c,LoadAction,3064,rename,game/interfaces/persistence/moveusefile,loadAction,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
+0x0807d100,moveuse.c,LoadDataBase,1054,rename,game/interfaces/persistence/moveusefile,LoadDataBase,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
+0x0807d520,moveuse.c,InitMoveUse,56,rename,game/interfaces/persistence/moveusefile,InitMoveUse,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
+0x0807d560,moveuse.c,ExitMoveUse,77,rename,game/domain/moveuse,Database.Exit,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
 0x0807d5b0,moveuse.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
 0x0807d5d0,moveuse.c,__tcf_1,25,drop,,,todo,gerado pelo compilador
 0x0807d5f0,moveuse.c,__tcf_2,64,drop,,,todo,gerado pelo compilador
 0x0807d630,moveuse.c,__tcf_3,25,drop,,,todo,gerado pelo compilador
 0x0807d650,moveuse.c,_GLOBAL__I_MoveUseConditions,30,drop,,,todo,gerado pelo compilador
-0x0807d670,moveuse.c,vector<TMoveUseRule>::vector,145,,,,todo,
-0x0807d710,moveuse.c,vector<TDelayedMail>::operator(),784,,,,todo,
-0x0807da20,moveuse.c,vector<TMoveUseRule>::operator(),784,,,,todo,
-0x0807dd30,moveuse.c,vector<TMoveUseCondition>::operator(),1077,,,,todo,
-0x0807e170,moveuse.c,vector<TMoveUseAction>::operator(),926,,,,todo,
+0x0807d670,moveuse.c,vector<TMoveUseRule>::vector,145,merge,game/domain/moveuse,Database.Rules,verified,"o vector vira slice; L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
+0x0807d710,moveuse.c,vector<TDelayedMail>::operator(),784,merge,game/domain/moveuse,Database.DelayedMails,verified,"o vector vira slice; L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
+0x0807da20,moveuse.c,vector<TMoveUseRule>::operator(),784,merge,game/domain/moveuse,Database.Rules,verified,"o vector vira slice; L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
+0x0807dd30,moveuse.c,vector<TMoveUseCondition>::operator(),1077,merge,game/domain/moveuse,Database.Conditions,verified,"o vector vira slice; L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
+0x0807e170,moveuse.c,vector<TMoveUseAction>::operator(),926,merge,game/domain/moveuse,Database.Actions,verified,"o vector vira slice; L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
 0x0804cc80,mudinc.c,handler,109,infra,cmd/gameserver,os/signal,named,"SA_RESTART, exceto SIGALRM (SA_INTERRUPT); portar junto com main.c"
 0x0804ccf0,mudinc.c,isSpace,57,rename,kernel/text,IsSpace,verified,L2 exaustivo
 0x0804cd30,mudinc.c,isAlpha,75,rename,kernel/text,IsAlpha,verified,QUIRK: letras alemãs só com sinal; L2 exaustivo
