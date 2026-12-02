@@ -921,8 +921,8 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08074a60,moveuse.c,SendMail,1982,,,,todo,
 0x08075220,moveuse.c,SendMails,648,,,,todo,
 0x080754b0,moveuse.c,TextEffect,262,rename,game/domain/moveuse,TextEffect,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
-0x080755c0,moveuse.c,ExecuteAction,10419,,,,todo,
-0x08077e80,moveuse.c,HandleEvent,387,,,,todo,
+0x080755c0,moveuse.c,ExecuteAction,10419,rename,game/domain/moveuse,ExecuteAction,verified,"L2 fatia 4 de moveuse (16 mundos, 8.000 operações)"
+0x08077e80,moveuse.c,HandleEvent,387,rename,game/domain/moveuse,Database.HandleEvent,verified,"L2 fatia 4 de moveuse (16 mundos, 8.000 operações)"
 0x08078010,moveuse.c,UseContainer,440,,,,todo,
 0x080781d0,moveuse.c,UseChest,1928,,,,todo,
 0x08078960,moveuse.c,UseLiquidContainer,1528,,,,todo,

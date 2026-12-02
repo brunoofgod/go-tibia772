@@ -7,13 +7,13 @@
 | **1. A carga** | `LoadParameters`, `LoadCondition`, `LoadAction`, `LoadDataBase`, `InitMoveUse`, `ExitMoveUse` e os vetores | **feita** (2026-12-02) |
 | **2. As condições** | `GetEventObject`, `Compare`, `CheckCondition` | **feita** (2026-12-02) |
 | **3. As ações simples** | `CreateObject`, `ChangeObject`, `MoveOneObject`, `MoveAllObjects`, `DeleteAllObjects`, `ClearField`, `TextEffect` | **feita** (2026-12-02) |
-| 4. Executar | `ExecuteAction`, `HandleEvent` | a fazer |
+| **4. Executar** | `ExecuteAction`, `HandleEvent` | **feita** (2026-12-02) |
 | 5. Os depots e as cartas | `LoadDepotBox`, `SaveDepotBox`, `SendMail`, `SendMails` | a fazer |
 | 6. Usar | `UseContainer`, `UseChest`, `UseLiquidContainer`, `UseFood`, `UseTextObject`, `UseAnnouncer`, `UseKeyDoor`, `UseNameDoor`, `UseLevelDoor`, `UseQuestDoor`, `UseWeapon`, `UseChangeObject`, `UseObject`, `UseObjects` | a fazer |
 | 7. Os eventos de movimento | `MovementEvent`, `SeparationEvent`, `CollisionEvent` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/moveuse`](../../internal/game/domain/moveuse) (o banco e as regras) e [`internal/game/interfaces/persistence/moveusefile`](../../internal/game/interfaces/persistence/moveusefile) (a leitura de `moveuse.dat`).
-- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3).
+- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3), [`moveuseexec_test.go`](../../test/differential/moveuseexec_test.go) (fatia 4).
 
 ## 1. Fatia 1: a carga
 
@@ -110,6 +110,52 @@ Em [`simple.go`](../../internal/game/domain/moveuse/simple.go); o mundo é o `mo
 - **O que o teste compara:** o objeto criado, o RESULT que escapa, as chamadas (com os argumentos) e os erros.
 - **Sem cobertura:** o container do corpo em `CreateObject` (os jogadores do mundo não têm inventário no mapa) e `NOROOM` numa pilha em `ChangeObject` (raro).
 
+## 1c. Fatia 4: executar
+
+Em [`execute.go`](../../internal/game/domain/moveuse/execute.go); o mundo é o `moveuse.ActionEnv` (o das ações simples e o resto) e, no evento, o `moveuse.EventEnv` (as condições e as ações).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `ExecuteAction(evento, ação, usuário, obj1, obj2, temp)` | `ExecuteAction` | a ação do tipo (abaixo); um tipo desconhecido é o erro; um `RESULT` das ações é o erro "Exception %d (Aktion %d)" (os `throw -1` das ações, `-1`) |
+| `HandleEvent(evento, usuário, obj1, obj2)` | `Database.HandleEvent` | com mais de 10 eventos um dentro do outro, o erro e falso; senão, as regras do evento em ordem, cada uma com o `temp` do zero: a primeira cujas condições valem (sem condições, vale) executa as ações e dá verdadeiro |
+
+| Ações | O que fazem |
+|---|---|
+| `CreateOnMap`, `Create` | `CreateObject` na coordenada ou no container do objeto; o objeto criado vai para `temp` |
+| `MonsterOnMap`, `Monster` | `CreateMonster(raça, x, y, z, 0, 0, true)` na coordenada ou na do objeto |
+| `EffectOnMap`, `Effect`, `TextOnMap`, `Text` | `GraphicalEffect` no campo; `TextEffect` com a string dinâmica e o raio |
+| `ChangeOnMap`, `Change`, `ChangeRel` | o primeiro do tipo no campo (vai para `temp`; sem ele, o erro) ou o objeto, `ChangeObject` |
+| `SetAttribute`, `ChangeAttribute` | `Change` do atributo: o valor, ou o atual mais o número |
+| `SetQuestValue`, `Damage`, `SetStart`, `Logout` | do jogador (ou da criatura): o valor de missão, o dano (o atacante é a criatura do objeto ou o dono de um campo mágico recente), a nova posição de partida (o `Log` e `SaveData`), o logout forçado |
+| `WriteName`, `WriteText` | o texto (com `%N` trocado pelo nome; mais de 200 é o throw) num objeto `TEXT`; o autor fica 0 |
+| `MoveAllOnMap`, `MoveAll`, `MoveAllRel`, `MoveTopOnMap`, `MoveTop`, `MoveTopRel`, `Move`, `MoveRel`, `Retrieve` | `MoveAllObjects` e `MoveOneObject` para a coordenada (absoluta ou relativa); `Retrieve` traz o objeto de cima de um campo vizinho, se não for `UNMOVE` |
+| `DeleteAllOnMap`, `DeleteTopOnMap`, `DeleteOnMap`, `Delete`, `DeleteInInventory` | `DeleteAllObjects`, `Delete` (um nos usos, tudo nos movimentos), `DeleteAtCreature` (um) |
+| `Description` | `GetInfo` do objeto ao jogador (`SendMessage` modo `0x16`, com ponto) |
+| `LoadDepot`, `SaveDepot`, `SendMail` | `LoadDepotBox`, `SaveDepotBox` e `SendMail` (fatia 5) |
+
+### Quirks preservados (fatia 4)
+| Quirk | Onde |
+|---|---|
+| `MoveAll` e `MoveAllRel` tiram do movimento o primeiro objeto do container (não o objeto do evento); `MoveAllRel` usa a coordenada desse primeiro | `ExecuteAction` |
+| `DeleteAllOnMap` não apaga o primeiro objeto do campo (é o `except`) | `ExecuteAction` |
+| `MoveTop`, `MoveTopRel` e `MoveTopOnMap` movem os objetos depois do objeto, não ele | `ExecuteAction` |
+| `ChangeAttribute` com o resultado ≤ 0 dá 1 se o atributo era diferente de 0 (e 0 se era 0) | `ExecuteAction` |
+| O atacante de `Damage` é o dono (`RESPONSIBLE`) de um campo mágico quando `CronInfo + 5 > TOTALEXPIRETIME` (sem sinal) | `ExecuteAction` |
+| `SetQuestValue` e `Damage` leem o tipo de novo para a mensagem de erro | `ExecuteAction` |
+| `Description` sem descrição manda "(null)." | `ExecuteAction` |
+| A profundidade de `HandleEvent` é conferida antes de subir (11 eventos rodam) | `HandleEvent` |
+
+### Não reproduzido (fatia 4)
+| Diferença | Por quê |
+|---|---|
+| `WriteName` e `WriteText` com a string dinâmica NULL fazem `strlen(NULL)` no original; aqui é o texto vazio | ponteiro nulo |
+
+### Emulador (fatia 4)
+- **O mundo:** o das ações simples, com as criaturas (os jogadores com a conexão em `+0x318`), objetos de texto e strings dinâmicas.
+- **O real e os stubs:** o mapa, os objetos, `GetInfo`, `CronInfo`, `GetTopObject`, `GetFirstSpecObject`, `GetFirstContainerObject`, `GetCreature(id)` e as ações simples são os de verdade; `CreateMonster`, `GraphicalEffect`, `Change` do atributo, `TCreature::Damage`, `SetQuestValue`, `SaveData`, `StartLogout`, `DeleteAtCreature`, `SendMessage`, `Get/Add/DeleteDynamicString`, `LoadDepotBox`, `SaveDepotBox` e `SendMail` são stubs (os que lançam, com a sequência sorteada de RESULTs).
+- **O sorteio:** a ação de cada tipo (às vezes desconhecido) com os parâmetros da carga (os objetos, às vezes um número ruim; coordenadas de objetos ou de campos; os tipos do campo; vetores; textos com `%N`, alguns longos demais) sobre quatro objetos (criaturas, coisas, textos, nenhum); no evento, de 1 a 4 regras com até 2 condições e 3 ações escritas nos vetores do original, e a profundidade (0, 3, 10, 11).
+- **O que o teste compara:** o `temp`, o resultado e a profundidade do evento, as posições de partida, o `Log`, as chamadas e os erros.
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), os nomes de flags e atributos (objects.c, map.c), os nomes de skills (crskill.c), as strings dinâmicas (strings.c), `PackAbsoluteCoordinate` e `PackRelativeCoordinate` (utils.c).
 - **É chamado por:** a inicialização do jogo (`InitMoveUse`, `ExitMoveUse`).
@@ -117,6 +163,8 @@ Em [`simple.go`](../../internal/game/domain/moveuse/simple.go); o mundo é o `mo
 ## 3. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
+| MU-4 | **Executar:** 16 mundos com 500 operações (8.000; um sexto são eventos), em 2 pedaços. Cobertura de `execute.go`: `ExecuteAction` 98% (faltam o campo mágico com dono, `ChangeAttribute` até 1 e o texto NULL), `HandleEvent` e `writeText` 100% | L2 | pass |
+| Mutação (fatia 4) | 25 mutantes de `execute.go` (o `temp` do `CreateOnMap`, o container do `Create`, o efeito do monstro, o campo do efeito, o raio do texto, o erro do `CHANGEONMAP`, o tipo do `CHANGEREL`, o ≤ 0 do `ChangeAttribute`, o jogador da missão, o atacante, a ordem do dano, a partida, o `%N`, o limite de 200, o logout, o `except` do `MoveAll`, o `Next` do `MoveTopOnMap`, o `UNMOVE` do `Retrieve`, o flag do `DeleteTopOnMap`, a contagem do `Delete`, o `DeleteAtCreature`, o "(null)", a profundidade, o `temp` da regra, o verdadeiro do evento), no modo completo. **24 de 25 detectados** (o gerador ganhou textos com `%` sem `N` e de 200 e 201 letras). Não detectado: o limite de 200 com exatamente 200 (raro no sorteio) | L2 | pass |
 | MU-3 | **As ações simples:** 16 mundos com 500 operações (8.000), em 2 pedaços. Cobertura de `simple.go`: 100% menos `CreateObject` (92%) e `ChangeObject` (76%) | L2 | pass |
 | Mutação (fatia 3) | 23 mutantes de `simple.go` (o `NOTTAKABLE`, tentar no campo, a mensagem, a pilha de mais de um, a quantidade separada, a troca depois do `DESTROYED`, o `CONTAINERFULL`, o `TOOHEAVY`, o RESULT do `NOROOM`, o campo mágico, a criatura num container, o erro do `DESTROYED`, o apagar do cheio, a ordem da recursão, os imóveis, as coordenadas do destino, as poças imóveis, a criatura apagada, a ordem das direções, o `UNPASS`, os imóveis no `ClearField`, o raio de 7, a superfície), no modo completo. **22 de 23 detectados**. Não detectado: a poça ou campo mágico `UNMOVE` em `DeleteAllObjects` (raro no mundo) | L2 | pass |
 | MU-2 | **As condições:** 16 mundos com 600 condições (9.600), em 2 pedaços. Cobertura de `condition.go`: 100% | L2 | pass |

@@ -47,7 +47,7 @@ const maxSkillNr = 24
 // o temporário (outro número é o erro e nenhum).
 //
 // origin: GetEventObject @0x08072450 (moveuse.c)
-func GetEventObject(nr int32, user, obj1, obj2, temp world.Object, env CondEnv) world.Object {
+func GetEventObject(nr int32, user, obj1, obj2, temp world.Object, env interface{ Error(string) }) world.Object {
 	switch nr {
 	case ObjNull:
 		return world.None

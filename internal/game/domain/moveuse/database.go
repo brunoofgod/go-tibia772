@@ -138,6 +138,8 @@ type Database struct {
 	Actions      []Action
 	Rules        [NumEvents][]Rule
 	DelayedMails []DelayedMail
+	// Depth é a profundidade de HandleEvent (um evento dentro de outro).
+	Depth int32
 }
 
 // grow devolve o elemento n (a partir de 1) de v, estendendo; o que já

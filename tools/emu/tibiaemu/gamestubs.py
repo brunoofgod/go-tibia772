@@ -906,6 +906,13 @@ def _create_at_creature(m: "Machine") -> object:
     return _return_object(m, _seq(m, "CreateAtRet", 0))
 
 
+def _add_dynamic_string(m: "Machine") -> int:
+    """AddDynamicString(char*) (strings.c): registra o texto e devolve o
+    próximo de qm_data["AddDynamicStringSeq"] (0 sem)."""
+    _record(m, "AddDynamicString", {"text": m.read_cstr(m.arg(0)).decode("latin-1")})
+    return _seq(m, "AddDynamicStringSeq", 0) & 0xFFFFFFFF
+
+
 def _create_monster(m: "Machine") -> int:
     """CreateMonster(int race, int x, int y, int z, int home, unsigned long
     master, bool) (crnonpl.c): registra e devolve o próximo de
@@ -1188,6 +1195,8 @@ STUBS: dict[str, Callable] = {
     "_Z8SendTalkP11TConnectionmPciS1_i": _send_talk,
     "_Z15PlayerlistOrderiPcPiS0_": _playerlist_order,
     "_Z16GetDynamicStringm": _get_dynamic_string,
+    "_Z16AddDynamicStringPc": _add_dynamic_string,
+    "_Z19DeleteDynamicStringm": _recorder("DeleteDynamicString", ("h", "u32")),
     "_ZN7TPlayer12MovePossibleEiiibb": _move_possible,
     "_ZN8TMonster12MovePossibleEiiibb": _move_possible,
     "_ZN4TNPC12MovePossibleEiiibb": _move_possible,
@@ -1288,6 +1297,9 @@ STUBS: dict[str, Callable] = {
     "_ZN4TNPC7EnqueueEmPc": _recorder("Enqueue", ("npc", "u32"), ("id", "u32"), ("text", "str")),
     "_ZN7TPlayer10LearnSpellEi": _recorder("LearnSpell", ("cr", "u32"), ("nr", "i32")),
     "_ZN7TPlayer8SaveDataEv": _recorder("SaveData", ("cr", "u32")),
+    "_Z12LoadDepotBoxmi6Object": _recorder_throwing("LoadDepotBox", ("id", "u32"), ("nr", "i32"), ("con", "ref")),
+    "_Z12SaveDepotBoxmi6Object": _recorder_throwing("SaveDepotBox", ("id", "u32"), ("nr", "i32"), ("con", "ref")),
+    "_Z8SendMail6Object": _recorder_throwing("SendMail", ("obj", "ref")),
     "_ZN7TPlayer5DeathEv": _recorder("PlayerDeath", ("cr", "u32")),
     "_Z19CountInventoryMoneym": _count_inventory_money,
     "_Z16DeleteAtCreaturem10ObjectTypeim": _recorder_throwing("DeleteAtCreature", ("id", "u32"), ("type", "ref"),

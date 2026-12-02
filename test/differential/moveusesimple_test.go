@@ -161,7 +161,7 @@ func (e msEnv) Delete(obj world.Object, count int32) result.Result {
 	return result.Result(popInt(&e.w.delSeq))
 }
 func (e msEnv) FindPlayers(rx, ry, x, y int32) []uint32 {
-	e.w.rec(map[string]any{"fn": "TFindCreatures", "rx": rx, "ry": ry, "cx": x, "cy": y, "mask": 1})
+	e.w.rec(map[string]any{"fn": "TFindCreatures", "rx": uint32(rx), "ry": uint32(ry), "cx": x, "cy": y, "mask": 1})
 	return e.w.found
 }
 func (e msEnv) PlayerConnection(id uint32) (any, bool) {
