@@ -120,6 +120,15 @@ func newKbWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *kbWorld {
 		w.ldSame(fmt.Sprintf("monstro %d", k), o, nil)
 		w.placeCreature(m.Creature)
 	}
+	// as criaturas monstro do mundo de base não são TMonster (o MovePossible
+	// virtual delas é o de TCreature): viram NPCs nos dois lados
+	for _, c := range w.registered {
+		if c.Type == creature.TypeMonster {
+			c.Type = creature.TypeNPC
+			w.write(w.addr[c]+0x28c, le32(int32(creature.TypeNPC)))
+			delete(w.mons, c)
+		}
+	}
 	// dois jogadores e um NPC a mais (o mundo pode não ter)
 	for k := 0; k < 3; k++ {
 		c := w.newCreature(r, fmt.Sprintf("extra %d", k))
@@ -139,10 +148,11 @@ func newKbWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *kbWorld {
 		if c.Type == creature.TypeMonster {
 			continue
 		}
-		c.Position = world.Point{X: int32(kbX0 + r.IntN(kbN)), Y: int32(kbY0 + r.IntN(kbN)), Z: 7}
-		if !w.st.CoordinateFlag(c.Position.X, c.Position.Y, 7, item.FlagBank) {
+		p := world.Point{X: int32(kbX0 + r.IntN(kbN)), Y: int32(kbY0 + r.IntN(kbN)), Z: 7}
+		if !w.st.CoordinateFlag(p.X, p.Y, 7, item.FlagBank) {
 			continue
 		}
+		c.Position = p
 		w.write(w.addr[c]+tcPos, append(append(le32(c.Position.X), le32(c.Position.Y)...), le32(7)...))
 		if r.IntN(3) == 0 { // invisível
 			c.Outfit = creature.Outfit{}

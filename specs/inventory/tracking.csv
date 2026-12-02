@@ -323,7 +323,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080b9290,crnonpl.c,TMonster::~TMonster,223,rename,game/domain/monster,Monster.Destroy,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080b9370,crnonpl.c,TMonster::~TMonster,223,rename,game/domain/monster,Monster.Destroy,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080b9450,crnonpl.c,TMonster::~TMonster,223,rename,game/domain/monster,Monster.Destroy,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
-0x080b9530,crnonpl.c,TMonster::IdleStimulus,6591,,,,todo,
+0x080b9530,crnonpl.c,TMonster::IdleStimulus,6591,rename,game/domain/monster,Monster.IdleStimulus,verified,"L2 fatia 5 de crnonpl (16 mundos, 3.200 operações)"
 0x080baef0,crnonpl.c,TMonster::CreatureMoveStimulus,253,rename,game/domain/monster,Monster.CreatureMoveStimulus,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080baff0,crnonpl.c,TMonster::DamageStimulus,113,rename,game/domain/monster,Monster.DamageStimulus,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080bb070,crnonpl.c,TMonster::MovePossible,2040,rename,game/domain/monster,Monster.MovePossible,verified,"L2 fatia 4b de crnonpl (16 mundos, 2.400 operações)"

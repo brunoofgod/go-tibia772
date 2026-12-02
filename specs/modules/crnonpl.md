@@ -10,11 +10,11 @@
 | **3b. A carga dos NPCs** | `TNonplayer` (construtor, destrutor, `SetInList`, `DelInList`), `TNPC` (construtor, destrutor), `InitNPCs` | **feita** (2026-12-01) |
 | **4a. Os monstros** | `TMonster` (construtor, destrutor, `CreatureMoveStimulus`, `DamageStimulus`, `IsPeaceful`, `CanKickBoxes`, `Convince`, `SetTarget`, `GetMaster`), `CreateMonster`, `ConvinceMonster`, `ChallengeMonster` | **feita** (2026-12-01) |
 | **4b. Andar e empurrar** | `TMonster::MovePossible`, `KickBoxes`, `KickCreature` | **feita** (2026-12-01) |
-| 5. A IA dos monstros | `TMonster::IdleStimulus` | a fazer |
+| **5. A IA dos monstros** | `TMonster::IdleStimulus` | **feita** (2026-12-02) |
 | 6. Os ninhos | `StartMonsterhomeTimer`, `LoadMonsterhomes`, `ProcessMonsterhomes`, `NotifyMonsterhomeOfDeath`, `MonsterhomeInRange`, `InitNonplayer`, `ExitNonplayer` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/npc`](../../internal/game/domain/npc) (o banco de comportamento, os NPCs e a lista dos nonplayers), [`internal/game/interfaces/persistence/npcscript`](../../internal/game/interfaces/persistence/npcscript) (o arquivo `.npc` e `InitNPCs`) e [`internal/game/domain/monster`](../../internal/game/domain/monster) (os monstros e os ninhos).
-- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2), [`npcconv_test.go`](../../test/differential/npcconv_test.go) (fatia 3a), [`npcload_test.go`](../../test/differential/npcload_test.go) (fatia 3b), [`monster_test.go`](../../test/differential/monster_test.go) (fatia 4a), [`monstermove_test.go`](../../test/differential/monstermove_test.go) (fatia 4b).
+- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2), [`npcconv_test.go`](../../test/differential/npcconv_test.go) (fatia 3a), [`npcload_test.go`](../../test/differential/npcload_test.go) (fatia 3b), [`monster_test.go`](../../test/differential/monster_test.go) (fatia 4a), [`monstermove_test.go`](../../test/differential/monstermove_test.go) (fatia 4b), [`monsteridle_test.go`](../../test/differential/monsteridle_test.go) (fatia 5).
 
 ## 1. Fatia 1: o banco de comportamento
 
@@ -224,6 +224,42 @@ Em [`move.go`](../../internal/game/domain/monster/move.go); o mundo é o `monste
 - **As operações:** `MovePossible` num campo vizinho, longe, em outro andar, no campo de uma criatura (fugindo) e ao lado do mestre, com executar ou não; `KickBoxes` (às vezes de um objeto que não existe); `KickCreature` (às vezes NULL ou não monstro). O estado, o alvo, o mestre, o ninho, o raio, o início e a velocidade de cada monstro são sorteados a cada operação.
 - **O que o teste compara:** o resultado, o `RESULT` lançado, as chamadas, os erros e cada monstro.
 
+## 1f. Fatia 5: a IA dos monstros
+
+Em [`idle.go`](../../internal/game/domain/monster/idle.go): `Monster.IdleStimulus(IdleEnv)`, a vez do monstro na fila de ações. O `IdleEnv` (sobre o `MoveEnv`) dá os ToDo, `Talk`, a busca de criaturas, a fuga, as magias (os impactos e as formas de `magic.c`) e o combate; o RESULT que o original deixa escapar (as formas de magia e `Death`) volta.
+
+| Passo | O que faz |
+|---|---|
+| Começo | com o `LockToDo` ou saindo, nada. Com o fim da vida (`LifeEndRound` alcançado pela rodada), o `print`, `StartLogout` e dormindo |
+| Sem mestre | fora do ninho (`MonsterhomeInRange`), o `print` com a posição do ninho, `StartLogout` e dormindo |
+| Com mestre | sem ele: o jogador, `StartLogout`; o monstro, a vida 0 e `Death` (com o `print`). Um mestre jogador sem invocados (voltou ao jogo) faz o monstro sair. Longe demais (mais de 1 andar, mais de 30 campos, ou outro andar para o mestre monstro): sair ou morrer. Senão o alvo é o do mestre (se ele não só segue), ou o próprio mestre |
+| O alvo | some se está a mais de 10 campos, em outro andar, numa zona de proteção, numa casa ou invisível (para quem não vê); sem mestre, também com a chance `LoseTarget` |
+| Estado e falas | o estado vira 1 (menos 2 e 6); com `rand() % 50 == 0`, uma fala da raça (as que começam com `#` são gritadas, sem os 3 primeiros caracteres); um RESULT do `Talk` é o erro |
+| Sem alvo | sem mestre, a busca: a estratégia sorteada pelas porcentagens da raça (o mais perto, o mais fraco, o que mais feriu, qualquer um) entre os jogadores e os invocados de jogadores a até 10 campos no mesmo andar (fora das zonas de proteção, das casas, invisíveis e com o direito 74); no empate, o maior `random(0, 99)`. Sem alvo e sem ninguém no mesmo nível, dorme (sem mestre) ou espera 1 s |
+| As magias | cada uma com `rand() % Delay == 0` (o fraco sem mestre só com 1/3 disso): o impacto (dano, campo, cura, velocidade, bebedeira, força, roupa, invocação só sem mestre, com `ComputeDamage`) e a forma (ator, vítima, origem, destino, ângulo; as que precisam da vítima viram para ela); um impacto agressivo precisa de um alvo que não é o mestre |
+| O ataque | sem a criatura do alvo, o erro e passeia. O fraco sem mestre foge (`SearchFlightField`) ou passeia. O alvo que é o mestre: ao lado, passeia; a 2, espera; a 3, espera e anda; mais longe, anda. Com o skill 11 positivo o estado vira 5; em fuga (5 ou 6), `SetAttackDest` e sem perseguir. Quem luta de longe e pode atirar fica a 4 campos (foge, anda ou dá um passo ao lado); ao lado do alvo, às vezes um passo ao redor; senão anda até ele (fora da fuga). Por fim, em fuga, vira e ataca (o erro se o ataque é contra o mestre); fora dela, espera 1 s. Um RESULT perde o alvo e limpa a fila (`EXHAUSTED` espera; os outros passeiam) |
+| O passeio | até 10 passos ao acaso (`rand() % 4`), com o `MovePossible` executando; anda (um RESULT é o erro) e espera 1 s |
+
+### Quirks preservados (fatia 5)
+| Quirk | Onde |
+|---|---|
+| O skill 11 positivo põe o monstro no estado 5, e só nos estados 5 e 6 ele ataca de fato (fora deles, só anda até o alvo e espera) | `fight`, `strike` |
+| Com o alvo achado pela busca, o estado 2 volta a 1 | `IdleStimulus` |
+| A cor da roupa da magia é a divisão do C por 256 (arredonda para zero) | `castSpells` |
+| Um alvo sem criatura no ataque não acontece (o alvo já foi perdido antes), mas o ramo existe | `attack` |
+| A estratégia desconhecida (o erro) não acontece: as porcentagens só dão 0 a 3 | `search` |
+
+### Não reproduzido (fatia 5)
+| Diferença | Por quê |
+|---|---|
+| Um RESULT de `ToDoWait` ou `ToDoStart` fora dos `catch` sai do estímulo no original | os ToDo de espera e de começo não lançam aqui |
+| `Delay` 0 numa magia divide por zero no original | dado inválido da raça |
+
+### Emulador (fatia 5)
+- **O mundo:** o de andar e empurrar, com as raças falando (falas normais e gritadas, nas strings dinâmicas), lançando magias sorteadas (as formas e os impactos, com `Delay` 1 a 3), as estratégias, a fuga e lutar de longe; os mestres com o alvo e o seguir sorteados; as criaturas fora do mapa reposicionadas a cada operação (às vezes longe ou em outro andar); os direitos sorteados.
+- **O real e os stubs:** o `MovePossible`, `GetCreature`, as casas, `CheckRight`, `ThrowPossible`, `ObjectDistance`, `GetDamageByCreature`, as strings dinâmicas, `rand` e `random` são os de verdade; os construtores dos impactos são stubs que põem a vtable de verdade (o `isAggressive` virtual é o do original). Os ToDo, `Talk`, `TFindCreatures`, `SearchFlightField`, `ComputeDamage`, as formas de magia, `SetAttackDest`, `SetChaseMode`, `StartLogout`, `Death`, `Rotate`, os ninhos e as zonas de proteção são stubs (com RESULT sorteados).
+- **O que o teste compara:** o RESULT, as chamadas (os impactos com os argumentos e as formas com a classe do impacto), os erros e cada monstro (o estado, o alvo, o mestre, a vida e os skills).
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), as strings dinâmicas e `SearchForWord`/`SearchForNumber` (strings.c), os skills (crskill.c), `TPlayer` (crplayer.c), os ToDo (cract.c), o inventário (info.c), `Move` e `GraphicalEffect` (operate.c), `GetSpellLevel` (magic.c).
 - **É chamado por:** a carga dos NPCs e os estímulos do NPC (`TNPC::TNPC`, `TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, fatia 3).
@@ -242,4 +278,6 @@ Em [`move.go`](../../internal/game/domain/monster/move.go); o mundo é o `monste
 | Mutação (fatia 4a) | 22 mutantes de `monster.go` (o estado inicial, o mestre do mestre, os invocados e o fim da vida do mestre, o tamanho do nome, a roupa original, o inventário com mestre, a probabilidade, a quantidade dos não empilháveis, o RESULT na mochila, a mochila vazia, a experiência com mestre, o invocado a menos, o próprio monstro com o tipo 0, o mestre jogador, o parado atacado, o IsPeaceful, o SetTarget com mestre, a espera do Convince, a raça 0 do CreateMonster, o efeito, o mestre que empurra), no modo completo. **19 de 21 detectados** (1 não compilou; 18 na primeira rodada: o objeto comum do teste às vezes era uma arma, e o gerador foi corrigido). Não detectados (fronteiras raras): um nome de exatamente 30 letras e o sorteio igual à `Probability` | L2 | pass |
 | NPL-4b | **Andar e empurrar:** 16 mundos com 150 operações (2.400), em 2 pedaços. Cobertura de `move.go`: 96% em `MovePossible` (faltam o monstro que não vê um jogador invisível e os campos a evitar com dano, raros no catálogo do teste) e 100% em `KickBoxes` e `KickCreature` | L2 | pass |
 | Mutação (fatia 4b) | 22 mutantes de `move.go` (o ninho na fuga, o raio pelo maior eixo, a velocidade 0, as casas, o lado do mestre, as 100 voltas, o chão, o alvo da fuga, o inempurrável, o jogador de um invocado, o alvo no caminho, o alvo apagado, as caixas UNMOVE, o AVOID, a imunidade ao fogo, a ordem das direções, o UNPASS do destino, o efeito, o AVOID do destino da criatura, o destino do registro, a vida 0, o tipo do KickCreature), no modo completo. **18 detectados.** Não detectados: as caixas UNMOVE, a imunidade e o AVOID no destino da criatura (o catálogo do teste não tem paredes UNPASS e UNMOVE nem campos a evitar com dano) e a distância de exatamente 1 ao mestre (rara no sorteio) | L2 | pass |
+| NPL-5 | **A IA dos monstros:** 16 mundos com 200 operações (3.200), em 2 pedaços. Cobertura de `idle.go`: cerca de 95% (faltam os RESULT das formas de magia, o alvo sem criatura no ataque e a estratégia desconhecida, que não acontecem, e alguns passos raros de quem luta de longe) | L2 | pass |
+| Mutação (fatia 5) | 23 mutantes de `idle.go` (o fim da vida, o estado 2, o grito, o mestre de volta, o andar do mestre monstro, o seguir, o alvo que é o próprio monstro, as casas, o LoseTarget, as porcentagens da estratégia, os andares da busca, o mais perto, o empate, a fuga das magias, a força, o impacto agressivo contra o mestre, as direções do passeio, o EXHAUSTED, o skill 11, o modo de perseguir, a distância de fuga, o lado do mestre, o melhor sorteio), no modo completo. **22 detectados.** Não detectado: o empate com o mesmo sorteio (raro) | L2 | pass |
 | Mutação (fatia 1) | 24 mutantes de `behaviour.go` (o fim do bloco, a regra sem condições, o número da condição, os operadores, os lados da comparação, as propriedades, a regra anterior, o NOP, passar da atribuição, as ações sem argumentos, o HP, o Burning e o Poison, o terceiro argumento, o + e o -, a ordem do *, o fator, as propriedades e as funções dos valores, o %n, o erro do especial, passar do valor). **23 detectados.** Não detectado: aceitar `%4` numa condição (o sorteio estraga com `%0` e `%7`) | L2 | pass |

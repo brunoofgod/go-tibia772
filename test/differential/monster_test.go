@@ -80,24 +80,29 @@ func newMnWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *mnWorld {
 	if conType == 0 || plain == 0 {
 		t.Fatalf("catálogo sem container (%d) ou objeto comum (%d)", conType, plain)
 	}
-	last := func(con world.Object) world.Object {
-		obj := w.st.FirstInContainer(con)
-		for w.st.Next(obj) != world.None {
-			obj = w.st.Next(obj)
+	// put põe o objeto e devolve o novo (o que não estava no container)
+	put := func(con world.Object, tp int32) world.Object {
+		old := map[world.Object]bool{}
+		for o := w.st.FirstInContainer(con); o != world.None; o = w.st.Next(o) {
+			old[o] = true
 		}
-		return obj
+		w.putType(con, tp)
+		for o := w.st.FirstInContainer(con); o != world.None; o = w.st.Next(o) {
+			if !old[o] {
+				return o
+			}
+		}
+		t.Fatalf("putType: objeto novo não encontrado")
+		return world.None
 	}
 	for k := 0; k < 3; k++ {
 		con := w.st.MapContainer(32000+int32(k), 32020, 7)
-		w.putType(con, conType)
-		bag := last(con)
+		bag := put(con, conType)
 		w.bags = append(w.bags, bag)
 		if k > 0 { // uma mochila cheia (com um objeto dentro)
-			w.putType(bag, plain)
-			w.objs = append(w.objs, last(bag))
+			w.objs = append(w.objs, put(bag, plain))
 		}
-		w.putType(con, plain) // um objeto no chão
-		w.objs = append(w.objs, last(con))
+		w.objs = append(w.objs, put(con, plain)) // um objeto no chão
 	}
 	w.bodyCon = w.bags[0]
 	// as raças: o artigo, a roupa, a experiência, empurrar caixas e os objetos

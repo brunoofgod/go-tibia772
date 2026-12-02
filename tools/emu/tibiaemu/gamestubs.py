@@ -1036,6 +1036,43 @@ def _damage_impact(m: "Machine") -> None:
     _record(m, "TDamageImpact", {"actor": m.arg(1), "type": _i32(m.arg(2)), "power": _i32(m.arg(3)), "allow": m.arg(4) & 0xFF})
 
 
+def _impact_ctor(name: str, vtable: int, *fields: str) -> Callable:
+    """O construtor de um TImpact (magic.c): registra os argumentos depois
+    de this e põe em this a vtable da classe (o isAggressive virtual é o de
+    verdade)."""
+    def stub(m: "Machine") -> None:
+        args = {"actor": m.arg(1)}
+        for i, f in enumerate(fields):
+            args[f] = m.arg(2 + i) & 0xFF if f == "allow" else _i32(m.arg(2 + i))
+        _record(m, name, args)
+        m.write_u32(m.arg(0), vtable)
+    return stub
+
+
+def _shape_spell(name: str, *fields: str) -> Callable:
+    """Um *ShapeSpell (magic.c): registra os argumentos; "impact" é a vtable
+    do impacto (a classe), "victim" o TCreature."""
+    def stub(m: "Machine") -> None:
+        args = {"cr": m.arg(0)}
+        for i, f in enumerate(fields):
+            v = m.arg(1 + i)
+            args[f] = m.read_u32(v) if f == "impact" else (v if f == "victim" else _i32(v))
+        _record(m, name, args)
+    return stub
+
+
+def _spell_data_at(m: "Machine") -> int:
+    """vector<TSpellData>::operator()(int i): no lugar do vetor, o endereço
+    de um arranjo de TSpellData (44 bytes cada), a partir do índice 1."""
+    return (m.read_u32(m.arg(0)) + 44 * (_i32(m.arg(1)) - 1)) & 0xFFFFFFFF
+
+
+def _monsterhome_at(m: "Machine") -> int:
+    """vector<TMonsterhome>::operator()(int i): qm_data["MonsterhomeBase"] +
+    16 * i (o teste põe x, y e z em +4, +8 e +12)."""
+    return (m.libc.qm_data.get("MonsterhomeBase", 0) + 16 * _i32(m.arg(1))) & 0xFFFFFFFF
+
+
 def _circle_shape_spell(m: "Machine") -> None:
     """CircleShapeSpell(TCreature*, int x, int y, int z, int range, int
     animation, int radius, TImpact*, int effect) (magic.c): o impacto (na
@@ -1093,7 +1130,28 @@ STUBS: dict[str, Callable] = {
     "_Z14ChangeNPCStateP9TCreatureib": _recorder("ChangeNPCState", ("cr", "u32"), ("state", "i32"), ("stimulus", "u8")),
     "_Z13ComputeDamageP9TCreatureiii": _compute_damage,
     "_Z7Missile6ObjectS_i": _missile_obj,
-    "_ZN13TDamageImpactC1EP9TCreatureiib": _damage_impact,
+    "_ZN13TDamageImpactC1EP9TCreatureiib": _impact_ctor("TDamageImpact", 0x08127b48, "type", "power", "allow"),
+    "_ZN12TFieldImpactC1EP9TCreaturei": _impact_ctor("TFieldImpact", 0x08127b30, "field"),
+    "_ZN14THealingImpactC1EP9TCreaturei": _impact_ctor("THealingImpact", 0x08127b18, "power"),
+    "_ZN12TSpeedImpactC1EP9TCreatureii": _impact_ctor("TSpeedImpact", 0x08127b00, "percent", "duration"),
+    "_ZN14TDrunkenImpactC1EP9TCreatureii": _impact_ctor("TDrunkenImpact", 0x08127ae8, "power", "duration"),
+    "_ZN15TStrengthImpactC1EP9TCreatureiii": _impact_ctor("TStrengthImpact", 0x08127ad0, "skills", "percent",
+                                                          "duration"),
+    "_ZN13TOutfitImpactC1EP9TCreature7TOutfiti": _impact_ctor("TOutfitImpact", 0x08127ab8, "outfit", "colors",
+                                                              "duration"),
+    "_ZN13TSummonImpactC1EP9TCreatureii": _impact_ctor("TSummonImpact", 0x08127aa0, "race", "max"),
+    "_Z15ActorShapeSpellP9TCreatureP7TImpacti": _shape_spell("ActorShapeSpell", "impact", "effect"),
+    "_Z16VictimShapeSpellP9TCreatureS0_iiP7TImpacti": _shape_spell("VictimShapeSpell", "victim", "range", "missile",
+                                                                   "impact", "effect"),
+    "_Z16OriginShapeSpellP9TCreatureiP7TImpacti": _shape_spell("OriginShapeSpell", "radius", "impact", "effect"),
+    "_Z21DestinationShapeSpellP9TCreatureS0_iiiP7TImpacti": _shape_spell("DestinationShapeSpell", "victim", "range",
+                                                                         "missile", "radius", "impact", "effect"),
+    "_Z15AngleShapeSpellP9TCreatureiiP7TImpacti": _shape_spell("AngleShapeSpell", "angle", "range", "impact",
+                                                               "effect"),
+    "_ZN6vectorI10TSpellDataEclEi": _spell_data_at,
+    "_ZN6vectorI12TMonsterhomeEclEi": _monsterhome_at,
+    "_ZN7TCombat13SetAttackDestEmb": _recorder("SetAttackDest", ("combat", "u32"), ("id", "u32"), ("follow", "u8")),
+    "_ZN7TCombat12SetChaseModeEh": _recorder("SetChaseMode", ("combat", "u32"), ("mode", "u8")),
     "_Z16CircleShapeSpellP9TCreatureiiiiiiP7TImpacti": _circle_shape_spell,
     "_Z14GetFirstObjectiii": _get_first_object,
     "_ZN6Object13getNextObjectEv": _get_next_object,
