@@ -97,6 +97,7 @@ var bagFlags = []item.Flag{item.FlagWeapon, item.FlagShield, item.FlagBow, item.
 func New(race, x, y, z, home int32, master uint32, list *npc.Nonplayers, env Env) *Monster {
 	c := &creature.Creature{}
 	m := &Monster{Nonplayer: npc.Nonplayer{Creature: c}}
+	m.Self = m
 	c.Init(env.Owner(c), env.SkillLog())
 	c.Type, m.State, c.Race = creature.TypeMonster, StateIdle, race
 	c.Start = world.Point{X: x, Y: y, Z: z}

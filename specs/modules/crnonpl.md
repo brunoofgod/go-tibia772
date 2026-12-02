@@ -1,6 +1,6 @@
 # Módulo original: `crnonpl.c` (os monstros e os NPCs)
 
-- **Status da spec:** em andamento. O módulo são as criaturas que não são jogadores (`TNonplayer`): os NPCs (`TNPC`, que conversam pelas regras do arquivo `.npc`), os monstros (`TMonster`, com a IA de andar, atacar, fugir, empurrar caixas e criaturas) e os ninhos de onde os monstros nascem (`Monsterhome`, de `monster.db`). É portado em fatias:
+- **Status da spec:** completa (2026-12-02). O módulo são as criaturas que não são jogadores (`TNonplayer`): os NPCs (`TNPC`, que conversam pelas regras do arquivo `.npc`), os monstros (`TMonster`, com a IA de andar, atacar, fugir, empurrar caixas e criaturas) e os ninhos de onde os monstros nascem (`Monsterhome`, de `monster.db`). É portado em fatias:
 
 | Fatia | Conteúdo | Status |
 |---|---|---|
@@ -11,10 +11,10 @@
 | **4a. Os monstros** | `TMonster` (construtor, destrutor, `CreatureMoveStimulus`, `DamageStimulus`, `IsPeaceful`, `CanKickBoxes`, `Convince`, `SetTarget`, `GetMaster`), `CreateMonster`, `ConvinceMonster`, `ChallengeMonster` | **feita** (2026-12-01) |
 | **4b. Andar e empurrar** | `TMonster::MovePossible`, `KickBoxes`, `KickCreature` | **feita** (2026-12-01) |
 | **5. A IA dos monstros** | `TMonster::IdleStimulus` | **feita** (2026-12-02) |
-| 6. Os ninhos | `StartMonsterhomeTimer`, `LoadMonsterhomes`, `ProcessMonsterhomes`, `NotifyMonsterhomeOfDeath`, `MonsterhomeInRange`, `InitNonplayer`, `ExitNonplayer` | a fazer |
+| **6. Os ninhos** | `StartMonsterhomeTimer`, `LoadMonsterhomes`, `ProcessMonsterhomes`, `NotifyMonsterhomeOfDeath`, `MonsterhomeInRange`, `InitNonplayer`, `ExitNonplayer` | **feita** (2026-12-02) |
 
 - **Destino Go:** [`internal/game/domain/npc`](../../internal/game/domain/npc) (o banco de comportamento, os NPCs e a lista dos nonplayers), [`internal/game/interfaces/persistence/npcscript`](../../internal/game/interfaces/persistence/npcscript) (o arquivo `.npc` e `InitNPCs`) e [`internal/game/domain/monster`](../../internal/game/domain/monster) (os monstros e os ninhos).
-- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2), [`npcconv_test.go`](../../test/differential/npcconv_test.go) (fatia 3a), [`npcload_test.go`](../../test/differential/npcload_test.go) (fatia 3b), [`monster_test.go`](../../test/differential/monster_test.go) (fatia 4a), [`monstermove_test.go`](../../test/differential/monstermove_test.go) (fatia 4b), [`monsteridle_test.go`](../../test/differential/monsteridle_test.go) (fatia 5).
+- **Prova:** [`test/differential/npcbehaviour_test.go`](../../test/differential/npcbehaviour_test.go) (fatia 1), [`npcreact_test.go`](../../test/differential/npcreact_test.go) (fatia 2), [`npcconv_test.go`](../../test/differential/npcconv_test.go) (fatia 3a), [`npcload_test.go`](../../test/differential/npcload_test.go) (fatia 3b), [`monster_test.go`](../../test/differential/monster_test.go) (fatia 4a), [`monstermove_test.go`](../../test/differential/monstermove_test.go) (fatia 4b), [`monsteridle_test.go`](../../test/differential/monsteridle_test.go) (fatia 5), [`monsterhome_test.go`](../../test/differential/monsterhome_test.go) (fatia 6).
 
 ## 1. Fatia 1: o banco de comportamento
 
@@ -260,6 +260,40 @@ Em [`idle.go`](../../internal/game/domain/monster/idle.go): `Monster.IdleStimulu
 - **O real e os stubs:** o `MovePossible`, `GetCreature`, as casas, `CheckRight`, `ThrowPossible`, `ObjectDistance`, `GetDamageByCreature`, as strings dinâmicas, `rand` e `random` são os de verdade; os construtores dos impactos são stubs que põem a vtable de verdade (o `isAggressive` virtual é o do original). Os ToDo, `Talk`, `TFindCreatures`, `SearchFlightField`, `ComputeDamage`, as formas de magia, `SetAttackDest`, `SetChaseMode`, `StartLogout`, `Death`, `Rotate`, os ninhos e as zonas de proteção são stubs (com RESULT sorteados).
 - **O que o teste compara:** o RESULT, as chamadas (os impactos com os argumentos e as formas com a classe do impacto), os erros e cada monstro (o estado, o alvo, o mestre, a vida e os skills).
 
+## 1g. Fatia 6: os ninhos
+
+Em [`home.go`](../../internal/game/domain/monster/home.go) (o `monster.Monsterhomes`, com o `Monsterhome[1..Monsterhomes]` do original), [`monsterscript/home.go`](../../internal/game/interfaces/persistence/monsterscript/home.go) (a carga de `monster.db` e `InitNonplayer`) e `npc.Nonplayers.Exit`. O `npc.Nonplayer` ganhou o `Self` (o `*npc.NPC` ou o `*monster.Monster` dono), o despacho dos virtuais.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `LoadMonsterhomes()` | `monsterscript.LoadMonsterhomes`, `Monsterhomes.SpawnAll` | o `print`; lê `<DATAPATH>/monster.db` até a raça 0 (raça, x, y, z, raio, máximo, regeneração; fora do mapa, o aviso); o `print` com o número; cria os monstros iniciais (o primeiro a até 1 campo do centro, os outros espalhados até o raio, no máximo 10, por `SearchSpawnField`, cada um com `CreateMonster` sem efeito, contando mesmo quando a raça não serve) e começa a contagem dos que não encheram (o erro se já corria) |
+| `StartMonsterhomeTimer(n)` | `Monsterhomes.StartTimer` | o ninho inválido, a contagem correndo e o ninho cheio são erros; o tempo de regeneração (com mais de 800 jogadores, 2/5; com mais de 200, `200 × t / (jogadores/2 + 100)`) sorteado entre a metade e o todo |
+| `ProcessMonsterhomes()` | `Monsterhomes.Process` | a cada contagem que chega a 0: a distância livre (o raio, no máximo 10) diminui com cada jogador no mesmo nível (`TFindCreatures`) pela distância fora da tela (9 × 7); sem distância livre, nada nasce; um monstro nasce (no centro se o ninho está vazio, senão longe dos jogadores) e, faltando monstros, a contagem recomeça |
+| `NotifyMonsterhomeOfDeath(n)` | `Monsterhomes.NotifyDeath` | o ninho inválido ou vazio é o erro; um a menos (mais que o máximo é o erro) e, parado, a contagem recomeça |
+| `MonsterhomeInRange(n, x, y, z)` | `Monsterhomes.InRange` | sem ninho (0), sempre; inválido, o erro e falso; a até 2 andares e dentro do raio em x e em y |
+| `InitNonplayer()` | `monsterscript.InitNonplayer` | o `print`, a lista vazia (e `CurrentNonplayer` 0), `InitNPCs` e `LoadMonsterhomes` |
+| `ExitNonplayer()` | `Nonplayers.Exit` | o destrutor virtual do primeiro da lista até ela esvaziar |
+
+### Quirks preservados (fatia 6)
+| Quirk | Onde |
+|---|---|
+| A raça inválida ou sem dados também conta como um monstro do ninho | `SpawnAll`, `Process` |
+| Um erro no meio de `monster.db` deixa o ninho com os campos ainda não lidos da carga anterior | `LoadMonsterhomes` |
+| O ninho fora do mapa só gera o aviso e fica | `LoadMonsterhomes` |
+
+### Não reproduzido (fatia 6)
+| Diferença | Por quê |
+|---|---|
+| A `NodeTable` (os nós do banco de regras) não existe: os nós são do Go | memória do original |
+| Um NULL na `NonplayerList` faz o `ExitNonplayer` repetir para sempre | a lista do Go não tem nil |
+| Os erros de "Timer läuft schon" depois de criar os monstros não acontecem (a contagem é 0 ali) | ramos mortos no original |
+
+### Emulador (fatia 6)
+- **O mundo:** o dos monstros, com o vetor `Monsterhome` montado como no construtor estático, o `DATAPATH` e um `NPCPATH` vazio; as criaturas do mundo reposicionadas a cada operação (às vezes em outro andar); `monster.db` sorteado (raças boas, inválidas e sem dados, fora do mapa, em outros andares, sem o fim ou com erro).
+- **O real e os stubs:** o vetor, o construtor e o destrutor de `TMonster`, `SearchSpawnField`, `SearchFreeField`, `IsOnMap`, `IsProtectionZone` (restaurado), `random` e o léxico são os de verdade; `GetNumberOfPlayers` e a busca de jogadores são stubs, e os do construtor do monstro os da fatia 4a. O Go recebe os endereços dos monstros novos pela ordem em que o original os criou.
+- **As operações:** a carga, a contagem (com as contagens e os monstros vivos sorteados), a morte, o começo da contagem e o raio (com ninhos inválidos), `InitNonplayer` e, no fim de cada mundo, `ExitNonplayer`.
+- **O que o teste compara:** as chamadas, os erros, os ninhos, a `NonplayerList` e cada monstro novo.
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), as strings dinâmicas e `SearchForWord`/`SearchForNumber` (strings.c), os skills (crskill.c), `TPlayer` (crplayer.c), os ToDo (cract.c), o inventário (info.c), `Move` e `GraphicalEffect` (operate.c), `GetSpellLevel` (magic.c).
 - **É chamado por:** a carga dos NPCs e os estímulos do NPC (`TNPC::TNPC`, `TalkStimulus`, `IdleStimulus`, `CreatureMoveStimulus`, fatia 3).
@@ -280,4 +314,6 @@ Em [`idle.go`](../../internal/game/domain/monster/idle.go): `Monster.IdleStimulu
 | Mutação (fatia 4b) | 22 mutantes de `move.go` (o ninho na fuga, o raio pelo maior eixo, a velocidade 0, as casas, o lado do mestre, as 100 voltas, o chão, o alvo da fuga, o inempurrável, o jogador de um invocado, o alvo no caminho, o alvo apagado, as caixas UNMOVE, o AVOID, a imunidade ao fogo, a ordem das direções, o UNPASS do destino, o efeito, o AVOID do destino da criatura, o destino do registro, a vida 0, o tipo do KickCreature), no modo completo. **18 detectados.** Não detectados: as caixas UNMOVE, a imunidade e o AVOID no destino da criatura (o catálogo do teste não tem paredes UNPASS e UNMOVE nem campos a evitar com dano) e a distância de exatamente 1 ao mestre (rara no sorteio) | L2 | pass |
 | NPL-5 | **A IA dos monstros:** 16 mundos com 200 operações (3.200), em 2 pedaços. Cobertura de `idle.go`: cerca de 95% (faltam os RESULT das formas de magia, o alvo sem criatura no ataque e a estratégia desconhecida, que não acontecem, e alguns passos raros de quem luta de longe) | L2 | pass |
 | Mutação (fatia 5) | 23 mutantes de `idle.go` (o fim da vida, o estado 2, o grito, o mestre de volta, o andar do mestre monstro, o seguir, o alvo que é o próprio monstro, as casas, o LoseTarget, as porcentagens da estratégia, os andares da busca, o mais perto, o empate, a fuga das magias, a força, o impacto agressivo contra o mestre, as direções do passeio, o EXHAUSTED, o skill 11, o modo de perseguir, a distância de fuga, o lado do mestre, o melhor sorteio), no modo completo. **22 detectados.** Não detectado: o empate com o mesmo sorteio (raro) | L2 | pass |
+| NPL-6 | **Os ninhos:** 16 mundos com 80 operações (1.280) e o `ExitNonplayer` no fim de cada um, em 2 pedaços. Cobertura de `home.go`: 97% (faltam os erros de "Timer läuft schon" depois de criar, que não acontecem) e de `monsterscript/home.go`: 95% (falta a exceção de `InitNPCs`) | L2 | pass |
+| Mutação (fatia 6) | 22 mutantes de `home.go` e `monsterscript/home.go` (o ninho 0, o ninho cheio, as fronteiras de jogadores, os 2/5, a metade dos jogadores, o mínimo do sorteio, contar o monstro, a distância dos espalhados, o primeiro no centro, a contagem do ninho cheio, a volta da contagem, o tamanho da tela, o Kreatur existiert nicht, o nível da superfície, a vista em y, o ninho vazio, a distância livre 0, o ninho sem monstros, a contagem correndo na morte, os andares do raio, o aviso fora do mapa, os monstros iniciais), no modo completo. **19 detectados** (18 na primeira rodada; o gerador passou a sortear posições perto do ninho). Não detectados: a fronteira de 800 jogadores (equivalente: com 800, `200 × t / 500` é `2t/5`), o `break` da busca com uma criatura que não existe e o ninho no andar 8 com jogadores na superfície (raros no sorteio) | L2 | pass |
 | Mutação (fatia 1) | 24 mutantes de `behaviour.go` (o fim do bloco, a regra sem condições, o número da condição, os operadores, os lados da comparação, as propriedades, a regra anterior, o NOP, passar da atribuição, as ações sem argumentos, o HP, o Burning e o Poison, o terceiro argumento, o + e o -, a ordem do *, o fator, as propriedades e as funções dos valores, o %n, o erro do especial, passar do valor). **23 detectados.** Não detectado: aceitar `%4` numa condição (o sorteio estraga com `%0` e `%7`) | L2 | pass |

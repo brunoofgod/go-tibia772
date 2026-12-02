@@ -1067,6 +1067,15 @@ def _spell_data_at(m: "Machine") -> int:
     return (m.read_u32(m.arg(0)) + 44 * (_i32(m.arg(1)) - 1)) & 0xFFFFFFFF
 
 
+def _seq_value(name: str, default: int) -> Callable:
+    """Um stub sem argumentos que registra a chamada e devolve o próximo de
+    qm_data[name + "Seq"] (default sem)."""
+    def stub(m: "Machine") -> int:
+        _record(m, name, {})
+        return _seq(m, name + "Seq", default) & 0xFFFFFFFF
+    return stub
+
+
 def _monsterhome_at(m: "Machine") -> int:
     """vector<TMonsterhome>::operator()(int i): qm_data["MonsterhomeBase"] +
     16 * i (o teste põe x, y e z em +4, +8 e +12)."""
@@ -1150,6 +1159,7 @@ STUBS: dict[str, Callable] = {
                                                                "effect"),
     "_ZN6vectorI10TSpellDataEclEi": _spell_data_at,
     "_ZN6vectorI12TMonsterhomeEclEi": _monsterhome_at,
+    "_Z18GetNumberOfPlayersv": _seq_value("GetNumberOfPlayers", 0),
     "_ZN7TCombat13SetAttackDestEmb": _recorder("SetAttackDest", ("combat", "u32"), ("id", "u32"), ("follow", "u8")),
     "_ZN7TCombat12SetChaseModeEh": _recorder("SetChaseMode", ("combat", "u32"), ("mode", "u8")),
     "_Z16CircleShapeSpellP9TCreatureiiiiiiP7TImpacti": _circle_shape_spell,

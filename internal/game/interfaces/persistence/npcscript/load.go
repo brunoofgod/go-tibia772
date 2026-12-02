@@ -52,6 +52,7 @@ const (
 func Load(path string, list *npc.Nonplayers, env Env) (n *npc.NPC, err error) {
 	c := &creature.Creature{}
 	n = &npc.NPC{Nonplayer: npc.Nonplayer{Creature: c}}
+	n.Self = n
 	c.Init(env.Owner(c), env.SkillLog())
 	n.State = npc.StateSleeping
 	env.Print(printLevelBasic, fmt.Sprintf("Lade NPC-Daten aus Datei %s...\n", path))

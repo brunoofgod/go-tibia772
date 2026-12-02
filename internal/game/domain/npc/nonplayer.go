@@ -10,12 +10,14 @@ import (
 type Nonplayer struct {
 	Creature *creature.Creature
 	State    int32
+	Self     any // o dono (*NPC ou *monster.Monster): o despacho dos virtuais
 }
 
 // Nonplayers é a NonplayerList (até FirstFreeNonplayer): os NPCs e os
 // monstros, na ordem em que entraram (a saída põe o último no lugar).
 type Nonplayers struct {
-	List []*Nonplayer
+	List    []*Nonplayer
+	Current int32 // CurrentNonplayer: onde ProcessNonplayers parou
 }
 
 // ListEnv é o mundo da lista e dos destrutores.
@@ -73,4 +75,17 @@ func (np *Nonplayer) Destroy(l *Nonplayers, env ListEnv) {
 func (n *NPC) Destroy(l *Nonplayers, env ListEnv) {
 	n.Behaviour, n.Queue = nil, nil
 	n.Nonplayer.Destroy(l, env)
+}
+
+// Exit destrói os nonplayers, sempre o primeiro da lista (o destrutor
+// virtual o tira dela). A NodeTable do banco de regras não existe aqui.
+//
+// QUIRK (não reproduzido): um NULL na lista faria o original repetir para
+// sempre; a lista do Go não tem nil.
+//
+// origin: ExitNonplayer @0x080bc720 (crnonpl.c)
+func (l *Nonplayers) Exit(destroy func(np *Nonplayer)) {
+	for len(l.List) > 0 {
+		destroy(l.List[0])
+	}
 }

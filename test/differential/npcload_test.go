@@ -48,8 +48,9 @@ type ldWorld struct {
 	list     *npc.Nonplayers
 	nps      []*ldNP
 	setOnMap []int32
-	loads    int    // os construtores de TNPC desta operação
-	pending  uint32 // o endereço do construtor direto (0 em InitNPCs)
+	loads    int      // os construtores de TNPC desta operação
+	pending  uint32   // o endereço do construtor direto (0 em InitNPCs)
+	pendingQ []uint32 // os endereços das criaturas que o original criou, na ordem
 	files    memFiles
 	dirs     map[string][]string
 }
@@ -137,6 +138,10 @@ func (e ldEnv) Print(level int32, text string) {
 func (e ldEnv) Owner(c *creature.Creature) skill.Owner {
 	if e.w.pending != 0 {
 		e.w.addr[c], e.w.byAddr[e.w.pending] = e.w.pending, c
+	} else if len(e.w.pendingQ) > 0 {
+		a := e.w.pendingQ[0]
+		e.w.pendingQ = e.w.pendingQ[1:]
+		e.w.addr[c], e.w.byAddr[a] = a, c
 	}
 	return tcOwner{e.w.tcWorld, c}
 }
