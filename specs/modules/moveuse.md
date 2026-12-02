@@ -9,11 +9,12 @@
 | **3. As ações simples** | `CreateObject`, `ChangeObject`, `MoveOneObject`, `MoveAllObjects`, `DeleteAllObjects`, `ClearField`, `TextEffect` | **feita** (2026-12-02) |
 | **4. Executar** | `ExecuteAction`, `HandleEvent` | **feita** (2026-12-02) |
 | **5. Os depots e as cartas** | `LoadDepotBox`, `SaveDepotBox`, `SendMail`, `SendMails` | **feita** (2026-12-02) |
-| 6. Usar | `UseContainer`, `UseChest`, `UseLiquidContainer`, `UseFood`, `UseTextObject`, `UseAnnouncer`, `UseKeyDoor`, `UseNameDoor`, `UseLevelDoor`, `UseQuestDoor`, `UseWeapon`, `UseChangeObject`, `UseObject`, `UseObjects` | a fazer |
+| **6a. Usar (containers, baús, líquidos, comida, textos, informação)** | `UseContainer`, `UseChest`, `UseLiquidContainer`, `UseFood`, `UseTextObject`, `UseAnnouncer` | **feita** (2026-12-02) |
+| 6b. Usar (portas, armas, trocas e a escolha) | `UseKeyDoor`, `UseNameDoor`, `UseLevelDoor`, `UseQuestDoor`, `UseWeapon`, `UseChangeObject`, `UseObject`, `UseObjects` | a fazer |
 | 7. Os eventos de movimento | `MovementEvent`, `SeparationEvent`, `CollisionEvent` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/moveuse`](../../internal/game/domain/moveuse) (o banco e as regras) e [`internal/game/interfaces/persistence/moveusefile`](../../internal/game/interfaces/persistence/moveusefile) (a leitura de `moveuse.dat`).
-- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3), [`moveuseexec_test.go`](../../test/differential/moveuseexec_test.go) (fatia 4), [`moveusemail_test.go`](../../test/differential/moveusemail_test.go) (fatia 5).
+- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3), [`moveuseexec_test.go`](../../test/differential/moveuseexec_test.go) (fatia 4), [`moveusemail_test.go`](../../test/differential/moveusemail_test.go) (fatia 5), [`moveuseuse_test.go`](../../test/differential/moveuseuse_test.go) (fatia 6a).
 
 ## 1. Fatia 1: a carga
 
@@ -186,6 +187,40 @@ Em [`mail.go`](../../internal/game/domain/moveuse/mail.go); o mundo é o `moveus
 - **O real e os stubs:** o mapa, os objetos, as strings dinâmicas, `CountObjects`, `SaveObjects`, o buffer, a fila e `SendMails` são os de verdade; `GetCreature(id)`, `LoadDepot`, `SaveDepot`, `GetDepotNumber`, `GetDepotSize`, `CheckRight`, `IdentifyPlayer`, `GetCharacterID`, `LoadCharacterOrder`, `Move`, `Change`, `Delete`, `SendMessage` e `print` são stubs (os que lançam, com a sequência sorteada de RESULTs). Em `SaveDepotBox`, `GetFirstContainerObject` também é stub, com os objetos de verdade em sequência (o `Delete` do stub não apaga).
 - **O sorteio:** abrir e fechar depots de containers, de coisas e de objetos que não existem; cartas e pacotes (a etiqueta às vezes depois de outros objetos, às vezes sem) com o nome e a cidade às vezes estragados (sem a segunda linha, espaços, nomes de 29 e 30 letras, linhas de 255 a 258); jogadores com o depot aberto ou não; `SendMails` com a `TPlayerData` vazia, travada por outro ou NULL. - **O que o teste compara:** o RESULT que sobe, as chamadas, o `Log`, os erros, o depot aberto e o espaço de cada jogador, os depots gravados e o `Dirty`, e a fila de cartas (o personagem, o depot e os bytes).
 
+## 1e. Fatia 6a: usar
+
+Em [`use.go`](../../internal/game/domain/moveuse/use.go); o mundo é o `moveuse.UseEnv`. Cada função devolve o RESULT que o original lança: `ERROR` depois do erro registrado (objeto que não existe, do tipo errado, jogador que não está no jogo).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `UseContainer(cr, obj, janela)` | `UseContainer` | o container aberto numa janela fecha (`SendCloseContainer`); senão abre na janela pedida (`SendContainer`). Janela acima de 15 é o erro; o container de uma criatura é `NOTUSABLE` |
+| `UseChest(cr, obj)` | `UseChest` | o baú de missão (número de 1 a 499, exatamente um objeto, que se pode pegar): missão já feita, "The %s is empty."; sem `UNLIMITED_CAPACITY`, pesado demais (ou `ZERO_CAPACITY`) é a mensagem com o peso; senão `Copy` do tesouro e `Move` para o corpo em duas passadas pelas 10 posições (os containers e as posições vazias; um `TOOHEAVY` é o erro e segue), a mensagem e a missão marcada; sem lugar, a cópia é apagada |
+| `UseLiquidContainer(cr, obj, dest)` | `UseLiquidContainer` | enche numa fonte, despeja num recipiente vazio, bebe (dest é o jogador, ou o jogador está no campo de dest) ou derrama: a poça de sangue (`BLOOD_POOL`) com o líquido, num campo com `BANK` e sem `UNLAY` (senão `NOROOM`); vazio é `NOTUSABLE`. Beber: a cerveja e o vinho (2 e 3) embebedam até 5, o 6 envenena (200 de dano), 10 e 11 são poções (`DrinkPotion`), e o jogador fala ("Aah...", "Urgh!", "Gulp."…) |
+| `UseFood(cr, obj)` | `UseFood` | o skill FED sobe 12 por ponto de nutrição; cheio é `FEDUP`; a comida é apagada (um) |
+| `UseTextObject(cr, obj)` | `UseTextObject` | `SendEditText` |
+| `UseAnnouncer(cr, obj)` | `UseAnnouncer` | pelo tipo de informação: a data e a hora, a hora, as bênçãos (missões 101 a 105) ou o texto; outro tipo é o erro |
+
+### Quirks preservados (fatia 6a)
+| Quirk | Onde |
+|---|---|
+| O erro "Schatz … ist nicht nehmbar" não recebe as coordenadas: o primeiro número é o último flag conferido (33 `UNMOVE` ou 40 `TAKE`) e os outros dois são endereços da pilha | `UseChest` |
+| O tesouro com o flag `MOVEMENTEVENT` procura primeiro os containers do corpo; os outros, primeiro as posições vazias | `UseChest` |
+| Um `TOOHEAVY` no `Move` registra "doch zu schwer" e tenta a próxima posição | `UseChest` |
+| "You have found %s.\n" e "…no room to take %s.\n" vão com o `\n` | `UseChest` |
+| O líquido 0 no gole não faz nada (nem fala) | `UseLiquidContainer` |
+| O retorno de `TCreature::Damage` no veneno é ignorado (só a exceção sobe) | `UseLiquidContainer` |
+
+### Não reproduzido (fatia 6a)
+| Diferença | Por quê |
+|---|---|
+| Os dois últimos números de "nicht nehmbar" (endereços da pilha) saem 0 | memória da pilha |
+
+### Emulador (fatia 6a)
+- **O mundo:** o das cartas, com um objects.srv próprio (o baú, a caneca, a fonte, o peixe, os cinco objetos de informação, a estátua, a mochila com `MOVEMENTEVENT`, a poça de sangue, a mesa, a armadura pesada), grama e mesas nos campos, os objetos de criatura dos jogadores e os skills de carga, de comida e de bebedeira no emulador.
+- **O real e os stubs:** o mapa, os objetos, `GetName`, `GetCompleteWeight`, `CountObjectsInContainer`, `CoordinateFlag` e `getCreatureID` são os de verdade; `GetPlayer`, as janelas, as missões, `TSkill::Get`, `TimerValue`, `SetTimer`, `Copy`, `GetInventoryWeight`, o corpo, `Move`, `Delete`, `Change`, `Damage`, `DrinkPotion`, `Talk`, `CreatePool`, `CheckRight`, a data, a hora, `SendMessage`, `SendEditText` e `print` são stubs (os que lançam, com a sequência sorteada de RESULTs).
+- **O sorteio:** cada função com o objeto certo ou um qualquer (às vezes que não existe); baús com números válidos e inválidos e com 0, 1 ou 2 objetos; os líquidos de 0 a 13 e os destinos (a fonte, outra caneca, o jogador, o campo dele, o chão); o corpo com containers, coisas e posições vazias; às vezes nenhum `Move` dá certo; o peso, a carga e os direitos de capacidade.
+- **O que o teste compara:** o RESULT, as chamadas, o `Log`, os erros (com os dois endereços de "nicht nehmbar" mascarados).
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), os nomes de flags e atributos (objects.c, map.c), os nomes de skills (crskill.c), as strings dinâmicas (strings.c), `PackAbsoluteCoordinate` e `PackRelativeCoordinate` (utils.c).
 - **É chamado por:** a inicialização do jogo (`InitMoveUse`, `ExitMoveUse`).
@@ -193,6 +228,8 @@ Em [`mail.go`](../../internal/game/domain/moveuse/mail.go); o mundo é o `moveus
 ## 3. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
+| MU-6a | **Usar:** 12 mundos com 300 operações (3.600), em 2 pedaços. Cobertura de `use.go`: 100% menos o gole (94%: o jogador que some entre o campo e o gole, e a poção que lança, rara) | L2 | pass |
+| Mutação (fatia 6a) | 23 mutantes de `use.go` (a janela 16, o container de criatura, a janela que fecha, o número 0 do baú, o baú com mais de um, a missão feita, o `ZERO_CAPACITY`, os centésimos do peso, o flag que escolhe a passada, a 10ª posição, o recomeço da segunda passada, a missão marcada, encher só vazio, esvaziar ao despejar, o `break` do jogador no campo, o `UNLAY`, o vinho, o limite da bebedeira, o limite da comida, apagar uma comida, a ordem da data, nenhuma bênção, o texto do anúncio), no modo completo. **22 de 23 detectados** (o gerador ganhou um peso que não é múltiplo de 10, um container sem `MOVEMENTEVENT` e o limite exato da comida). Não detectado: o `break` do jogador no campo (equivalente: só há um objeto de cada jogador no campo) | L2 | pass |
 | MU-5 | **Os depots e as cartas:** 12 mundos com 300 operações (3.600), em 2 pedaços. Cobertura de `mail.go`: `SendMails`, `mailAddress` e `deliverMail` 100%, `SendMail` 90% (faltam o texto NULL e o erro de `SaveObjects`), `LoadDepotBox` e `SaveDepotBox` 100%; os stubs de `LoadDepot`, `SaveDepot`, `Delete` e `Change` lançam RESULTs sorteados, e o teste compara o que sobe | L2 | pass |
 | Mutação (fatia 5) | 25 mutantes de `mail.go` (o jogador, o número do depot, o "-1" da contagem, o premium, o plural, o depot cheio, fechar o depot, a contagem do `Delete`, o estouro da cidade, o começo da segunda linha, as 256 letras, as 29 letras, o depot -1, o `ignoreGM`, o depot aberto certo, o carimbo do pacote, gravar só o objeto, o erro do `Delete`, entregar na hora, o espaço livre, o `CONTAINERFULL`, o depot inválido, a ordem do baú vazio, tirar da fila, o índice depois de tirar), no modo completo. **24 de 25 detectados**. Não detectado: `depot < 0` no lugar de `depot == -1` (equivalente: `GetDepotNumber` só devolve -1 como negativo) | L2 | pass |
 | MU-4 | **Executar:** 16 mundos com 500 operações (8.000; um sexto são eventos), em 2 pedaços. Cobertura de `execute.go`: `ExecuteAction` 98% (faltam o campo mágico com dono, `ChangeAttribute` até 1 e o texto NULL), `HandleEvent` e `writeText` 100% | L2 | pass |

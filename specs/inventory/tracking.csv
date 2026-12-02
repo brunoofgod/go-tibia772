@@ -923,12 +923,12 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080754b0,moveuse.c,TextEffect,262,rename,game/domain/moveuse,TextEffect,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
 0x080755c0,moveuse.c,ExecuteAction,10419,rename,game/domain/moveuse,ExecuteAction,verified,"L2 fatia 4 de moveuse (16 mundos, 8.000 operações)"
 0x08077e80,moveuse.c,HandleEvent,387,rename,game/domain/moveuse,Database.HandleEvent,verified,"L2 fatia 4 de moveuse (16 mundos, 8.000 operações)"
-0x08078010,moveuse.c,UseContainer,440,,,,todo,
-0x080781d0,moveuse.c,UseChest,1928,,,,todo,
-0x08078960,moveuse.c,UseLiquidContainer,1528,,,,todo,
-0x08078f60,moveuse.c,UseFood,424,,,,todo,
-0x08079110,moveuse.c,UseTextObject,232,,,,todo,
-0x08079200,moveuse.c,UseAnnouncer,1049,,,,todo,
+0x08078010,moveuse.c,UseContainer,440,rename,game/domain/moveuse,UseContainer,verified,"L2 fatia 6a de moveuse (12 mundos, 3.600 operações)"
+0x080781d0,moveuse.c,UseChest,1928,rename,game/domain/moveuse,UseChest,verified,"QUIRK: ""nicht nehmbar"" sem as coordenadas; L2 fatia 6a de moveuse (12 mundos, 3.600 operações)"
+0x08078960,moveuse.c,UseLiquidContainer,1528,rename,game/domain/moveuse,UseLiquidContainer,verified,"L2 fatia 6a de moveuse (12 mundos, 3.600 operações)"
+0x08078f60,moveuse.c,UseFood,424,rename,game/domain/moveuse,UseFood,verified,"L2 fatia 6a de moveuse (12 mundos, 3.600 operações)"
+0x08079110,moveuse.c,UseTextObject,232,rename,game/domain/moveuse,UseTextObject,verified,"L2 fatia 6a de moveuse (12 mundos, 3.600 operações)"
+0x08079200,moveuse.c,UseAnnouncer,1049,rename,game/domain/moveuse,UseAnnouncer,verified,"L2 fatia 6a de moveuse (12 mundos, 3.600 operações)"
 0x08079620,moveuse.c,UseKeyDoor,584,,,,todo,
 0x08079870,moveuse.c,UseNameDoor,664,,,,todo,
 0x08079b10,moveuse.c,UseLevelDoor,666,,,,todo,

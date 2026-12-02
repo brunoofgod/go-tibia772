@@ -98,7 +98,12 @@ type mlWorld struct {
 
 func newMlWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *mlWorld {
 	t.Helper()
-	w := &mlWorld{depotWorld: &depotWorld{houseWorld: newHouseWorld(t, emu, mailSrv)}, db: &moveuse.Database{},
+	return newMlWorldSrv(t, emu, r, mailSrv)
+}
+
+func newMlWorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *mlWorld {
+	t.Helper()
+	w := &mlWorld{depotWorld: &depotWorld{houseWorld: newHouseWorld(t, emu, srv)}, db: &moveuse.Database{},
 		byC: map[*creature.Creature]*mlPlayer{}, byAddr: map[uint32]*mlPlayer{}, words: map[uint32]string{},
 	}
 	for _, fn := range []string{"_Z5printiPcz", "_Z11GetCreaturem", "_Z9LoadDepotP11TPlayerDatai6Object",

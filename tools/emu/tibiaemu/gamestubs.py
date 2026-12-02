@@ -245,6 +245,43 @@ def _first_container_seq(m: "Machine") -> object:
     return NO_RETURN
 
 
+def _skill_value(name: str) -> Callable:
+    """Um método de TSkill (this é o skill) que devolve
+    qm_data[name][str(this)] (0 sem)."""
+    def stub(m: "Machine") -> int:
+        return (m.libc.qm_data.get(name) or {}).get(str(m.arg(0)), 0) & 0xFFFFFFFF
+    return stub
+
+
+def _skill_set_timer(m: "Machine") -> None:
+    # TSkillBase::SetTimer(unsigned short nr, int cycle, int count, int maxCount, int extra) (crskill.c).
+    _record(m, "SetTimer", {"base": m.arg(0), "nr": m.arg(1) & 0xFFFF, "cycle": _i32(m.arg(2)),
+                            "count": _i32(m.arg(3)), "maxCount": _i32(m.arg(4)), "extra": _i32(m.arg(5))})
+
+
+def _copy(m: "Machine") -> object:
+    """Object Copy(Object con, Object obj) (operate.c): registra; lança o
+    próximo RESULT de qm_data["CopySeq"], senão devolve o próximo de
+    qm_data["CopyRet"] (por valor)."""
+    _record(m, "Copy", {"con": m.read_u32(m.arg(1)), "obj": m.read_u32(m.arg(2))})
+    code = _seq(m, "CopySeq", 0)
+    if code != 0:
+        return _throw_result(m, code)
+    return _return_object(m, _seq(m, "CopyRet", 0))
+
+
+def _inventory_weight(m: "Machine") -> int:
+    # GetInventoryWeight(unsigned long) (info.c): registra; qm_data["InventoryWeight"][id] (0 sem).
+    _record(m, "GetInventoryWeight", {"cr": m.arg(0)})
+    return (m.libc.qm_data.get("InventoryWeight") or {}).get(str(m.arg(0)), 0) & 0xFFFFFFFF
+
+
+def _get_date(m: "Machine") -> None:
+    # GetDate(int& year, int& cycle, int& day) (time.c): de qm_data["GameDate"].
+    for i, v in enumerate(m.libc.qm_data.get("GameDate") or [0, 0, 0]):
+        m.write_u32(m.arg(i), v & 0xFFFFFFFF)
+
+
 def _send_mails(m: "Machine") -> None:
     # SendMails(TPlayerData*) (mail.c): entrega as cartas do personagem.
     _record(m, "SendMails", {"char": m.read_u32(m.arg(0))})
@@ -1447,4 +1484,12 @@ STUBS: dict[str, Callable] = {
     "_Z12GetDepotSizeib": _get_depot_size,
     "_Z23GetFirstContainerObject6Object": _first_container_seq,
     "_Z18LoadCharacterOrderm": _recorder("LoadCharacterOrder", ("char", "u32")),
+    "_Z12SendEditTextP11TConnection6Object": _recorder("SendEditText", ("conn", "u32"), ("obj", "ref")),
+    "_Z11DrinkPotionm6Object": _recorder_throwing("DrinkPotion", ("cr", "u32"), ("obj", "ref")),
+    "_ZN6TSkill10TimerValueEv": _skill_value("TimerValue"),
+    "_ZN6TSkill3GetEv": _skill_value("SkillGet"),
+    "_ZN10TSkillBase8SetTimerEtiiii": _skill_set_timer,
+    "_Z4Copy6ObjectS_": _copy,
+    "_Z18GetInventoryWeightm": _inventory_weight,
+    "_Z7GetDateRiS_S_": _get_date,
 }
