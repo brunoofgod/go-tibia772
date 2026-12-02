@@ -910,17 +910,17 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08072450,moveuse.c,GetEventObject,103,rename,game/domain/moveuse,GetEventObject,verified,"L2 fatia 2 de moveuse (16 mundos, 9.600 condições)"
 0x080724c0,moveuse.c,Compare,107,rename,game/domain/moveuse,Compare,verified,"L2 fatia 2 de moveuse (16 mundos, 9.600 condições)"
 0x08072530,moveuse.c,CheckCondition,4933,rename,game/domain/moveuse,CheckCondition,verified,"L2 fatia 2 de moveuse (16 mundos, 9.600 condições)"
-0x08073880,moveuse.c,CreateObject,383,,,,todo,
-0x08073a00,moveuse.c,ChangeObject,750,,,,todo,
-0x08073cf0,moveuse.c,MoveOneObject,502,,,,todo,
-0x08073ef0,moveuse.c,MoveAllObjects,549,,,,todo,
-0x08074120,moveuse.c,DeleteAllObjects,435,,,,todo,
-0x080742e0,moveuse.c,ClearField,1036,,,,todo,
+0x08073880,moveuse.c,CreateObject,383,rename,game/domain/moveuse,CreateObject,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
+0x08073a00,moveuse.c,ChangeObject,750,rename,game/domain/moveuse,ChangeObject,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
+0x08073cf0,moveuse.c,MoveOneObject,502,rename,game/domain/moveuse,MoveOneObject,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
+0x08073ef0,moveuse.c,MoveAllObjects,549,rename,game/domain/moveuse,MoveAllObjects,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
+0x08074120,moveuse.c,DeleteAllObjects,435,rename,game/domain/moveuse,DeleteAllObjects,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
+0x080742e0,moveuse.c,ClearField,1036,rename,game/domain/moveuse,ClearField,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
 0x080746f0,moveuse.c,LoadDepotBox,440,,,,todo,
 0x080748b0,moveuse.c,SaveDepotBox,424,,,,todo,
 0x08074a60,moveuse.c,SendMail,1982,,,,todo,
 0x08075220,moveuse.c,SendMails,648,,,,todo,
-0x080754b0,moveuse.c,TextEffect,262,,,,todo,
+0x080754b0,moveuse.c,TextEffect,262,rename,game/domain/moveuse,TextEffect,verified,"L2 fatia 3 de moveuse (16 mundos, 8.000 operações)"
 0x080755c0,moveuse.c,ExecuteAction,10419,,,,todo,
 0x08077e80,moveuse.c,HandleEvent,387,,,,todo,
 0x08078010,moveuse.c,UseContainer,440,,,,todo,

@@ -6,14 +6,14 @@
 |---|---|---|
 | **1. A carga** | `LoadParameters`, `LoadCondition`, `LoadAction`, `LoadDataBase`, `InitMoveUse`, `ExitMoveUse` e os vetores | **feita** (2026-12-02) |
 | **2. As condições** | `GetEventObject`, `Compare`, `CheckCondition` | **feita** (2026-12-02) |
-| 3. As ações simples | `CreateObject`, `ChangeObject`, `MoveOneObject`, `MoveAllObjects`, `DeleteAllObjects`, `ClearField`, `TextEffect` | a fazer |
+| **3. As ações simples** | `CreateObject`, `ChangeObject`, `MoveOneObject`, `MoveAllObjects`, `DeleteAllObjects`, `ClearField`, `TextEffect` | **feita** (2026-12-02) |
 | 4. Executar | `ExecuteAction`, `HandleEvent` | a fazer |
 | 5. Os depots e as cartas | `LoadDepotBox`, `SaveDepotBox`, `SendMail`, `SendMails` | a fazer |
 | 6. Usar | `UseContainer`, `UseChest`, `UseLiquidContainer`, `UseFood`, `UseTextObject`, `UseAnnouncer`, `UseKeyDoor`, `UseNameDoor`, `UseLevelDoor`, `UseQuestDoor`, `UseWeapon`, `UseChangeObject`, `UseObject`, `UseObjects` | a fazer |
 | 7. Os eventos de movimento | `MovementEvent`, `SeparationEvent`, `CollisionEvent` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/moveuse`](../../internal/game/domain/moveuse) (o banco e as regras) e [`internal/game/interfaces/persistence/moveusefile`](../../internal/game/interfaces/persistence/moveusefile) (a leitura de `moveuse.dat`).
-- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2).
+- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3).
 
 ## 1. Fatia 1: a carga
 
@@ -83,6 +83,33 @@ Em [`condition.go`](../../internal/game/domain/moveuse/condition.go); o mundo é
 - **O sorteio:** cada condição com o tipo (às vezes desconhecido), o modificador (às vezes inválido) e os parâmetros (os objetos, às vezes um número ruim; coordenadas dos objetos ou de campos; tipos, flags, atributos, operadores, às vezes ruins; skills, às vezes inválidos), sobre quatro objetos sorteados (criaturas, coisas, textos, nenhum).
 - **O que o teste compara:** o resultado, o `temp`, as chamadas e os erros.
 
+## 1b. Fatia 3: as ações simples
+
+Em [`simple.go`](../../internal/game/domain/moveuse/simple.go); o mundo é o `moveuse.ObjectEnv`.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `CreateObject(con, tipo, valor)` | `CreateObject` | num container do corpo, `CreateAtCreature` no dono; senão `Create`. `CONTAINERFULL`, `TOOHEAVY` e `NOTTAKABLE` tentam de novo no campo de `con`; outro RESULT é o erro e nenhum |
+| `ChangeObject(obj, tipo, valor)` | `ChangeObject` | uma pilha de mais de um é separada antes (o resto fica em `con`); `CONTAINERFULL` troca `con` pelo campo; `TOOHEAVY` leva o objeto ao campo; `NOROOM` numa pilha leva o resto ao campo de `con`; outro RESULT volta. O objeto que some no meio é o erro (1, 2, 3) |
+| `MoveOneObject(obj, con)` | `MoveOneObject` | uma criatura só vai a um campo; poças e campos mágicos somem; o RESULT é o erro (menos `DESTROYED`), e com `CONTAINERFULL` o objeto some |
+| `MoveAllObjects(obj, dest, exceto, imóveis)` | `MoveAllObjects` | do último ao primeiro, recursivo; `dest` tem de ser um campo; poças e campos somem; os `UNMOVE` ficam sem o flag |
+| `DeleteAllObjects(obj, exceto, imóveis)` | `DeleteAllObjects` | do último ao primeiro; uma criatura é o erro; os `UNMOVE` ficam sem o flag (menos poças e campos) |
+| `ClearField(obj, exceto)` | `ClearField` | os objetos depois de `obj` vão ao primeiro vizinho (leste, sul, oeste, norte) com chão e sem `UNPASS`; sem nenhum, ao primeiro onde se pode pular |
+| `TextEffect(texto, x, y, z, raio)` | `TextEffect` | o texto (modo `0x10`) aos jogadores conectados no raio: até 7, no mesmo andar; até 30, no mesmo andar ou ambos na superfície; além, todos |
+
+### Quirks preservados (fatia 3)
+| Quirk | Onde |
+|---|---|
+| `GetObjectCoordinates(dest)` roda no `catch` mesmo com `DESTROYED` (o erro de `dest` inexistente aparece sem a mensagem da exceção) | `MoveAllObjects` |
+| `NOROOM` numa pilha move o resto para o campo de `con` (o container original), não do objeto | `ChangeObject` |
+| Na recursão, `except` só é testado depois de mover os seguintes | `MoveAllObjects`, `DeleteAllObjects` |
+
+### Emulador (fatia 3)
+- **O mundo:** o de reagir (os campos com objetos, containers, criaturas e pilhas cumulativas), com jogadores de teste (um `TPlayer` falso com a conexão em `+0x318`).
+- **O real e os stubs:** o mapa, os objetos, `JumpPossible` e `GetObjectCreatureID` são os de verdade; `Create`, `CreateAtCreature`, `Change`, `Move` e `Delete` são stubs com a sequência sorteada de RESULTs (`NOTTAKABLE`, `NOROOM`, `TOOHEAVY`, `CONTAINERFULL`, `DESTROYED`, outro); `TFindCreatures`, `GetPlayer`, `TConnection::GetPosition` e `SendTalk` também.
+- **O que o teste compara:** o objeto criado, o RESULT que escapa, as chamadas (com os argumentos) e os erros.
+- **Sem cobertura:** o container do corpo em `CreateObject` (os jogadores do mundo não têm inventário no mapa) e `NOROOM` numa pilha em `ChangeObject` (raro).
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), os nomes de flags e atributos (objects.c, map.c), os nomes de skills (crskill.c), as strings dinâmicas (strings.c), `PackAbsoluteCoordinate` e `PackRelativeCoordinate` (utils.c).
 - **É chamado por:** a inicialização do jogo (`InitMoveUse`, `ExitMoveUse`).
@@ -90,6 +117,8 @@ Em [`condition.go`](../../internal/game/domain/moveuse/condition.go); o mundo é
 ## 3. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
+| MU-3 | **As ações simples:** 16 mundos com 500 operações (8.000), em 2 pedaços. Cobertura de `simple.go`: 100% menos `CreateObject` (92%) e `ChangeObject` (76%) | L2 | pass |
+| Mutação (fatia 3) | 23 mutantes de `simple.go` (o `NOTTAKABLE`, tentar no campo, a mensagem, a pilha de mais de um, a quantidade separada, a troca depois do `DESTROYED`, o `CONTAINERFULL`, o `TOOHEAVY`, o RESULT do `NOROOM`, o campo mágico, a criatura num container, o erro do `DESTROYED`, o apagar do cheio, a ordem da recursão, os imóveis, as coordenadas do destino, as poças imóveis, a criatura apagada, a ordem das direções, o `UNPASS`, os imóveis no `ClearField`, o raio de 7, a superfície), no modo completo. **22 de 23 detectados**. Não detectado: a poça ou campo mágico `UNMOVE` em `DeleteAllObjects` (raro no mundo) | L2 | pass |
 | MU-2 | **As condições:** 16 mundos com 600 condições (9.600), em 2 pedaços. Cobertura de `condition.go`: 100% | L2 | pass |
 | Mutação (fatia 2) | 22 mutantes de `condition.go` (obj1 e obj2, o `G`, o `N`, o `<`, o andar da posição, o jogador, o atributo do tipo, o texto, o logout, o nível, a missão, o skill 24, a ordem do `Probe`, o campo do `CountObjects`, o `temp` do `IsObjectThere`, o jogador no campo, o valor do inventário, a casa, o dono, a roupa, o `Random`, o `~`), no modo completo. **17 de 21 detectados** (1 não compilou). Não detectados (limites do mundo de teste): o `LogoutPossible` 2 (não há campos sem logout), o nível trocado pelo nível mágico (iguais nas criaturas do mundo), o valor do inventário e a roupa vestida (raros) | L2 | pass |
 | MU-1 | **A carga:** 30 mundos com 40 arquivos `moveuse.dat` sorteados (1.200), em 2 pedaços. Cobertura de `moveusefile/load.go`: 98% (falta o erro de mais de 5 parâmetros, que não acontece) | L2 | pass |
