@@ -907,9 +907,9 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080604e0,map.c,vector<TMark>::operator(),1020,merge,game/domain/world,Config.Marks,verified,"vector<TMark> vira slice; L2 fatia 4 (400 map.dat, 8.000 consultas)"
 0x080608e0,map.c,matrix3d<TSector*>::matrix3d,283,rename,game/domain/world,newSectorGrid,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x08072210,moveuse.c,__static_initialization_and_destruction_0,576,drop,,,todo,gerado pelo compilador
-0x08072450,moveuse.c,GetEventObject,103,,,,todo,
-0x080724c0,moveuse.c,Compare,107,,,,todo,
-0x08072530,moveuse.c,CheckCondition,4933,,,,todo,
+0x08072450,moveuse.c,GetEventObject,103,rename,game/domain/moveuse,GetEventObject,verified,"L2 fatia 2 de moveuse (16 mundos, 9.600 condições)"
+0x080724c0,moveuse.c,Compare,107,rename,game/domain/moveuse,Compare,verified,"L2 fatia 2 de moveuse (16 mundos, 9.600 condições)"
+0x08072530,moveuse.c,CheckCondition,4933,rename,game/domain/moveuse,CheckCondition,verified,"L2 fatia 2 de moveuse (16 mundos, 9.600 condições)"
 0x08073880,moveuse.c,CreateObject,383,,,,todo,
 0x08073a00,moveuse.c,ChangeObject,750,,,,todo,
 0x08073cf0,moveuse.c,MoveOneObject,502,,,,todo,

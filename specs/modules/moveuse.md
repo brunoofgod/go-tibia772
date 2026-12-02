@@ -5,7 +5,7 @@
 | Fatia | Conteúdo | Status |
 |---|---|---|
 | **1. A carga** | `LoadParameters`, `LoadCondition`, `LoadAction`, `LoadDataBase`, `InitMoveUse`, `ExitMoveUse` e os vetores | **feita** (2026-12-02) |
-| 2. As condições | `GetEventObject`, `Compare`, `CheckCondition` | a fazer |
+| **2. As condições** | `GetEventObject`, `Compare`, `CheckCondition` | **feita** (2026-12-02) |
 | 3. As ações simples | `CreateObject`, `ChangeObject`, `MoveOneObject`, `MoveAllObjects`, `DeleteAllObjects`, `ClearField`, `TextEffect` | a fazer |
 | 4. Executar | `ExecuteAction`, `HandleEvent` | a fazer |
 | 5. Os depots e as cartas | `LoadDepotBox`, `SaveDepotBox`, `SendMail`, `SendMails` | a fazer |
@@ -13,7 +13,7 @@
 | 7. Os eventos de movimento | `MovementEvent`, `SeparationEvent`, `CollisionEvent` | a fazer |
 
 - **Destino Go:** [`internal/game/domain/moveuse`](../../internal/game/domain/moveuse) (o banco e as regras) e [`internal/game/interfaces/persistence/moveusefile`](../../internal/game/interfaces/persistence/moveusefile) (a leitura de `moveuse.dat`).
-- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1).
+- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2).
 
 ## 1. Fatia 1: a carga
 
@@ -41,6 +41,48 @@ O `moveuse.Database` guarda `MoveUseConditions` (`Conditions`), `MoveUseActions`
 - **Os arquivos:** sorteados, com blocos `BEGIN`/`END` (às vezes sem o `END`), regras dos cinco eventos (às vezes um evento desconhecido), as condições e as ações com os parâmetros de cada tipo (às vezes um valor ruim: um objeto, um tipo fora do catálogo, uma flag, um atributo, um direito, uma skill ou uma comparação desconhecidos), `!` e `~`, nomes desconhecidos, textos soltos e tokens estragados.
 - **O que o teste compara:** a exceção, os `print`, os erros, os números e cada condição, ação e regra dos cinco eventos; a cada mundo, 40 cargas seguidas (os vetores guardam o que havia) e o `ExitMoveUse`.
 
+## 1a. Fatia 2: as condições
+
+Em [`condition.go`](../../internal/game/domain/moveuse/condition.go); o mundo é o `moveuse.CondEnv`. Os objetos de um evento são o usuário, `obj1`, `obj2` e o temporário (`temp`, que algumas condições guardam para as ações).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `GetEventObject(n, usuário, obj1, obj2, temp)` | `GetEventObject` | `null` é nenhum; `obj1`, `obj2`, `user`, `temp`; outro número é o erro e nenhum |
+| `Compare(a, op, b)` | `Compare` | `<`, `=`, `>`, `G` (≥), `L` (≤), `N` (≠); outro operador é o erro e falso |
+| `CheckCondition(evento, condição, usuário, obj1, obj2, temp)` | `CheckCondition` | o teste do tipo (abaixo); `!` o inverte; `~` dá sempre verdadeiro (o teste acontece, com os efeitos); outro modificador é falso; um tipo desconhecido é o erro e falso |
+
+| Condição | Teste |
+|---|---|
+| `IsPosition(o, [x,y,z])`, `IsType(o, t)`, `IsCreature(o)`, `HasFlag(o, f)` | a posição, o tipo (99 para criatura), a flag do tipo |
+| `IsPlayer(o)`, `MayLogout(o)`, `HasProfession(o, p)`, `HasRight(o, r)`, `HasQuestValue(o, n, op, v)` | o objeto de um jogador: ele mesmo, `LogoutPossible` 0, a profissão efetiva, o direito, o valor de missão |
+| `HasTypeAttribute(o, a, op, v)`, `HasInstanceAttribute(o, a, op, v)`, `HasText(o, texto)` | o atributo do tipo ou do objeto comparado; o texto do objeto igual |
+| `IsPeaceful(o)`, `HasLevel(o, op, v)`, `TestSkill(o, skill, v, chance)` | de qualquer criatura: o virtual `IsPeaceful`, o nível, o `Probe` do skill (aprendendo; um skill fora de 0–24 é o erro) |
+| `CountObjects(o, op, n)`, `CountObjectsOnMap([x,y,z], op, n)` | os objetos do campo do objeto ou da coordenada |
+| `IsObjectThere([x,y,z], t)`, `IsCreatureThere([x,y,z])`, `IsPlayerThere([x,y,z])` | o primeiro do tipo (ou criatura) no campo vai para `temp`; existe (e é de um jogador) |
+| `IsObjectInInventory(o, t, valor)` | o objeto do tipo no inventário da criatura vai para `temp` |
+| `IsProtectionZone(o)`, `IsHouse(o)`, `IsHouseOwner(o, jogador)` | o campo do objeto; a casa dele é do jogador |
+| `IsDressed(o)` | uma roupa (`CLOTHES`, senão o erro) no lugar do corpo dela (`BODYPOSITION`) |
+| `Random(n)` | `random(1, 100) <= n` |
+
+### Quirks preservados (fatia 2)
+| Quirk | Onde |
+|---|---|
+| `~` torna a condição sempre verdadeira, mas o teste roda (o `temp`, o `Probe` que aprende, o `random`) | `CheckCondition` |
+| `HasLevel`, `IsPeaceful` e `TestSkill` valem para qualquer criatura; as outras só para jogadores | `CheckCondition` |
+| `TestSkill` registra o erro do skill inválido só depois de conferir que o objeto é uma criatura | `CheckCondition` |
+| `CountObjects` conta o campo inteiro onde o objeto está (não o conteúdo dele) | `CheckCondition` |
+
+### Não reproduzido (fatia 2)
+| Diferença | Por quê |
+|---|---|
+| `HasText` com o texto vazio (a string dinâmica 0, NULL) faz `strcmp` com NULL no original; aqui é a string vazia | ponteiro nulo |
+
+### Emulador (fatia 2)
+- **O mundo:** o de reagir (os jogadores e as criaturas com os objetos no mapa, o inventário, as casas), com strings dinâmicas e objetos de texto.
+- **O real e os stubs:** o mapa, os objetos, `CountObjectsInContainer`, `GetInventoryObject`, `GetObjectBodyPosition`, `LogoutPossible`, o `Probe` dos skills e `random` são os de verdade; `GetCreature(Object)`, `IsPeaceful`, a profissão efetiva, `GetQuestValue`, `CheckRight`, `IsProtectionZone` e `IsOwner` são stubs.
+- **O sorteio:** cada condição com o tipo (às vezes desconhecido), o modificador (às vezes inválido) e os parâmetros (os objetos, às vezes um número ruim; coordenadas dos objetos ou de campos; tipos, flags, atributos, operadores, às vezes ruins; skills, às vezes inválidos), sobre quatro objetos sorteados (criaturas, coisas, textos, nenhum).
+- **O que o teste compara:** o resultado, o `temp`, as chamadas e os erros.
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), os nomes de flags e atributos (objects.c, map.c), os nomes de skills (crskill.c), as strings dinâmicas (strings.c), `PackAbsoluteCoordinate` e `PackRelativeCoordinate` (utils.c).
 - **É chamado por:** a inicialização do jogo (`InitMoveUse`, `ExitMoveUse`).
@@ -48,5 +90,7 @@ O `moveuse.Database` guarda `MoveUseConditions` (`Conditions`), `MoveUseActions`
 ## 3. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
+| MU-2 | **As condições:** 16 mundos com 600 condições (9.600), em 2 pedaços. Cobertura de `condition.go`: 100% | L2 | pass |
+| Mutação (fatia 2) | 22 mutantes de `condition.go` (obj1 e obj2, o `G`, o `N`, o `<`, o andar da posição, o jogador, o atributo do tipo, o texto, o logout, o nível, a missão, o skill 24, a ordem do `Probe`, o campo do `CountObjects`, o `temp` do `IsObjectThere`, o jogador no campo, o valor do inventário, a casa, o dono, a roupa, o `Random`, o `~`), no modo completo. **17 de 21 detectados** (1 não compilou). Não detectados (limites do mundo de teste): o `LogoutPossible` 2 (não há campos sem logout), o nível trocado pelo nível mágico (iguais nas criaturas do mundo), o valor do inventário e a roupa vestida (raros) | L2 | pass |
 | MU-1 | **A carga:** 30 mundos com 40 arquivos `moveuse.dat` sorteados (1.200), em 2 pedaços. Cobertura de `moveusefile/load.go`: 98% (falta o erro de mais de 5 parâmetros, que não acontece) | L2 | pass |
 | Mutação (fatia 1) | 22 mutantes de `moveusefile/load.go` e `database.go` (sem parâmetros, a vírgula, os nomes dos objetos, o vetor relativo, o direito 55, a comparação com sinal, o `N`, o próximo token, a ordem de `HasQuestValue`, o tipo de `CountObjectsOnMap`, o vetor de `ChangeRel`, a ordem de `WriteText`, o tipo da condição, os bancos zerados, o nome do bloco, a primeira condição, o `~`, a lista de condições, o texto solto, a última ação, as cartas, o reaproveitamento do vetor), no modo completo. **21 detectados.** Não detectado: zerar as cartas no `InitMoveUse` (equivalente até a fatia 5, que cria as cartas) | L2 | pass |

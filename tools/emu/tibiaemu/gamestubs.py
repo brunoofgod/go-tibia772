@@ -1076,6 +1076,14 @@ def _seq_value(name: str, default: int) -> Callable:
     return stub
 
 
+def _is_owner(m: "Machine") -> int:
+    """IsOwner(unsigned short house, TPlayer*) (houses.c): registra e diz se
+    "casa:jogador" está em qm_data["HouseOwner"]."""
+    house = m.arg(0) & 0xFFFF
+    _record(m, "IsOwner", {"house": house, "player": m.arg(1)})
+    return 1 if f"{house}:{m.arg(1)}" in (m.libc.qm_data.get("HouseOwner") or []) else 0
+
+
 def _monsterhome_at(m: "Machine") -> int:
     """vector<TMonsterhome>::operator()(int i): qm_data["MonsterhomeBase"] +
     16 * i (o teste põe x, y e z em +4, +8 e +12)."""
@@ -1159,6 +1167,7 @@ STUBS: dict[str, Callable] = {
                                                                "effect"),
     "_ZN6vectorI10TSpellDataEclEi": _spell_data_at,
     "_ZN6vectorI12TMonsterhomeEclEi": _monsterhome_at,
+    "_Z7IsOwnertP7TPlayer": _is_owner,
     "_Z18GetNumberOfPlayersv": _seq_value("GetNumberOfPlayers", 0),
     "_ZN7TCombat13SetAttackDestEmb": _recorder("SetAttackDest", ("combat", "u32"), ("id", "u32"), ("follow", "u8")),
     "_ZN7TCombat12SetChaseModeEh": _recorder("SetChaseMode", ("combat", "u32"), ("mode", "u8")),
