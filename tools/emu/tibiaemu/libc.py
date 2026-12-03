@@ -775,6 +775,14 @@ def _divdi3(m: "Machine") -> tuple[int, int]:
     return q & M32, q >> 32
 
 
+def _kill(m: "Machine") -> int:
+    """kill(pid, sig): só registra no stream "call" (o jogo acorda a thread
+    de envio com SIGUSR2)."""
+    import json
+    m.libc.output.append(("call", json.dumps({"fn": "kill", "pid": m.arg(0), "sig": m.arg(1)}).encode()))
+    return 0
+
+
 def _abort(m: "Machine") -> None:
     from .machine import EmuError
     raise EmuError("abort() chamado pelo código original")
@@ -870,6 +878,7 @@ def default_stubs() -> dict[str, Callable]:
         "getc": _getc,
         "ungetc": _ungetc,
         "getpid": lambda m: 1000,
+        "kill": _kill,
         "__cxa_atexit": _zero,
         "__cxa_allocate_exception": _cxa_allocate_exception,
         "__cxa_throw": _cxa_throw,
