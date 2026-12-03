@@ -1,15 +1,15 @@
 address,module,original,size,mapping,go_package,go_symbol,status,notes
-0x080e92d0,TRSAPrivateKey.c,__static_initialization_and_destruction_0,75,drop,,,todo,gerado pelo compilador
-0x080e9320,TRSAPrivateKey.c,TRSAPrivateKey::TRSAPrivateKey,202,,,,todo,
-0x080e93f0,TRSAPrivateKey.c,TRSAPrivateKey::TRSAPrivateKey,202,,,,todo,
-0x080e94c0,TRSAPrivateKey.c,TRSAPrivateKey::~TRSAPrivateKey,80,,,,todo,
-0x080e9510,TRSAPrivateKey.c,TRSAPrivateKey::~TRSAPrivateKey,80,,,,todo,
-0x080e9560,TRSAPrivateKey.c,TRSAPrivateKey::~TRSAPrivateKey,87,,,,todo,
-0x080e95c0,TRSAPrivateKey.c,TRSAPrivateKey::init,1364,,,,todo,
-0x080e9b20,TRSAPrivateKey.c,TRSAPrivateKey::decrypt,1637,,,,todo,
-0x080ea190,TRSAPrivateKey.c,__tcf_0,16,drop,,,todo,gerado pelo compilador
-0x080ea1a0,TRSAPrivateKey.c,_GLOBAL__I__ZN14TRSAPrivateKeyC2Ev,30,drop,,,todo,gerado pelo compilador
-0x080ea1c0,TRSAPrivateKey.c,"basic_string<char,std::char_traits<char>,std::allocator<char> >::_M_replace_safe<const char*>",128,,,,todo,
+0x080e92d0,TRSAPrivateKey.c,__static_initialization_and_destruction_0,75,drop,,,verified,construtor global: o expoente 65537 (crypto.rsaExponent)
+0x080e9320,TRSAPrivateKey.c,TRSAPrivateKey::TRSAPrivateKey,202,drop,,,verified,ctor C2: valor zero de RSAPrivateKey; L2
+0x080e93f0,TRSAPrivateKey.c,TRSAPrivateKey::TRSAPrivateKey,202,drop,,,verified,ctor C1: valor zero de RSAPrivateKey; L2
+0x080e94c0,TRSAPrivateKey.c,TRSAPrivateKey::~TRSAPrivateKey,80,drop,,,verified,dtor D2: GC
+0x080e9510,TRSAPrivateKey.c,TRSAPrivateKey::~TRSAPrivateKey,80,drop,,,verified,dtor D1: GC
+0x080e9560,TRSAPrivateKey.c,TRSAPrivateKey::~TRSAPrivateKey,87,drop,,,verified,dtor D0: GC
+0x080e95c0,TRSAPrivateKey.c,TRSAPrivateKey::init,1364,rename,network/infrastructure/crypto,RSAPrivateKey.Init,verified,QUIRK: não dígito vale 0; L2 (40 chaves de 16 a 512 bits)
+0x080e9b20,TRSAPrivateKey.c,TRSAPrivateKey::decrypt,1637,rename,network/infrastructure/crypto,RSAPrivateKey.Decrypt,verified,"QUIRK: m2 ganha q uma vez só; L2 (40 chaves, 160 blocos)"
+0x080ea190,TRSAPrivateKey.c,__tcf_0,16,drop,,,verified,destrutor global do expoente
+0x080ea1a0,TRSAPrivateKey.c,_GLOBAL__I__ZN14TRSAPrivateKeyC2Ev,30,drop,,,verified,gerado pelo compilador
+0x080ea1c0,TRSAPrivateKey.c,"basic_string<char,std::char_traits<char>,std::allocator<char> >::_M_replace_safe<const char*>",128,drop,,,verified,std::string das mensagens de exceção de init (a conversão nunca lança)
 0x080ea240,TXTEASymmetricKey.c,TXTEASymmetricKey::TXTEASymmetricKey,42,drop,,,verified,ctor C2: valor zero de XTEAKey; L2
 0x080ea270,TXTEASymmetricKey.c,TXTEASymmetricKey::TXTEASymmetricKey,42,drop,,,verified,ctor C1: valor zero de XTEAKey; L2
 0x080ea2a0,TXTEASymmetricKey.c,TXTEASymmetricKey::~TXTEASymmetricKey,14,drop,,,verified,dtor D2: só regrava a vtable; GC
@@ -1506,60 +1506,60 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0804e970,utils.c,PackRelativeCoordinate,38,rename,kernel,PackRelativeCoordinate,verified,L2
 0x0804e9a0,utils.c,UnpackAbsoluteCoordinate,51,rename,kernel,UnpackAbsoluteCoordinate,verified,L2
 0x0804e9e0,utils.c,UnpackRelativeCoordinate,54,rename,kernel,UnpackRelativeCoordinate,verified,L2
-0x080ea5a0,vlong.c,vlong_montgomery::vlong_montgomery,2047,,,,todo,
-0x080eada0,vlong.c,vlong_montgomery::vlong_montgomery,2047,,,,todo,
-0x080eb5a0,vlong.c,vlong_montgomery::mul,486,,,,todo,
-0x080eb790,vlong.c,vlong_montgomery::exp,1639,,,,todo,
-0x080ebe00,vlong.c,vlong_flex_unit::vlong_flex_unit,28,,,,todo,
-0x080ebe20,vlong.c,vlong_flex_unit::vlong_flex_unit,28,,,,todo,
-0x080ebe40,vlong.c,vlong_flex_unit::~vlong_flex_unit,49,,,,todo,
-0x080ebe80,vlong.c,vlong_flex_unit::~vlong_flex_unit,49,,,,todo,
-0x080ebec0,vlong.c,vlong_flex_unit::get,25,,,,todo,
-0x080ebee0,vlong.c,vlong_flex_unit::clear,14,,,,todo,
-0x080ebef0,vlong.c,vlong_flex_unit::reserve,103,,,,todo,
-0x080ebf60,vlong.c,vlong_flex_unit::set,228,,,,todo,
-0x080ec050,vlong.c,vlong_flex_unit::fast_mul,569,,,,todo,
-0x080ec290,vlong.c,vlong_value::operator unsigned int,23,,,,todo,
-0x080ec2b0,vlong.c,vlong_value::is_zero,18,,,,todo,
-0x080ec2d0,vlong.c,vlong_value::test,48,,,,todo,
-0x080ec300,vlong.c,vlong_value::bits,72,,,,todo,
-0x080ec350,vlong.c,vlong_value::cf,140,,,,todo,
-0x080ec3e0,vlong.c,vlong_value::shl,86,,,,todo,
-0x080ec440,vlong.c,vlong_value::shr,88,,,,todo,
-0x080ec4a0,vlong.c,vlong_value::shr,154,,,,todo,
-0x080ec540,vlong.c,vlong_value::add,227,,,,todo,
-0x080ec630,vlong.c,vlong_value::subtract,115,,,,todo,
-0x080ec6b0,vlong.c,vlong_value::init,42,,,,todo,
-0x080ec6e0,vlong.c,vlong_value::copy,75,,,,todo,
-0x080ec730,vlong.c,vlong_value::vlong_value,35,,,,todo,
-0x080ec760,vlong.c,vlong_value::vlong_value,35,,,,todo,
-0x080ec790,vlong.c,vlong_value::mul,78,,,,todo,
-0x080ec7e0,vlong.c,vlong_value::divide,600,,,,todo,
-0x080eca40,vlong.c,vlong::vlong,92,,,,todo,
-0x080ecaa0,vlong.c,vlong::vlong,92,,,,todo,
-0x080ecb00,vlong.c,vlong::vlong,32,,,,todo,
-0x080ecb20,vlong.c,vlong::vlong,32,,,,todo,
-0x080ecb40,vlong.c,vlong::~vlong,106,,,,todo,
-0x080ecbb0,vlong.c,vlong::~vlong,106,,,,todo,
-0x080ecc20,vlong.c,vlong::~vlong,106,,,,todo,
-0x080ecc90,vlong.c,vlong::docopy,81,,,,todo,
-0x080eccf0,vlong.c,vlong::cf,130,,,,todo,
-0x080ecd80,vlong.c,vlong::operator=,122,,,,todo,
-0x080ece00,vlong.c,vlong::operator unsigned int,26,,,,todo,
-0x080ece20,vlong.c,vlong::operator+=,309,,,,todo,
-0x080ecf60,vlong.c,vlong::operator-=,313,,,,todo,
-0x080ed0a0,vlong.c,operator+,86,,,,todo,
-0x080ed100,vlong.c,operator-,86,,,,todo,
-0x080ed160,vlong.c,operator*,195,,,,todo,
-0x080ed230,vlong.c,operator/,270,,,,todo,
-0x080ed340,vlong.c,operator%,254,,,,todo,
-0x080ed440,vlong.c,vlong::modexp,205,,,,todo,
-0x080ed510,vlong.c,vlong::gcd,469,,,,todo,
-0x080ed6f0,vlong.c,vlong::modinv,1180,,,,todo,
-0x080edb90,vlong.c,vlong::convert,599,,,,todo,
-0x080eddf0,vlong.c,vlong::convert,802,,,,todo,
-0x080ee120,vlong.c,vlong::convert,217,,,,todo,
-0x080ee200,vlong.c,vlong::convert,235,,,,todo,
+0x080ea5a0,vlong.c,vlong_montgomery::vlong_montgomery,2047,drop,,,verified,sem chamador no binário (código morto)
+0x080eada0,vlong.c,vlong_montgomery::vlong_montgomery,2047,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080eb5a0,vlong.c,vlong_montgomery::mul,486,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080eb790,vlong.c,vlong_montgomery::exp,1639,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ebe00,vlong.c,vlong_flex_unit::vlong_flex_unit,28,drop,,,verified,sem chamador no binário (código morto)
+0x080ebe20,vlong.c,vlong_flex_unit::vlong_flex_unit,28,drop,,,verified,sem chamador no binário (código morto)
+0x080ebe40,vlong.c,vlong_flex_unit::~vlong_flex_unit,49,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ebe80,vlong.c,vlong_flex_unit::~vlong_flex_unit,49,drop,,,verified,sem chamador no binário (código morto)
+0x080ebec0,vlong.c,vlong_flex_unit::get,25,drop,,,verified,sem chamador no binário (código morto)
+0x080ebee0,vlong.c,vlong_flex_unit::clear,14,drop,,,verified,sem chamador no binário (código morto)
+0x080ebef0,vlong.c,vlong_flex_unit::reserve,103,drop,,,verified,sem chamador no binário (código morto)
+0x080ebf60,vlong.c,vlong_flex_unit::set,228,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ec050,vlong.c,vlong_flex_unit::fast_mul,569,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ec290,vlong.c,vlong_value::operator unsigned int,23,drop,,,verified,sem chamador no binário (código morto)
+0x080ec2b0,vlong.c,vlong_value::is_zero,18,drop,,,verified,sem chamador no binário (código morto)
+0x080ec2d0,vlong.c,vlong_value::test,48,drop,,,verified,sem chamador no binário (código morto)
+0x080ec300,vlong.c,vlong_value::bits,72,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ec350,vlong.c,vlong_value::cf,140,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ec3e0,vlong.c,vlong_value::shl,86,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ec440,vlong.c,vlong_value::shr,88,drop,,,verified,sem chamador no binário (código morto)
+0x080ec4a0,vlong.c,vlong_value::shr,154,drop,,,verified,sem chamador no binário (código morto)
+0x080ec540,vlong.c,vlong_value::add,227,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ec630,vlong.c,vlong_value::subtract,115,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ec6b0,vlong.c,vlong_value::init,42,drop,,,verified,sem chamador no binário (código morto)
+0x080ec6e0,vlong.c,vlong_value::copy,75,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ec730,vlong.c,vlong_value::vlong_value,35,drop,,,verified,sem chamador no binário (código morto)
+0x080ec760,vlong.c,vlong_value::vlong_value,35,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ec790,vlong.c,vlong_value::mul,78,drop,,,verified,sem chamador no binário (código morto)
+0x080ec7e0,vlong.c,vlong_value::divide,600,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080eca40,vlong.c,vlong::vlong,92,drop,,,verified,sem chamador no binário (código morto)
+0x080ecaa0,vlong.c,vlong::vlong,92,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ecb00,vlong.c,vlong::vlong,32,drop,,,verified,sem chamador no binário (código morto)
+0x080ecb20,vlong.c,vlong::vlong,32,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ecb40,vlong.c,vlong::~vlong,106,drop,,,verified,sem chamador no binário (código morto)
+0x080ecbb0,vlong.c,vlong::~vlong,106,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ecc20,vlong.c,vlong::~vlong,106,drop,,,verified,sem chamador no binário (código morto)
+0x080ecc90,vlong.c,vlong::docopy,81,drop,,,verified,sem chamador no binário (código morto)
+0x080eccf0,vlong.c,vlong::cf,130,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ecd80,vlong.c,vlong::operator=,122,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ece00,vlong.c,vlong::operator unsigned int,26,drop,,,verified,sem chamador no binário (código morto)
+0x080ece20,vlong.c,vlong::operator+=,309,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ecf60,vlong.c,vlong::operator-=,313,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ed0a0,vlong.c,operator+,86,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ed100,vlong.c,operator-,86,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ed160,vlong.c,operator*,195,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ed230,vlong.c,operator/,270,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ed340,vlong.c,operator%,254,stdlib,math/big,big.Int,verified,aritmética de inteiros grandes; L2 pelo RSA
+0x080ed440,vlong.c,vlong::modexp,205,rename,network/infrastructure/crypto,modExp,verified,"big.Int.Exp; Montgomery (módulo ímpar, expoente positivo); L2 pelo RSA"
+0x080ed510,vlong.c,vlong::gcd,469,drop,,,verified,sem chamador no binário (código morto)
+0x080ed6f0,vlong.c,vlong::modinv,1180,rename,network/infrastructure/crypto,modInverse,verified,o Euclides do original; L2 pelo RSA
+0x080edb90,vlong.c,vlong::convert,599,rename,network/infrastructure/crypto,parseDecimal,verified,QUIRK: não dígito vale 0; L2 pelo RSA
+0x080eddf0,vlong.c,vlong::convert,802,drop,,,verified,sem chamador no binário (código morto)
+0x080ee120,vlong.c,vlong::convert,217,stdlib,math/big,big.Int.SetBytes,verified,big-endian; L2 pelo RSA
+0x080ee200,vlong.c,vlong::convert,235,rename,network/infrastructure/crypto,putBytes,verified,"big-endian, sem os bytes altos; L2 pelo RSA"
 0x08068a20,writer.c,__static_initialization_and_destruction_0,344,drop,,,todo,gerado pelo compilador
 0x08068b80,writer.c,InitProtocol,19,,,,todo,
 0x08068ba0,writer.c,InsertProtocolOrder,301,,,,todo,
