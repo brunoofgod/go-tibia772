@@ -296,6 +296,28 @@ def _may_open_door(m: "Machine") -> int:
     return _seq(m, "MayOpenDoorSeq", 0) & 0xFF
 
 
+def _new_known_creature(m: "Machine") -> int:
+    """TConnection::NewKnownCreature(unsigned long id) (communication.c):
+    registra; devolve o próximo de qm_data["NewKnownSeq"] (0 sem)."""
+    _record(m, "NewKnownCreature", {"conn": m.arg(0), "id": m.arg(1)})
+    return _seq(m, "NewKnownSeq", 0) & 0xFFFFFFFF
+
+
+def _creature_light(m: "Machine") -> None:
+    # GetCreatureLight(unsigned long id, int&, int&) (info.c): qm_data["CreatureLight"][id] = [a, b].
+    a, b = (m.libc.qm_data.get("CreatureLight") or {}).get(str(m.arg(0)), [0, 0])
+    m.write_u32(m.arg(1), a & 0xFFFFFFFF)
+    m.write_u32(m.arg(2), b & 0xFFFFFFFF)
+
+
+def _creature_mark(name: str) -> Callable:
+    """TPlayer::GetPartyMark/GetPlayerkillingMark(TPlayer* other) (crplayer.c):
+    qm_data[name]["this:other"] (0 sem), sem registrar."""
+    def stub(m: "Machine") -> int:
+        return (m.libc.qm_data.get(name) or {}).get(f"{m.arg(0)}:{m.arg(1)}", 0) & 0xFF
+    return stub
+
+
 def _send_mails(m: "Machine") -> None:
     # SendMails(TPlayerData*) (mail.c): entrega as cartas do personagem.
     _record(m, "SendMails", {"char": m.read_u32(m.arg(0))})
@@ -1509,4 +1531,10 @@ STUBS: dict[str, Callable] = {
     "_Z11HandleEvent9EventType6ObjectS0_S0_": _handle_event,
     "_Z11MayOpenDoor6ObjectP7TPlayer": _may_open_door,
     "_Z5Empty6Objecti": _recorder_throwing("Empty", ("obj", "ref"), ("remaining", "i32")),
+    "_ZN11TConnection16NewKnownCreatureEm": _new_known_creature,
+    "_ZN9TCreature9GetHealthEv": _skill_value("CreatureHealth"),
+    "_ZN9TCreature8GetSpeedEv": _skill_value("CreatureSpeed"),
+    "_Z16GetCreatureLightmRiS_": _creature_light,
+    "_ZN7TPlayer12GetPartyMarkEPS_": _creature_mark("PartyMark"),
+    "_ZN7TPlayer20GetPlayerkillingMarkEPS_": _creature_mark("PKMark"),
 }

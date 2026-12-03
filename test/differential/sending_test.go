@@ -49,13 +49,18 @@ type sdWorld struct {
 
 func newSdWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *sdWorld {
 	t.Helper()
+	return newSdWorldN(t, emu, r, 3, sdConnSize)
+}
+
+func newSdWorldN(t *testing.T, emu *emuclient.Client, r *rand.Rand, conns, size int) *sdWorld {
+	t.Helper()
 	if err := emu.Stub("_Z5printiPcz"); err != nil {
 		t.Fatal(err)
 	}
 	log := &sdLog{}
 	w := &sdWorld{t: t, emu: emu, log: log, enc: encode.NewEncoder(log), queue: &connection.SendQueue{Log: log}}
-	for k := 0; k < 3; k++ {
-		a, err := emu.Alloc(sdConnSize, nil)
+	for k := 0; k < conns; k++ {
+		a, err := emu.Alloc(size, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
