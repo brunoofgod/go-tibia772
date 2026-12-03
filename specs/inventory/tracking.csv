@@ -1219,8 +1219,8 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080d8c50,receiving.c,CAcceptTrade,55,rename,game/interfaces/protocol/decode,Commands.CAcceptTrade,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
 0x080d8c90,receiving.c,CRejectTrade,55,rename,game/interfaces/protocol/decode,Commands.CRejectTrade,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
 0x080d8cd0,receiving.c,CUseObject,712,rename,game/interfaces/protocol/decode,Commands.CUseObject,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
-0x080d8fa0,receiving.c,CUseTwoObjects,1070,,,,todo,
-0x080d93d0,receiving.c,CUseOnCreature,1128,,,,todo,
+0x080d8fa0,receiving.c,CUseTwoObjects,1070,rename,game/interfaces/protocol/decode,Commands.CUseTwoObjects,verified,"L2 fatia 3b de receiving (4 mundos, 6.000 operações)"
+0x080d93d0,receiving.c,CUseOnCreature,1128,rename,game/interfaces/protocol/decode,Commands.CUseOnCreature,verified,"QUIRK: usar num jogador não faz nada; L2 fatia 3b de receiving (4 mundos, 6.000 operações)"
 0x080d9840,receiving.c,CTurnObject,584,rename,game/interfaces/protocol/decode,Commands.CTurnObject,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
 0x080d9a90,receiving.c,CCloseContainer,136,rename,game/interfaces/protocol/decode,Commands.CCloseContainer,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
 0x080d9b20,receiving.c,CUpContainer,344,rename,game/interfaces/protocol/decode,Commands.CUpContainer,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"

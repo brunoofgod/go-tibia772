@@ -7,12 +7,12 @@
 | **1. As conferências e o movimento** | `CommandAllowed`, `CheckSpecialCoordinates`, `CheckVisibility`, `CheckObjectType`, `GetObjectType`, `CGoDirection`, `CGoPath`, `CStop`, `CRotate`, `CLookAtPoint`, `CRefreshField` | **feita** (2026-12-03) |
 | **2. As falas, os canais e os pedidos** | `CTalk`, `CGetChannels`, `CJoinChannel`, `CLeaveChannel`, `CPrivateChannel`, `CProcessRequest`, `CRemoveRequest`, `CCancelRequest`, `COpenChannel`, `CInviteToChannel`, `CExcludeFromChannel` | **feita** (2026-12-03) |
 | **3a. Os objetos** | `CMoveObject`, `CTradeObject`, `CInspectTrade`, `CAcceptTrade`, `CRejectTrade`, `CUseObject`, `CTurnObject`, `CCloseContainer`, `CUpContainer`, `CRefreshContainer` | **feita** (2026-12-03) |
-| 3b. Usar com outro | `CUseTwoObjects`, `CUseOnCreature` | a fazer |
+| **3b. Usar com outro** | `CUseTwoObjects`, `CUseOnCreature` | **feita** (2026-12-03) |
 | 4. O jogador e o grupo | `CGetOutfit`, `CSetOutfit`, `CEditText`, `CEditList`, `CSetTactics`, `CAttack`, os do grupo, `CCancel`, `CAddBuddy`, `CRemoveBuddy`, `CQuitGame` | a fazer |
 | 5. Os relatórios e o despacho | `CBugReport`, `CErrorFileEntry`, `CRuleViolation`, `ReceiveData` | a fazer |
 
 - **Destino Go:** [`internal/game/interfaces/protocol/decode`](../../internal/game/interfaces/protocol/decode/commands.go): `decode.Commands` lê do `stream.ReadBuffer` (o `TReadBuffer`) e chama o jogo pelo `decode.Env`. A conexão é o `decode.Conn` (opaco; `nil` é o NULL). Os que lançam `RESULT` no original devolvem `error` (um `result.Result`); o erro de leitura do pacote (o `const char*` "buffer empty") sobe como `error`.
-- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2), [`receiveobjects_test.go`](../../test/differential/receiveobjects_test.go) (fatia 3a).
+- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2), [`receiveobjects_test.go`](../../test/differential/receiveobjects_test.go) (fatia 3a), [`receiveuse_test.go`](../../test/differential/receiveuse_test.go) (fatia 3b).
 
 ## 1. Fatia 1: as conferências e o movimento
 
@@ -100,6 +100,25 @@ Em [`objects.go`](../../internal/game/interfaces/protocol/decode/objects.go), pe
 - **O real e os stubs:** os comandos e o `TReadBuffer` são os de verdade; `ObjectType::getFlag`, as ações (`ToDoMove`, `ToDoTrade`, `ToDoWait`, `ToDoUse`, `ToDoTurn`), a troca, `GetOpenContainer`, `SetOpenContainer`, `Object::getContainer`, `Object::getObjectType` (o tipo falso é o próprio objeto) e os `Send*` são stubs.
 - **O que o teste compara:** as chamadas, os erros, os prints e a exceção de leitura. O `RESULT` 0 lançado não é sorteado (os stubs usam o 0 para "não lança"), e o `ToDoClear` que lança dentro do catch termina o original.
 
+## 1c. Fatia 3b: usar com outro
+
+Em [`use.go`](../../internal/game/interfaces/protocol/decode/use.go), pelo `decode.UseEnv` (`GetCreature`, a janela de visão da conexão e `ToDoUse(n, Object, Object)`).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `CUseTwoObjects(conn, buf)` | `Commands.CUseTwoObjects` | x y z o tipo rnum do objeto e do segundo: o primeiro conferido (`0x83`), não 0 e de `MULTIUSE`; o segundo conferido (as especiais com y 0 não valem) e não 0; `ToDoWait(100)`, `ToDoUse(2, …, 0, …)` e `ToDoStart`, com o `RESULT` como em `CUseObject` |
+| `CUseOnCreature(conn, buf)` | `Commands.CUseOnCreature` | x y z o tipo rnum e o id(4) da criatura: o objeto conferido (`0x84`) e não 0; a criatura que existe e se vê, não jogador; ao alcance (a distância em x e em y menor que a metade da janela de visão da conexão; senão o `RESULT` 5); o objeto e o da criatura existem (senão o `RESULT` 1); `ToDoWait(100)`, `ToDoUse(2, objeto, objeto da criatura)` e `ToDoStart`, com o `RESULT` como em `CUseObject` |
+
+### Quirks preservados (fatia 3b)
+| Quirk | Onde |
+|---|---|
+| Usar num jogador não faz nada (o tipo `PLAYER` é recusado em silêncio) | `CUseOnCreature` |
+
+### Emulador (fatia 3b)
+- **O mundo:** o da fatia 3a, com 4 criaturas no emulador (o id, a posição, o tipo e o objeto; às vezes `GetCreature` não as acha), a posição do jogador e a janela de visão da conexão (`+0x4864`, `+0x4868`).
+- **O real e os stubs:** os comandos e o `TReadBuffer` são os de verdade; `GetCreature` e `ToDoUse(n, Object, Object)` são stubs, além dos da fatia 3a.
+- **O que o teste compara:** as chamadas, os erros, os prints e a exceção de leitura.
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
@@ -109,3 +128,5 @@ Em [`objects.go`](../../internal/game/interfaces/protocol/decode/objects.go), pe
 | Mutação (fatia 2) | 24 mutantes de `chat.go` (o modo 12, os modos sem direito, o limite do canal, o destinatário do canal, a quebra de linha, o nível 1 ao gritar e nos canais, fora do canal, o canal 7, o ponto de atividade, o 8 sem gamemaster, o pedido apagado, a rodada, o canal 3 no pedido, o próprio canal, o flag de saída, consigo mesmo, o pedido já atendido, o de outro gamemaster, a conexão do gamemaster, o nome vazio, o "Name"), no modo completo. **23 de 23 detectados** (1 não compilou) | L2 | pass |
 | RV-3a | **Os objetos:** 4 mundos com 1.500 operações (6.000), em 2 pedaços. Cobertura de `objects.go`: 100% menos o `RESULT` 0 e o `ToDoClear` que lança no catch | L2 | pass |
 | Mutação (fatia 3a) | 22 mutantes de `objects.go` (a visibilidade das especiais, o `ToDoClear` do catch, a espera, o rnum 1, o y 0 do destino, a visibilidade do destino, a quantidade 0, a quantidade, o parceiro de 4 bytes, o byte invertido, aceitar e recusar, o `MULTIUSE`, a janela 15, o `ToDoWait`, a janela no `ToDoUse`, o catch de virar, a janela até 15, o `SetOpenContainer` ao fechar, a posição 10 do corpo, o container de fora, a janela vazia), no modo completo. **22 de 22 detectados** | L2 | pass |
+| RV-3b | **Usar com outro:** 4 mundos com 1.500 operações (6.000), em 2 pedaços. Cobertura de `use.go`: 100% | L2 | pass |
+| Mutação (fatia 3b) | 16 mutantes de `use.go` (o `MULTIUSE`, o tipo 0 do segundo, o rnum do segundo, o `ToDoClear` do catch, o tipo 0, a criatura, a visibilidade da criatura, o tipo recusado, os limites em x e em y, o `RESULT` 5, o rnum, o objeto da criatura, a quantidade, o `abs`, a espera), no modo completo. **11 de 12 detectados** (4 não compilaram); o que sobra (a criatura de id 0) é equivalente. O gerador ganhou a janela 1 e a criatura ao lado do jogador | L2 | pass |

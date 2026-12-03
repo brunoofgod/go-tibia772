@@ -1572,6 +1572,8 @@ STUBS: dict[str, Callable] = {
     "_ZN9TCreature8ToDoTurnEiii10ObjectTypeh": _recorder_throwing(
         "ToDoTurn", ("cr", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("type", "ref"), ("rnum", "u8")),
     "_ZN7TPlayer11AcceptTradeEv": _recorder("AcceptTrade", ("cr", "u32")),
+    "_ZN9TCreature7ToDoUseEh6ObjectS0_": _recorder_throwing(
+        "ToDoUseObjects", ("cr", "u32"), ("count", "u8"), ("obj", "ref"), ("obj2", "ref")),
     "_ZN6Object12getContainerEv": _get_container,
     "_Z12LeaveChannelimb": _recorder("LeaveChannel", ("ch", "i32"), ("cr", "u32"), ("flag", "u8")),
     "_Z18SendPrivateChannelP11TConnectionPc": _recorder("SendPrivateChannel", ("conn", "u32"), ("name", "str")),

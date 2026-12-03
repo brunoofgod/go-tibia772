@@ -67,7 +67,8 @@ const (
 type Commands struct {
 	Env     Env
 	Chat    ChatEnv   // as falas e os canais (fatia 2)
-	Objects ObjectEnv // os objetos (fatia 3)
+	Objects ObjectEnv // os objetos (fatia 3a)
+	Use     UseEnv    // usar com outro (fatia 3b)
 }
 
 func (m Commands) errorf(format string, args ...any) { m.Env.Error(fmt.Sprintf(format, args...)) }
