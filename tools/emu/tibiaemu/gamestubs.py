@@ -734,6 +734,31 @@ def _malloc_text(m: "Machine", text: str) -> int:
     return a
 
 
+def _may_open_channel(m: "Machine") -> int:
+    """MayOpenChannel(unsigned long) (operate.c): 1 para os ids de
+    qm_data["MayOpenChannel"], sem registrar."""
+    return 1 if str(m.arg(0)) in (m.libc.qm_data.get("MayOpenChannel") or []) else 0
+
+
+def _number_of_channels(m: "Machine") -> int:
+    """GetNumberOfChannels() (operate.c): qm_data["NumberOfChannels"] (0 sem)."""
+    return m.libc.qm_data.get("NumberOfChannels", 0) & 0xFFFFFFFF
+
+
+def _channel_available(m: "Machine") -> int:
+    """ChannelAvailable(int channel, unsigned long) (operate.c): 1 para os
+    "channel:id" de qm_data["ChannelAvailable"], sem registrar."""
+    key = f"{_i32(m.arg(0))}:{m.arg(1)}"
+    return 1 if key in (m.libc.qm_data.get("ChannelAvailable") or []) else 0
+
+
+def _channel_name(m: "Machine") -> int:
+    """GetChannelName(int channel, unsigned long) (operate.c): o texto de
+    qm_data["ChannelName"]["channel:id"] (sem: NULL), sem registrar."""
+    text = (m.libc.qm_data.get("ChannelName") or {}).get(f"{_i32(m.arg(0))}:{m.arg(1)}")
+    return 0 if text is None else _malloc_text(m, text)
+
+
 def _get_magic_item_description(m: "Machine") -> None:
     """GetMagicItemDescription(Object, char* buf, int& level) (magic.c):
     registra e escreve o próximo [nome, nível] de qm_data["MagicItemDescription"]."""
@@ -1550,6 +1575,11 @@ STUBS: dict[str, Callable] = {
     "_Z11DrinkPotionm6Object": _recorder_throwing("DrinkPotion", ("cr", "u32"), ("obj", "ref")),
     "_ZN6TSkill10TimerValueEv": _skill_value("TimerValue"),
     "_ZN6TSkill3GetEv": _skill_value("SkillGet"),
+    "_ZN6TSkill11GetProgressEv": _skill_value("SkillProgress"),
+    "_Z14MayOpenChannelm": _may_open_channel,
+    "_Z19GetNumberOfChannelsv": _number_of_channels,
+    "_Z16ChannelAvailableim": _channel_available,
+    "_Z14GetChannelNameim": _channel_name,
     "_ZN10TSkillBase8SetTimerEtiiii": _skill_set_timer,
     "_Z4Copy6ObjectS_": _copy,
     "_Z18GetInventoryWeightm": _inventory_weight,

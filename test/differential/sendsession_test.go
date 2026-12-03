@@ -32,6 +32,7 @@ type ssWorld struct {
 	channel  map[string]bool
 	ambiente [2]int32
 	beat     int32
+	extra    map[string]any // os dados de outras fatias
 }
 
 func newSsWorld(t *testing.T, emu *emuclient.Client, r *rand.Rand) *ssWorld {
@@ -233,8 +234,12 @@ func (w *ssWorld) ssQM() {
 	for k := range w.channel {
 		channel = append(channel, k)
 	}
-	if err := w.sd.emu.QMData(map[string]any{"ConnPlayer": connPlayer, "Connections": conns, "CheckRight": rights,
-		"CheckBanishmentRight": ban, "ChannelSubscribed": channel, "Ambiente": w.ambiente[:]}); err != nil {
+	q := map[string]any{"ConnPlayer": connPlayer, "Connections": conns, "CheckRight": rights,
+		"CheckBanishmentRight": ban, "ChannelSubscribed": channel, "Ambiente": w.ambiente[:]}
+	for k, v := range w.extra {
+		q[k] = v
+	}
+	if err := w.sd.emu.QMData(q); err != nil {
 		w.sd.t.Fatal(err)
 	}
 }

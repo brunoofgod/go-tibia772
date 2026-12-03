@@ -8,10 +8,11 @@
 | **2a. O mapa** | `SendMapObject`, `SendMapPoint`, `SendFullScreen`, `SendRow`, `SendFloors`, `SendFieldData`, `SendAddField`, `SendDeleteField`, `SendChangeField`, `SendMoveCreature` | **feita** (2026-12-03) |
 | **2b. Os containers, o inventário, a troca e as criaturas** | `SendContainer`, `SendCreateInContainer`, `SendChangeInContainer`, `SendDeleteInContainer`, `SendBodyInventory`, `SendSetInventory`, `SendTradeObjects`, `SendTradeOffer`, `SendCreatureHealth`, `SendCreatureLight`, `SendCreatureOutfit`, `SendCreatureSpeed`, `SendCreatureSkull`, `SendCreatureParty` | **feita** (2026-12-03) |
 | **3a. A sessão** | `SendResult`, `SendInitGame`, `SendRights`, `SendAmbiente`, `SendSnapback`, `SendOutfit`, `BroadcastMessage`, `DeleteGamemasterRequest` | **feita** (2026-12-03) |
-| 3b. O jogador e os canais | `SendPlayerData`, `SendPlayerSkills`, `SendRefresh`, `SendEditText`, `SendChannels`, `SendOpenChannel`, `SendOpenOwnChannel` | a fazer |
+| **3b. O jogador e os canais** | `SendPlayerData`, `SendPlayerSkills`, `SendChannels`, `SendOpenChannel`, `SendOpenOwnChannel` | **feita** (2026-12-03) |
+| 3c. A tela de novo e o texto | `SendRefresh` (a tela, a luz, os dados e as habilidades), `SendEditText` | a fazer |
 
 - **Destino Go:** o anel em [`internal/network/domain/connection`](../../internal/network/domain/connection/outbuffer.go) (`OutBuffer`, `SendQueue`, `Sender`); os pacotes em [`internal/game/interfaces/protocol/encode`](../../internal/game/interfaces/protocol/encode/basic.go), que escrevem pela interface `encode.Sink` (o `connection.Sender` a implementa; o módulo game não importa o network).
-- **Prova:** [`test/differential/sending_test.go`](../../test/differential/sending_test.go) (fatia 1), [`sendmap_test.go`](../../test/differential/sendmap_test.go) (fatia 2a), [`senditems_test.go`](../../test/differential/senditems_test.go) (fatia 2b), [`sendsession_test.go`](../../test/differential/sendsession_test.go) (fatia 3a).
+- **Prova:** [`test/differential/sending_test.go`](../../test/differential/sending_test.go) (fatia 1), [`sendmap_test.go`](../../test/differential/sendmap_test.go) (fatia 2a), [`senditems_test.go`](../../test/differential/senditems_test.go) (fatia 2b), [`sendsession_test.go`](../../test/differential/sendsession_test.go) (fatia 3a), [`sendplayer_test.go`](../../test/differential/sendplayer_test.go) (fatia 3b).
 
 ## 1. Fatia 1: o buffer e os pacotes simples
 
@@ -156,6 +157,28 @@ Em [`session.go`](../../internal/game/interfaces/protocol/encode/session.go). O 
 - **O real e os stubs:** tudo de `sending.c` é o de verdade; `GetPlayer`, `CheckRight`, `CheckBanishmentRight`, `ChannelSubscribed`, `GetAmbiente` e as conexões são stubs.
 - **O que o teste compara:** o anel, as posições, a fila, o `Skip`, os erros e as chamadas (`CheckRight`).
 
+## 1d. Fatia 3b: o jogador e os canais
+
+Em [`player.go`](../../internal/game/interfaces/protocol/encode/player.go). O mundo é o `encode.PlayerEnv` (o jogador da conexão, `CheckRight`, `GetInventoryWeight`, os `TSkill` do jogador como `encode.SkillView` (nil: o ponteiro nulo) e os canais).
+
+| Original | Go | Bytes |
+|---|---|---|
+| `SendPlayerData(conn)` | `Encoder.SendPlayerData` | `a0` a vida(2), a vida máxima(2), a capacidade(2) (`(100·CARRYSTRENGTH − GetInventoryWeight)/100`, não negativa, 0 com `ZERO_CAPACITY`), a experiência(4), o nível(2) e o progresso, a mana(2), a mana máxima(2), o nível mágico e o progresso, a alma. A habilidade que não existe vale 0 |
+| `SendPlayerSkills(conn)` | `Encoder.SendPlayerSkills` | `a1` e o valor e o progresso de punho, clava, espada, machado, distância, escudo e pesca (nessa ordem) |
+| `SendChannels(conn)` | `Encoder.SendChannels` | `ab`, quantos, o canal privado (`ffff` "Private Chat Channel", com `MayOpenChannel`) e cada canal disponível (`ChannelAvailable`): o número(2) e o nome (`GetChannelName`; o NULL é o erro de `SendString`) |
+| `SendOpenChannel(conn, ch)`, `SendOpenOwnChannel(conn, ch)` | idem | `ac` (o canal 3, o dos pedidos, é o erro antes) ou `b2`, o número(2) e o nome; o canal fora de 0 até `GetNumberOfChannels` é o erro |
+
+### Quirks preservados (fatia 3b)
+| Quirk | Onde |
+|---|---|
+| Sem jogador, o pacote fica começado, sem `FinishSendData` (com o erro "SendStatus" e "SendInventory" nos dois primeiros) | todas |
+| O canal inválido e o dos pedidos deixam o pacote começado, sem `FinishSendData`; o nome NULL vai sem o nome, mas com o `FinishSendData` | `SendOpenChannel`, `SendOpenOwnChannel` |
+
+### Emulador (fatia 3b)
+- **O mundo:** o da fatia 3a, com os 25 `TSkill` de cada jogador no emulador (às vezes nulos; os valores pequenos, grandes, negativos e o máximo), o peso, `ZERO_CAPACITY`, quantos canais há (0, 1, 5, 12), os disponíveis e os nomes (às vezes NULL).
+- **O real e os stubs:** tudo de `sending.c` é o de verdade, e `Max` e `Exp` são lidos da memória; `TSkill::Get`, `GetProgress`, `GetInventoryWeight` e os canais são stubs.
+- **O que o teste compara:** o anel, as posições, a fila, o `Skip`, os erros e as chamadas (`CheckRight`, `GetInventoryWeight`).
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
@@ -163,6 +186,8 @@ Em [`session.go`](../../internal/game/interfaces/protocol/encode/session.go). O 
 | SD-2a | **O mapa:** 8 mundos com 300 operações (2.400), em 2 pedaços. Cobertura de `mapview.go`: 100% menos o `Viewer` nulo | L2 | pass |
 | SD-2b | **Os containers, o inventário, a troca e as criaturas:** 8 mundos com 300 operações (2.400), em 2 pedaços. Cobertura de `items.go`: 100% menos o nome nulo e o objeto que não existe dentro da troca (inalcançáveis) | L2 | pass |
 | SD-3a | **A sessão:** 6 mundos com 400 operações (2.400), em 2 pedaços. Cobertura de `session.go`: 100% | L2 | pass |
+| SD-3b | **O jogador e os canais:** 6 mundos com 400 operações (2.400), em 2 pedaços. Cobertura de `player.go`: 100% | L2 | pass |
+| Mutação (fatia 3b) | 22 mutantes de `player.go` (a ordem das habilidades, a habilidade nula, o pacote sem jogador, a vida máxima, o peso, a capacidade negativa, `ZERO_CAPACITY`, o divisor, a experiência, o progresso do nível, a mana máxima, a alma, o valor e o progresso, o canal privado na contagem e o número dele, os disponíveis, o limite dos canais, o dos pedidos, o `b2`, o nome NULL, o número do canal, a contagem dos canais), no modo completo. **19 de 19 detectados** (3 não compilaram) | L2 | pass |
 | Mutação (fatia 3a) | 22 mutantes de `session.go` (o índice `r+1`, os erros, o modo, o recuo, o id, o `Beat`, o direito de relatório, os 32 motivos, as 7 ações, o motivo, o `IP_BANISHMENT`, a luz, o recuo sem jogador, a roupa original, os 4 bytes, o sexo, a premium, o corte em 1.023, os estados, o canal), no modo completo. **20 de 21 detectados** (1 não compilou): o estado 2 de `DeleteGamemasterRequest` é equivalente (`BeginSendData` já o recusa) | L2 | pass |
 | Mutação (fatia 2b) | 24 mutantes de `items.go` (o disfarce do objeto e do container, a cor da poça, a quantidade, a janela, sem jogador, a capacidade, o byte de acima, os 36, os 70, 71 e 72 e a 36ª posição, as 10 posições do corpo, o objeto do inventário, os containers da troca, a contagem, a própria, a luz, a roupa, a caveira de jogador, a velocidade), no modo completo. **22 de 24 detectados**: a ordem do id e da busca da criatura é equivalente; o pai do tipo 1 a 10 (as posições do corpo) não existe no mundo sintético | L2 | pass |
 | Mutação (fatia 2a) | 24 mutantes de `mapview.go` (o disfarce, as duas cores, a quantidade, a direção do conhecido, a ordem da nova, o monstro, o artigo, a vida e a direção, a roupa, a luz, a party, os 10 objetos, o `SkipFlush` do campo, os andares, o deslocamento, as colunas e linhas, os andares ao subir e descer, a 9ª posição, a origem visível, o destino), no modo completo. **23 de 23 detectados** (1 não compilou; o gerador ganhou a roupa 1 e a criatura além da 9ª posição) | L2 | pass |

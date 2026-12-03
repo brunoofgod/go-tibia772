@@ -1352,22 +1352,22 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080d28f0,sending.c,SendCreatureSkull,424,rename,game/interfaces/protocol/encode,Encoder.SendCreatureSkull,verified,"L2 fatia 2b de sending (8 mundos, 2.400 operações)"
 0x080d2aa0,sending.c,SendCreatureParty,424,rename,game/interfaces/protocol/encode,Encoder.SendCreatureParty,verified,"L2 fatia 2b de sending (8 mundos, 2.400 operações)"
 0x080d2c50,sending.c,SendClearTarget,119,rename,game/interfaces/protocol/encode,SendClearTarget,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
-0x080d2cd0,sending.c,SendPlayerData,2392,,,,todo,
-0x080d3630,sending.c,SendPlayerSkills,2296,,,,todo,
+0x080d2cd0,sending.c,SendPlayerData,2392,rename,game/interfaces/protocol/encode,Encoder.SendPlayerData,verified,"L2 fatia 3b de sending (6 mundos, 2.400 operações)"
+0x080d3630,sending.c,SendPlayerSkills,2296,rename,game/interfaces/protocol/encode,Encoder.SendPlayerSkills,verified,"L2 fatia 3b de sending (6 mundos, 2.400 operações)"
 0x080d3f30,sending.c,SendPlayerState,202,rename,game/interfaces/protocol/encode,SendPlayerState,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d4000,sending.c,SendMessage,427,rename,game/interfaces/protocol/encode,Encoder.SendMessage,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d41b0,sending.c,SendSnapback,222,rename,game/interfaces/protocol/encode,SendSnapback,verified,"L2 fatia 3a de sending (6 mundos, 2.400 operações)"
 0x080d4290,sending.c,SendTalk,1082,rename,game/interfaces/protocol/encode,Encoder.SendTalk,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d46d0,sending.c,SendTalk,1174,rename,game/interfaces/protocol/encode,Encoder.SendTalkChannel,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d4b70,sending.c,SendTalk,1165,rename,game/interfaces/protocol/encode,Encoder.SendTalkPosition,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
-0x080d5000,sending.c,SendChannels,1025,,,,todo,
-0x080d5410,sending.c,SendOpenChannel,549,,,,todo,
+0x080d5000,sending.c,SendChannels,1025,rename,game/interfaces/protocol/encode,Encoder.SendChannels,verified,"L2 fatia 3b de sending (6 mundos, 2.400 operações)"
+0x080d5410,sending.c,SendOpenChannel,549,rename,game/interfaces/protocol/encode,Encoder.SendOpenChannel,verified,"L2 fatia 3b de sending (6 mundos, 2.400 operações)"
 0x080d5640,sending.c,SendPrivateChannel,333,rename,game/interfaces/protocol/encode,SendPrivateChannel,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d5790,sending.c,SendOpenRequestQueue,222,rename,game/interfaces/protocol/encode,SendOpenRequestQueue,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d5870,sending.c,SendDeleteRequest,333,rename,game/interfaces/protocol/encode,SendDeleteRequest,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d59c0,sending.c,SendFinishRequest,333,rename,game/interfaces/protocol/encode,SendFinishRequest,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d5b10,sending.c,SendCloseRequest,119,rename,game/interfaces/protocol/encode,SendCloseRequest,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
-0x080d5b90,sending.c,SendOpenOwnChannel,525,,,,todo,
+0x080d5b90,sending.c,SendOpenOwnChannel,525,rename,game/interfaces/protocol/encode,Encoder.SendOpenOwnChannel,verified,"L2 fatia 3b de sending (6 mundos, 2.400 operações)"
 0x080d5da0,sending.c,SendCloseChannel,253,rename,game/interfaces/protocol/encode,SendCloseChannel,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d5ea0,sending.c,SendOutfit,709,rename,game/interfaces/protocol/encode,SendOutfit,verified,"L2 fatia 3a de sending (6 mundos, 2.400 operações)"
 0x080d6170,sending.c,SendBuddyData,575,rename,game/interfaces/protocol/encode,SendBuddyData,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
