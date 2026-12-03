@@ -842,6 +842,13 @@ def _todo_talk(m: "Machine") -> object:
     return _throw_result(m, code) if code != 0 else None
 
 
+def _get_container(m: "Machine") -> object:
+    """Object::getContainer() (map.c): o de qm_data["Container"][objeto] (ou
+    NONE), por valor (arg 0 é o retorno, arg 1 o objeto)."""
+    obj = (m.libc.qm_data.get("Container") or {}).get(str(m.read_u32(m.arg(1))), 0)
+    return _ret_sret(m, obj)
+
+
 def _set_type_id(m: "Machine") -> None:
     """ObjectType::setTypeID(int) (objects.c): só grava o número, sem o
     catálogo, sem registrar."""
@@ -1553,6 +1560,19 @@ STUBS: dict[str, Callable] = {
     "_Z4Lookm6Object": _look,
     "_ZN10ObjectType9setTypeIDEi": _set_type_id,
     "_Z11JoinChannelim": _join_channel,
+    "_ZN9TCreature8ToDoMoveEiii10ObjectTypehiiih": _recorder_throwing(
+        "ToDoMove", ("cr", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("type", "ref"), ("rnum", "u8"),
+        ("dx", "i32"), ("dy", "i32"), ("dz", "i32"), ("count", "u8")),
+    "_ZN9TCreature9ToDoTradeEiii10ObjectTypehm": _recorder_throwing(
+        "ToDoTrade", ("cr", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("type", "ref"), ("rnum", "u8"),
+        ("partner", "u32")),
+    "_ZN9TCreature7ToDoUseEhiii10ObjectTypehhiiiS0_h": _recorder_throwing(
+        "ToDoUse", ("cr", "u32"), ("count", "u8"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("type", "ref"),
+        ("rnum", "u8"), ("extra", "u8"), ("x2", "i32"), ("y2", "i32"), ("z2", "i32"), ("type2", "ref"), ("rnum2", "u8")),
+    "_ZN9TCreature8ToDoTurnEiii10ObjectTypeh": _recorder_throwing(
+        "ToDoTurn", ("cr", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32"), ("type", "ref"), ("rnum", "u8")),
+    "_ZN7TPlayer11AcceptTradeEv": _recorder("AcceptTrade", ("cr", "u32")),
+    "_ZN6Object12getContainerEv": _get_container,
     "_Z12LeaveChannelimb": _recorder("LeaveChannel", ("ch", "i32"), ("cr", "u32"), ("flag", "u8")),
     "_Z18SendPrivateChannelP11TConnectionPc": _recorder("SendPrivateChannel", ("conn", "u32"), ("name", "str")),
     "_Z20SendOpenRequestQueueP11TConnection": _recorder("SendOpenRequestQueue", ("conn", "u32")),

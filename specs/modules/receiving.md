@@ -6,12 +6,13 @@
 |---|---|---|
 | **1. As conferências e o movimento** | `CommandAllowed`, `CheckSpecialCoordinates`, `CheckVisibility`, `CheckObjectType`, `GetObjectType`, `CGoDirection`, `CGoPath`, `CStop`, `CRotate`, `CLookAtPoint`, `CRefreshField` | **feita** (2026-12-03) |
 | **2. As falas, os canais e os pedidos** | `CTalk`, `CGetChannels`, `CJoinChannel`, `CLeaveChannel`, `CPrivateChannel`, `CProcessRequest`, `CRemoveRequest`, `CCancelRequest`, `COpenChannel`, `CInviteToChannel`, `CExcludeFromChannel` | **feita** (2026-12-03) |
-| 3. Os objetos | `CMoveObject`, `CTradeObject`, `CInspectTrade`, `CAcceptTrade`, `CRejectTrade`, `CUseObject`, `CUseTwoObjects`, `CUseOnCreature`, `CTurnObject`, `CCloseContainer`, `CUpContainer`, `CRefreshContainer` | a fazer |
+| **3a. Os objetos** | `CMoveObject`, `CTradeObject`, `CInspectTrade`, `CAcceptTrade`, `CRejectTrade`, `CUseObject`, `CTurnObject`, `CCloseContainer`, `CUpContainer`, `CRefreshContainer` | **feita** (2026-12-03) |
+| 3b. Usar com outro | `CUseTwoObjects`, `CUseOnCreature` | a fazer |
 | 4. O jogador e o grupo | `CGetOutfit`, `CSetOutfit`, `CEditText`, `CEditList`, `CSetTactics`, `CAttack`, os do grupo, `CCancel`, `CAddBuddy`, `CRemoveBuddy`, `CQuitGame` | a fazer |
 | 5. Os relatórios e o despacho | `CBugReport`, `CErrorFileEntry`, `CRuleViolation`, `ReceiveData` | a fazer |
 
 - **Destino Go:** [`internal/game/interfaces/protocol/decode`](../../internal/game/interfaces/protocol/decode/commands.go): `decode.Commands` lê do `stream.ReadBuffer` (o `TReadBuffer`) e chama o jogo pelo `decode.Env`. A conexão é o `decode.Conn` (opaco; `nil` é o NULL). Os que lançam `RESULT` no original devolvem `error` (um `result.Result`); o erro de leitura do pacote (o `const char*` "buffer empty") sobe como `error`.
-- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2).
+- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2), [`receiveobjects_test.go`](../../test/differential/receiveobjects_test.go) (fatia 3a).
 
 ## 1. Fatia 1: as conferências e o movimento
 
@@ -71,6 +72,34 @@ Em [`chat.go`](../../internal/game/interfaces/protocol/decode/chat.go), pelo `de
 - **O real e os stubs:** os comandos e o `TReadBuffer` são os de verdade; o resto são stubs que registram (`ToDoTalk` registra o destinatário como texto).
 - **O que o teste compara:** as chamadas, os erros, os prints, a exceção de leitura e os campos do pedido de cada jogador (`Request`, `RequestTimestamp`, `RequestProcessingGamemaster`, `TutorActivities`).
 
+## 1b. Fatia 3a: os objetos
+
+Em [`objects.go`](../../internal/game/interfaces/protocol/decode/objects.go), pelo `decode.ObjectEnv` (os flags do tipo, as ações da fila, a troca, as janelas de container e os `Send*`).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `CMoveObject(conn, buf)` | `Commands.CMoveObject` | x(2) y(2) z o tipo(2) rnum, x(2) y(2) z do destino e a quantidade: a origem conferida (`0x78`; as do mapa, visíveis), o destino (as especiais com y 0 valem), visível (as do mapa); o tipo 0 e o `CUMULATIVE` com quantidade 0 não fazem nada; `ToDoMove` e `ToDoStart`, com o `RESULT` (menos o 0) ao cliente e a espera |
+| `CTradeObject(conn, buf)` | `Commands.CTradeObject` | x y z o tipo rnum e o parceiro(4): a origem conferida (`0x7d`); `ToDoTrade` e `ToDoStart`, como `CMoveObject` |
+| `CInspectTrade(conn, buf)` | `Commands.CInspectTrade` | de quem (o byte 0 é o próprio) e a posição: `TPlayer::InspectTrade` e `Look` do objeto que existe, com o `RESULT` ao cliente |
+| `CAcceptTrade(conn)`, `CRejectTrade(conn)` | idem | `TPlayer::AcceptTrade`, `TPlayer::RejectTrade` |
+| `CUseObject(conn, buf)` | `Commands.CUseObject` | x y z o tipo rnum e a janela: a origem conferida (`0x82`); o tipo 0, o `MULTIUSE` e o container com janela acima de 15 não fazem nada; `ToDoWait(100)`, `ToDoUse(1, x, y, z, tipo, rnum, janela, 0, 0, 0, tipo 0, 0)` e `ToDoStart`; o `RESULT`: `ToDoClear`, ao cliente e a espera |
+| `CTurnObject(conn, buf)` | `Commands.CTurnObject` | x y z o tipo rnum: a origem conferida (`0x85`); `ToDoWait(100)`, `ToDoTurn` e `ToDoStart`, como `CUseObject` |
+| `CCloseContainer(conn, buf)` | `Commands.CCloseContainer` | a janela (até 15): `SetOpenContainer(NONE)` e `SendCloseContainer` |
+| `CUpContainer(conn, buf)` | `Commands.CUpContainer` | a janela aberta: o container de fora; o mapa (tipo 0) ou uma posição do corpo (1 a 10) fecham a janela; senão ele passa à janela (`SendContainer`) |
+| `CRefreshContainer(conn, buf)` | `Commands.CRefreshContainer` | a janela aberta: `SendContainer` |
+
+### Quirks preservados (fatia 3a)
+| Quirk | Onde |
+|---|---|
+| O rnum das coordenadas do mapa é sempre 1, qualquer que seja o do cliente | `CMoveObject`, `CTradeObject` |
+| O `RESULT` 0 (NOERROR) lançado não volta ao cliente nem faz esperar | `CMoveObject`, `CTradeObject` |
+| O byte de `CInspectTrade` é invertido: 0 é a oferta do próprio jogador | `CInspectTrade` |
+
+### Emulador (fatia 3a)
+- **O mundo:** o da fatia 1, com os flags `CUMULATIVE`, `MULTIUSE` e `CONTAINER` sorteados por tipo, as 16 janelas, o container de fora de cada um (o mapa, as posições do corpo, outros), o objeto da troca e os `RESULT` das ações.
+- **O real e os stubs:** os comandos e o `TReadBuffer` são os de verdade; `ObjectType::getFlag`, as ações (`ToDoMove`, `ToDoTrade`, `ToDoWait`, `ToDoUse`, `ToDoTurn`), a troca, `GetOpenContainer`, `SetOpenContainer`, `Object::getContainer`, `Object::getObjectType` (o tipo falso é o próprio objeto) e os `Send*` são stubs.
+- **O que o teste compara:** as chamadas, os erros, os prints e a exceção de leitura. O `RESULT` 0 lançado não é sorteado (os stubs usam o 0 para "não lança"), e o `ToDoClear` que lança dentro do catch termina o original.
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
@@ -78,3 +107,5 @@ Em [`chat.go`](../../internal/game/interfaces/protocol/decode/chat.go), pelo `de
 | Mutação (fatia 1) | 22 mutantes de `commands.go` (os comandos no jogo e morto, os estados, o y 0, os limites das especiais, a posição no print, o tipo 0, o passo jogado fora, a espera depois do `RESULT`, o passo, as direções, o 0, o número de passos, o `ToDoStop`, a direção sem sinal, o `ToDoStart` depois do erro, a visibilidade das especiais, a posição no container, o `exists`, o mapa, o z), no modo completo. **21 de 21 detectados** (1 não compilou) | L2 | pass |
 | RV-2 | **As falas, os canais e os pedidos:** 4 mundos com 1.500 operações (6.000), em 2 pedaços. Cobertura de `chat.go`: 100% menos o jogador NULL de `CPrivateChannel` | L2 | pass |
 | Mutação (fatia 2) | 24 mutantes de `chat.go` (o modo 12, os modos sem direito, o limite do canal, o destinatário do canal, a quebra de linha, o nível 1 ao gritar e nos canais, fora do canal, o canal 7, o ponto de atividade, o 8 sem gamemaster, o pedido apagado, a rodada, o canal 3 no pedido, o próprio canal, o flag de saída, consigo mesmo, o pedido já atendido, o de outro gamemaster, a conexão do gamemaster, o nome vazio, o "Name"), no modo completo. **23 de 23 detectados** (1 não compilou) | L2 | pass |
+| RV-3a | **Os objetos:** 4 mundos com 1.500 operações (6.000), em 2 pedaços. Cobertura de `objects.go`: 100% menos o `RESULT` 0 e o `ToDoClear` que lança no catch | L2 | pass |
+| Mutação (fatia 3a) | 22 mutantes de `objects.go` (a visibilidade das especiais, o `ToDoClear` do catch, a espera, o rnum 1, o y 0 do destino, a visibilidade do destino, a quantidade 0, a quantidade, o parceiro de 4 bytes, o byte invertido, aceitar e recusar, o `MULTIUSE`, a janela 15, o `ToDoWait`, a janela no `ToDoUse`, o catch de virar, a janela até 15, o `SetOpenContainer` ao fechar, a posição 10 do corpo, o container de fora, a janela vazia), no modo completo. **22 de 22 detectados** | L2 | pass |

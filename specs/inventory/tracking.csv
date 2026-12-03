@@ -1213,18 +1213,18 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080d7cb0,receiving.c,CRotate,175,rename,game/interfaces/protocol/decode,Commands.CRotate,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
 0x080d7d60,receiving.c,CBugReport,980,,,,todo,
 0x080d8140,receiving.c,CErrorFileEntry,1016,,,,todo,
-0x080d8540,receiving.c,CMoveObject,920,,,,todo,
-0x080d88e0,receiving.c,CTradeObject,600,,,,todo,
-0x080d8b40,receiving.c,CInspectTrade,270,,,,todo,
-0x080d8c50,receiving.c,CAcceptTrade,55,,,,todo,
-0x080d8c90,receiving.c,CRejectTrade,55,,,,todo,
-0x080d8cd0,receiving.c,CUseObject,712,,,,todo,
+0x080d8540,receiving.c,CMoveObject,920,rename,game/interfaces/protocol/decode,Commands.CMoveObject,verified,"QUIRK: o rnum do mapa é 1, o RESULT 0 não volta; L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
+0x080d88e0,receiving.c,CTradeObject,600,rename,game/interfaces/protocol/decode,Commands.CTradeObject,verified,"QUIRK: o rnum do mapa é 1, o RESULT 0 não volta; L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
+0x080d8b40,receiving.c,CInspectTrade,270,rename,game/interfaces/protocol/decode,Commands.CInspectTrade,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
+0x080d8c50,receiving.c,CAcceptTrade,55,rename,game/interfaces/protocol/decode,Commands.CAcceptTrade,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
+0x080d8c90,receiving.c,CRejectTrade,55,rename,game/interfaces/protocol/decode,Commands.CRejectTrade,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
+0x080d8cd0,receiving.c,CUseObject,712,rename,game/interfaces/protocol/decode,Commands.CUseObject,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
 0x080d8fa0,receiving.c,CUseTwoObjects,1070,,,,todo,
 0x080d93d0,receiving.c,CUseOnCreature,1128,,,,todo,
-0x080d9840,receiving.c,CTurnObject,584,,,,todo,
-0x080d9a90,receiving.c,CCloseContainer,136,,,,todo,
-0x080d9b20,receiving.c,CUpContainer,344,,,,todo,
-0x080d9c80,receiving.c,CRefreshContainer,152,,,,todo,
+0x080d9840,receiving.c,CTurnObject,584,rename,game/interfaces/protocol/decode,Commands.CTurnObject,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
+0x080d9a90,receiving.c,CCloseContainer,136,rename,game/interfaces/protocol/decode,Commands.CCloseContainer,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
+0x080d9b20,receiving.c,CUpContainer,344,rename,game/interfaces/protocol/decode,Commands.CUpContainer,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
+0x080d9c80,receiving.c,CRefreshContainer,152,rename,game/interfaces/protocol/decode,Commands.CRefreshContainer,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
 0x080d9d20,receiving.c,CGetOutfit,117,,,,todo,
 0x080d9da0,receiving.c,CSetOutfit,520,,,,todo,
 0x080d9fb0,receiving.c,CEditText,552,,,,todo,

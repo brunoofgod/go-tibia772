@@ -49,6 +49,7 @@ type rvWorld struct {
 	throws             map[string]*[]int32
 	objRet             []int32
 	exists             map[uint32]bool
+	extra              map[string]any // os dados de outras fatias
 }
 
 func newRvWorld(t *testing.T, emu *emuclient.Client) *rvWorld {
@@ -201,6 +202,9 @@ func (w *rvWorld) rvPrepare(r *rand.Rand) {
 		"GetObjectRet": append([]int32{}, w.objRet...), "ObjectExists": exists}
 	for n, s := range w.throws {
 		q[n+"Seq"] = append([]int32{}, *s...)
+	}
+	for k, v := range w.extra {
+		q[k] = v
 	}
 	if err := w.emu.QMData(q); err != nil {
 		w.t.Fatal(err)
