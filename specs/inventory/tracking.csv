@@ -1202,14 +1202,14 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080d6ca0,receiving.c,CStop,55,rename,game/interfaces/protocol/decode,Commands.CStop,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
 0x080d6ce0,receiving.c,CLookAtPoint,536,rename,game/interfaces/protocol/decode,Commands.CLookAtPoint,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
 0x080d6f00,receiving.c,CRefreshField,296,rename,game/interfaces/protocol/decode,Commands.CRefreshField,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
-0x080d7030,receiving.c,CTalk,1752,,,,todo,
-0x080d7710,receiving.c,CGetChannels,32,,,,todo,
-0x080d7730,receiving.c,CJoinChannel,248,,,,todo,
-0x080d7830,receiving.c,CLeaveChannel,136,,,,todo,
-0x080d78c0,receiving.c,CPrivateChannel,200,,,,todo,
-0x080d7990,receiving.c,CProcessRequest,296,,,,todo,
-0x080d7ac0,receiving.c,CRemoveRequest,312,,,,todo,
-0x080d7c00,receiving.c,CCancelRequest,165,,,,todo,
+0x080d7030,receiving.c,CTalk,1752,rename,game/interfaces/protocol/decode,Commands.CTalk,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
+0x080d7710,receiving.c,CGetChannels,32,rename,game/interfaces/protocol/decode,Commands.CGetChannels,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
+0x080d7730,receiving.c,CJoinChannel,248,rename,game/interfaces/protocol/decode,Commands.CJoinChannel,verified,"QUIRK: o erro NULL sem o nome; L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
+0x080d7830,receiving.c,CLeaveChannel,136,rename,game/interfaces/protocol/decode,Commands.CLeaveChannel,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
+0x080d78c0,receiving.c,CPrivateChannel,200,rename,game/interfaces/protocol/decode,Commands.CPrivateChannel,verified,"QUIRK: o jogador não é conferido; L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
+0x080d7990,receiving.c,CProcessRequest,296,rename,game/interfaces/protocol/decode,Commands.CProcessRequest,verified,"QUIRK: SendFinishRequest com ""Name""; L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
+0x080d7ac0,receiving.c,CRemoveRequest,312,rename,game/interfaces/protocol/decode,Commands.CRemoveRequest,verified,"QUIRK: SendFinishRequest com ""Name""; L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
+0x080d7c00,receiving.c,CCancelRequest,165,rename,game/interfaces/protocol/decode,Commands.CCancelRequest,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
 0x080d7cb0,receiving.c,CRotate,175,rename,game/interfaces/protocol/decode,Commands.CRotate,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
 0x080d7d60,receiving.c,CBugReport,980,,,,todo,
 0x080d8140,receiving.c,CErrorFileEntry,1016,,,,todo,
@@ -1236,9 +1236,9 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080da7e0,receiving.c,CRevokeInvitation,168,,,,todo,
 0x080da890,receiving.c,CPassLeadership,168,,,,todo,
 0x080da940,receiving.c,CLeaveParty,122,,,,todo,
-0x080da9c0,receiving.c,COpenChannel,129,,,,todo,
-0x080daa50,receiving.c,CInviteToChannel,222,,,,todo,
-0x080dab30,receiving.c,CExcludeFromChannel,190,,,,todo,
+0x080da9c0,receiving.c,COpenChannel,129,rename,game/interfaces/protocol/decode,Commands.COpenChannel,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
+0x080daa50,receiving.c,CInviteToChannel,222,rename,game/interfaces/protocol/decode,Commands.CInviteToChannel,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
+0x080dab30,receiving.c,CExcludeFromChannel,190,rename,game/interfaces/protocol/decode,Commands.CExcludeFromChannel,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
 0x080dabf0,receiving.c,CCancel,159,,,,todo,
 0x080dac90,receiving.c,CAddBuddy,136,,,,todo,
 0x080dad20,receiving.c,CRemoveBuddy,104,,,,todo,

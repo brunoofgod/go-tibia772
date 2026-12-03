@@ -819,6 +819,29 @@ def _object_exists(m: "Machine") -> int:
     return 1 if m.read_u32(m.arg(0)) in (m.libc.qm_data.get("ObjectExists") or []) else 0
 
 
+def _join_channel(m: "Machine") -> object:
+    """JoinChannel(int channel, unsigned long) (operate.c): registra, lança o
+    próximo RESULT de qm_data["JoinChannelSeq"] e devolve o próximo de
+    qm_data["JoinChannelRet"] (0 sem)."""
+    _record(m, "JoinChannel", {"ch": _i32(m.arg(0)), "cr": m.arg(1)})
+    code = _seq(m, "JoinChannelSeq", 0)
+    if code != 0:
+        return _throw_result(m, code)
+    return _seq(m, "JoinChannelRet", 0) & 1
+
+
+def _todo_talk(m: "Machine") -> object:
+    """TCreature::ToDoTalk(int mode, char* addressee, char* text, bool)
+    (cract.c): registra (o destinatário NULL é 0; senão, o texto) e lança o
+    próximo RESULT de qm_data["ToDoTalkSeq"] (0: não lança)."""
+    to = m.arg(2)
+    _record(m, "ToDoTalk", {"cr": m.arg(0), "mode": _i32(m.arg(1)),
+                            "addressee": 0 if to == 0 else m.read_cstr(to).decode("latin-1"),
+                            "text": m.read_cstr(m.arg(3)).decode("latin-1"), "spam": m.arg(4) & 0xFF})
+    code = _seq(m, "ToDoTalkSeq", 0)
+    return _throw_result(m, code) if code != 0 else None
+
+
 def _set_type_id(m: "Machine") -> None:
     """ObjectType::setTypeID(int) (objects.c): só grava o número, sem o
     catálogo, sem registrar."""
@@ -1529,9 +1552,18 @@ STUBS: dict[str, Callable] = {
     "_ZN6Object6existsEv": _object_exists,
     "_Z4Lookm6Object": _look,
     "_ZN10ObjectType9setTypeIDEi": _set_type_id,
+    "_Z11JoinChannelim": _join_channel,
+    "_Z12LeaveChannelimb": _recorder("LeaveChannel", ("ch", "i32"), ("cr", "u32"), ("flag", "u8")),
+    "_Z18SendPrivateChannelP11TConnectionPc": _recorder("SendPrivateChannel", ("conn", "u32"), ("name", "str")),
+    "_Z20SendOpenRequestQueueP11TConnection": _recorder("SendOpenRequestQueue", ("conn", "u32")),
+    "_Z20SendExistingRequestsP11TConnection": _recorder("SendExistingRequests", ("conn", "u32")),
+    "_Z15SendOpenChannelP11TConnectioni": _recorder("SendOpenChannel", ("conn", "u32"), ("ch", "i32")),
+    "_Z12SendChannelsP11TConnection": _recorder("SendChannels", ("conn", "u32")),
+    "_Z11OpenChannelm": _recorder_throwing("OpenChannel", ("cr", "u32")),
+    "_Z15InviteToChannelmPc": _recorder_throwing("InviteToChannel", ("cr", "u32"), ("name", "str")),
+    "_Z18ExcludeFromChannelmPc": _recorder_throwing("ExcludeFromChannel", ("cr", "u32"), ("name", "str")),
     "_ZN9TCreature8ToDoWaitEi": _recorder("ToDoWait", ("cr", "u32"), ("ms", "i32")),
-    "_ZN9TCreature8ToDoTalkEiPcS0_b": _recorder("ToDoTalk", ("cr", "u32"), ("mode", "i32"), ("addressee", "u32"),
-                                                  ("text", "str"), ("spam", "u8")),
+    "_ZN9TCreature8ToDoTalkEiPcS0_b": _todo_talk,
     "_ZN9TCreature6RotateEh": _recorder("Rotate", ("cr", "u32"), ("dir", "u8")),
     "_ZN9TCreature6RotateEPS_": _recorder("RotateTo", ("cr", "u32"), ("target", "u32")),
     "_ZN7TCombat13SetAttackModeEh": _recorder("SetAttackMode", ("combat", "u32"), ("mode", "u8")),

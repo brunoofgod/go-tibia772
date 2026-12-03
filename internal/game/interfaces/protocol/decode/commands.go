@@ -65,7 +65,8 @@ const (
 
 // Commands é o leitor de comandos.
 type Commands struct {
-	Env Env
+	Env  Env
+	Chat ChatEnv // as falas e os canais (fatia 2)
 }
 
 func (m Commands) errorf(format string, args ...any) { m.Env.Error(fmt.Sprintf(format, args...)) }

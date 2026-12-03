@@ -5,13 +5,13 @@
 | Fatia | Conteúdo | Status |
 |---|---|---|
 | **1. As conferências e o movimento** | `CommandAllowed`, `CheckSpecialCoordinates`, `CheckVisibility`, `CheckObjectType`, `GetObjectType`, `CGoDirection`, `CGoPath`, `CStop`, `CRotate`, `CLookAtPoint`, `CRefreshField` | **feita** (2026-12-03) |
-| 2. As falas, os canais e os pedidos | `CTalk`, `CGetChannels`, `CJoinChannel`, `CLeaveChannel`, `CPrivateChannel`, `CProcessRequest`, `CRemoveRequest`, `CCancelRequest`, `COpenChannel`, `CInviteToChannel`, `CExcludeFromChannel` | a fazer |
+| **2. As falas, os canais e os pedidos** | `CTalk`, `CGetChannels`, `CJoinChannel`, `CLeaveChannel`, `CPrivateChannel`, `CProcessRequest`, `CRemoveRequest`, `CCancelRequest`, `COpenChannel`, `CInviteToChannel`, `CExcludeFromChannel` | **feita** (2026-12-03) |
 | 3. Os objetos | `CMoveObject`, `CTradeObject`, `CInspectTrade`, `CAcceptTrade`, `CRejectTrade`, `CUseObject`, `CUseTwoObjects`, `CUseOnCreature`, `CTurnObject`, `CCloseContainer`, `CUpContainer`, `CRefreshContainer` | a fazer |
 | 4. O jogador e o grupo | `CGetOutfit`, `CSetOutfit`, `CEditText`, `CEditList`, `CSetTactics`, `CAttack`, os do grupo, `CCancel`, `CAddBuddy`, `CRemoveBuddy`, `CQuitGame` | a fazer |
 | 5. Os relatórios e o despacho | `CBugReport`, `CErrorFileEntry`, `CRuleViolation`, `ReceiveData` | a fazer |
 
 - **Destino Go:** [`internal/game/interfaces/protocol/decode`](../../internal/game/interfaces/protocol/decode/commands.go): `decode.Commands` lê do `stream.ReadBuffer` (o `TReadBuffer`) e chama o jogo pelo `decode.Env`. A conexão é o `decode.Conn` (opaco; `nil` é o NULL). Os que lançam `RESULT` no original devolvem `error` (um `result.Result`); o erro de leitura do pacote (o `const char*` "buffer empty") sobe como `error`.
-- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1).
+- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2).
 
 ## 1. Fatia 1: as conferências e o movimento
 
@@ -41,8 +41,40 @@
 - **O real e os stubs:** os comandos e o `TReadBuffer` são os de verdade; `GetPlayer`, `GetPosition`, `IsVisible`, `IsOnMap`, `ObjectTypeExists`, `ObjectType::setTypeID`, `GetObject`, `Object::exists`, `Look`, a fila (`ToDoClear`, `ToDoAdd`, `ToDoStart`, `ToDoYield`, `ToDoStop`, `ToDoRotate`) e os `Send*` são stubs que registram.
 - **O que o teste compara:** as chamadas, os erros, os prints, o retorno e a exceção de leitura.
 
+## 1a. Fatia 2: as falas, os canais e os pedidos
+
+Em [`chat.go`](../../internal/game/interfaces/protocol/decode/chat.go), pelo `decode.ChatEnv` (os direitos, o nível, os canais, a fila de falas, os pedidos do jogador e os `Send*`).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `CTalk(conn, buf)` | `Commands.CTalk` | o modo (1 a 15 menos o 12; senão o print), o destinatário (os privados 4, 7, 11, 15; até 29 bytes; vazio é o print), o canal (os de canal 5, 10, 14; o que não existe é o print; o destinatário vira o número) e o texto (até 255 bytes; vazio é o print). Sem jogador, o print; com quebra de linha, o erro. Sem o direito, os modos de gamemaster viram os comuns (7 → 4 sem `READ_GAMEMASTER_CHANNEL`; 9, 10, 11 → 1, 5, 4 sem `GAMEMASTER_BROADCAST`; 13, 14, 15 → 1, 5, 4 sem `ANONYMOUS_BROADCAST`). O nível 1 não grita (3) nem fala em canal (5). Os de canal: o dos pedidos (3) é o print; fora do canal, vira o 1 sem destinatário. No canal 7 com `HIGHLIGHT_HELP_CHANNEL`, o ponto de atividade do tutor e o modo 12. O 8 (a fala de quem pediu) vai ao gamemaster que atende (sem ele: o aviso; se sumiu, `SendCloseRequest` e o pedido apagado). O 6 abre o pedido (`AddDynamicString`, a rodada, ninguém atendendo) e o mostra a cada conexão de 3 a 6 com o jogador no canal 3. O resto: `ToDoTalk` e `ToDoStart`, com o `RESULT` ao cliente e a espera |
+| `CGetChannels(conn)` | `Commands.CGetChannels` | `SendChannels` |
+| `CJoinChannel(conn, buf)` | `Commands.CJoinChannel` | o canal(2) que existe: `JoinChannel` e, no dos pedidos, `SendOpenRequestQueue` e `SendExistingRequests`; no próprio, `SendOpenOwnChannel`; senão `SendOpenChannel`. O `RESULT` é o print "Spieler darf Kanal nicht hören" |
+| `CLeaveChannel(conn, buf)` | `Commands.CLeaveChannel` | o canal(2) que existe: `LeaveChannel(ch, id, true)` |
+| `CPrivateChannel(conn, buf)` | `Commands.CPrivateChannel` | o nome: `GetCharacterID` (0: o `RESULT` 26), consigo mesmo é o aviso, senão `SendPrivateChannel` com `GetCharacterName` |
+| `CProcessRequest(conn, buf)` | `Commands.CProcessRequest` | o gamemaster (com o canal 3 disponível) e o nome: `IdentifyPlayer` (fora: o aviso); o pedido aberto e sem ninguém passa a ele e sai da fila (`DeleteGamemasterRequest`); senão o aviso |
+| `CRemoveRequest(conn, buf)` | `Commands.CRemoveRequest` | como `CProcessRequest`; o pedido sem ninguém sai da fila; o dele (ou o sem ninguém) é fechado (`SendCloseRequest` à conexão de quem pediu) e apagado |
+| `CCancelRequest(conn)` | `Commands.CCancelRequest` | com o canal 3 disponível e o pedido aberto: sem ninguém, sai da fila; senão `SendFinishRequest` ao gamemaster; o pedido é apagado |
+| `COpenChannel(conn)`, `CInviteToChannel(conn, buf)`, `CExcludeFromChannel(conn, buf)` | idem | `OpenChannel`, `InviteToChannel` (o nome vazio é o print de nível 2) e `ExcludeFromChannel`, com o `RESULT` ao cliente |
+
+### Quirks preservados (fatia 2)
+| Quirk | Onde |
+|---|---|
+| O nome que vai a `SendFinishRequest` é o texto "Name", não o do jogador | `CProcessRequest`, `CRemoveRequest` |
+| O jogador da conexão não é conferido (o original lê do NULL); o Go não faz nada | `CPrivateChannel` |
+| O erro da conexão NULL perdeu o nome ("CJoinChannel:  ist NULL.") | `CJoinChannel` |
+| O texto do pedido apagado continua na tabela de textos dinâmicos (só `Request` volta a 0) | `CTalk`, `CRemoveRequest`, `CCancelRequest` |
+| O jogador é procurado antes de ler o nome; sem ele, o nome fica no pacote | `CInviteToChannel`, `CExcludeFromChannel` |
+
+### Emulador (fatia 2)
+- **O mundo:** 3 conexões (os estados sorteados) e 5 jogadores com o `TPlayer` no emulador (o id, o nome, o nível, a conexão e os campos do pedido, sorteados a cada operação); os direitos, os canais assinados e disponíveis, quantos canais há, `GetCreature`, `GetPlayer`, a rodada, `IdentifyPlayer`, `GetCharacterID` e `GetCharacterName`, e os `RESULT` da fila e dos canais.
+- **O real e os stubs:** os comandos e o `TReadBuffer` são os de verdade; o resto são stubs que registram (`ToDoTalk` registra o destinatário como texto).
+- **O que o teste compara:** as chamadas, os erros, os prints, a exceção de leitura e os campos do pedido de cada jogador (`Request`, `RequestTimestamp`, `RequestProcessingGamemaster`, `TutorActivities`).
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
 | RV-1 | **As conferências e o movimento:** 4 mundos com 1.500 operações (6.000), em 2 pedaços. Cobertura de `commands.go`: 100% | L2 | pass |
 | Mutação (fatia 1) | 22 mutantes de `commands.go` (os comandos no jogo e morto, os estados, o y 0, os limites das especiais, a posição no print, o tipo 0, o passo jogado fora, a espera depois do `RESULT`, o passo, as direções, o 0, o número de passos, o `ToDoStop`, a direção sem sinal, o `ToDoStart` depois do erro, a visibilidade das especiais, a posição no container, o `exists`, o mapa, o z), no modo completo. **21 de 21 detectados** (1 não compilou) | L2 | pass |
+| RV-2 | **As falas, os canais e os pedidos:** 4 mundos com 1.500 operações (6.000), em 2 pedaços. Cobertura de `chat.go`: 100% menos o jogador NULL de `CPrivateChannel` | L2 | pass |
+| Mutação (fatia 2) | 24 mutantes de `chat.go` (o modo 12, os modos sem direito, o limite do canal, o destinatário do canal, a quebra de linha, o nível 1 ao gritar e nos canais, fora do canal, o canal 7, o ponto de atividade, o 8 sem gamemaster, o pedido apagado, a rodada, o canal 3 no pedido, o próprio canal, o flag de saída, consigo mesmo, o pedido já atendido, o de outro gamemaster, a conexão do gamemaster, o nome vazio, o "Name"), no modo completo. **23 de 23 detectados** (1 não compilou) | L2 | pass |
