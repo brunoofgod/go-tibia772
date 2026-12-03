@@ -1225,25 +1225,25 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080d9a90,receiving.c,CCloseContainer,136,rename,game/interfaces/protocol/decode,Commands.CCloseContainer,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
 0x080d9b20,receiving.c,CUpContainer,344,rename,game/interfaces/protocol/decode,Commands.CUpContainer,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
 0x080d9c80,receiving.c,CRefreshContainer,152,rename,game/interfaces/protocol/decode,Commands.CRefreshContainer,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
-0x080d9d20,receiving.c,CGetOutfit,117,,,,todo,
-0x080d9da0,receiving.c,CSetOutfit,520,,,,todo,
-0x080d9fb0,receiving.c,CEditText,552,,,,todo,
-0x080da1e0,receiving.c,CEditList,552,,,,todo,
-0x080da410,receiving.c,CSetTactics,296,,,,todo,
-0x080da540,receiving.c,CAttack,238,,,,todo,
-0x080da630,receiving.c,CInviteToParty,312,,,,todo,
-0x080da770,receiving.c,CJoinParty,105,,,,todo,
-0x080da7e0,receiving.c,CRevokeInvitation,168,,,,todo,
-0x080da890,receiving.c,CPassLeadership,168,,,,todo,
-0x080da940,receiving.c,CLeaveParty,122,,,,todo,
+0x080d9d20,receiving.c,CGetOutfit,117,rename,game/interfaces/protocol/decode,Commands.CGetOutfit,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080d9da0,receiving.c,CSetOutfit,520,rename,game/interfaces/protocol/decode,Commands.CSetOutfit,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080d9fb0,receiving.c,CEditText,552,rename,game/interfaces/protocol/decode,Commands.CEditText,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080da1e0,receiving.c,CEditList,552,rename,game/interfaces/protocol/decode,Commands.CEditList,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080da410,receiving.c,CSetTactics,296,rename,game/interfaces/protocol/decode,Commands.CSetTactics,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080da540,receiving.c,CAttack,238,rename,game/interfaces/protocol/decode,Commands.CAttack,verified,"QUIRK: o RESULT 0 não volta; L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080da630,receiving.c,CInviteToParty,312,rename,game/interfaces/protocol/decode,Commands.CInviteToParty,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080da770,receiving.c,CJoinParty,105,rename,game/interfaces/protocol/decode,Commands.CJoinParty,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080da7e0,receiving.c,CRevokeInvitation,168,rename,game/interfaces/protocol/decode,Commands.CRevokeInvitation,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080da890,receiving.c,CPassLeadership,168,rename,game/interfaces/protocol/decode,Commands.CPassLeadership,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080da940,receiving.c,CLeaveParty,122,rename,game/interfaces/protocol/decode,Commands.CLeaveParty,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
 0x080da9c0,receiving.c,COpenChannel,129,rename,game/interfaces/protocol/decode,Commands.COpenChannel,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
 0x080daa50,receiving.c,CInviteToChannel,222,rename,game/interfaces/protocol/decode,Commands.CInviteToChannel,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
 0x080dab30,receiving.c,CExcludeFromChannel,190,rename,game/interfaces/protocol/decode,Commands.CExcludeFromChannel,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
-0x080dabf0,receiving.c,CCancel,159,,,,todo,
-0x080dac90,receiving.c,CAddBuddy,136,,,,todo,
-0x080dad20,receiving.c,CRemoveBuddy,104,,,,todo,
+0x080dabf0,receiving.c,CCancel,159,rename,game/interfaces/protocol/decode,Commands.CCancel,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080dac90,receiving.c,CAddBuddy,136,rename,game/interfaces/protocol/decode,Commands.CAddBuddy,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
+0x080dad20,receiving.c,CRemoveBuddy,104,rename,game/interfaces/protocol/decode,Commands.CRemoveBuddy,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
 0x080dad90,receiving.c,CRuleViolation,984,,,,todo,
-0x080db170,receiving.c,CQuitGame,154,,,,todo,
+0x080db170,receiving.c,CQuitGame,154,rename,game/interfaces/protocol/decode,Commands.CQuitGame,verified,"QUIRK: a conexão NULL não é conferida; L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
 0x080db210,receiving.c,ReceiveData,1910,,,,todo,
 0x080db990,receiving.c,ReceiveData,127,,,,todo,
 0x080dba10,receiving.c,_GLOBAL__I__Z14CommandAllowedP11TConnectiont,30,drop,,,todo,gerado pelo compilador

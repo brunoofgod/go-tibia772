@@ -8,11 +8,11 @@
 | **2. As falas, os canais e os pedidos** | `CTalk`, `CGetChannels`, `CJoinChannel`, `CLeaveChannel`, `CPrivateChannel`, `CProcessRequest`, `CRemoveRequest`, `CCancelRequest`, `COpenChannel`, `CInviteToChannel`, `CExcludeFromChannel` | **feita** (2026-12-03) |
 | **3a. Os objetos** | `CMoveObject`, `CTradeObject`, `CInspectTrade`, `CAcceptTrade`, `CRejectTrade`, `CUseObject`, `CTurnObject`, `CCloseContainer`, `CUpContainer`, `CRefreshContainer` | **feita** (2026-12-03) |
 | **3b. Usar com outro** | `CUseTwoObjects`, `CUseOnCreature` | **feita** (2026-12-03) |
-| 4. O jogador e o grupo | `CGetOutfit`, `CSetOutfit`, `CEditText`, `CEditList`, `CSetTactics`, `CAttack`, os do grupo, `CCancel`, `CAddBuddy`, `CRemoveBuddy`, `CQuitGame` | a fazer |
+| **4. O jogador e o grupo** | `CGetOutfit`, `CSetOutfit`, `CEditText`, `CEditList`, `CSetTactics`, `CAttack`, os do grupo, `CCancel`, `CAddBuddy`, `CRemoveBuddy`, `CQuitGame` | **feita** (2026-12-03) |
 | 5. Os relatórios e o despacho | `CBugReport`, `CErrorFileEntry`, `CRuleViolation`, `ReceiveData` | a fazer |
 
 - **Destino Go:** [`internal/game/interfaces/protocol/decode`](../../internal/game/interfaces/protocol/decode/commands.go): `decode.Commands` lê do `stream.ReadBuffer` (o `TReadBuffer`) e chama o jogo pelo `decode.Env`. A conexão é o `decode.Conn` (opaco; `nil` é o NULL). Os que lançam `RESULT` no original devolvem `error` (um `result.Result`); o erro de leitura do pacote (o `const char*` "buffer empty") sobe como `error`.
-- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2), [`receiveobjects_test.go`](../../test/differential/receiveobjects_test.go) (fatia 3a), [`receiveuse_test.go`](../../test/differential/receiveuse_test.go) (fatia 3b).
+- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2), [`receiveobjects_test.go`](../../test/differential/receiveobjects_test.go) (fatia 3a), [`receiveuse_test.go`](../../test/differential/receiveuse_test.go) (fatia 3b), [`receiveplayer_test.go`](../../test/differential/receiveplayer_test.go) (fatia 4).
 
 ## 1. Fatia 1: as conferências e o movimento
 
@@ -119,6 +119,36 @@ Em [`use.go`](../../internal/game/interfaces/protocol/decode/use.go), pelo `deco
 - **O real e os stubs:** os comandos e o `TReadBuffer` são os de verdade; `GetCreature` e `ToDoUse(n, Object, Object)` são stubs, além dos da fatia 3a.
 - **O que o teste compara:** as chamadas, os erros, os prints e a exceção de leitura.
 
+## 1d. Fatia 4: o jogador e o grupo
+
+Em [`player.go`](../../internal/game/interfaces/protocol/decode/player.go), pelo `decode.PlayerEnv` (os direitos, a roupa, os textos e as listas, o combate, o grupo, os amigos e sair).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `CGetOutfit(conn)` | `Commands.CGetOutfit` | com o direito 71, o aviso; senão `SendOutfit` |
+| `CSetOutfit(conn, buf)` | `Commands.CSetOutfit` | o tipo(2) e as 4 cores: homem 0x80–0x86, mulher 0x88–0x8e (as 3 últimas só com `PREMIUM_ACCOUNT`; senão o print), os outros sexos qualquer; as cores até 0x84 (senão o print). Sem disfarce (a atual igual à original), a atual muda e é anunciada (`AnnounceChangedCreature(id, 3)`); a original sempre muda |
+| `CEditText(conn, buf)` | `Commands.CEditText` | o objeto(4): que existe e é de `WRITE`, ou de `WRITEONCE` sem texto (senão o `RESULT` 1); o texto (até 4.095 bytes) menor que `MAXLENGTH` (ou `MAXLENGTHONCE`; senão o `RESULT` 4); `EditText`, com o `RESULT` ao cliente |
+| `CEditList(conn, buf)` | `Commands.CEditList` | o tipo, o id(4) e o texto: 1 `ChangeGuests`, 2 `ChangeSubowners` (a casa é o id em 16 bits), 3 `ChangeNameDoor` (o objeto que existe, de `NAMEDOOR` e `TEXT`; senão o `RESULT` 1); os outros, o erro; o `RESULT` ao cliente |
+| `CSetTactics(conn, buf)` | `Commands.CSetTactics` | o ataque (1–3), perseguir (0, 1) e o seguro (0, 1), senão o print; `SetAttackMode`, `SetChaseMode`, `SetSecureMode` |
+| `CAttack(conn, buf, follow)` | `Commands.CAttack` | o id(4): `SetAttackDest`, `ToDoAttack` e `ToDoStart`, com o `RESULT` (menos o 0) ao cliente e a espera |
+| `CInviteToParty`, `CJoinParty`, `CRevokeInvitation`, `CPassLeadership`, `CLeaveParty` | idem | o id(4); convidar só quem existe e se vê (`0xa3`); desfazer o convite, passar a liderança e sair só num grupo (`GetPartyLeader`; senão o print) |
+| `CCancel(conn)` | `Commands.CCancel` | `StopAttack(0)`, `ToDoClear` (o passo jogado fora: `SendSnapback`) e `ToDoYield`; o `RESULT` só pula para a espera |
+| `CAddBuddy`, `CRemoveBuddy` | idem | o nome (não vazio) ou o id: `TPlayer::AddBuddy`, `TPlayer::RemoveBuddy` |
+| `CQuitGame(conn)` | `Commands.CQuitGame` | `LogoutPossible`: 1 (em luta) e 2 (ali) são os avisos; 0 (e os outros, com o erro) `ToDoClear` e `Logout(0, true)`; sem jogador, só `Logout` |
+
+### Quirks preservados (fatia 4)
+| Quirk | Onde |
+|---|---|
+| O jogador é procurado antes de ler; sem ele, o pacote não é lido | `CSetOutfit`, `CAttack`, os do grupo |
+| O `RESULT` 0 lançado não volta ao cliente | `CAttack` |
+| A conexão NULL não é conferida | `CQuitGame` |
+| O `RESULT` de `CCancel` não volta ao cliente: só pula para a espera | `CCancel` |
+
+### Emulador (fatia 4)
+- **O mundo:** o da fatia 3b, com o sexo e as duas roupas do jogador na memória (às vezes iguais), os direitos 0 e 71, os objetos de texto (os flags `WRITE`, `WRITEONCE`, `NAMEDOOR`, `TEXT`, os tamanhos e o texto já escrito), o líder do grupo e o retorno de `LogoutPossible`.
+- **O real e os stubs:** os comandos e o `TReadBuffer` são os de verdade; o resto são stubs que registram (`ToDoClear` só lança em `CCancel`: nos outros, o original terminaria).
+- **O que o teste compara:** as chamadas, os erros, os prints, a exceção de leitura e as duas roupas do jogador na memória.
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
@@ -130,3 +160,5 @@ Em [`use.go`](../../internal/game/interfaces/protocol/decode/use.go), pelo `deco
 | Mutação (fatia 3a) | 22 mutantes de `objects.go` (a visibilidade das especiais, o `ToDoClear` do catch, a espera, o rnum 1, o y 0 do destino, a visibilidade do destino, a quantidade 0, a quantidade, o parceiro de 4 bytes, o byte invertido, aceitar e recusar, o `MULTIUSE`, a janela 15, o `ToDoWait`, a janela no `ToDoUse`, o catch de virar, a janela até 15, o `SetOpenContainer` ao fechar, a posição 10 do corpo, o container de fora, a janela vazia), no modo completo. **22 de 22 detectados** | L2 | pass |
 | RV-3b | **Usar com outro:** 4 mundos com 1.500 operações (6.000), em 2 pedaços. Cobertura de `use.go`: 100% | L2 | pass |
 | Mutação (fatia 3b) | 16 mutantes de `use.go` (o `MULTIUSE`, o tipo 0 do segundo, o rnum do segundo, o `ToDoClear` do catch, o tipo 0, a criatura, a visibilidade da criatura, o tipo recusado, os limites em x e em y, o `RESULT` 5, o rnum, o objeto da criatura, a quantidade, o `abs`, a espera), no modo completo. **11 de 12 detectados** (4 não compilaram); o que sobra (a criatura de id 0) é equivalente. O gerador ganhou a janela 1 e a criatura ao lado do jogador | L2 | pass |
+| RV-4 | **O jogador e o grupo:** 4 mundos com 1.500 operações (6.000), em 2 pedaços. Cobertura de `player.go`: 100% menos o jogador NULL no fim de `CEditText` e o erro que não é `RESULT` em `CCancel` | L2 | pass |
+| Mutação (fatia 4) | 24 mutantes de `player.go` (o direito 71, os limites das roupas de homem e de mulher, a premium, as cores, o disfarce, o anúncio, o `WRITEONCE` com texto, o tamanho de cada flag, o limite do texto, o `RESULT` 4, os convidados e os subdonos, o `NAMEDOOR`, perseguir, o seguro, o `RESULT` 0 do ataque, a visibilidade do convidado, o grupo, sair do grupo, o passo jogado fora, o nome vazio, os retornos de `LogoutPossible`, o `ToDoClear` ao sair), no modo completo. **22 de 23 detectados** (1 não compilou); o que sobra é o `RESULT` 0 de `CAttack`, que os stubs não lançam (o 0 é "não lança") | L2 | pass |

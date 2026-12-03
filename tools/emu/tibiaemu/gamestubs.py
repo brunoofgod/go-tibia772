@@ -849,6 +849,20 @@ def _get_container(m: "Machine") -> object:
     return _ret_sret(m, obj)
 
 
+def _instance_attribute(m: "Machine") -> int:
+    """Object::getAttribute(INSTANCEATTRIBUTE) (map.c): qm_data["InstanceAttr"]
+    ["objeto:atributo"] (0 sem), sem registrar."""
+    key = f"{m.read_u32(m.arg(0))}:{m.arg(1)}"
+    return (m.libc.qm_data.get("InstanceAttr") or {}).get(key, 0) & 0xFFFFFFFF
+
+
+def _logout_possible(m: "Machine") -> int:
+    """TCreature::LogoutPossible() (crmain.c): registra e devolve o próximo de
+    qm_data["LogoutPossibleRet"] (0 sem)."""
+    _record(m, "LogoutPossible", {"cr": m.arg(0)})
+    return _seq(m, "LogoutPossibleRet", 0) & 0xFFFFFFFF
+
+
 def _set_type_id(m: "Machine") -> None:
     """ObjectType::setTypeID(int) (objects.c): só grava o número, sem o
     catálogo, sem registrar."""
@@ -1575,6 +1589,19 @@ STUBS: dict[str, Callable] = {
     "_ZN9TCreature7ToDoUseEh6ObjectS0_": _recorder_throwing(
         "ToDoUseObjects", ("cr", "u32"), ("count", "u8"), ("obj", "ref"), ("obj2", "ref")),
     "_ZN6Object12getContainerEv": _get_container,
+    "_ZN6Object12getAttributeE17INSTANCEATTRIBUTE": _instance_attribute,
+    "_ZN9TCreature14LogoutPossibleEv": _logout_possible,
+    "_Z12ChangeGueststP7TPlayerPc": _recorder_throwing("ChangeGuests", ("house", "u32"), ("cr", "u32"), ("text", "str")),
+    "_Z15ChangeSubownerstP7TPlayerPc": _recorder_throwing("ChangeSubowners", ("house", "u32"), ("cr", "u32"), ("text", "str")),
+    "_Z14ChangeNameDoor6ObjectP7TPlayerPc": _recorder_throwing("ChangeNameDoor", ("obj", "ref"), ("cr", "u32"), ("text", "str")),
+    "_Z8EditTextm6ObjectPc": _recorder_throwing("EditText", ("cr", "u32"), ("obj", "ref"), ("text", "str")),
+    "_ZN7TCombat13SetSecureModeEh": _recorder("SetSecureMode", ("combat", "u32"), ("mode", "u8")),
+    "_Z13InviteToPartymm": _recorder("InviteToParty", ("cr", "u32"), ("guest", "u32")),
+    "_Z9JoinPartymm": _recorder("JoinParty", ("cr", "u32"), ("host", "u32")),
+    "_Z16RevokeInvitationmm": _recorder("RevokeInvitation", ("cr", "u32"), ("guest", "u32")),
+    "_Z14PassLeadershipmm": _recorder("PassLeadership", ("cr", "u32"), ("member", "u32")),
+    "_ZN7TPlayer8AddBuddyEPc": _recorder("AddBuddy", ("cr", "u32"), ("name", "str")),
+    "_ZN7TPlayer11RemoveBuddyEm": _recorder("RemoveBuddy", ("cr", "u32"), ("id", "u32")),
     "_Z12LeaveChannelimb": _recorder("LeaveChannel", ("ch", "i32"), ("cr", "u32"), ("flag", "u8")),
     "_Z18SendPrivateChannelP11TConnectionPc": _recorder("SendPrivateChannel", ("conn", "u32"), ("name", "str")),
     "_Z20SendOpenRequestQueueP11TConnection": _recorder("SendOpenRequestQueue", ("conn", "u32")),
