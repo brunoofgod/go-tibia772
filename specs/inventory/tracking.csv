@@ -1315,7 +1315,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080cc3e0,sending.c,SendMapObject,3615,rename,game/interfaces/protocol/encode,Encoder.SendMapObject,verified,"L2 fatia 2a de sending (8 mundos, 2.400 operações)"
 0x080cd200,sending.c,SendMapPoint,180,rename,game/interfaces/protocol/encode,Encoder.SendMapPoint,verified,"L2 fatia 2a de sending (8 mundos, 2.400 operações)"
 0x080cd2c0,sending.c,SendResult,961,rename,game/interfaces/protocol/encode,Encoder.SendResult,verified,"L2 fatia 3a de sending (6 mundos, 2.400 operações)"
-0x080cd690,sending.c,SendRefresh,318,,,,todo,
+0x080cd690,sending.c,SendRefresh,318,rename,game/interfaces/protocol/encode,Encoder.SendRefresh,verified,"L2 fatia 3c de sending (6 mundos, 1.800 operações)"
 0x080cd7d0,sending.c,SendInitGame,520,rename,game/interfaces/protocol/encode,SendInitGame,verified,"L2 fatia 3a de sending (6 mundos, 2.400 operações)"
 0x080cd9e0,sending.c,SendRights,428,rename,game/interfaces/protocol/encode,SendRights,verified,"QUIRK: sem nenhuma ação, o pacote fica sem Finish; L2 fatia 3a de sending (6 mundos, 2.400 operações)"
 0x080cdb90,sending.c,SendPing,119,rename,game/interfaces/protocol/encode,SendPing,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
@@ -1342,7 +1342,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080d0e50,sending.c,SendTextualEffect,724,rename,game/interfaces/protocol/encode,Encoder.SendTextualEffect,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d1130,sending.c,SendMissileEffect,792,rename,game/interfaces/protocol/encode,SendMissileEffect,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d1450,sending.c,SendMarkCreature,364,rename,game/interfaces/protocol/encode,SendMarkCreature,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
-0x080d15c0,sending.c,SendEditText,1984,,,,todo,
+0x080d15c0,sending.c,SendEditText,1984,rename,game/interfaces/protocol/encode,Encoder.SendEditText,verified,"L2 fatia 3c de sending (6 mundos, 1.800 operações)"
 0x080d1d80,sending.c,SendEditList,588,rename,game/interfaces/protocol/encode,Encoder.SendEditList,verified,"QUIRK: o texto longo deixa o cabeçalho sem Finish; L2 fatia 1 de sending (8 mundos, 4.800 operações)"
 0x080d1fd0,sending.c,SendAmbiente,302,rename,game/interfaces/protocol/encode,SendAmbiente,verified,"L2 fatia 3a de sending (6 mundos, 2.400 operações)"
 0x080d2100,sending.c,SendCreatureHealth,410,rename,game/interfaces/protocol/encode,Encoder.SendCreatureHealth,verified,"L2 fatia 2b de sending (8 mundos, 2.400 operações)"

@@ -759,6 +759,13 @@ def _channel_name(m: "Machine") -> int:
     return 0 if text is None else _malloc_text(m, text)
 
 
+def _get_spellbook(m: "Machine") -> None:
+    """GetSpellbook(unsigned long, char* buf) (magic.c): escreve em buf o texto
+    de qm_data["Spellbook"][id] (vazio sem), sem registrar."""
+    text = (m.libc.qm_data.get("Spellbook") or {}).get(str(m.arg(0)), "")
+    m.write(m.arg(1), text.encode("latin-1") + bytes(1))
+
+
 def _get_magic_item_description(m: "Machine") -> None:
     """GetMagicItemDescription(Object, char* buf, int& level) (magic.c):
     registra e escreve o próximo [nome, nível] de qm_data["MagicItemDescription"]."""
@@ -1580,6 +1587,7 @@ STUBS: dict[str, Callable] = {
     "_Z19GetNumberOfChannelsv": _number_of_channels,
     "_Z16ChannelAvailableim": _channel_available,
     "_Z14GetChannelNameim": _channel_name,
+    "_Z12GetSpellbookmPc": _get_spellbook,
     "_ZN10TSkillBase8SetTimerEtiiii": _skill_set_timer,
     "_Z4Copy6ObjectS_": _copy,
     "_Z18GetInventoryWeightm": _inventory_weight,

@@ -1,6 +1,6 @@
 # Módulo original: `sending.c` (os pacotes para o cliente)
 
-- **Status da spec:** em andamento. O módulo monta os pacotes do protocolo 7.72 que o servidor manda ao cliente, num anel de saída por conexão. É portado em fatias:
+- **Status da spec:** completa (2026-12-03): as 6 fatias feitas e verificadas. O módulo monta os pacotes do protocolo 7.72 que o servidor manda ao cliente, num anel de saída por conexão. É portado em fatias:
 
 | Fatia | Conteúdo | Status |
 |---|---|---|
@@ -9,10 +9,10 @@
 | **2b. Os containers, o inventário, a troca e as criaturas** | `SendContainer`, `SendCreateInContainer`, `SendChangeInContainer`, `SendDeleteInContainer`, `SendBodyInventory`, `SendSetInventory`, `SendTradeObjects`, `SendTradeOffer`, `SendCreatureHealth`, `SendCreatureLight`, `SendCreatureOutfit`, `SendCreatureSpeed`, `SendCreatureSkull`, `SendCreatureParty` | **feita** (2026-12-03) |
 | **3a. A sessão** | `SendResult`, `SendInitGame`, `SendRights`, `SendAmbiente`, `SendSnapback`, `SendOutfit`, `BroadcastMessage`, `DeleteGamemasterRequest` | **feita** (2026-12-03) |
 | **3b. O jogador e os canais** | `SendPlayerData`, `SendPlayerSkills`, `SendChannels`, `SendOpenChannel`, `SendOpenOwnChannel` | **feita** (2026-12-03) |
-| 3c. A tela de novo e o texto | `SendRefresh` (a tela, a luz, os dados e as habilidades), `SendEditText` | a fazer |
+| **3c. A tela de novo e o texto** | `SendRefresh` (a tela, a luz, os dados e as habilidades), `SendEditText` | **feita** (2026-12-03) |
 
 - **Destino Go:** o anel em [`internal/network/domain/connection`](../../internal/network/domain/connection/outbuffer.go) (`OutBuffer`, `SendQueue`, `Sender`); os pacotes em [`internal/game/interfaces/protocol/encode`](../../internal/game/interfaces/protocol/encode/basic.go), que escrevem pela interface `encode.Sink` (o `connection.Sender` a implementa; o módulo game não importa o network).
-- **Prova:** [`test/differential/sending_test.go`](../../test/differential/sending_test.go) (fatia 1), [`sendmap_test.go`](../../test/differential/sendmap_test.go) (fatia 2a), [`senditems_test.go`](../../test/differential/senditems_test.go) (fatia 2b), [`sendsession_test.go`](../../test/differential/sendsession_test.go) (fatia 3a), [`sendplayer_test.go`](../../test/differential/sendplayer_test.go) (fatia 3b).
+- **Prova:** [`test/differential/sending_test.go`](../../test/differential/sending_test.go) (fatia 1), [`sendmap_test.go`](../../test/differential/sendmap_test.go) (fatia 2a), [`senditems_test.go`](../../test/differential/senditems_test.go) (fatia 2b), [`sendsession_test.go`](../../test/differential/sendsession_test.go) (fatia 3a), [`sendplayer_test.go`](../../test/differential/sendplayer_test.go) (fatia 3b), [`sendedit_test.go`](../../test/differential/sendedit_test.go) (fatia 3c).
 
 ## 1. Fatia 1: o buffer e os pacotes simples
 
@@ -179,6 +179,27 @@ Em [`player.go`](../../internal/game/interfaces/protocol/encode/player.go). O mu
 - **O real e os stubs:** tudo de `sending.c` é o de verdade, e `Max` e `Exp` são lidos da memória; `TSkill::Get`, `GetProgress`, `GetInventoryWeight` e os canais são stubs.
 - **O que o teste compara:** o anel, as posições, a fila, o `Skip`, os erros e as chamadas (`CheckRight`, `GetInventoryWeight`).
 
+## 1e. Fatia 3c: a tela de novo e o texto
+
+Em [`edit.go`](../../internal/game/interfaces/protocol/encode/edit.go). `SendEditText` usa o `encode.EditEnv` (o objeto, os textos dinâmicos com o NULL, o jogador da conexão e `GetSpellbook`); `SendRefresh`, o `encode.RefreshEnv` (o `MapEnv`, o `PlayerEnv` e `GetAmbiente`).
+
+| Original | Go | Bytes |
+|---|---|---|
+| `SendEditText(conn, obj)` | `Encoder.SendEditText` | `96` o objeto(4), o tipo(2) (o `DISGUISETARGET` com `DISGUISE`), o tamanho máximo(2) e o texto e quem o escreveu (dois textos com o tamanho). Com `WRITE` ou `WRITEONCE`, o máximo é `MAXLENGTH` (ou `MAXLENGTHONCE`) − 1, em 16 bits (o 0 vira `ffff`), e o texto e o autor são os textos dinâmicos de `TEXTSTRING` e `EDITOR`; o livro de feitiços (`INFORMATION` com `INFORMATIONTYPE` 4) é `GetSpellbook` do jogador, sem autor, com o tamanho do texto; os outros, o texto e o autor dinâmicos, com o tamanho do texto (0 sem texto). Sem texto ou com o máximo 0, vão dois textos vazios (`00 00 00 00`); sem autor, um vazio |
+| `SendRefresh(conn)` | `Encoder.SendRefresh` | `SendFullScreen`, o pacote de `SendAmbiente` (`82` a luz e a cor), `SendPlayerData` e `SendPlayerSkills` |
+
+### Quirks preservados (fatia 3c)
+| Quirk | Onde |
+|---|---|
+| O objeto que não existe e o livro de feitiços sem jogador deixam o pacote começado, sem `FinishSendData` | `SendEditText` |
+| O `MAXLENGTH` 0 vira o máximo `ffff` (16 bits de −1) | `SendEditText` |
+| O texto e o autor são lidos de qualquer objeto que não é de escrever nem o livro (o `getAttribute` sem a flag `TEXT` registra os dois erros) | `SendEditText` |
+
+### Emulador (fatia 3c)
+- **O mundo:** o do mapa (fatia 2a) com 24 objetos de texto (carta, pergaminho de uma escrita com máximo 1, livro de feitiços, placa, pergaminho de leitura (INFORMATIONTYPE 3), quadro disfarçado com máximo 0, livro de visitas), os textos e os autores dinâmicos de verdade (às vezes vazios, até 3.000 bytes), e um jogador à parte com os 25 `TSkill` no emulador (às vezes nenhum jogador).
+- **O real e os stubs:** o mapa, os objetos, `GetDynamicString` e tudo de `sending.c` são os de verdade; o jogador da conexão, `CheckRight`, `GetInventoryWeight`, `TSkill::Get`, `GetProgress`, `GetAmbiente`, `GetSpellbook` e os de 2a são stubs.
+- **O que o teste compara:** o anel, as posições, a fila, o `Skip`, os erros (os do mapa na ordem dos outros) e as chamadas.
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
@@ -187,6 +208,8 @@ Em [`player.go`](../../internal/game/interfaces/protocol/encode/player.go). O mu
 | SD-2b | **Os containers, o inventário, a troca e as criaturas:** 8 mundos com 300 operações (2.400), em 2 pedaços. Cobertura de `items.go`: 100% menos o nome nulo e o objeto que não existe dentro da troca (inalcançáveis) | L2 | pass |
 | SD-3a | **A sessão:** 6 mundos com 400 operações (2.400), em 2 pedaços. Cobertura de `session.go`: 100% | L2 | pass |
 | SD-3b | **O jogador e os canais:** 6 mundos com 400 operações (2.400), em 2 pedaços. Cobertura de `player.go`: 100% | L2 | pass |
+| SD-3c | **A tela de novo e o texto:** 6 mundos com 300 operações (1.800), em 2 pedaços. Cobertura de `edit.go`: 100% | L2 | pass |
+| Mutação (fatia 3c) | 20 mutantes de `edit.go` (o pacote sem objeto, o objeto, o disfarce, `WRITEONCE`, o atributo do máximo, o −1, o autor, o tipo do livro, sem jogador, o livro vazio, o tamanho do livro, o tamanho sem texto, o máximo, o máximo 0, o autor vazio, os dois vazios, a tela, a luz e a cor, o `82`, a ordem dos dados e das habilidades), no modo completo. **17 de 20 detectados**; os 3 são equivalentes: o livro vazio já manda os dois vazios, o texto NULL tem tamanho 0 e o texto dinâmico vazio é o NULL (o gerador ganhou o `INFORMATIONTYPE` 3) | L2 | pass |
 | Mutação (fatia 3b) | 22 mutantes de `player.go` (a ordem das habilidades, a habilidade nula, o pacote sem jogador, a vida máxima, o peso, a capacidade negativa, `ZERO_CAPACITY`, o divisor, a experiência, o progresso do nível, a mana máxima, a alma, o valor e o progresso, o canal privado na contagem e o número dele, os disponíveis, o limite dos canais, o dos pedidos, o `b2`, o nome NULL, o número do canal, a contagem dos canais), no modo completo. **19 de 19 detectados** (3 não compilaram) | L2 | pass |
 | Mutação (fatia 3a) | 22 mutantes de `session.go` (o índice `r+1`, os erros, o modo, o recuo, o id, o `Beat`, o direito de relatório, os 32 motivos, as 7 ações, o motivo, o `IP_BANISHMENT`, a luz, o recuo sem jogador, a roupa original, os 4 bytes, o sexo, a premium, o corte em 1.023, os estados, o canal), no modo completo. **20 de 21 detectados** (1 não compilou): o estado 2 de `DeleteGamemasterRequest` é equivalente (`BeginSendData` já o recusa) | L2 | pass |
 | Mutação (fatia 2b) | 24 mutantes de `items.go` (o disfarce do objeto e do container, a cor da poça, a quantidade, a janela, sem jogador, a capacidade, o byte de acima, os 36, os 70, 71 e 72 e a 36ª posição, as 10 posições do corpo, o objeto do inventário, os containers da troca, a contagem, a própria, a luz, a roupa, a caveira de jogador, a velocidade), no modo completo. **22 de 24 detectados**: a ordem do id e da busca da criatura é equivalente; o pai do tipo 1 a 10 (as posições do corpo) não existe no mundo sintético | L2 | pass |

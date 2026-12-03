@@ -35,6 +35,34 @@ TypeID = 193
 Name = "a fake bag"
 Flags = {Container, Disguise, Take}
 Attributes = {DisguiseTarget=100, Capacity=8}
+TypeID = 194
+Name = "a letter"
+Flags = {Write, Text, Take}
+Attributes = {MaxLength=200}
+TypeID = 195
+Name = "a parchment"
+Flags = {WriteOnce, Text}
+Attributes = {MaxLengthOnce=1}
+TypeID = 196
+Name = "a spellbook"
+Flags = {Information, Text, Take}
+Attributes = {InformationType=4}
+TypeID = 197
+Name = "a sign"
+Flags = {Information, Text}
+Attributes = {InformationType=2}
+TypeID = 198
+Name = "a blackboard"
+Flags = {Write, Text, Disguise}
+Attributes = {MaxLength=0, DisguiseTarget=194}
+TypeID = 199
+Name = "a guestbook"
+Flags = {WriteOnce, Text}
+Attributes = {MaxLengthOnce=300}
+TypeID = 200
+Name = "a scroll"
+Flags = {Information, Text}
+Attributes = {InformationType=3}
 `
 
 const (
