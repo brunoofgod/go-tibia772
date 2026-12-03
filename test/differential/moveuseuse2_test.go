@@ -144,11 +144,16 @@ type us2World struct {
 
 func newUs2World(t *testing.T, emu *emuclient.Client, r *rand.Rand) *us2World {
 	t.Helper()
-	w := &us2World{usWorld: newUsWorldSrv(t, emu, r, use2Srv), level: map[*usPlayer]uint32{},
+	return newUs2WorldSrv(t, emu, r, use2Srv)
+}
+
+func newUs2WorldSrv(t *testing.T, emu *emuclient.Client, r *rand.Rand, srv string) *us2World {
+	t.Helper()
+	w := &us2World{usWorld: newUsWorldSrv(t, emu, r, srv), level: map[*usPlayer]uint32{},
 		levels: map[*usPlayer]int32{}}
 	for _, fn := range []string{"_Z10GetHouseIDiii", "_Z7IsOwnertP7TPlayer", "_Z11MayOpenDoor6ObjectP7TPlayer",
 		"_Z5Empty6Objecti", "_Z15GraphicalEffect6Objecti", "_Z6randomii", "_Z11HandleEvent9EventType6ObjectS0_S0_",
-		"_Z11GetCreaturem"} {
+		"_Z11GetCreaturem", "_Z15GraphicalEffectiiii"} {
 		if err := emu.Stub(fn); err != nil {
 			t.Fatal(err)
 		}

@@ -937,9 +937,9 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0807a2f0,moveuse.c,UseChangeObject,1400,rename,game/domain/moveuse,UseChangeObject,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
 0x0807a870,moveuse.c,UseObject,296,rename,game/domain/moveuse,UseObject,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
 0x0807a9a0,moveuse.c,UseObjects,328,rename,game/domain/moveuse,UseObjects,verified,"L2 fatia 6b de moveuse (12 mundos, 3.600 operações)"
-0x0807aaf0,moveuse.c,MovementEvent,488,,,,todo,
-0x0807ace0,moveuse.c,SeparationEvent,1176,,,,todo,
-0x0807b180,moveuse.c,CollisionEvent,1832,,,,todo,
+0x0807aaf0,moveuse.c,MovementEvent,488,rename,game/domain/moveuse,MovementEvent,verified,"L2 fatia 7 de moveuse (12 mundos, 3.600 operações)"
+0x0807ace0,moveuse.c,SeparationEvent,1176,rename,game/domain/moveuse,SeparationEvent,verified,"L2 fatia 7 de moveuse (12 mundos, 3.600 operações)"
+0x0807b180,moveuse.c,CollisionEvent,1832,rename,game/domain/moveuse,CollisionEvent,verified,"QUIRK: depois do teletransporte o laço segue pelo campo antigo; L2 fatia 7 de moveuse (12 mundos, 3.600 operações)"
 0x0807b8b0,moveuse.c,LoadParameters,1080,rename,game/interfaces/persistence/moveusefile,loadParameters,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
 0x0807bcf0,moveuse.c,LoadCondition,2059,rename,game/interfaces/persistence/moveusefile,loadCondition,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
 0x0807c500,moveuse.c,LoadAction,3064,rename,game/interfaces/persistence/moveusefile,loadAction,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"

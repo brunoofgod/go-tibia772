@@ -1,6 +1,6 @@
 # Módulo original: `moveuse.c` (as regras de mover e usar)
 
-- **Status da spec:** em andamento. O módulo é o motor de regras de `moveuse.dat`: para cada evento (usar, usar em outro objeto, mover, colidir, separar), as regras "condições -> ações" que o jogo confere e executa; e as ações especiais (os depots, as cartas, as portas, a comida, os líquidos, as armas). É portado em fatias:
+- **Status da spec:** completa (2026-12-03). O módulo é o motor de regras de `moveuse.dat`: para cada evento (usar, usar em outro objeto, mover, colidir, separar), as regras "condições -> ações" que o jogo confere e executa; e as ações especiais (os depots, as cartas, as portas, a comida, os líquidos, as armas). É portado em fatias:
 
 | Fatia | Conteúdo | Status |
 |---|---|---|
@@ -11,10 +11,10 @@
 | **5. Os depots e as cartas** | `LoadDepotBox`, `SaveDepotBox`, `SendMail`, `SendMails` | **feita** (2026-12-02) |
 | **6a. Usar (containers, baús, líquidos, comida, textos, informação)** | `UseContainer`, `UseChest`, `UseLiquidContainer`, `UseFood`, `UseTextObject`, `UseAnnouncer` | **feita** (2026-12-02) |
 | **6b. Usar (portas, armas, trocas e a escolha)** | `UseKeyDoor`, `UseNameDoor`, `UseLevelDoor`, `UseQuestDoor`, `UseWeapon`, `UseChangeObject`, `UseObject`, `UseObjects` | **feita** (2026-12-02) |
-| 7. Os eventos de movimento | `MovementEvent`, `SeparationEvent`, `CollisionEvent` | a fazer |
+| **7. Os eventos de movimento** | `MovementEvent`, `SeparationEvent`, `CollisionEvent` | **feita** (2026-12-03) |
 
 - **Destino Go:** [`internal/game/domain/moveuse`](../../internal/game/domain/moveuse) (o banco e as regras) e [`internal/game/interfaces/persistence/moveusefile`](../../internal/game/interfaces/persistence/moveusefile) (a leitura de `moveuse.dat`).
-- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3), [`moveuseexec_test.go`](../../test/differential/moveuseexec_test.go) (fatia 4), [`moveusemail_test.go`](../../test/differential/moveusemail_test.go) (fatia 5), [`moveuseuse_test.go`](../../test/differential/moveuseuse_test.go) (fatia 6a), [`moveuseuse2_test.go`](../../test/differential/moveuseuse2_test.go) (fatia 6b).
+- **Prova:** [`test/differential/moveusedb_test.go`](../../test/differential/moveusedb_test.go) (fatia 1), [`moveusecond_test.go`](../../test/differential/moveusecond_test.go) (fatia 2), [`moveusesimple_test.go`](../../test/differential/moveusesimple_test.go) (fatia 3), [`moveuseexec_test.go`](../../test/differential/moveuseexec_test.go) (fatia 4), [`moveusemail_test.go`](../../test/differential/moveusemail_test.go) (fatia 5), [`moveuseuse_test.go`](../../test/differential/moveuseuse_test.go) (fatia 6a), [`moveuseuse2_test.go`](../../test/differential/moveuseuse2_test.go) (fatia 6b), [`moveuseevents_test.go`](../../test/differential/moveuseevents_test.go) (fatia 7).
 
 ## 1. Fatia 1: a carga
 
@@ -246,6 +246,30 @@ Em [`use2.go`](../../internal/game/domain/moveuse/use2.go), com o mesmo `moveuse
 - **O real e os stubs:** `ClearField`, `MoveAllObjects`, `JumpPossible`, `GetInfo` e `GetMapContainer` são os de verdade; `GetHouseID`, `IsOwner`, `MayOpenDoor`, `Empty`, `random`, `GraphicalEffect`, `HandleEvent`, `GetCreature(id)`, o skill de nível e os de antes são stubs.
 - **O que o teste compara:** o RESULT, as chamadas, o `Log` e os erros.
 
+## 1g. Fatia 7: os eventos de movimento
+
+Em [`events.go`](../../internal/game/domain/moveuse/events.go); o mundo é o `moveuse.MoveEnv`. Cada um devolve o RESULT que o original lança: `ERROR` depois do erro, `DESTROYED` se o objeto sumiu numa regra.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `MovementEvent(obj, start, dest)` | `MovementEvent` | start e dest são containers ou baús (senão o erro); obj com `MOVEMENTEVENT` dispara as regras de `MOVEMENT` |
+| `SeparationEvent(obj, start)` | `SeparationEvent` | só num campo do mapa: obj com `SEPARATIONEVENT` dispara as regras com cada objeto do campo; depois, cada objeto com `SEPARATIONEVENT` dispara as regras com obj. A criatura que sai de uma porta de nível ou de missão aberta a fecha (o alvo tem de existir e bloquear; o campo é limpo, menos ela) e acaba aí |
+| `CollisionEvent(obj, dest)` | `CollisionEvent` | só num campo do mapa: um teletransporte posto leva o que já estava no campo (`MoveAllObjects`) com o efeito; senão, as regras de `COLLISION` de obj e as dos objetos com obj, e os teletransportes do campo levam obj (`MoveOneObject`) |
+
+O teletransporte absoluto vai para `ABSTELEPORTDESTINATION` do objeto (o efeito `ABSTELEPORTEFFECT`); o relativo, para a posição dele mais `RELTELEPORTDISPLACEMENT` do tipo (`RELTELEPORTEFFECT`). Os laços pelo campo leem o próximo antes do evento, pulam obj e param no primeiro objeto que deixou de existir.
+
+### Quirks preservados (fatia 7)
+| Quirk | Onde |
+|---|---|
+| Depois que um teletransporte do campo leva obj, o laço segue pelos outros objetos do campo antigo (outro teletransporte o leva de novo) | `CollisionEvent` |
+| A porta que fecha acaba o evento: os objetos depois dela não disparam as regras | `SeparationEvent` |
+
+### Emulador (fatia 7)
+- **O mundo:** o de usar, com placas de pressão (`COLLISIONEVENT` e `SEPARATIONEVENT`), uma bola com `MOVEMENTEVENT`, uma armadilha, uma pedra, os teletransportes absoluto e relativo, e portas de nível e de missão abertas (uma com o alvo que não bloqueia, outra sem alvo).
+- **O real e os stubs:** o mapa, `ClearField`, `MoveAllObjects` e `MoveOneObject` são os de verdade; `HandleEvent`, `Move`, `Delete`, `Change` e `GraphicalEffect` são stubs.
+- **Não coberto:** `DESTROYED` (os stubs de `HandleEvent`, `Move` e `Delete` não apagam o objeto).
+- **O que o teste compara:** o RESULT, as chamadas, o `Log` e os erros.
+
 ## 2. Dependências
 - **Chama:** o léxico (`TReadScriptFile`, script.c), os nomes de flags e atributos (objects.c, map.c), os nomes de skills (crskill.c), as strings dinâmicas (strings.c), `PackAbsoluteCoordinate` e `PackRelativeCoordinate` (utils.c).
 - **É chamado por:** a inicialização do jogo (`InitMoveUse`, `ExitMoveUse`).
@@ -253,6 +277,8 @@ Em [`use2.go`](../../internal/game/domain/moveuse/use2.go), com o mesmo `moveuse
 ## 3. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
+| MU-7 | **Os eventos de movimento:** 12 mundos com 300 operações (3.600), em 2 pedaços. Cobertura de `events.go`: 100% menos os `DESTROYED` (os stubs não apagam) | L2 | pass |
+| Mutação (fatia 7) | 22 mutantes de `events.go` (pular obj, pular obj como próximo, o baú, o destino, o flag de movimento, o usuário do evento, o campo do mapa, o flag de separação, a ordem dos objetos do evento, a criatura da porta, o alvo que bloqueia, o `except` da porta, o fim depois da porta, o evento dos outros, os dois efeitos, o deslocamento, o teletransporte relativo, o campo da colisão, mover os imóveis, a ordem da colisão, quem o teletransporte leva, o flag de colisão), no modo completo. **20 de 22 detectados** (o gerador ganhou o baú sem `CONTAINER`). Não detectados: pular obj como próximo (equivalente: o passo seguinte o pula) e o `except` de `ClearField` na porta (só muda com a criatura depois da porta no campo) | L2 | pass |
 | MU-6b | **As portas, as armas, as trocas e a escolha:** 12 mundos com 300 operações (3.600), em 2 pedaços. Cobertura de `use2.go`: 100% | L2 | pass |
 | Mutação (fatia 6b) | 24 mutantes de `use2.go` (limpar só a porta que fecha, o `except` da porta, a porta que não é de chave, o número zero, a casa, o direito 60, o `NOTACCESSIBLE`, o campo do mapa, a porta aberta, o "(null)", o alvo que bloqueia, o `noMerge` do `Move`, o nível, o valor da missão, o tipo da arma, o alvo fora do mapa, o terço, a capacidade, o que passa a bloquear, o `except` da troca, a ordem dos vizinhos, o `UNLAY` do vizinho, a criatura 0, o `MULTIUSE`), no modo completo. **20 de 24 detectados** (o gerador ganhou um objeto que bloqueia e vira outro que bloqueia). Não detectados: os dois `except` de `ClearField` e a criatura 0 (equivalentes: o `except` nunca está entre os objetos movidos, e a criatura 0 não existe), e o `noMerge` do `Move` (o stub de `Move` não registra o flag) | L2 | pass |
 | MU-6a | **Usar:** 12 mundos com 300 operações (3.600), em 2 pedaços. Cobertura de `use.go`: 100% menos o gole (94%: o jogador que some entre o campo e o gole, e a poção que lança, rara) | L2 | pass |
