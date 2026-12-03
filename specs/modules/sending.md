@@ -6,11 +6,11 @@
 |---|---|---|
 | **1. O buffer e os pacotes simples** | `BeginSendData`, `FinishSendData`, `SendAll`, `SkipFlush`, `SendText` e os pacotes sem o mundo: `SendPing`, `SendCloseContainer`, `SendDeleteInventory`, `SendCloseTrade`, `SendGraphicalEffect`, `SendTextualEffect`, `SendMissileEffect`, `SendMarkCreature`, `SendEditList`, `SendPlayerState`, `SendClearTarget`, `SendMessage`, as três `SendTalk`, `SendPrivateChannel`, `SendOpenRequestQueue`, `SendDeleteRequest`, `SendFinishRequest`, `SendCloseRequest`, `SendCloseChannel`, `SendBuddyData`, `SendBuddyStatus` | **feita** (2026-12-03) |
 | **2a. O mapa** | `SendMapObject`, `SendMapPoint`, `SendFullScreen`, `SendRow`, `SendFloors`, `SendFieldData`, `SendAddField`, `SendDeleteField`, `SendChangeField`, `SendMoveCreature` | **feita** (2026-12-03) |
-| 2b. Os containers, o inventário, a troca e as criaturas | `SendContainer`, `SendCreateInContainer`, `SendChangeInContainer`, `SendDeleteInContainer`, `SendBodyInventory`, `SendSetInventory`, `SendTradeObjects`, `SendTradeOffer`, `SendCreatureHealth`, `SendCreatureLight`, `SendCreatureOutfit`, `SendCreatureSpeed`, `SendCreatureSkull`, `SendCreatureParty` | a fazer |
+| **2b. Os containers, o inventário, a troca e as criaturas** | `SendContainer`, `SendCreateInContainer`, `SendChangeInContainer`, `SendDeleteInContainer`, `SendBodyInventory`, `SendSetInventory`, `SendTradeObjects`, `SendTradeOffer`, `SendCreatureHealth`, `SendCreatureLight`, `SendCreatureOutfit`, `SendCreatureSpeed`, `SendCreatureSkull`, `SendCreatureParty` | **feita** (2026-12-03) |
 | 3. O jogador e o resto | `SendInitGame`, `SendRights`, `SendRefresh`, `SendResult`, `SendPlayerData`, `SendPlayerSkills`, `SendSnapback`, `SendEditText`, `SendAmbiente`, os canais, `SendOutfit`, `BroadcastMessage`, `DeleteGamemasterRequest` | a fazer |
 
 - **Destino Go:** o anel em [`internal/network/domain/connection`](../../internal/network/domain/connection/outbuffer.go) (`OutBuffer`, `SendQueue`, `Sender`); os pacotes em [`internal/game/interfaces/protocol/encode`](../../internal/game/interfaces/protocol/encode/basic.go), que escrevem pela interface `encode.Sink` (o `connection.Sender` a implementa; o módulo game não importa o network).
-- **Prova:** [`test/differential/sending_test.go`](../../test/differential/sending_test.go) (fatia 1), [`sendmap_test.go`](../../test/differential/sendmap_test.go) (fatia 2a).
+- **Prova:** [`test/differential/sending_test.go`](../../test/differential/sending_test.go) (fatia 1), [`sendmap_test.go`](../../test/differential/sendmap_test.go) (fatia 2a), [`senditems_test.go`](../../test/differential/senditems_test.go) (fatia 2b).
 
 ## 1. Fatia 1: o buffer e os pacotes simples
 
@@ -103,10 +103,36 @@ Em [`mapview.go`](../../internal/game/interfaces/protocol/encode/mapview.go). A 
 - **O real e os stubs:** o mapa, `GetObjectRNum`, `GetLiquidColor` e tudo de `sending.c` são os de verdade; a posição e a visão da conexão, `KnownCreature`, `NewKnownCreature`, `GetCreature`, a vida, a velocidade, a luz e as marcas são stubs.
 - **O que o teste compara:** o anel, as posições, a fila, o `Skip`, os erros e as chamadas.
 
+## 1b. Fatia 2b: os containers, o inventário, a troca e as criaturas
+
+Em [`items.go`](../../internal/game/interfaces/protocol/encode/items.go). O mundo é o `encode.ItemEnv` (o `MapEnv`, os containers, as contagens, o corpo, o jogador da conexão, as janelas abertas e `GetPlayer`).
+
+| Original | Go | Bytes |
+|---|---|---|
+| `SendContainer(conn, window)` | `Encoder.SendContainer` | `6e` a janela, o tipo(2) (ou o disfarce), o nome, a capacidade, se há um container acima (o tipo do pai não é 0 nem uma posição do corpo, 1 a 10), a quantidade (até 36) e os primeiros 36 objetos |
+| `SendCreateInContainer`, `SendChangeInContainer`, `SendDeleteInContainer` | idem | `70` a janela o objeto; `71` a janela a posição o objeto; `72` a janela a posição (as duas últimas, só até a 36ª posição) |
+| `SendBodyInventory(conn, id)` | `Encoder.SendBodyInventory` | `SendSetInventory` de cada posição ocupada, 1 a 10 |
+| `SendSetInventory(conn, pos, obj)` | `Encoder.SendSetInventory` | `78` a posição o objeto |
+| `SendTradeObjects`, `SendTradeOffer(conn, name, own, obj)` | `sendTradeObjects`, `Encoder.SendTradeOffer` | `7d` (a própria) ou `7e`, o nome, quantos (`CountObjects`, um byte) e os objetos, os containers com o que têm dentro, recursivamente |
+| `SendCreatureHealth`, `Light`, `Outfit`, `Speed`, `Skull`, `Party` | idem | `8c`–`91` id(4) e a vida, a luz (2 bytes), a roupa(2) e as 4 cores (ou o objeto(2)), a velocidade(2), a caveira, a party. A caveira e a party são só de jogadores (`GetPlayer`), vistas pelo jogador da conexão |
+
+### Quirks preservados (fatia 2b)
+| Quirk | Onde |
+|---|---|
+| Os erros (sem jogador, sem container, sem objeto, sem criatura) deixam o pacote começado, sem `FinishSendData` | todas |
+| A criatura que não existe é o erro com o id com sinal (`%d`) | `SendCreature*` |
+
+### Emulador (fatia 2b)
+- **O mundo:** o da fatia 2a com 12 caixas (algumas são uma bolsa disfarçada), coisas, líquidos e disfarces dentro, containers dentro de containers e uma caixa com 40 objetos; as janelas abertas, o corpo e o jogador da conexão (às vezes nenhum) sorteados a cada operação.
+- **O real e os stubs:** os containers, `CountObjects`, `CountObjectsInContainer`, `GetObjectRNum` e tudo de `sending.c` são os de verdade; `GetOpenContainer`, `GetBodyObject`, `GetPlayer` e o jogador da conexão são stubs.
+- **O que o teste compara:** o anel, as posições, a fila, o `Skip`, os erros e as chamadas.
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
 | SD-1 | **O buffer e os pacotes simples:** 8 mundos com 600 operações (4.800), em 2 pedaços. Cobertura: 100% de `basic.go` e de `outbuffer.go` menos o `FinishSendData` com a conexão NULL | L2 | pass |
 | SD-2a | **O mapa:** 8 mundos com 300 operações (2.400), em 2 pedaços. Cobertura de `mapview.go`: 100% menos o `Viewer` nulo | L2 | pass |
+| SD-2b | **Os containers, o inventário, a troca e as criaturas:** 8 mundos com 300 operações (2.400), em 2 pedaços. Cobertura de `items.go`: 100% menos o nome nulo e o objeto que não existe dentro da troca (inalcançáveis) | L2 | pass |
+| Mutação (fatia 2b) | 24 mutantes de `items.go` (o disfarce do objeto e do container, a cor da poça, a quantidade, a janela, sem jogador, a capacidade, o byte de acima, os 36, os 70, 71 e 72 e a 36ª posição, as 10 posições do corpo, o objeto do inventário, os containers da troca, a contagem, a própria, a luz, a roupa, a caveira de jogador, a velocidade), no modo completo. **22 de 24 detectados**: a ordem do id e da busca da criatura é equivalente; o pai do tipo 1 a 10 (as posições do corpo) não existe no mundo sintético | L2 | pass |
 | Mutação (fatia 2a) | 24 mutantes de `mapview.go` (o disfarce, as duas cores, a quantidade, a direção do conhecido, a ordem da nova, o monstro, o artigo, a vida e a direção, a roupa, a luz, a party, os 10 objetos, o `SkipFlush` do campo, os andares, o deslocamento, as colunas e linhas, os andares ao subir e descer, a 9ª posição, a origem visível, o destino), no modo completo. **23 de 23 detectados** (1 não compilou; o gerador ganhou a roupa 1 e a criatura além da 9ª posição) | L2 | pass |
 | Mutação (fatia 1) | 24 mutantes (os estados, o estado 3, o anel cheio, o Write do começo, o Commit, a fila, os limites de byte, palavra, quad e texto, a ordem dos bytes, a volta do anel, o kill, a marca da fila, o `SkipFlush` de 256 e a contagem, os 4.000 e os 4.095 bytes, os modos, o dado do modo 6, o nome do 14, o modo 17, o canal 3, o d3/d4), no modo completo. **24 de 24 detectados** | L2 | pass |

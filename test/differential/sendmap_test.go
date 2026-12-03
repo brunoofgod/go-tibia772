@@ -31,6 +31,10 @@ Flags = {LiquidContainer, Take}
 TypeID = 192
 Name = "a puddle"
 Flags = {LiquidPool, Bottom}
+TypeID = 193
+Name = "a fake bag"
+Flags = {Container, Disguise, Take}
+Attributes = {DisguiseTarget=100, Capacity=8}
 `
 
 const (
@@ -221,7 +225,10 @@ func (e smEnv) Light(c *creature.Creature) (int32, int32)                     { 
 func (e smEnv) PlayerkillingMark(c *creature.Creature, _ encode.Viewer) uint8 { return e.w.pk[c] }
 func (e smEnv) PartyMark(c *creature.Creature, _ encode.Viewer) uint8         { return e.w.party[c] }
 
-func (w *smWorld) smQM() {
+func (w *smWorld) smQM() { w.smExtra(nil) }
+
+// smExtra manda os dados de QM do mapa mais extra (que vence) e a janela.
+func (w *smWorld) smExtra(extra map[string]any) {
 	conn := w.sd.addr[0]
 	byObj, byID, health, speed, light, pk, party, known := map[string]any{}, map[string]any{}, map[string]any{},
 		map[string]any{}, map[string]any{}, map[string]any{}, map[string]any{}, map[string]any{}
@@ -233,10 +240,14 @@ func (w *smWorld) smQM() {
 		pk[fmt.Sprintf("%d:%d", a, smPlayerObj)], party[fmt.Sprintf("%d:%d", a, smPlayerObj)] = w.pk[c], w.party[c]
 		known[fmt.Sprintf("%d:%d", conn, c.ID)] = w.known[c.ID]
 	}
-	if err := w.emu.QMData(map[string]any{"GetCreature": byObj, "GetCreatureID": byID, "CreatureHealth": health,
+	q := map[string]any{"GetCreature": byObj, "GetCreatureID": byID, "CreatureHealth": health,
 		"CreatureSpeed": speed, "CreatureLight": light, "PKMark": pk, "PartyMark": party, "Known": known,
 		"NewKnownSeq": append([]int32{}, w.newSq...), "ConnPosition": map[string]any{fmt.Sprint(conn): w.pos[:]},
-		"ConnPlayer": map[string]any{fmt.Sprint(conn): smPlayerObj}, "VisibleSeed": w.seed}); err != nil {
+		"ConnPlayer": map[string]any{fmt.Sprint(conn): smPlayerObj}, "VisibleSeed": w.seed}
+	for k, v := range extra {
+		q[k] = v
+	}
+	if err := w.emu.QMData(q); err != nil {
 		w.t.Fatal(err)
 	}
 	view := make([]byte, 16)
@@ -250,38 +261,12 @@ func (w *smWorld) smQM() {
 
 func (w *smWorld) smStep(r *rand.Rand, where string) {
 	t := w.t
-	if r.IntN(10) == 0 {
-		w.sd.shuffle(r)
-	}
+	w.smPrepare(r)
 	b := w.sd.bufs[0]
-	if r.IntN(3) == 0 { // muito espaço: os pacotes grandes cabem
-		b.Commit = b.Read + r.Int32N(64)
-		w.sd.writeConn(0)
-	}
 	v := smViewer{connection.Sender{OutBuffer: b, Queue: w.sd.queue}, w}
 	env := smEnv{w}
 	enc := w.sd.enc
 	conn := w.sd.addr[0]
-	w.health, w.speed, w.light = map[*creature.Creature]int32{}, map[*creature.Creature]int32{}, map[*creature.Creature][2]int32{}
-	w.pk, w.party, w.known = map[*creature.Creature]uint8{}, map[*creature.Creature]uint8{}, map[uint32]int32{}
-	for _, c := range w.cr {
-		w.health[c], w.speed[c] = r.Int32N(101), r.Int32N(1500)
-		w.light[c] = [2]int32{r.Int32N(10), r.Int32N(256)}
-		w.pk[c], w.party[c] = uint8(r.IntN(6)), uint8(r.IntN(6))
-		w.known[c.ID] = []int32{0, 1, 1, 2, 2, 3, -1}[r.IntN(7)]
-	}
-	w.newSq = nil
-	for k := 0; k < 40; k++ {
-		w.newSq = append(w.newSq, r.Int32())
-	}
-	w.pos = [3]int32{32000 + r.Int32N(24), 32000 + r.Int32N(20), []int32{7, 7, 7, 6, 3, 8, 9, 12, 14, 15}[r.IntN(10)]}
-	w.view = [4]int32{r.Int32N(9), r.Int32N(7), 1 + r.Int32N(18), 1 + r.Int32N(14)}
-	w.seed = r.Int32N(4)
-	if r.IntN(4) == 0 {
-		skip := []int32{-1, 0, 3, 255, 300}[r.IntN(5)]
-		enc.Skip = skip
-		w.sd.setGlobal("Skip", skip)
-	}
 	pick := func() world.Object {
 		if r.IntN(12) == 0 {
 			return world.Object(12345678)
@@ -346,6 +331,38 @@ func (w *smWorld) smStep(r *rand.Rand, where string) {
 		enc.SendMoveCreature(v, id, x, y, z, env)
 	}
 	w.sd.sdCompare(where, o)
+}
+
+// smPrepare sorteia o anel, a posição, a janela e o que as criaturas mostram.
+func (w *smWorld) smPrepare(r *rand.Rand) {
+	if r.IntN(10) == 0 {
+		w.sd.shuffle(r)
+	}
+	b := w.sd.bufs[0]
+	if r.IntN(3) == 0 { // muito espaço: os pacotes grandes cabem
+		b.Commit = b.Read + r.Int32N(64)
+		w.sd.writeConn(0)
+	}
+	w.health, w.speed, w.light = map[*creature.Creature]int32{}, map[*creature.Creature]int32{}, map[*creature.Creature][2]int32{}
+	w.pk, w.party, w.known = map[*creature.Creature]uint8{}, map[*creature.Creature]uint8{}, map[uint32]int32{}
+	for _, c := range w.cr {
+		w.health[c], w.speed[c] = r.Int32N(101), r.Int32N(1500)
+		w.light[c] = [2]int32{r.Int32N(10), r.Int32N(256)}
+		w.pk[c], w.party[c] = uint8(r.IntN(6)), uint8(r.IntN(6))
+		w.known[c.ID] = []int32{0, 1, 1, 2, 2, 3, -1}[r.IntN(7)]
+	}
+	w.newSq = nil
+	for k := 0; k < 40; k++ {
+		w.newSq = append(w.newSq, r.Int32())
+	}
+	w.pos = [3]int32{32000 + r.Int32N(24), 32000 + r.Int32N(20), []int32{7, 7, 7, 6, 3, 8, 9, 12, 14, 15}[r.IntN(10)]}
+	w.view = [4]int32{r.Int32N(9), r.Int32N(7), 1 + r.Int32N(18), 1 + r.Int32N(14)}
+	w.seed = r.Int32N(4)
+	if r.IntN(4) == 0 {
+		skip := []int32{-1, 0, 3, 255, 300}[r.IntN(5)]
+		w.sd.enc.Skip = skip
+		w.sd.setGlobal("Skip", skip)
+	}
 }
 
 func TestSendingMapAgainstOriginal(t *testing.T) {
