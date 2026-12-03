@@ -1192,16 +1192,16 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080e01c0,reader.c,__tcf_2,16,drop,,,todo,gerado pelo compilador
 0x080e01d0,reader.c,_GLOBAL__I__Z17InitReaderBuffersv,30,drop,,,todo,gerado pelo compilador
 0x080d6750,receiving.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
-0x080d6770,receiving.c,CommandAllowed,133,,,,todo,
-0x080d6800,receiving.c,CheckSpecialCoordinates,136,,,,todo,
-0x080d6890,receiving.c,CheckVisibility,190,,,,todo,
-0x080d6950,receiving.c,CheckObjectType,71,,,,todo,
-0x080d69a0,receiving.c,GetObjectType,116,,,,todo,
-0x080d6a20,receiving.c,CGoDirection,255,,,,todo,
-0x080d6b20,receiving.c,CGoPath,376,,,,todo,
-0x080d6ca0,receiving.c,CStop,55,,,,todo,
-0x080d6ce0,receiving.c,CLookAtPoint,536,,,,todo,
-0x080d6f00,receiving.c,CRefreshField,296,,,,todo,
+0x080d6770,receiving.c,CommandAllowed,133,rename,game/interfaces/protocol/decode,Commands.CommandAllowed,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
+0x080d6800,receiving.c,CheckSpecialCoordinates,136,rename,game/interfaces/protocol/decode,Commands.CheckSpecialCoordinates,verified,"QUIRK: x 0xffff com y 0 vale o flag; L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
+0x080d6890,receiving.c,CheckVisibility,190,rename,game/interfaces/protocol/decode,Commands.CheckVisibility,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
+0x080d6950,receiving.c,CheckObjectType,71,rename,game/interfaces/protocol/decode,Commands.CheckObjectType,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
+0x080d69a0,receiving.c,GetObjectType,116,rename,game/interfaces/protocol/decode,Commands.GetObjectType,verified,"QUIRK: o comando do log é sempre 120; L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
+0x080d6a20,receiving.c,CGoDirection,255,rename,game/interfaces/protocol/decode,Commands.CGoDirection,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
+0x080d6b20,receiving.c,CGoPath,376,rename,game/interfaces/protocol/decode,Commands.CGoPath,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
+0x080d6ca0,receiving.c,CStop,55,rename,game/interfaces/protocol/decode,Commands.CStop,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
+0x080d6ce0,receiving.c,CLookAtPoint,536,rename,game/interfaces/protocol/decode,Commands.CLookAtPoint,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
+0x080d6f00,receiving.c,CRefreshField,296,rename,game/interfaces/protocol/decode,Commands.CRefreshField,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
 0x080d7030,receiving.c,CTalk,1752,,,,todo,
 0x080d7710,receiving.c,CGetChannels,32,,,,todo,
 0x080d7730,receiving.c,CJoinChannel,248,,,,todo,
@@ -1210,7 +1210,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080d7990,receiving.c,CProcessRequest,296,,,,todo,
 0x080d7ac0,receiving.c,CRemoveRequest,312,,,,todo,
 0x080d7c00,receiving.c,CCancelRequest,165,,,,todo,
-0x080d7cb0,receiving.c,CRotate,175,,,,todo,
+0x080d7cb0,receiving.c,CRotate,175,rename,game/interfaces/protocol/decode,Commands.CRotate,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
 0x080d7d60,receiving.c,CBugReport,980,,,,todo,
 0x080d8140,receiving.c,CErrorFileEntry,1016,,,,todo,
 0x080d8540,receiving.c,CMoveObject,920,,,,todo,

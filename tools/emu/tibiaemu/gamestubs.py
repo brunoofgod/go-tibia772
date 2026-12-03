@@ -766,6 +766,73 @@ def _get_spellbook(m: "Machine") -> None:
     m.write(m.arg(1), text.encode("latin-1") + bytes(1))
 
 
+def _todo_clear(m: "Machine") -> object:
+    """TCreature::ToDoClear() (cract.c): registra; lança o próximo RESULT de
+    qm_data["ToDoClearSeq"] (0: não lança) e, com qm_data["ToDoClearRet"],
+    devolve o próximo dela (sem a lista, o EAX fica como estava)."""
+    _record(m, "ToDoClear", {"cr": m.arg(0)})
+    code = _seq(m, "ToDoClearSeq", 0)
+    if code != 0:
+        return _throw_result(m, code)
+    if "ToDoClearRet" in m.libc.qm_data:
+        return _seq(m, "ToDoClearRet", 0) & 1
+    return None
+
+
+def _todo_add(m: "Machine") -> object:
+    """TCreature::ToDoAdd(TToDoEntry&) (cract.c): registra o tipo e os três
+    primeiros campos e lança o próximo RESULT de qm_data["ToDoAddSeq"]."""
+    e = m.arg(1)
+    _record(m, "ToDoAdd", {"cr": m.arg(0), "code": _i32(m.read_u32(e)), "d0": _i32(m.read_u32(e + 4)),
+                           "d1": _i32(m.read_u32(e + 8)), "d2": _i32(m.read_u32(e + 12))})
+    code = _seq(m, "ToDoAddSeq", 0)
+    return _throw_result(m, code) if code != 0 else None
+
+
+def _is_on_map(m: "Machine") -> int:
+    """IsOnMap(int x, int y, int z) (map.c): dentro de qm_data["OnMapBounds"]
+    = [x0, y0, x1, y1] (inclusivo) e z de 0 a 15, sem registrar."""
+    x0, y0, x1, y1 = m.libc.qm_data.get("OnMapBounds") or [0, 0, -1, -1]
+    x, y, z = _i32(m.arg(0)), _i32(m.arg(1)), _i32(m.arg(2))
+    return 1 if x0 <= x <= x1 and y0 <= y <= y1 and 0 <= z <= 15 else 0
+
+
+def _object_type_exists(m: "Machine") -> int:
+    """ObjectTypeExists(int) (objects.c): de 0 até qm_data["ObjectTypes"]
+    (exclusivo), sem registrar."""
+    t = _i32(m.arg(0))
+    return 1 if 0 <= t < m.libc.qm_data.get("ObjectTypes", 0) else 0
+
+
+def _get_object(m: "Machine") -> object:
+    """Object GetObject(unsigned long, int x, int y, int z, int rnum,
+    ObjectType) (info.c): registra e devolve o próximo de
+    qm_data["GetObjectRet"] (NONE sem)."""
+    _record(m, "GetObject", {"cr": m.arg(1), "x": _i32(m.arg(2)), "y": _i32(m.arg(3)), "z": _i32(m.arg(4)),
+                             "rnum": _i32(m.arg(5)), "type": m.read_u32(m.arg(6))})
+    return _return_object(m, _seq(m, "GetObjectRet", 0))
+
+
+def _object_exists(m: "Machine") -> int:
+    """Object::exists() (map.c): 1 para os objetos de qm_data["ObjectExists"],
+    sem registrar."""
+    return 1 if m.read_u32(m.arg(0)) in (m.libc.qm_data.get("ObjectExists") or []) else 0
+
+
+def _set_type_id(m: "Machine") -> None:
+    """ObjectType::setTypeID(int) (objects.c): só grava o número, sem o
+    catálogo, sem registrar."""
+    m.write_u32(m.arg(0), m.arg(1))
+
+
+def _look(m: "Machine") -> object:
+    """Look(unsigned long, Object) (info.c): registra e lança o próximo RESULT
+    de qm_data["LookSeq"]."""
+    _record(m, "Look", {"cr": m.arg(0), "obj": m.read_u32(m.arg(1))})
+    code = _seq(m, "LookSeq", 0)
+    return _throw_result(m, code) if code != 0 else None
+
+
 def _get_magic_item_description(m: "Machine") -> None:
     """GetMagicItemDescription(Object, char* buf, int& level) (magic.c):
     registra e escreve o próximo [nome, nível] de qm_data["MagicItemDescription"]."""
@@ -1451,7 +1518,17 @@ STUBS: dict[str, Callable] = {
     "_Z23DeleteGamemasterRequestPc": _recorder("DeleteGamemasterRequest", ("name", "str")),
     "_ZN9TCreature10ToDoAttackEv": _throwing("ToDoAttack"),
     "_ZN9TCreature9ToDoStartEv": _throwing("ToDoStart"),
-    "_ZN9TCreature9ToDoClearEv": _recorder("ToDoClear", ("cr", "u32")),
+    "_ZN9TCreature9ToDoClearEv": _todo_clear,
+    "_ZN9TCreature7ToDoAddER10TToDoEntry": _todo_add,
+    "_ZN9TCreature8ToDoStopEv": _recorder("ToDoStop", ("cr", "u32")),
+    "_ZN9TCreature10ToDoRotateEi": _recorder_throwing("ToDoRotate", ("cr", "u32"), ("dir", "i32")),
+    "_Z13SendFieldDataP11TConnectioniii": _recorder("SendFieldData", ("conn", "u32"), ("x", "i32"), ("y", "i32"), ("z", "i32")),
+    "_Z7IsOnMapiii": _is_on_map,
+    "_Z16ObjectTypeExistsi": _object_type_exists,
+    "_Z9GetObjectmiiii10ObjectType": _get_object,
+    "_ZN6Object6existsEv": _object_exists,
+    "_Z4Lookm6Object": _look,
+    "_ZN10ObjectType9setTypeIDEi": _set_type_id,
     "_ZN9TCreature8ToDoWaitEi": _recorder("ToDoWait", ("cr", "u32"), ("ms", "i32")),
     "_ZN9TCreature8ToDoTalkEiPcS0_b": _recorder("ToDoTalk", ("cr", "u32"), ("mode", "i32"), ("addressee", "u32"),
                                                   ("text", "str"), ("spam", "u8")),
