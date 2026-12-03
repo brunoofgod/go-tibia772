@@ -43,6 +43,29 @@ def _check_right(m: "Machine") -> int:
     return code & 0xFF
 
 
+def _check_banishment_right(m: "Machine") -> int:
+    """CheckBanishmentRight(unsigned long, int reason, int action) (info.c):
+    1 para os "id:reason:action" de qm_data["CheckBanishmentRight"], sem
+    registrar."""
+    key = f"{m.arg(0)}:{_i32(m.arg(1))}:{_i32(m.arg(2))}"
+    return 1 if key in (m.libc.qm_data.get("CheckBanishmentRight") or []) else 0
+
+
+def _channel_subscribed(m: "Machine") -> int:
+    """ChannelSubscribed(int channel, unsigned long) (operate.c): 1 para os
+    "channel:id" de qm_data["ChannelSubscribed"], sem registrar."""
+    key = f"{_i32(m.arg(0))}:{m.arg(1)}"
+    return 1 if key in (m.libc.qm_data.get("ChannelSubscribed") or []) else 0
+
+
+def _get_ambiente(m: "Machine") -> None:
+    """GetAmbiente(int& brightness, int& color) (map.c): qm_data["Ambiente"]
+    = [brightness, color], sem registrar."""
+    b, c = m.libc.qm_data.get("Ambiente") or [0, 0]
+    m.write_u32(m.arg(0), b & 0xFFFFFFFF)
+    m.write_u32(m.arg(1), c & 0xFFFFFFFF)
+
+
 def _find_creatures(m: "Machine") -> None:
     """TFindCreatures(int rx, int ry, int cx, int cy, int mask) (crmain.c):
     a busca devolve, em getNext, os IDs de qm_data["TFindCreatures"]."""
@@ -1222,6 +1245,9 @@ def _circle_shape_spell(m: "Machine") -> None:
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
+    "_Z20CheckBanishmentRightmii": _check_banishment_right,
+    "_Z17ChannelSubscribedim": _channel_subscribed,
+    "_Z11GetAmbienteRiS_": _get_ambiente,
     "_Z10UseObjectsm6ObjectS_": _use_objects,
     "_Z6Change6Object17INSTANCEATTRIBUTEm": _change,
     "_Z11DelayThreadii": _delay_thread,

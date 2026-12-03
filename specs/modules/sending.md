@@ -7,10 +7,11 @@
 | **1. O buffer e os pacotes simples** | `BeginSendData`, `FinishSendData`, `SendAll`, `SkipFlush`, `SendText` e os pacotes sem o mundo: `SendPing`, `SendCloseContainer`, `SendDeleteInventory`, `SendCloseTrade`, `SendGraphicalEffect`, `SendTextualEffect`, `SendMissileEffect`, `SendMarkCreature`, `SendEditList`, `SendPlayerState`, `SendClearTarget`, `SendMessage`, as três `SendTalk`, `SendPrivateChannel`, `SendOpenRequestQueue`, `SendDeleteRequest`, `SendFinishRequest`, `SendCloseRequest`, `SendCloseChannel`, `SendBuddyData`, `SendBuddyStatus` | **feita** (2026-12-03) |
 | **2a. O mapa** | `SendMapObject`, `SendMapPoint`, `SendFullScreen`, `SendRow`, `SendFloors`, `SendFieldData`, `SendAddField`, `SendDeleteField`, `SendChangeField`, `SendMoveCreature` | **feita** (2026-12-03) |
 | **2b. Os containers, o inventário, a troca e as criaturas** | `SendContainer`, `SendCreateInContainer`, `SendChangeInContainer`, `SendDeleteInContainer`, `SendBodyInventory`, `SendSetInventory`, `SendTradeObjects`, `SendTradeOffer`, `SendCreatureHealth`, `SendCreatureLight`, `SendCreatureOutfit`, `SendCreatureSpeed`, `SendCreatureSkull`, `SendCreatureParty` | **feita** (2026-12-03) |
-| 3. O jogador e o resto | `SendInitGame`, `SendRights`, `SendRefresh`, `SendResult`, `SendPlayerData`, `SendPlayerSkills`, `SendSnapback`, `SendEditText`, `SendAmbiente`, os canais, `SendOutfit`, `BroadcastMessage`, `DeleteGamemasterRequest` | a fazer |
+| **3a. A sessão** | `SendResult`, `SendInitGame`, `SendRights`, `SendAmbiente`, `SendSnapback`, `SendOutfit`, `BroadcastMessage`, `DeleteGamemasterRequest` | **feita** (2026-12-03) |
+| 3b. O jogador e os canais | `SendPlayerData`, `SendPlayerSkills`, `SendRefresh`, `SendEditText`, `SendChannels`, `SendOpenChannel`, `SendOpenOwnChannel` | a fazer |
 
 - **Destino Go:** o anel em [`internal/network/domain/connection`](../../internal/network/domain/connection/outbuffer.go) (`OutBuffer`, `SendQueue`, `Sender`); os pacotes em [`internal/game/interfaces/protocol/encode`](../../internal/game/interfaces/protocol/encode/basic.go), que escrevem pela interface `encode.Sink` (o `connection.Sender` a implementa; o módulo game não importa o network).
-- **Prova:** [`test/differential/sending_test.go`](../../test/differential/sending_test.go) (fatia 1), [`sendmap_test.go`](../../test/differential/sendmap_test.go) (fatia 2a), [`senditems_test.go`](../../test/differential/senditems_test.go) (fatia 2b).
+- **Prova:** [`test/differential/sending_test.go`](../../test/differential/sending_test.go) (fatia 1), [`sendmap_test.go`](../../test/differential/sendmap_test.go) (fatia 2a), [`senditems_test.go`](../../test/differential/senditems_test.go) (fatia 2b), [`sendsession_test.go`](../../test/differential/sendsession_test.go) (fatia 3a).
 
 ## 1. Fatia 1: o buffer e os pacotes simples
 
@@ -127,12 +128,42 @@ Em [`items.go`](../../internal/game/interfaces/protocol/encode/items.go). O mund
 - **O real e os stubs:** os containers, `CountObjects`, `CountObjectsInContainer`, `GetObjectRNum` e tudo de `sending.c` são os de verdade; `GetOpenContainer`, `GetBodyObject`, `GetPlayer` e o jogador da conexão são stubs.
 - **O que o teste compara:** o anel, as posições, a fila, o `Skip`, os erros e as chamadas.
 
+## 1c. Fatia 3a: a sessão
+
+Em [`session.go`](../../internal/game/interfaces/protocol/encode/session.go). O mundo é o `encode.SessionEnv` (o jogador da conexão, `CheckRight`, `CheckBanishmentRight`, `GetAmbiente`, o `Beat`, `ChannelSubscribed` e as conexões com o estado).
+
+| Original | Go | Bytes |
+|---|---|---|
+| `SendResult(conn, r)` | `Encoder.SendResult` | pela tabela de `r+1` (de −1 a 60): a mensagem do modo `0x17`, o erro no log (`NOERROR`, `OUTOFHOME`, `NOMATCH`, `NOTCUMULABLE`, `TOOMANYPARTS`, `EMPTYCONTAINER`, `SPLITOBJECT`, `NOSKILL`, `TOOLONG`) ou nada; os de movimento recusado (48, 50, 52) também `SendSnapback` |
+| `SendInitGame(conn, id)` | `SendInitGame` | `0a` id(4) o `Beat`(2) e `SEND_BUGREPORTS` (1 byte) |
+| `SendRights(conn)` | `SendRights` | `0b` e, para cada motivo 0–31 (os direitos 18–49) que o jogador tem, um bit por ação 0–6 de `CheckBanishmentRight`, `0x80` com `IP_BANISHMENT` se há alguma |
+| `SendAmbiente(conn)` | `SendAmbiente` | `82` a luz e a cor |
+| `SendSnapback(conn)` | `SendSnapback` | `b5` a direção do jogador |
+| `SendOutfit(conn)` | `SendOutfit` | `c8` a roupa original(2) e os 4 bytes seguintes, a primeira e a última roupa: `80`–`83` (homem) ou `88`–`8b`, mais 3 com `PREMIUM_ACCOUNT` |
+| `BroadcastMessage(mode, fmt, ...)` | `Encoder.BroadcastMessage` | o texto (até 1.023 bytes) por `SendMessage` a cada conexão nos estados 3 a 6 |
+| `DeleteGamemasterRequest(name)` | `Encoder.DeleteGamemasterRequest` | `SendDeleteRequest` a cada conexão nos estados 3 a 6 com um jogador no canal 3 (o dos gamemasters) |
+
+### Quirks preservados (fatia 3a)
+| Quirk | Onde |
+|---|---|
+| Sem nenhuma ação em nenhum motivo, o pacote fica começado, sem `FinishSendData`; o jogador não é conferido | `SendRights` |
+| Sem jogador, o pacote fica começado, sem `FinishSendData` | `SendSnapback`, `SendOutfit` |
+| Os 4 bytes depois do tipo da roupa original vão como estão (as cores, ou o objeto e dois zeros) | `SendOutfit` |
+| O texto é o formato de `SendMessage` (um `%` nele seria interpretado); o Go o manda como está | `BroadcastMessage` |
+
+### Emulador (fatia 3a)
+- **O mundo:** 4 conexões (os estados, o anel e a fila sorteados) e 6 jogadores com o `TCreature` no emulador (o id, a roupa original, o sexo e a direção); a cada operação, o jogador de cada conexão (às vezes nenhum), a ordem das conexões, os direitos, as ações de punição, os canais, a luz e o `Beat`.
+- **O real e os stubs:** tudo de `sending.c` é o de verdade; `GetPlayer`, `CheckRight`, `CheckBanishmentRight`, `ChannelSubscribed`, `GetAmbiente` e as conexões são stubs.
+- **O que o teste compara:** o anel, as posições, a fila, o `Skip`, os erros e as chamadas (`CheckRight`).
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
 | SD-1 | **O buffer e os pacotes simples:** 8 mundos com 600 operações (4.800), em 2 pedaços. Cobertura: 100% de `basic.go` e de `outbuffer.go` menos o `FinishSendData` com a conexão NULL | L2 | pass |
 | SD-2a | **O mapa:** 8 mundos com 300 operações (2.400), em 2 pedaços. Cobertura de `mapview.go`: 100% menos o `Viewer` nulo | L2 | pass |
 | SD-2b | **Os containers, o inventário, a troca e as criaturas:** 8 mundos com 300 operações (2.400), em 2 pedaços. Cobertura de `items.go`: 100% menos o nome nulo e o objeto que não existe dentro da troca (inalcançáveis) | L2 | pass |
+| SD-3a | **A sessão:** 6 mundos com 400 operações (2.400), em 2 pedaços. Cobertura de `session.go`: 100% | L2 | pass |
+| Mutação (fatia 3a) | 22 mutantes de `session.go` (o índice `r+1`, os erros, o modo, o recuo, o id, o `Beat`, o direito de relatório, os 32 motivos, as 7 ações, o motivo, o `IP_BANISHMENT`, a luz, o recuo sem jogador, a roupa original, os 4 bytes, o sexo, a premium, o corte em 1.023, os estados, o canal), no modo completo. **20 de 21 detectados** (1 não compilou): o estado 2 de `DeleteGamemasterRequest` é equivalente (`BeginSendData` já o recusa) | L2 | pass |
 | Mutação (fatia 2b) | 24 mutantes de `items.go` (o disfarce do objeto e do container, a cor da poça, a quantidade, a janela, sem jogador, a capacidade, o byte de acima, os 36, os 70, 71 e 72 e a 36ª posição, as 10 posições do corpo, o objeto do inventário, os containers da troca, a contagem, a própria, a luz, a roupa, a caveira de jogador, a velocidade), no modo completo. **22 de 24 detectados**: a ordem do id e da busca da criatura é equivalente; o pai do tipo 1 a 10 (as posições do corpo) não existe no mundo sintético | L2 | pass |
 | Mutação (fatia 2a) | 24 mutantes de `mapview.go` (o disfarce, as duas cores, a quantidade, a direção do conhecido, a ordem da nova, o monstro, o artigo, a vida e a direção, a roupa, a luz, a party, os 10 objetos, o `SkipFlush` do campo, os andares, o deslocamento, as colunas e linhas, os andares ao subir e descer, a 9ª posição, a origem visível, o destino), no modo completo. **23 de 23 detectados** (1 não compilou; o gerador ganhou a roupa 1 e a criatura além da 9ª posição) | L2 | pass |
 | Mutação (fatia 1) | 24 mutantes (os estados, o estado 3, o anel cheio, o Write do começo, o Commit, a fila, os limites de byte, palavra, quad e texto, a ordem dos bytes, a volta do anel, o kill, a marca da fila, o `SkipFlush` de 256 e a contagem, os 4.000 e os 4.095 bytes, os modos, o dado do modo 6, o nome do 14, o modo 17, o canal 3, o d3/d4), no modo completo. **24 de 24 detectados** | L2 | pass |
