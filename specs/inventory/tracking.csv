@@ -22,33 +22,33 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080ea480,TXTEASymmetricKey.c,TXTEASymmetricKey::encrypt,141,rename,network/infrastructure/crypto,EncryptWords,verified,versão estática; L2 10.000 casos
 0x080ea510,TXTEASymmetricKey.c,TXTEASymmetricKey::decrypt,141,rename,network/infrastructure/crypto,DecryptWords,verified,versão estática; L2 10.000 casos
 0x080dba30,communication.c,__static_initialization_and_destruction_0,415,drop,,,todo,gerado pelo compilador
-0x080dbbd0,communication.c,InitCommunicationThreadStacks,94,,,,todo,
-0x080dbc30,communication.c,GetCommunicationThreadStack,209,,,,todo,
-0x080dbd10,communication.c,AttachCommunicationThreadStack,25,,,,todo,
-0x080dbd30,communication.c,ReleaseCommunicationThreadStack,60,,,,todo,
-0x080dbd70,communication.c,ExitCommunicationThreadStacks,148,,,,todo,
-0x080dbe10,communication.c,InitLoadHistory,93,,,,todo,
-0x080dbe70,communication.c,LagDetected,22,,,,todo,
-0x080dbe90,communication.c,NetLoad,72,,,,todo,
-0x080dbee0,communication.c,NetLoadSummary,106,,,,todo,
-0x080dbf50,communication.c,NetLoadCheck,363,,,,todo,
+0x080dbbd0,communication.c,InitCommunicationThreadStacks,94,drop,,,verified,"as goroutines têm a pilha delas (o runtime do Go): o vetor das 1.100 pilhas de 64 KiB, preenchido com 0xaa e a lista das livres, não existe"
+0x080dbc30,communication.c,GetCommunicationThreadStack,209,drop,,,verified,"as goroutines têm a pilha delas (o runtime do Go): o vetor das 1.100 pilhas de 64 KiB, a pilha livre (ou a da thread morta, pelo kill(pid, 0)) dada à thread nova, não existe"
+0x080dbd10,communication.c,AttachCommunicationThreadStack,25,drop,,,verified,"as goroutines têm a pilha delas (o runtime do Go): o vetor das 1.100 pilhas de 64 KiB, o getpid da thread dona, não existe"
+0x080dbd30,communication.c,ReleaseCommunicationThreadStack,60,drop,,,verified,"as goroutines têm a pilha delas (o runtime do Go): o vetor das 1.100 pilhas de 64 KiB, a pilha devolvida à lista das livres, não existe"
+0x080dbd70,communication.c,ExitCommunicationThreadStacks,148,drop,,,verified,"as goroutines têm a pilha delas (o runtime do Go): o vetor das 1.100 pilhas de 64 KiB, o erro das que não voltaram e a medida do uso máximo (o 0xaa que sobrou), não existe"
+0x080dbe10,communication.c,InitLoadHistory,93,rename,network/domain/communication,Comm.InitLoadHistory,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
+0x080dbe70,communication.c,LagDetected,22,rename,network/domain/communication,Comm.LagDetected,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
+0x080dbe90,communication.c,NetLoad,72,rename,network/domain/communication,Comm.NetLoad,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
+0x080dbee0,communication.c,NetLoadSummary,106,rename,network/domain/communication,Comm.NetLoadSummary,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
+0x080dbf50,communication.c,NetLoadCheck,363,rename,network/domain/communication,Comm.NetLoadCheck,verified,"QUIRK: o lag é a carga abaixo da METADE da média (TotalLoad/720); L2 fatia 1 de communication (6 mundos, 30.000 operações)"
 0x080dc0c0,communication.c,WriteToSocket,435,,,,todo,
 0x080dc280,communication.c,SendLoginMessage,422,,,,todo,
 0x080dc430,communication.c,SendData,325,,,,todo,
 0x080dc580,communication.c,SendData,131,,,,todo,
-0x080dc610,communication.c,GetWaitinglistEntry,147,,,,todo,
-0x080dc6b0,communication.c,InsertWaitinglistEntry,252,,,,todo,
-0x080dc7b0,communication.c,DeleteWaitinglistEntry,213,,,,todo,
-0x080dc890,communication.c,GetWaitinglistPosition,450,,,,todo,
-0x080dca60,communication.c,CheckWaitingTime,644,,,,todo,
+0x080dc610,communication.c,GetWaitinglistEntry,147,rename,network/domain/communication,Comm.GetWaitinglistEntry,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
+0x080dc6b0,communication.c,InsertWaitinglistEntry,252,rename,network/domain/communication,Comm.InsertWaitinglistEntry,verified,"QUIRK: a entrada que já está na fila não volta a contar (Sleeping fica); L2 fatia 1 de communication (6 mundos, 30.000 operações)"
+0x080dc7b0,communication.c,DeleteWaitinglistEntry,213,rename,network/domain/communication,Comm.DeleteWaitinglistEntry,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
+0x080dc890,communication.c,GetWaitinglistPosition,450,rename,network/domain/communication,Comm.GetWaitinglistPosition,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
+0x080dca60,communication.c,CheckWaitingTime,644,rename,network/domain/communication,Comm.CheckWaitingTime,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
 0x080dccf0,communication.c,ReadFromSocket,148,,,,todo,
 0x080dcd90,communication.c,CallGameThread,122,,,,todo,
 0x080dce10,communication.c,CheckConnection,89,,,,todo,
 0x080dce70,communication.c,PerformRegistration,1842,,,,todo,
 0x080dd5b0,communication.c,HandleLogin,2223,,,,todo,
 0x080dde60,communication.c,ReceiveCommand,954,,,,todo,
-0x080de220,communication.c,IncrementActiveConnections,40,,,,todo,
-0x080de250,communication.c,DecrementActiveConnections,40,,,,todo,
+0x080de220,communication.c,IncrementActiveConnections,40,rename,network/domain/communication,Comm.IncrementActiveConnections,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
+0x080de250,communication.c,DecrementActiveConnections,40,rename,network/domain/communication,Comm.DecrementActiveConnections,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
 0x080de280,communication.c,CommunicationThread,720,,,,todo,
 0x080de550,communication.c,HandleConnection,319,,,,todo,
 0x080de690,communication.c,OpenSocket,538,,,,todo,
@@ -63,8 +63,8 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080def60,communication.c,__tcf_4,33,drop,,,todo,gerado pelo compilador
 0x080def90,communication.c,__tcf_5,100,drop,,,todo,gerado pelo compilador
 0x080df000,communication.c,_GLOBAL__I_TCPSocket,30,drop,,,todo,gerado pelo compilador
-0x080df020,communication.c,"store<TWaitinglistEntry,100>::getFreeItem",233,,,,todo,
-0x080df110,communication.c,"list<storeunit<TWaitinglistEntry, 100> >::append",125,,,,todo,
+0x080df020,communication.c,"store<TWaitinglistEntry,100>::getFreeItem",233,merge,network/domain/communication,Waitinglist,verified,"as entradas da fila viram valores Go (sem store); L2 fatia 1 de communication (6 mundos, 30.000 operações)"
+0x080df110,communication.c,"list<storeunit<TWaitinglistEntry, 100> >::append",125,merge,network/domain/communication,Waitinglist,verified,"as entradas da fila viram valores Go (sem store); L2 fatia 1 de communication (6 mundos, 30.000 operações)"
 0x08052c10,config.c,DisguisePassword,239,rename,platform/config,DisguisePassword,verified,L2 10.000 casos
 0x08052d00,config.c,ReadConfig,3838,rename,platform/config,Config.Read,verified,"L2: 600 .tibia, todos os globais; QUIRK: chave desconhecida não consome o valor"
 0x080cabb0,connections.c,__static_initialization_and_destruction_0,295,drop,,,verified,"gerado pelo compilador: o semáforo (Table.Mutex), as 1.100 chaves XTEA e os estados zerados (valor zero de Table)"
