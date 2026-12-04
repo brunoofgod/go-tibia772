@@ -67,42 +67,42 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080df110,communication.c,"list<storeunit<TWaitinglistEntry, 100> >::append",125,,,,todo,
 0x08052c10,config.c,DisguisePassword,239,rename,platform/config,DisguisePassword,verified,L2 10.000 casos
 0x08052d00,config.c,ReadConfig,3838,rename,platform/config,Config.Read,verified,"L2: 600 .tibia, todos os globais; QUIRK: chave desconhecida não consome o valor"
-0x080cabb0,connections.c,__static_initialization_and_destruction_0,295,drop,,,todo,gerado pelo compilador
-0x080cace0,connections.c,TConnection::TConnection,41,,,,todo,
-0x080cad10,connections.c,TConnection::TConnection,41,,,,todo,
-0x080cad40,connections.c,TConnection::Process,889,,,,todo,
-0x080cb0c0,connections.c,TConnection::ResetTimer,82,,,,todo,
-0x080cb120,connections.c,TConnection::EmergencyPing,66,,,,todo,
-0x080cb170,connections.c,TConnection::GetPID,48,,,,todo,
-0x080cb1a0,connections.c,TConnection::GetSocket,51,,,,todo,
-0x080cb1e0,connections.c,TConnection::GetIPAddress,51,,,,todo,
-0x080cb220,connections.c,TConnection::Free,16,,,,todo,
-0x080cb230,connections.c,TConnection::Assign,65,,,,todo,
-0x080cb280,connections.c,TConnection::Connect,167,,,,todo,
-0x080cb330,connections.c,TConnection::Login,57,,,,todo,
-0x080cb370,connections.c,TConnection::JoinGame,846,,,,todo,
-0x080cb6c0,connections.c,TConnection::EnterGame,57,,,,todo,
-0x080cb700,connections.c,TConnection::Die,30,,,,todo,
-0x080cb720,connections.c,TConnection::Logout,181,,,,todo,
-0x080cb7e0,connections.c,TConnection::Close,104,,,,todo,
-0x080cb850,connections.c,TConnection::Disconnect,169,,,,todo,
-0x080cb900,connections.c,TConnection::GetPlayer,68,,,,todo,
-0x080cb950,connections.c,TConnection::GetName,56,,,,todo,
-0x080cb990,connections.c,TConnection::GetPosition,148,,,,todo,
-0x080cba30,connections.c,TConnection::IsVisible,175,,,,todo,
-0x080cbae0,connections.c,TConnection::KnownCreature,68,,,,todo,
-0x080cbb30,connections.c,TConnection::NewKnownCreature,515,,,,todo,
-0x080cbd40,connections.c,TConnection::ClearKnownCreatureTable,104,,,,todo,
-0x080cbdb0,connections.c,TConnection::UnchainKnownCreature,145,,,,todo,
-0x080cbe50,connections.c,AssignFreeConnection,112,,,,todo,
-0x080cbec0,connections.c,GetFirstConnection,69,,,,todo,
-0x080cbf10,connections.c,GetNextConnection,69,,,,todo,
-0x080cbf60,connections.c,ProcessConnections,105,,,,todo,
-0x080cbfd0,connections.c,InitConnections,41,,,,todo,
-0x080cc000,connections.c,ExitConnections,5,,,,todo,
-0x080cc010,connections.c,__tcf_0,68,drop,,,todo,gerado pelo compilador
-0x080cc060,connections.c,__tcf_1,16,drop,,,todo,gerado pelo compilador
-0x080cc070,connections.c,_GLOBAL__I_Connections,30,drop,,,todo,gerado pelo compilador
+0x080cabb0,connections.c,__static_initialization_and_destruction_0,295,drop,,,verified,"gerado pelo compilador: o semáforo (Table.Mutex), as 1.100 chaves XTEA e os estados zerados (valor zero de Table)"
+0x080cace0,connections.c,TConnection::TConnection,41,rename,network/domain/connection,Conn (valor zero),verified,ctor C2: o estado livre e a chave XTEA zerada (valor zero de Conn)
+0x080cad10,connections.c,TConnection::TConnection,41,rename,network/domain/connection,Conn (valor zero),verified,ctor C1: o estado livre e a chave XTEA zerada (valor zero de Conn)
+0x080cad40,connections.c,TConnection::Process,889,rename,network/domain/connection,Conn.Process,verified,"L2 fatia 2 de connections (4 mundos, 6.000 operações)"
+0x080cb0c0,connections.c,TConnection::ResetTimer,82,rename,network/domain/connection,Conn.ResetTimer,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb120,connections.c,TConnection::EmergencyPing,66,rename,network/domain/connection,Conn.EmergencyPing,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb170,connections.c,TConnection::GetPID,48,rename,network/domain/connection,Conn.GetPID,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb1a0,connections.c,TConnection::GetSocket,51,rename,network/domain/connection,Conn.GetSocket,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb1e0,connections.c,TConnection::GetIPAddress,51,rename,network/domain/connection,Conn.GetIPAddress,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb220,connections.c,TConnection::Free,16,rename,network/domain/connection,Conn.Free,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb230,connections.c,TConnection::Assign,65,rename,network/domain/connection,Conn.Assign,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb280,connections.c,TConnection::Connect,167,rename,network/domain/connection,Conn.Connect,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb330,connections.c,TConnection::Login,57,rename,network/domain/connection,Conn.Login,verified,"QUIRK: o erro diz TConnection::Connect; L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb370,connections.c,TConnection::JoinGame,846,rename,network/domain/connection,Conn.JoinGame,verified,"QUIRK: a conexão antiga perde o personagem antes do Logout; L2 fatia 2 de connections (4 mundos, 6.000 operações)"
+0x080cb6c0,connections.c,TConnection::EnterGame,57,rename,network/domain/connection,Conn.EnterGame,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb700,connections.c,TConnection::Die,30,rename,network/domain/connection,Conn.Die,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb720,connections.c,TConnection::Logout,181,rename,network/domain/connection,Conn.Logout,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb7e0,connections.c,TConnection::Close,104,rename,network/domain/connection,Conn.Close,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb850,connections.c,TConnection::Disconnect,169,rename,network/domain/connection,Conn.Disconnect,verified,"QUIRK: o erro diz TConnection::Close; L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb900,connections.c,TConnection::GetPlayer,68,rename,network/domain/connection,Conn.GetPlayer,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb950,connections.c,TConnection::GetName,56,rename,network/domain/connection,Conn.GetName,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cb990,connections.c,TConnection::GetPosition,148,rename,network/domain/connection,Conn.GetPosition,verified,"QUIRK: o erro é o de GetPlayer; L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cba30,connections.c,TConnection::IsVisible,175,rename,network/domain/connection,Conn.IsVisible,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cbae0,connections.c,TConnection::KnownCreature,68,rename,network/domain/connection,Conn.KnownCreature,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cbb30,connections.c,TConnection::NewKnownCreature,515,rename,network/domain/connection,Conn.NewKnownCreature,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cbd40,connections.c,TConnection::ClearKnownCreatureTable,104,rename,network/domain/connection,Conn.ClearKnownCreatureTable,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cbdb0,connections.c,TConnection::UnchainKnownCreature,145,rename,network/domain/connection,Conn.UnchainKnownCreature,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cbe50,connections.c,AssignFreeConnection,112,rename,network/domain/connection,Table.AssignFreeConnection,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cbec0,connections.c,GetFirstConnection,69,rename,network/domain/connection,Table.GetFirstConnection,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cbf10,connections.c,GetNextConnection,69,rename,network/domain/connection,Table.GetNextConnection,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cbf60,connections.c,ProcessConnections,105,rename,network/domain/connection,Table.ProcessConnections,verified,"L2 fatia 2 de connections (4 mundos, 6.000 operações)"
+0x080cbfd0,connections.c,InitConnections,41,rename,network/domain/connection,Table.InitConnections,verified,"L2 fatia 1 de connections (4 mundos, 8.000 operações)"
+0x080cc000,connections.c,ExitConnections,5,rename,network/domain/connection,Table.ExitConnections,verified,"vazia, como no original"
+0x080cc010,connections.c,__tcf_0,68,drop,,,verified,gerado pelo compilador: os destrutores das chaves XTEA (GC)
+0x080cc060,connections.c,__tcf_1,16,drop,,,verified,gerado pelo compilador: o destrutor do semáforo (GC)
+0x080cc070,connections.c,_GLOBAL__I_Connections,30,drop,,,verified,gerado pelo compilador
 0x080bdf10,cract.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
 0x080bdf30,cract.c,TShortway::TShortway,260,rename,game/domain/creature,Registry.NewShortway,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
 0x080be040,cract.c,TShortway::TShortway,260,rename,game/domain/creature,Registry.NewShortway,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"

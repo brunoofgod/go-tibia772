@@ -919,6 +919,24 @@ def _receive_data_conn(m: "Machine") -> None:
         m.write_u32(conn + 0x4820, st & 0xFFFFFFFF)
 
 
+def _game_running(m: "Machine") -> int:
+    """GameRunning() (map.c): qm_data["GameRunning"] (1 sem), sem registrar."""
+    return m.libc.qm_data.get("GameRunning", 1) & 1
+
+
+def _new_player(m: "Machine") -> None:
+    """TPlayer::TPlayer(TConnection*, unsigned long) (crplayer.c; o teste do
+    login): registra; escreve a vtable de TPlayer, o nome de
+    qm_data["NewPlayerName"] e o erro de carga (+0x3a8) de
+    qm_data["NewPlayerError"]."""
+    this = m.arg(0)
+    _record(m, "NewPlayer", {"conn": m.arg(1), "id": m.arg(2)})
+    vt = next(a for n, a in m.image.symbols.items() if n == "_ZTV7TPlayer")
+    m.write_u32(this, vt + 8)
+    m.write(this + 0x214, (m.libc.qm_data.get("NewPlayerName") or "").encode("latin-1")[:29] + bytes(1))
+    m.write_u32(this + 0x3a8, m.libc.qm_data.get("NewPlayerError", 0) & 0xFFFFFFFF)
+
+
 def _set_type_id(m: "Machine") -> None:
     """ObjectType::setTypeID(int) (objects.c): só grava o número, sem o
     catálogo, sem registrar."""
@@ -1441,6 +1459,13 @@ def _circle_shape_spell(m: "Machine") -> None:
                                     "effect": _i32(m.arg(8))})
 
 
+def _qm_int(name: str) -> Callable:
+    """Um stub sem argumentos que devolve qm_data[name] (0 sem)."""
+    def stub(m: "Machine") -> int:
+        return int(m.libc.qm_data.get(name, 0)) & 0xFFFFFFFF
+    return stub
+
+
 STUBS: dict[str, Callable] = {
     "_Z10KickGuestst": _kick_guests,
     "_Z10CheckRightm5RIGHT": _check_right,
@@ -1645,6 +1670,15 @@ STUBS: dict[str, Callable] = {
     "_ZN9TCreature7ToDoUseEh6ObjectS0_": _recorder_throwing(
         "ToDoUseObjects", ("cr", "u32"), ("count", "u8"), ("obj", "ref"), ("obj2", "ref")),
     "_ZN6Object12getContainerEv": _get_container,
+    "_Z11GameRunningv": _game_running,
+    "_Z28DecreasePlayerPoolSlotStickym": _recorder("DecreasePlayerPoolSlotSticky", ("char", "u32")),
+    "_ZN7TPlayer8TakeOverEP11TConnection": _recorder("TakeOver", ("cr", "u32"), ("conn", "u32")),
+    "_ZN7TPlayerC1EP11TConnectionm": _new_player,
+    "_ZN7TPlayerD0Ev": lambda m: _record(m, "DeletePlayer", {}),
+    "_ZN7TPlayer15ClearConnectionEv": _recorder("ClearConnection", ("cr", "u32")),
+    "_Z8SendPingP11TConnection": _recorder("SendPing", ("conn", "u32")),
+    "_ZN9Semaphore4downEv": lambda m: None,  # o semáforo das conexões (sem threads no emulador)
+    "_ZN9Semaphore2upEv": lambda m: None,
     "_Z7CGoPathP11TConnectionR11TReadBuffer": _handler("CGoPath", "buf"),
     "_Z11CMoveObjectP11TConnectionR11TReadBuffer": _handler("CMoveObject", "buf"),
     "_Z12CTradeObjectP11TConnectionR11TReadBuffer": _handler("CTradeObject", "buf"),
@@ -1860,4 +1894,9 @@ STUBS: dict[str, Callable] = {
     "_Z16GetCreatureLightmRiS_": _creature_light,
     "_ZN7TPlayer12GetPartyMarkEPS_": _creature_mark("PartyMark"),
     "_ZN7TPlayer20GetPlayerkillingMarkEPS_": _creature_mark("PKMark"),
+    # communication.c: os contadores do jogo e a mensagem de login
+    "_Z16GetPlayersOnlinev": _qm_int("PlayersOnline"),
+    "_Z16GetNewbiesOnlinev": _qm_int("NewbiesOnline"),
+    "_Z19GetOrderBufferSpacev": _qm_int("OrderBufferSpace"),
+    "_Z16SendLoginMessageP11TConnectioniPci": _recorder("SendLoginMessage", ("conn", "u32"), ("type", "i32"), ("text", "str"), ("wait", "i32")),
 }

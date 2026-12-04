@@ -328,6 +328,24 @@ def _free(m: "Machine") -> None:
     m.free(m.arg(0))
 
 
+def _getpeername(m: "Machine") -> int:
+    """getpeername(fd, sockaddr*, len*): o IPv4 de qm_data["PeerAddress"][fd]
+    ([a, b, c, d]; 127.0.0.1 sem), a porta 7171."""
+    a, b, c, d = (m.libc.qm_data.get("PeerAddress") or {}).get(str(m.arg(0)), [127, 0, 0, 1])
+    m.write(m.arg(1), struct.pack("<HH4B8x", 2, 0x031c, a, b, c, d))
+    return 0
+
+
+def _inet_ntoa(m: "Machine") -> int:
+    """inet_ntoa(struct in_addr): o texto num buffer novo (o argumento vem por
+    valor)."""
+    v = m.arg(0)
+    text = "%d.%d.%d.%d" % (v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >> 24) & 0xFF)
+    a = m.malloc(16)
+    m.write(a, text.encode("latin-1") + bytes(1))
+    return a
+
+
 def _rand(m: "Machine") -> int:
     return m.libc.rng.next()
 
@@ -873,6 +891,8 @@ def default_stubs() -> dict[str, Callable]:
         "_ZdlPv": _free,    # operator delete(void*)
         "_ZdaPv": _free,    # operator delete[](void*)
         "rand": _rand,
+        "getpeername": _getpeername,
+        "inet_ntoa": _inet_ntoa,
         "srand": _srand,
         "rand_r": _rand_r,
         "sprintf": _sprintf,
