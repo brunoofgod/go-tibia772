@@ -717,7 +717,8 @@ def _poll(m: "Machine") -> int:
     """poll(fds, n, timeout): qm_data["Poll"] = [ret, revents] (os revents
     vão a todos os pollfd)."""
     fds, n = m.arg(0), m.arg(1)
-    ret, revents = m.libc.qm_data.get("Poll", [0, 0])
+    seq = m.libc.qm_data.get("PollSeq")  # um [ret, revents] por chamada; depois, o Poll
+    ret, revents = seq.pop(0) if seq else m.libc.qm_data.get("Poll", [0, 0])
     for i in range(n):
         m.write(fds + 8 * i + 6, (revents & 0xFFFF).to_bytes(2, "little"))
     return ret & 0xFFFFFFFF

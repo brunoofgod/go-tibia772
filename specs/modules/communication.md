@@ -6,11 +6,11 @@
 |---|---|---|
 | **1. A carga, as conexões ativas e a fila de espera** | as pilhas das threads (drop), `InitLoadHistory`, `LagDetected`, `NetLoad`, `NetLoadSummary`, `NetLoadCheck`, `IncrementActiveConnections`, `DecrementActiveConnections`, `GetWaitinglistEntry`, `InsertWaitinglistEntry`, `DeleteWaitinglistEntry`, `GetWaitinglistPosition`, `CheckWaitingTime` e o store da fila | **feita** (2026-12-04) |
 | **2. O socket** | `WriteToSocket`, `SendLoginMessage`, os dois `SendData`, `ReadFromSocket`, `CallGameThread`, `CheckConnection`, `ReceiveCommand` | **feita** (2026-12-04) |
-| 3. O login | `PerformRegistration`, `HandleLogin` | a fazer |
+| **3. O login** | `PerformRegistration`, `HandleLogin` | **feita** (2026-12-04) |
 | 4. As threads | `CommunicationThread`, `HandleConnection`, `OpenSocket`, `AcceptorThreadLoop`, `CheckThreadlibVersion`, `InitCommunication`, `ExitCommunication` e as geradas pelo compilador | a fazer |
 
 - **Destino Go:** [`internal/network/domain/communication`](../../internal/network/domain/communication/load.go): o `Comm` (as globais do módulo: os limites, o histórico, os contadores, o lag, o adiamento, as conexões ativas e a fila), o `communication.Env` (a rodada, os logs, os prints e os contadores do jogo) e o `Locker` (o `CommunicationThreadMutex`).
-- **Prova:** [`test/differential/communication_test.go`](../../test/differential/communication_test.go) (fatia 1) e [`communication2_test.go`](../../test/differential/communication2_test.go) (fatia 2).
+- **Prova:** [`test/differential/communication_test.go`](../../test/differential/communication_test.go) (fatia 1), [`communication2_test.go`](../../test/differential/communication2_test.go) (fatia 2) e [`communication3_test.go`](../../test/differential/communication3_test.go) (fatia 3).
 
 ## 1. Fatia 1
 
@@ -82,6 +82,28 @@ Em [`socket.go`](../../internal/network/domain/communication/socket.go). As cham
 - **O real e os stubs:** as funções de `communication.c`, o `rand_r` e o XTEA são os de verdade; `DelayThread`, `GameRunning`, `GetGameThreadPID`, `HandleLogin`, `print` e o semáforo são stubs.
 - **O que o teste compara:** o retorno, as escritas (no `SendData`, decifradas e sem os bytes de lixo da pilha), os `kill`, as esperas, o `alarm`, o `HandleLogin`, os erros, os prints, os logs, os totais da carga e as conexões (o cabeçalho e o `InData`, o tamanho, os flags, o anel, `Read`, `Commit` e `Random`).
 
+## 1b. Fatia 3: o login
+
+Em [`login.go`](../../internal/network/domain/communication/login.go). O QueryManager (a conexão do pool, `loginGame`, `decrementIsOnline`) é o `communication.QueryManager`; o slot do pool (o `TPlayerData`) é o `communication.Slot`; o pool, o RSA e o estado do jogo são o `communication.LoginEnv`; `PrivateWorld` e `TERMINALVERSION` são o `LoginConfig`.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `PerformRegistration(c, nome, conta, senha, gm)` | `Comm.PerformRegistration` | sem o QueryManager: o erro e "Internal error". O cliente que caiu ou mandou mais dados (o `poll`) é largado em silêncio. "Spieler ... loggt ein." e o `loginGame`: cada recusa (1 a 15) com o print ou o log dela e a mensagem; -1 e os desconhecidos, "Internal error". No sucesso: o cliente caiu, `decrementIsOnline`; a conta 0, o erro e a mensagem; o nome cortado em 29; a conta premium ativada (a mensagem 0x15); o log da entrada; o slot (`AssignPlayerPoolSlot(id, true)`; sem ele, o erro, `decrementIsOnline` e "too many players"); o slot desta thread (ou o de outra sem conta) recebe o sexo, a conta, o nome, os direitos, a guilda, o posto e o título; o desta thread sem amigos, os amigos |
+| `HandleLogin(c)` | `Comm.HandleLogin` | o comando 0x0a; o bloco RSA decifrado (o erro: "corrupt data") com a chave XTEA (que vai à conexão), o terminal, o gamemaster, a conta, o nome e a senha (o texto que passa do bloco: "corrupt data"). As recusas: sem nome, o terminal velho, o jogo parado, começando ou terminando. Na fila: cedo, "It's not your turn yet." com os segundos; mais de 60 atrasado, sai da fila e é tratado como fora dela; a espera (`CheckWaitingTime`) que não acabou volta à fila; senão sai da fila e se registra. Fora da fila: o registro; a conta grátis num mundo só premium (ou em Rookgaard só premium) é recusada; quem não está online e tem de esperar entra na fila (o slot é devolvido: `decrementIsOnline` e o sticky ou o `Release`). O que entra: o slot desta thread ganha um sticky e é solto; o `InData` vira o comando 0x0b (o terminal e o personagem), o anel é zerado, `Login` e `CallGameThread` |
+
+### Quirks preservados (fatia 3)
+| Quirk | Onde |
+|---|---|
+| O nome do chamador volta cortado em 29 bytes | `PerformRegistration` |
+| O slot de outra thread só recebe a conta se ainda não tem uma; os amigos, só o desta thread sem amigos | `PerformRegistration` |
+| Quem está na fila entra sem a verificação de "só premium" nem a de quem já está online | `HandleLogin` |
+| A recusa 8 (a conta apagada) diz "Accountnumber or password is not correct." | `PerformRegistration` |
+
+### Emulador (fatia 3)
+- **O mundo:** as conexões e o socket da fatia 2 (o `poll` às vezes muda entre as duas verificações), os limites (às vezes um mundo só premium), `PrivateWorld`, a fila (preenchida pelo próprio login e por inserções na vez, cedo ou atrasadas), os 2 slots do pool (o desta thread e o de outra, com ou sem conta, direitos e amigos) e os pacotes de login (o comando errado, os terminais nas fronteiras de `TERMINALVERSION`, o nome vazio, os textos que passam do bloco).
+- **O real e os stubs:** `HandleLogin`, `PerformRegistration`, a fila, `CheckWaitingTime`, `SendLoginMessage`, `Login` e o XTEA são os de verdade; o QueryManager (a conexão às vezes cai entre o registro e a devolução do slot), o pool, o RSA (que não mexe no bloco ou lança `char*`), `IsPlayerOnline`, o estado do jogo e os contadores são stubs.
+- **O que o teste compara:** o da fatia 2, mais o estado, a chave e o anel das conexões, a fila e a memória dos 2 slots.
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
@@ -89,3 +111,5 @@ Em [`socket.go`](../../internal/network/domain/communication/socket.go). As cham
 | Mutação (fatia 1) | 20 de 23 detectadas (depois das fronteiras no gerador); 1 equivalente (`EmergencyPing` não faz nada no estado 3); 2 fronteiras não alcançadas (a rodada 3599 exata no lag; os de Rookgaard online iguais ao limite com um premium de Rookgaard à frente) | L2 | pass |
 | CM-2 | **O socket:** 4 mundos com 2.000 operações (8.000), em 2 pedaços. Cobertura de `socket.go`: 100% | L2 | pass |
 | Mutação (fatia 2) | 20 de 22 detectadas; as 2 restantes são equivalentes (o laço da cifra com `i < n`, que com os blocos começando no byte 2 é o mesmo; `off+n >= outRing+1`) | L2 | pass |
+| CM-3 | **O login:** 4 mundos com 2.000 operações (8.000), em 2 pedaços. Cobertura de `login.go`: 100% | L2 | pass |
+| Mutação (fatia 3) | 22 de 22 detectadas | L2 | pass |

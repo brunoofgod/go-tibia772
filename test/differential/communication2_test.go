@@ -66,11 +66,12 @@ type ioWorld struct {
 
 // ioSocket é o modelo do socket (o mesmo de libc.py).
 type ioSocket struct {
-	w      *ioWorld
-	writes [][2]int32
-	reads  [][2]int32
-	stream []byte
-	poll   [2]int32
+	w       *ioWorld
+	writes  [][2]int32
+	reads   [][2]int32
+	stream  []byte
+	poll    [2]int32
+	pollSeq [][2]int32 // um por chamada; depois, poll
 }
 
 func (s *ioSocket) Write(fd int32, p []byte) (int32, int32) {
@@ -102,9 +103,15 @@ func (s *ioSocket) Read(fd int32, p []byte) (int32, int32) {
 	return k, errno
 }
 
-func (s *ioSocket) Poll(fd int32) (int32, bool) { return s.poll[0], s.poll[1]&1 != 0 }
-func (s *ioSocket) Usleep(us int32)             {}
-func (s *ioSocket) Alarm(sec int32)             { s.w.rec(map[string]any{"fn": "alarm", "s": sec}) }
+func (s *ioSocket) Poll(fd int32) (int32, bool) {
+	p := s.poll
+	if len(s.pollSeq) > 0 {
+		p, s.pollSeq = s.pollSeq[0], s.pollSeq[1:]
+	}
+	return p[0], p[1]&1 != 0
+}
+func (s *ioSocket) Usleep(us int32) {}
+func (s *ioSocket) Alarm(sec int32) { s.w.rec(map[string]any{"fn": "alarm", "s": sec}) }
 
 // ioEnv é o communication.IOEnv do lado Go.
 type ioEnv struct{ w *ioWorld }

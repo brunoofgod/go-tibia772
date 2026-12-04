@@ -1469,6 +1469,63 @@ def _recorder_ret(name: str, seq: str, default: int, *fields: tuple[str, str]) -
     return stub
 
 
+def _throw_cstr(m: "Machine", text: str) -> object:
+    # lança char*(text) a partir do stub atual
+    from .machine import NO_RETURN
+    from .unwind import frame_regs
+    tinfo = next(a for n, a in m.image.symbols.items() if n.split("@")[0] == "_ZTIPc")
+    obj = m.malloc(4)
+    m.write_u32(obj, _malloc_cstr(m, text))
+    m.libc.exceptions[obj] = (tinfo, "_ZTIPc", text)
+    m.unwinder().throw(frame_regs(m), obj, tinfo, "_ZTIPc", text)
+    return NO_RETURN
+
+
+def _malloc_cstr(m: "Machine", text: str) -> int:
+    b = text.encode("latin-1") + b"\0"
+    a = m.malloc(len(b))
+    m.write(a, b)
+    return a
+
+
+def _qm_connect(m: "Machine") -> None:
+    """TQueryManagerPoolConnection(pool) (query.c, o login): registra e grava
+    a conexão (+4): qm_data["QMConnected"] (1 sem) dá um ponteiro, 0 nenhum."""
+    _record(m, "QMConnect", {})
+    ok = _seq(m, "QMConnectedSeq", m.libc.qm_data.get("QMConnected", 1))  # um por conexão; depois, QMConnected
+    m.write_u32(m.arg(0) + 4, 0x51510000 if ok else 0)
+
+
+def _login_game(m: "Machine") -> int:
+    """TQueryManagerConnection::loginGame (query.c): registra os parâmetros,
+    grava as saídas de qm_data["LoginData"] e devolve o próximo de
+    qm_data["LoginGameRet"] (0 sem)."""
+    rd = lambda i: m.read_cstr(m.arg(i)).decode("latin-1")
+    _record(m, "loginGame", {"account": m.arg(1), "name": rd(2), "password": rd(3), "ip": rd(4),
+                             "private": m.arg(5) & 0xFF, "zero": m.arg(6) & 0xFF, "gm": m.arg(7) & 0xFF})
+    d = m.libc.qm_data.get("LoginData") or {}
+    m.write_u32(m.arg(8), d.get("id", 0) & 0xFFFFFFFF)
+    m.write_u32(m.arg(9), d.get("sex", 0) & 0xFFFFFFFF)
+    for i, k in ((10, "guild"), (11, "rank"), (12, "title")):
+        m.write(m.arg(i), d.get(k, "").encode("latin-1") + b"\0")
+    buddies = d.get("buddies", [])
+    m.write_u32(m.arg(13), len(buddies))
+    for j, (bid, bname) in enumerate(buddies):
+        m.write_u32(m.arg(14) + 4 * j, bid)
+        m.write(m.arg(15) + 30 * j, bname.encode("latin-1") + b"\0")
+    m.write(m.arg(16), bytes.fromhex(d.get("rights", "00" * 12)))
+    m.write(m.arg(17), bytes([d.get("premium", 0) & 1]))
+    return _seq(m, "LoginGameRet", 0) & 0xFFFFFFFF
+
+
+def _rsa_decrypt(m: "Machine") -> object:
+    """TRSAPrivateKey::decrypt(unsigned char*) const (o login): não mexe no
+    bloco (o teste manda o bloco já aberto); o próximo de
+    qm_data["RSAThrow"] não vazio é lançado como char*."""
+    text = _seq(m, "RSAThrow", "")
+    return _throw_cstr(m, text) if text else None
+
+
 def _qm_int(name: str) -> Callable:
     """Um stub sem argumentos que devolve qm_data[name] (0 sem)."""
     def stub(m: "Machine") -> int:
@@ -1911,4 +1968,18 @@ STUBS: dict[str, Callable] = {
     "_Z16SendLoginMessageP11TConnectioniPci": _recorder("SendLoginMessage", ("conn", "u32"), ("type", "i32"), ("text", "str"), ("wait", "i32")),
     "_Z16GetGameThreadPIDv": _qm_int("GameThreadPID"),
     "_Z11HandleLoginP11TConnection": _recorder_ret("HandleLogin", "HandleLoginRet", 1, ("conn", "u32")),
+    # communication.c, o login
+    "_ZN27TQueryManagerPoolConnectionC1EP27TQueryManagerConnectionPool": _qm_connect,
+    "_ZN27TQueryManagerPoolConnectionC2EP27TQueryManagerConnectionPool": _qm_connect,
+    "_ZN27TQueryManagerPoolConnectionD1Ev": _recorder("QMClose"),
+    "_ZN27TQueryManagerPoolConnectionD2Ev": _recorder("QMClose"),
+    "_ZN23TQueryManagerConnection9loginGameEmPcS0_S0_bbbRmRiS0_S0_S0_S2_PmPA30_cPhRb": _login_game,
+    "_ZN23TQueryManagerConnection17decrementIsOnlineEm": _recorder("decrementIsOnline", ("this", "u32"), ("id", "u32")),
+    "_Z20AssignPlayerPoolSlotmb": _recorder_ret("AssignPlayerPoolSlot", "AssignSlot", 0, ("id", "u32"), ("dontWait", "u8")),
+    "_Z28IncreasePlayerPoolSlotStickyP11TPlayerData": _recorder("IncreasePlayerPoolSlotSticky", ("slot", "u32")),
+    "_Z28DecreasePlayerPoolSlotStickyP11TPlayerData": _recorder("DecreasePlayerPoolSlotStickySlot", ("slot", "u32")),
+    "_Z21ReleasePlayerPoolSlotP11TPlayerData": _recorder("ReleasePlayerPoolSlot", ("slot", "u32")),
+    "_Z14IsPlayerOnlinePc": _recorder_ret("IsPlayerOnline", "IsPlayerOnline", 0, ("name", "str")),
+    "_Z12GameStartingv": _qm_int("GameStarting"),
+    "_ZNK14TRSAPrivateKey7decryptEPh": _rsa_decrypt,
 }
