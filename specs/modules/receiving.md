@@ -1,6 +1,6 @@
 # Módulo original: `receiving.c` (os comandos do cliente)
 
-- **Status da spec:** em andamento. O módulo lê os pacotes que o cliente manda (`ReceiveData`: o primeiro byte é o comando) e passa cada comando ao jogo (a fila de ações do jogador, os objetos, as falas, os canais, a troca, o grupo). É portado em fatias:
+- **Status da spec:** completa (2026-12-04): as 7 fatias feitas e verificadas. O módulo lê os pacotes que o cliente manda (`ReceiveData`: o primeiro byte é o comando) e passa cada comando ao jogo (a fila de ações do jogador, os objetos, as falas, os canais, a troca, o grupo). É portado em fatias:
 
 | Fatia | Conteúdo | Status |
 |---|---|---|
@@ -10,10 +10,10 @@
 | **3b. Usar com outro** | `CUseTwoObjects`, `CUseOnCreature` | **feita** (2026-12-03) |
 | **4. O jogador e o grupo** | `CGetOutfit`, `CSetOutfit`, `CEditText`, `CEditList`, `CSetTactics`, `CAttack`, os do grupo, `CCancel`, `CAddBuddy`, `CRemoveBuddy`, `CQuitGame` | **feita** (2026-12-03) |
 | **5a. Os relatórios** | `CBugReport`, `CErrorFileEntry`, `CRuleViolation` | **feita** (2026-12-03) |
-| 5b. O despacho | `ReceiveData` | a fazer |
+| **5b. O despacho** | `ReceiveData(TConnection*)`, `ReceiveData()` | **feita** (2026-12-04) |
 
 - **Destino Go:** [`internal/game/interfaces/protocol/decode`](../../internal/game/interfaces/protocol/decode/commands.go): `decode.Commands` lê do `stream.ReadBuffer` (o `TReadBuffer`) e chama o jogo pelo `decode.Env`. A conexão é o `decode.Conn` (opaco; `nil` é o NULL). Os que lançam `RESULT` no original devolvem `error` (um `result.Result`); o erro de leitura do pacote (o `const char*` "buffer empty") sobe como `error`.
-- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2), [`receiveobjects_test.go`](../../test/differential/receiveobjects_test.go) (fatia 3a), [`receiveuse_test.go`](../../test/differential/receiveuse_test.go) (fatia 3b), [`receiveplayer_test.go`](../../test/differential/receiveplayer_test.go) (fatia 4), [`receivereports_test.go`](../../test/differential/receivereports_test.go) (fatia 5a).
+- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2), [`receiveobjects_test.go`](../../test/differential/receiveobjects_test.go) (fatia 3a), [`receiveuse_test.go`](../../test/differential/receiveuse_test.go) (fatia 3b), [`receiveplayer_test.go`](../../test/differential/receiveplayer_test.go) (fatia 4), [`receivereports_test.go`](../../test/differential/receivereports_test.go) (fatia 5a), [`receivedispatch_test.go`](../../test/differential/receivedispatch_test.go) (fatia 5b).
 
 ## 1. Fatia 1: as conferências e o movimento
 
@@ -178,6 +178,20 @@ A quebra do texto: linhas de até 75 caracteres, cortadas na quebra de linha do 
 - **O real e os stubs:** os comandos, o `TReadBuffer`, `Trim` e `isSpace` são os de verdade; o emulador ganhou `ctime`; o resto são stubs que registram.
 - **O que o teste compara:** os logs linha a linha, as chamadas, os erros, os prints e a exceção de leitura.
 
+## 1f. Fatia 5b: o despacho
+
+Em [`dispatch.go`](../../internal/game/interfaces/protocol/decode/dispatch.go), pelo `decode.DispatchEnv` (o pacote da conexão, `JoinGame`, `ResetTimer`, `DecrementIsOnlineOrder`, `Disconnect`, o `Log`, as conexões, o pacote pendente, a thread e `kill`). Os comandos chegam pela interface `decode.Handlers` (o `Commands` a implementa).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `ReceiveData(conn)` | `Commands.ReceiveData` | o pacote (`InDataSize` em `+0x800`, os dados em `+2`): 0 ou menos é o erro "Keine Daten", acima de 0x7fe o de "Zu große Paketlänge". O comando (1 byte): no login (estado 3), só o 11 (`JoinGame`; se falha, o log "Einloggen gescheitert" em `game`, o `RESULT` 45, `DecrementIsOnlineOrder` do jogador (ou o erro) e `Disconnect`); senão o erro. No jogo: `CommandAllowed`, `ResetTimer` e o comando da tabela (0x14 sair, 0x1e o ping, 100 o caminho, 101–104 e 106–109 os passos, 105 parar, 111–114 virar, 120 mover, 125–128 a troca, 130–133 usar e virar o objeto, 135–138 os containers e os textos, 140 olhar, 150–157 as falas, os canais e os pedidos, 160–167 as táticas, o ataque, seguir e o grupo, 170–172 o canal próprio, 190 cancelar, 201–202 pedir o campo e o container, 210–211 a roupa, 220–221 os amigos, 230–232 os relatórios); o desconhecido é o print. O erro de leitura de um comando é o print "Fehler beim Auslesen der Daten für Kommando %d (%s)"; o do login sobe |
+| `ReceiveData()` | `Commands.ReceiveAll` | cada conexão no jogo (os estados 3 a 6) com o pacote pendente (`+0x805`): `ReceiveData(conn)`, o pendente volta a 0 e, se ela continua no jogo, `kill(pid, SIGUSR1)` acorda a thread dela |
+
+### Emulador (fatia 5b)
+- **O mundo:** o da fatia 4, com o pacote (o comando e bytes sorteados, às vezes os tamanhos 0, −1, 0x7fe e 0x7ff) na memória da conexão e às vezes o estado do login; para `ReceiveData()`, 3 conexões com o estado, o pendente e a thread, numa ordem sorteada.
+- **O real e os stubs:** `ReceiveData`, `CommandAllowed`, o `TReadBuffer` e os comandos inline (sair, parar, aceitar e recusar a troca, a lista de canais, sair do canal, entrar e sair do grupo, tirar um amigo) são os de verdade; os comandos que o original chama (já verificados nas fatias 1 a 5a) são stubs que registram a conexão e a posição no pacote; `JoinGame`, `ResetTimer`, `DecrementIsOnlineOrder` e `Disconnect` também.
+- **O que o teste compara:** as chamadas (com a posição no pacote), os erros, os prints, os logs, a exceção e o pendente de cada conexão.
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
@@ -193,3 +207,5 @@ A quebra do texto: linhas de até 75 caracteres, cortadas na quebra de linha do 
 | Mutação (fatia 4) | 24 mutantes de `player.go` (o direito 71, os limites das roupas de homem e de mulher, a premium, as cores, o disfarce, o anúncio, o `WRITEONCE` com texto, o tamanho de cada flag, o limite do texto, o `RESULT` 4, os convidados e os subdonos, o `NAMEDOOR`, perseguir, o seguro, o `RESULT` 0 do ataque, a visibilidade do convidado, o grupo, sair do grupo, o passo jogado fora, o nome vazio, os retornos de `LogoutPossible`, o `ToDoClear` ao sair), no modo completo. **22 de 23 detectados** (1 não compilou); o que sobra é o `RESULT` 0 de `CAttack`, que os stubs não lançam (o 0 é "não lança") | L2 | pass |
 | RV-5a | **Os relatórios:** 4 mundos com 1.000 operações (4.000), em 2 pedaços. Cobertura de `reports.go`: 100% menos a parada do laço infinito | L2 | pass |
 | Mutação (fatia 5a) | 22 mutantes de `reports.go` (o `isprint`, o terminal, a coluna da quebra, o hífen, o espaço pulado, a quebra de linha, o `isSpace`, o fim que não se imprime, o modo da mensagem, o relatório vazio, as linhas vazias, a linha em branco, o `Trim`, o IP sem direito, a fala exigida, os gamemasters ignorados, as ações de nome, o nome do online, o IP do offline, os motivos de fala, o gamemaster do contexto, o contexto já relatado), no modo completo. **21 de 22 detectados**; o que sobra (o `isSpace` no lugar do espaço) não é visto porque o gerador não tem espaços em branco além do espaço e da quebra de linha (a tabulação pode travar o original). O gerador ganhou o texto só com o que não se imprime | L2 | pass |
+| RV-5b | **O despacho:** 4 mundos com 1.500 operações (6.000), em 2 pedaços, e 800 voltas de `ReceiveData()`. Cobertura de `dispatch.go`: 100% menos o erro de leitura do comando (o tamanho já é positivo) e o `RESULT` que escapa de um comando | L2 | pass |
+| Mutação (fatia 5b) | 20 mutantes do despacho (os passos, virar, seguir, aceitar, sair do canal, tirar um amigo, o ping, os tamanhos, o login, o comando do login, o login que deu certo, o `RESULT` 45, `DecrementIsOnlineOrder`, `Disconnect`, `ResetTimer`, `CommandAllowed`, o desconhecido, os relatórios) e 5 do laço de `ReceiveData()` (os estados, o pendente, apagar o pendente, o kill, o sinal), no modo completo. **23 de 23 detectados** (2 não compilaram) | L2 | pass |

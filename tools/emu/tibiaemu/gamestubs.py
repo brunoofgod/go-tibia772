@@ -882,6 +882,43 @@ def _communication_context(m: "Machine") -> int:
     return code & 0xFFFFFFFF
 
 
+def _handler(name: str, kind: str) -> Callable:
+    """Um comando de receiving.c (o teste do despacho): registra a conexão e,
+    conforme kind, a posição no TReadBuffer ("buf"), o passo ("dir"), a
+    direção ("rot") ou a posição e o follow ("att")."""
+    def stub(m: "Machine") -> int:
+        args = {"conn": m.arg(0)}
+        if kind in ("buf", "att"):
+            args["pos"] = m.read_u32(m.arg(1) + 12)
+        if kind == "att":
+            args["follow"] = m.arg(2) & 0xFF
+        if kind == "dir":
+            args["dx"], args["dy"] = _i32(m.arg(1)), _i32(m.arg(2))
+        if kind == "rot":
+            args["dir"] = _i32(m.arg(1))
+        _record(m, name, args)
+        return 0
+    return stub
+
+
+def _join_game(m: "Machine") -> int:
+    """TConnection::JoinGame(TReadBuffer&) (connections.c): registra a posição
+    no pacote e devolve o próximo de qm_data["JoinGameRet"] (0 sem)."""
+    _record(m, "JoinGame", {"conn": m.arg(0), "pos": m.read_u32(m.arg(1) + 12)})
+    return _seq(m, "JoinGameRet", 0) & 1
+
+
+def _receive_data_conn(m: "Machine") -> None:
+    """ReceiveData(TConnection*) (receiving.c; o teste de ReceiveData()):
+    registra e, com qm_data["ReceiveDataState"][conexão], muda o estado da
+    conexão (o jogador que saiu)."""
+    conn = m.arg(0)
+    _record(m, "ReceiveData", {"conn": conn})
+    st = (m.libc.qm_data.get("ReceiveDataState") or {}).get(str(conn))
+    if st is not None:
+        m.write_u32(conn + 0x4820, st & 0xFFFFFFFF)
+
+
 def _set_type_id(m: "Machine") -> None:
     """ObjectType::setTypeID(int) (objects.c): só grava o número, sem o
     catálogo, sem registrar."""
@@ -1608,6 +1645,49 @@ STUBS: dict[str, Callable] = {
     "_ZN9TCreature7ToDoUseEh6ObjectS0_": _recorder_throwing(
         "ToDoUseObjects", ("cr", "u32"), ("count", "u8"), ("obj", "ref"), ("obj2", "ref")),
     "_ZN6Object12getContainerEv": _get_container,
+    "_Z7CGoPathP11TConnectionR11TReadBuffer": _handler("CGoPath", "buf"),
+    "_Z11CMoveObjectP11TConnectionR11TReadBuffer": _handler("CMoveObject", "buf"),
+    "_Z12CTradeObjectP11TConnectionR11TReadBuffer": _handler("CTradeObject", "buf"),
+    "_Z13CInspectTradeP11TConnectionR11TReadBuffer": _handler("CInspectTrade", "buf"),
+    "_Z10CUseObjectP11TConnectionR11TReadBuffer": _handler("CUseObject", "buf"),
+    "_Z14CUseTwoObjectsP11TConnectionR11TReadBuffer": _handler("CUseTwoObjects", "buf"),
+    "_Z14CUseOnCreatureP11TConnectionR11TReadBuffer": _handler("CUseOnCreature", "buf"),
+    "_Z11CTurnObjectP11TConnectionR11TReadBuffer": _handler("CTurnObject", "buf"),
+    "_Z15CCloseContainerP11TConnectionR11TReadBuffer": _handler("CCloseContainer", "buf"),
+    "_Z12CUpContainerP11TConnectionR11TReadBuffer": _handler("CUpContainer", "buf"),
+    "_Z9CEditTextP11TConnectionR11TReadBuffer": _handler("CEditText", "buf"),
+    "_Z9CEditListP11TConnectionR11TReadBuffer": _handler("CEditList", "buf"),
+    "_Z12CLookAtPointP11TConnectionR11TReadBuffer": _handler("CLookAtPoint", "buf"),
+    "_Z5CTalkP11TConnectionR11TReadBuffer": _handler("CTalk", "buf"),
+    "_Z12CJoinChannelP11TConnectionR11TReadBuffer": _handler("CJoinChannel", "buf"),
+    "_Z15CPrivateChannelP11TConnectionR11TReadBuffer": _handler("CPrivateChannel", "buf"),
+    "_Z15CProcessRequestP11TConnectionR11TReadBuffer": _handler("CProcessRequest", "buf"),
+    "_Z14CRemoveRequestP11TConnectionR11TReadBuffer": _handler("CRemoveRequest", "buf"),
+    "_Z11CSetTacticsP11TConnectionR11TReadBuffer": _handler("CSetTactics", "buf"),
+    "_Z14CInviteToPartyP11TConnectionR11TReadBuffer": _handler("CInviteToParty", "buf"),
+    "_Z17CRevokeInvitationP11TConnectionR11TReadBuffer": _handler("CRevokeInvitation", "buf"),
+    "_Z15CPassLeadershipP11TConnectionR11TReadBuffer": _handler("CPassLeadership", "buf"),
+    "_Z16CInviteToChannelP11TConnectionR11TReadBuffer": _handler("CInviteToChannel", "buf"),
+    "_Z19CExcludeFromChannelP11TConnectionR11TReadBuffer": _handler("CExcludeFromChannel", "buf"),
+    "_Z13CRefreshFieldP11TConnectionR11TReadBuffer": _handler("CRefreshField", "buf"),
+    "_Z17CRefreshContainerP11TConnectionR11TReadBuffer": _handler("CRefreshContainer", "buf"),
+    "_Z10CSetOutfitP11TConnectionR11TReadBuffer": _handler("CSetOutfit", "buf"),
+    "_Z9CAddBuddyP11TConnectionR11TReadBuffer": _handler("CAddBuddy", "buf"),
+    "_Z10CBugReportP11TConnectionR11TReadBuffer": _handler("CBugReport", "buf"),
+    "_Z14CRuleViolationP11TConnectionR11TReadBuffer": _handler("CRuleViolation", "buf"),
+    "_Z15CErrorFileEntryP11TConnectionR11TReadBuffer": _handler("CErrorFileEntry", "buf"),
+    "_Z14CCancelRequestP11TConnection": _handler("CCancelRequest", "conn"),
+    "_Z12COpenChannelP11TConnection": _handler("COpenChannel", "conn"),
+    "_Z7CCancelP11TConnection": _handler("CCancel", "conn"),
+    "_Z10CGetOutfitP11TConnection": _handler("CGetOutfit", "conn"),
+    "_Z12CGoDirectionP11TConnectionii": _handler("CGoDirection", "dir"),
+    "_Z7CRotateP11TConnectioni": _handler("CRotate", "rot"),
+    "_Z7CAttackP11TConnectionR11TReadBufferb": _handler("CAttack", "att"),
+    "_ZN11TConnection10ResetTimerEi": _recorder("ResetTimer", ("conn", "u32"), ("cmd", "i32")),
+    "_ZN11TConnection8JoinGameER11TReadBuffer": _join_game,
+    "_Z22DecrementIsOnlineOrderm": _recorder("DecrementIsOnlineOrder", ("char", "u32")),
+    "_ZN11TConnection10DisconnectEv": _recorder("Disconnect", ("conn", "u32")),
+    "_Z11ReceiveDataP11TConnection": _receive_data_conn,
     "_ZN11TConnection7GetNameEv": _conn_name,
     "_Z23GetCommunicationContextmmRiRP6vectorI18TReportedStatementE": _communication_context,
     "_ZN6Object12getAttributeE17INSTANCEATTRIBUTE": _instance_attribute,

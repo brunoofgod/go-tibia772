@@ -65,12 +65,13 @@ const (
 
 // Commands é o leitor de comandos.
 type Commands struct {
-	Env     Env
-	Chat    ChatEnv   // as falas e os canais (fatia 2)
-	Objects ObjectEnv // os objetos (fatia 3a)
-	Use     UseEnv    // usar com outro (fatia 3b)
-	Player  PlayerEnv // o jogador e o grupo (fatia 4)
-	Report  ReportEnv // os relatórios (fatia 5a)
+	Env      Env
+	Chat     ChatEnv     // as falas e os canais (fatia 2)
+	Objects  ObjectEnv   // os objetos (fatia 3a)
+	Use      UseEnv      // usar com outro (fatia 3b)
+	Player   PlayerEnv   // o jogador e o grupo (fatia 4)
+	Report   ReportEnv   // os relatórios (fatia 5a)
+	Dispatch DispatchEnv // o despacho (fatia 5b)
 }
 
 func (m Commands) errorf(format string, args ...any) { m.Env.Error(fmt.Sprintf(format, args...)) }

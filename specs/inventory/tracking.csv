@@ -1191,7 +1191,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080e01b0,reader.c,__tcf_1,16,drop,,,todo,gerado pelo compilador
 0x080e01c0,reader.c,__tcf_2,16,drop,,,todo,gerado pelo compilador
 0x080e01d0,reader.c,_GLOBAL__I__Z17InitReaderBuffersv,30,drop,,,todo,gerado pelo compilador
-0x080d6750,receiving.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
+0x080d6750,receiving.c,__static_initialization_and_destruction_0,32,drop,,,verified,"gerado pelo compilador: só a cópia de NONE (= 0, world.None)"
 0x080d6770,receiving.c,CommandAllowed,133,rename,game/interfaces/protocol/decode,Commands.CommandAllowed,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
 0x080d6800,receiving.c,CheckSpecialCoordinates,136,rename,game/interfaces/protocol/decode,Commands.CheckSpecialCoordinates,verified,"QUIRK: x 0xffff com y 0 vale o flag; L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
 0x080d6890,receiving.c,CheckVisibility,190,rename,game/interfaces/protocol/decode,Commands.CheckVisibility,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
@@ -1244,9 +1244,9 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080dad20,receiving.c,CRemoveBuddy,104,rename,game/interfaces/protocol/decode,Commands.CRemoveBuddy,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
 0x080dad90,receiving.c,CRuleViolation,984,rename,game/interfaces/protocol/decode,Commands.CRuleViolation,verified,"L2 fatia 5a de receiving (4 mundos, 4.000 operações)"
 0x080db170,receiving.c,CQuitGame,154,rename,game/interfaces/protocol/decode,Commands.CQuitGame,verified,"QUIRK: a conexão NULL não é conferida; L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
-0x080db210,receiving.c,ReceiveData,1910,,,,todo,
-0x080db990,receiving.c,ReceiveData,127,,,,todo,
-0x080dba10,receiving.c,_GLOBAL__I__Z14CommandAllowedP11TConnectiont,30,drop,,,todo,gerado pelo compilador
+0x080db210,receiving.c,ReceiveData,1910,rename,game/interfaces/protocol/decode,Commands.ReceiveData,verified,"L2 fatia 5b de receiving (4 mundos, 6.000 operações)"
+0x080db990,receiving.c,ReceiveData,127,rename,game/interfaces/protocol/decode,Commands.ReceiveAll,verified,L2 fatia 5b de receiving (800 voltas com 3 conexões)
+0x080dba10,receiving.c,_GLOBAL__I__Z14CommandAllowedP11TConnectiont,30,drop,,,verified,"gerado pelo compilador: só a cópia de NONE (= 0, world.None)"
 0x0804ea20,script.c,SaveFile,486,rename,kernel/stream,SaveFile,verified,cópia <nome>#; QUIRK: falha de escrita cita a origem; não reproduzido: vazamento da origem; L2 (SaveFile direto e nas falhas de leitura/escrita)
 0x0804ec10,script.c,TReadScriptFile::TReadScriptFile,31,merge,kernel/script,NewReader,verified,
 0x0804ec30,script.c,TReadScriptFile::TReadScriptFile,31,merge,kernel/script,NewReader,verified,duplicata C1
