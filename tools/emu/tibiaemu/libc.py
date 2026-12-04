@@ -216,6 +216,20 @@ def _localtime(m: "Machine") -> int:
 
 
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+_WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+def _ctime(m: "Machine") -> int:
+    """ctime(time_t*): "Www Mmm dd hh:mm:ss yyyy" e a quebra de linha, na
+    hora local (o fuso do emulador), num buffer novo."""
+    t = _s32(m.read_u32(m.arg(0)))
+    d = _dt.datetime.fromtimestamp(t, _dt.timezone(_dt.timedelta(seconds=m.libc.tz_offset_s)))
+    text = f"{_WEEKDAYS[d.weekday()]} {_MONTHS[d.month - 1]} {d.day:2d} {d.hour:02d}:{d.minute:02d}:{d.second:02d} {d.year}\n"
+    a = m.malloc(32)
+    m.write(a, text.encode("latin-1") + b"\0")
+    return a
+
+
 _DAYS = ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
 
@@ -840,6 +854,7 @@ def default_stubs() -> dict[str, Callable]:
     return libstdcxx.stubs() | {
         "time": _time,
         "localtime": _localtime,
+        "ctime": _ctime,
         "strftime": _strftime,
         "memcpy": _memcpy,
         "memmove": _memcpy,  # _memcpy lê antes de escrever: seguro para sobreposição

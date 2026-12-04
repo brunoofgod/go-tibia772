@@ -863,6 +863,25 @@ def _logout_possible(m: "Machine") -> int:
     return _seq(m, "LogoutPossibleRet", 0) & 0xFFFFFFFF
 
 
+def _conn_name(m: "Machine") -> int:
+    """TConnection::GetName() (connections.c): o texto de
+    qm_data["ConnName"] (vazio sem), num buffer novo, sem registrar."""
+    return _malloc_text(m, m.libc.qm_data.get("ConnName") or "")
+
+
+def _communication_context(m: "Machine") -> int:
+    """GetCommunicationContext(unsigned long, unsigned long statement, int&
+    count, vector<TReportedStatement>*& ctx) (operate.c): registra; o próximo
+    [código, count, ctx] de qm_data["CommunicationContext"] (o código 0
+    escreve count e ctx)."""
+    _record(m, "GetCommunicationContext", {"char": m.arg(0), "statement": m.arg(1)})
+    code, count, ctx = _seq(m, "CommunicationContext", [0, 0, 0])
+    if code == 0:
+        m.write_u32(m.arg(2), count & 0xFFFFFFFF)
+        m.write_u32(m.arg(3), ctx & 0xFFFFFFFF)
+    return code & 0xFFFFFFFF
+
+
 def _set_type_id(m: "Machine") -> None:
     """ObjectType::setTypeID(int) (objects.c): só grava o número, sem o
     catálogo, sem registrar."""
@@ -1589,6 +1608,8 @@ STUBS: dict[str, Callable] = {
     "_ZN9TCreature7ToDoUseEh6ObjectS0_": _recorder_throwing(
         "ToDoUseObjects", ("cr", "u32"), ("count", "u8"), ("obj", "ref"), ("obj2", "ref")),
     "_ZN6Object12getContainerEv": _get_container,
+    "_ZN11TConnection7GetNameEv": _conn_name,
+    "_Z23GetCommunicationContextmmRiRP6vectorI18TReportedStatementE": _communication_context,
     "_ZN6Object12getAttributeE17INSTANCEATTRIBUTE": _instance_attribute,
     "_ZN9TCreature14LogoutPossibleEv": _logout_possible,
     "_Z12ChangeGueststP7TPlayerPc": _recorder_throwing("ChangeGuests", ("house", "u32"), ("cr", "u32"), ("text", "str")),

@@ -24,9 +24,9 @@ import (
 // os prints, o retorno e a exceção de leitura.
 
 const (
-	rvConnSize = 0x4830
+	rvConnSize = 0x4880
 	rvState    = 0x4820
-	rvPacket   = 0x200 // o espaço do pacote no emulador
+	rvPacket   = 0x2000 // o espaço do pacote no emulador (os relatórios são grandes)
 )
 
 type rvWorld struct {

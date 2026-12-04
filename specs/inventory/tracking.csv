@@ -1211,8 +1211,8 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080d7ac0,receiving.c,CRemoveRequest,312,rename,game/interfaces/protocol/decode,Commands.CRemoveRequest,verified,"QUIRK: SendFinishRequest com ""Name""; L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
 0x080d7c00,receiving.c,CCancelRequest,165,rename,game/interfaces/protocol/decode,Commands.CCancelRequest,verified,"L2 fatia 2 de receiving (4 mundos, 6.000 operações)"
 0x080d7cb0,receiving.c,CRotate,175,rename,game/interfaces/protocol/decode,Commands.CRotate,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
-0x080d7d60,receiving.c,CBugReport,980,,,,todo,
-0x080d8140,receiving.c,CErrorFileEntry,1016,,,,todo,
+0x080d7d60,receiving.c,CBugReport,980,rename,game/interfaces/protocol/decode,Commands.CBugReport,verified,"Não reproduzido: o laço infinito da tabulação no começo da linha longa; L2 fatia 5a de receiving (4 mundos, 4.000 operações)"
+0x080d8140,receiving.c,CErrorFileEntry,1016,rename,game/interfaces/protocol/decode,Commands.CErrorFileEntry,verified,"QUIRK: o relatório que começa com quebra de linha não ganha a linha em branco; L2 fatia 5a de receiving (4 mundos, 4.000 operações)"
 0x080d8540,receiving.c,CMoveObject,920,rename,game/interfaces/protocol/decode,Commands.CMoveObject,verified,"QUIRK: o rnum do mapa é 1, o RESULT 0 não volta; L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
 0x080d88e0,receiving.c,CTradeObject,600,rename,game/interfaces/protocol/decode,Commands.CTradeObject,verified,"QUIRK: o rnum do mapa é 1, o RESULT 0 não volta; L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
 0x080d8b40,receiving.c,CInspectTrade,270,rename,game/interfaces/protocol/decode,Commands.CInspectTrade,verified,"L2 fatia 3a de receiving (4 mundos, 6.000 operações)"
@@ -1242,7 +1242,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080dabf0,receiving.c,CCancel,159,rename,game/interfaces/protocol/decode,Commands.CCancel,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
 0x080dac90,receiving.c,CAddBuddy,136,rename,game/interfaces/protocol/decode,Commands.CAddBuddy,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
 0x080dad20,receiving.c,CRemoveBuddy,104,rename,game/interfaces/protocol/decode,Commands.CRemoveBuddy,verified,"L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
-0x080dad90,receiving.c,CRuleViolation,984,,,,todo,
+0x080dad90,receiving.c,CRuleViolation,984,rename,game/interfaces/protocol/decode,Commands.CRuleViolation,verified,"L2 fatia 5a de receiving (4 mundos, 4.000 operações)"
 0x080db170,receiving.c,CQuitGame,154,rename,game/interfaces/protocol/decode,Commands.CQuitGame,verified,"QUIRK: a conexão NULL não é conferida; L2 fatia 4 de receiving (4 mundos, 6.000 operações)"
 0x080db210,receiving.c,ReceiveData,1910,,,,todo,
 0x080db990,receiving.c,ReceiveData,127,,,,todo,

@@ -9,10 +9,11 @@
 | **3a. Os objetos** | `CMoveObject`, `CTradeObject`, `CInspectTrade`, `CAcceptTrade`, `CRejectTrade`, `CUseObject`, `CTurnObject`, `CCloseContainer`, `CUpContainer`, `CRefreshContainer` | **feita** (2026-12-03) |
 | **3b. Usar com outro** | `CUseTwoObjects`, `CUseOnCreature` | **feita** (2026-12-03) |
 | **4. O jogador e o grupo** | `CGetOutfit`, `CSetOutfit`, `CEditText`, `CEditList`, `CSetTactics`, `CAttack`, os do grupo, `CCancel`, `CAddBuddy`, `CRemoveBuddy`, `CQuitGame` | **feita** (2026-12-03) |
-| 5. Os relatórios e o despacho | `CBugReport`, `CErrorFileEntry`, `CRuleViolation`, `ReceiveData` | a fazer |
+| **5a. Os relatórios** | `CBugReport`, `CErrorFileEntry`, `CRuleViolation` | **feita** (2026-12-03) |
+| 5b. O despacho | `ReceiveData` | a fazer |
 
 - **Destino Go:** [`internal/game/interfaces/protocol/decode`](../../internal/game/interfaces/protocol/decode/commands.go): `decode.Commands` lê do `stream.ReadBuffer` (o `TReadBuffer`) e chama o jogo pelo `decode.Env`. A conexão é o `decode.Conn` (opaco; `nil` é o NULL). Os que lançam `RESULT` no original devolvem `error` (um `result.Result`); o erro de leitura do pacote (o `const char*` "buffer empty") sobe como `error`.
-- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2), [`receiveobjects_test.go`](../../test/differential/receiveobjects_test.go) (fatia 3a), [`receiveuse_test.go`](../../test/differential/receiveuse_test.go) (fatia 3b), [`receiveplayer_test.go`](../../test/differential/receiveplayer_test.go) (fatia 4).
+- **Prova:** [`test/differential/receiving_test.go`](../../test/differential/receiving_test.go) (fatia 1), [`receivechat_test.go`](../../test/differential/receivechat_test.go) (fatia 2), [`receiveobjects_test.go`](../../test/differential/receiveobjects_test.go) (fatia 3a), [`receiveuse_test.go`](../../test/differential/receiveuse_test.go) (fatia 3b), [`receiveplayer_test.go`](../../test/differential/receiveplayer_test.go) (fatia 4), [`receivereports_test.go`](../../test/differential/receivereports_test.go) (fatia 5a).
 
 ## 1. Fatia 1: as conferências e o movimento
 
@@ -149,6 +150,34 @@ Em [`player.go`](../../internal/game/interfaces/protocol/decode/player.go), pelo
 - **O real e os stubs:** os comandos e o `TReadBuffer` são os de verdade; o resto são stubs que registram (`ToDoClear` só lança em `CCancel`: nos outros, o original terminaria).
 - **O que o teste compara:** as chamadas, os erros, os prints, a exceção de leitura e as duas roupas do jogador na memória.
 
+## 1e. Fatia 5a: os relatórios
+
+Em [`reports.go`](../../internal/game/interfaces/protocol/decode/reports.go), pelo `decode.ReportEnv` (o `Log` de writer.c, `ctime`, o nome e o terminal da conexão, os direitos, `IdentifyPlayer`, o IP do jogador, `GetCommunicationContext` e `PunishmentOrder`).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `CBugReport(conn, buf)` | `Commands.CBugReport` | o texto (até 1.023 bytes) sem o fim que não se imprime (o `isprint` do locale "C"); vazio, nada. No log `bugreport`: o cabeçalho (`%s - %d/%d - [%d,%d,%d] - %s`: o nome da conexão, o tipo e a versão do terminal, a posição e o `ctime`), o texto quebrado e o separador; "Comment sent." (modo `0x15`) |
+| `CErrorFileEntry(conn, buf)` | `Commands.CErrorFileEntry` | o título (64), a data (26), o relatório (2.048) e o comentário (512); sem relatório e sem comentário, nada. No log `client-error`: o cabeçalho, o título, a data, uma linha em branco, as linhas não vazias do relatório, uma linha em branco (com relatório e comentário), o comentário quebrado e o separador |
+| `CRuleViolation(conn, buf)` | `Commands.CRuleViolation` | o nome (sem os espaços das pontas), o motivo, a ação, o comentário (199), a fala(4) e o IP. Sem `CheckBanishmentRight` (ou sem `IP_BANISHMENT` para banir o IP), o aviso; o comentário vazio e o relatório da fala (ação 6) sem fala também. Online (`IdentifyPlayer`, ignorando os gamemasters sem `READ_GAMEMASTER_CHANNEL`): com `NO_BANISHMENT`, os avisos (as ações de nome: "already been approved"; a 6: "already been reported"; as outras: "may not report a god"); senão o nome e o IP dele. Offline: `GetCharacterID` (0: o `RESULT` 26), `GetCharacterName` e, sem IP, o aviso. Os motivos de fala (9–27 e 29) com fala: `GetCommunicationContext` (do gamemaster, ou de ninguém na ação 6); 1 e 2 são os avisos. Por fim `PunishmentOrder` |
+
+A quebra do texto: linhas de até 75 caracteres, cortadas na quebra de linha do texto, no último espaço em branco (`isSpace`) antes da coluna 75 (pulando o espaço ' ') ou, sem ele, na coluna 74 com um hífen.
+
+### Quirks preservados (fatia 5a)
+| Quirk | Onde |
+|---|---|
+| O relatório que começa com uma quebra de linha não ganha a linha em branco antes do comentário (o primeiro byte já virou o fim da string) | `CErrorFileEntry` |
+| Com `NO_BANISHMENT`, as ações de nome respondem "This name has already been approved." | `CRuleViolation` |
+
+### Não reproduzido (fatia 5a)
+| O quê | Por quê |
+|---|---|
+| A linha longa cujo único espaço em branco é o primeiro caractere e não é ' ' (uma tabulação) faz o original registrar linhas vazias para sempre (não avança) | um pacote do cliente travaria o servidor; o Go para de registrar o texto ali |
+
+### Emulador (fatia 5a)
+- **O mundo:** o da fatia 1 (com a conexão e o pacote maiores), o relógio e o fuso do emulador fixados a cada operação, o nome e o terminal da conexão, os direitos 6, 11 e 14, as ações de punição, dois personagens online (o id, o nome e o IP) e o que `IdentifyPlayer`, `GetCharacterID`, `GetCharacterName` e `GetCommunicationContext` devolvem.
+- **O real e os stubs:** os comandos, o `TReadBuffer`, `Trim` e `isSpace` são os de verdade; o emulador ganhou `ctime`; o resto são stubs que registram.
+- **O que o teste compara:** os logs linha a linha, as chamadas, os erros, os prints e a exceção de leitura.
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
@@ -162,3 +191,5 @@ Em [`player.go`](../../internal/game/interfaces/protocol/decode/player.go), pelo
 | Mutação (fatia 3b) | 16 mutantes de `use.go` (o `MULTIUSE`, o tipo 0 do segundo, o rnum do segundo, o `ToDoClear` do catch, o tipo 0, a criatura, a visibilidade da criatura, o tipo recusado, os limites em x e em y, o `RESULT` 5, o rnum, o objeto da criatura, a quantidade, o `abs`, a espera), no modo completo. **11 de 12 detectados** (4 não compilaram); o que sobra (a criatura de id 0) é equivalente. O gerador ganhou a janela 1 e a criatura ao lado do jogador | L2 | pass |
 | RV-4 | **O jogador e o grupo:** 4 mundos com 1.500 operações (6.000), em 2 pedaços. Cobertura de `player.go`: 100% menos o jogador NULL no fim de `CEditText` e o erro que não é `RESULT` em `CCancel` | L2 | pass |
 | Mutação (fatia 4) | 24 mutantes de `player.go` (o direito 71, os limites das roupas de homem e de mulher, a premium, as cores, o disfarce, o anúncio, o `WRITEONCE` com texto, o tamanho de cada flag, o limite do texto, o `RESULT` 4, os convidados e os subdonos, o `NAMEDOOR`, perseguir, o seguro, o `RESULT` 0 do ataque, a visibilidade do convidado, o grupo, sair do grupo, o passo jogado fora, o nome vazio, os retornos de `LogoutPossible`, o `ToDoClear` ao sair), no modo completo. **22 de 23 detectados** (1 não compilou); o que sobra é o `RESULT` 0 de `CAttack`, que os stubs não lançam (o 0 é "não lança") | L2 | pass |
+| RV-5a | **Os relatórios:** 4 mundos com 1.000 operações (4.000), em 2 pedaços. Cobertura de `reports.go`: 100% menos a parada do laço infinito | L2 | pass |
+| Mutação (fatia 5a) | 22 mutantes de `reports.go` (o `isprint`, o terminal, a coluna da quebra, o hífen, o espaço pulado, a quebra de linha, o `isSpace`, o fim que não se imprime, o modo da mensagem, o relatório vazio, as linhas vazias, a linha em branco, o `Trim`, o IP sem direito, a fala exigida, os gamemasters ignorados, as ações de nome, o nome do online, o IP do offline, os motivos de fala, o gamemaster do contexto, o contexto já relatado), no modo completo. **21 de 22 detectados**; o que sobra (o `isSpace` no lugar do espaço) não é visto porque o gerador não tem espaços em branco além do espaço e da quebra de linha (a tabulação pode travar o original). O gerador ganhou o texto só com o que não se imprime | L2 | pass |
