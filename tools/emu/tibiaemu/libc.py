@@ -675,9 +675,58 @@ def _fork(m: "Machine") -> int:
 
 
 def _write(m: "Machine") -> int:
-    fd, buf, n = _s32(m.arg(0)), m.arg(1), m.arg(2)
-    m.libc.os.writes.setdefault(fd, bytearray()).extend(m.read(buf, n))
-    return n
+    """write(fd, buf, n). Com qm_data["SocketWrite"] (o socket do cliente,
+    communication.c), cada chamada consome [ret, errno]: ret >= 0 aceita até
+    ret bytes, -1 falha; o errno é sempre escrito; sem entradas, aceita tudo.
+    As escritas aceitas vão ao stream "call" (fn "write")."""
+    import json
+    fd, buf, n = _s32(m.arg(0)), m.arg(1), _s32(m.arg(2))
+    if "SocketWrite" not in m.libc.qm_data:
+        m.libc.os.writes.setdefault(fd, bytearray()).extend(m.read(buf, n))
+        return n
+    seq = m.libc.qm_data["SocketWrite"]
+    ret, errno = seq.pop(0) if seq else (n, 0)
+    m.libc.set_errno(errno)
+    if ret < 0:
+        return 0xFFFFFFFF
+    k = min(ret, n)
+    m.libc.output.append(("call", json.dumps({"fn": "write", "fd": fd, "hex": m.read(buf, k).hex()}).encode()))
+    return k
+
+
+def _read(m: "Machine") -> int:
+    """read(fd, buf, n) do socket do cliente: qm_data["SocketStream"] (hex) são
+    os bytes que chegam; cada chamada consome [limite, errno] de
+    qm_data["SocketRead"]: limite > 0 lê até ele (0 sem bytes: o fim),
+    0 é o fim, -1 falha; sem entradas, lê o que houver. O errno é sempre
+    escrito."""
+    fd, buf, n = _s32(m.arg(0)), m.arg(1), _s32(m.arg(2))
+    seq = m.libc.qm_data.get("SocketRead") or []
+    limit, errno = seq.pop(0) if seq else (n, 0)
+    m.libc.set_errno(errno)
+    if limit < 0:
+        return 0xFFFFFFFF
+    stream = bytes.fromhex(m.libc.qm_data.get("SocketStream", ""))
+    k = min(limit, n, len(stream))
+    m.write(buf, stream[:k])
+    m.libc.qm_data["SocketStream"] = stream[k:].hex()
+    return k
+
+
+def _poll(m: "Machine") -> int:
+    """poll(fds, n, timeout): qm_data["Poll"] = [ret, revents] (os revents
+    vão a todos os pollfd)."""
+    fds, n = m.arg(0), m.arg(1)
+    ret, revents = m.libc.qm_data.get("Poll", [0, 0])
+    for i in range(n):
+        m.write(fds + 8 * i + 6, (revents & 0xFFFF).to_bytes(2, "little"))
+    return ret & 0xFFFFFFFF
+
+
+def _alarm(m: "Machine") -> int:
+    import json
+    m.libc.output.append(("call", json.dumps({"fn": "alarm", "s": m.arg(0)}).encode()))
+    return 0
 
 
 def _close(m: "Machine") -> int:
@@ -812,7 +861,8 @@ def _kill(m: "Machine") -> int:
     de envio com SIGUSR2)."""
     import json
     m.libc.output.append(("call", json.dumps({"fn": "kill", "pid": m.arg(0), "sig": m.arg(1)}).encode()))
-    return 0
+    seq = m.libc.qm_data.get("KillRet")  # o resultado de cada kill (0 sem)
+    return (seq.pop(0) if seq else 0) & 0xFFFFFFFF
 
 
 def _abort(m: "Machine") -> None:
@@ -937,6 +987,9 @@ def default_stubs() -> dict[str, Callable]:
         "pipe": _pipe,
         "fork": _fork,
         "write": _write,
+        "read": _read,
+        "poll": _poll,
+        "alarm": _alarm,
         "close": _close,
         "dup2": _dup2,
         "execlp": _execlp,

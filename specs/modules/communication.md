@@ -5,12 +5,12 @@
 | Fatia | Conteúdo | Status |
 |---|---|---|
 | **1. A carga, as conexões ativas e a fila de espera** | as pilhas das threads (drop), `InitLoadHistory`, `LagDetected`, `NetLoad`, `NetLoadSummary`, `NetLoadCheck`, `IncrementActiveConnections`, `DecrementActiveConnections`, `GetWaitinglistEntry`, `InsertWaitinglistEntry`, `DeleteWaitinglistEntry`, `GetWaitinglistPosition`, `CheckWaitingTime` e o store da fila | **feita** (2026-12-04) |
-| 2. O socket | `WriteToSocket`, `SendLoginMessage`, os dois `SendData`, `ReadFromSocket`, `CallGameThread`, `CheckConnection`, `ReceiveCommand` | a fazer |
+| **2. O socket** | `WriteToSocket`, `SendLoginMessage`, os dois `SendData`, `ReadFromSocket`, `CallGameThread`, `CheckConnection`, `ReceiveCommand` | **feita** (2026-12-04) |
 | 3. O login | `PerformRegistration`, `HandleLogin` | a fazer |
 | 4. As threads | `CommunicationThread`, `HandleConnection`, `OpenSocket`, `AcceptorThreadLoop`, `CheckThreadlibVersion`, `InitCommunication`, `ExitCommunication` e as geradas pelo compilador | a fazer |
 
 - **Destino Go:** [`internal/network/domain/communication`](../../internal/network/domain/communication/load.go): o `Comm` (as globais do módulo: os limites, o histórico, os contadores, o lag, o adiamento, as conexões ativas e a fila), o `communication.Env` (a rodada, os logs, os prints e os contadores do jogo) e o `Locker` (o `CommunicationThreadMutex`).
-- **Prova:** [`test/differential/communication_test.go`](../../test/differential/communication_test.go) (fatia 1).
+- **Prova:** [`test/differential/communication_test.go`](../../test/differential/communication_test.go) (fatia 1) e [`communication2_test.go`](../../test/differential/communication2_test.go) (fatia 2).
 
 ## 1. Fatia 1
 
@@ -52,8 +52,40 @@ A entrada (0x2c bytes): a próxima, o nome (até 31 bytes), a rodada da última 
 - **O real e os stubs:** as funções de `communication.c` e `EmergencyPing` são as de verdade; `GetPlayersOnline`, `GetNewbiesOnline`, `GetOrderBufferSpace`, `SendLoginMessage`, `SendPing`, `print` e o semáforo são stubs. O construtor estático do store não roda no emulador: o teste cria a lista vazia dos blocos.
 - **O que o teste compara:** o retorno, as chamadas, os prints, os logs, o histórico, as globais (o ponteiro, a carga, os totais, o `LastRecv`, o lag, o adiamento, as conexões ativas), a fila inteira e o relógio das conexões.
 
+## 1a. Fatia 2: o socket
+
+Em [`socket.go`](../../internal/network/domain/communication/socket.go). As chamadas do sistema operacional são o `communication.Socket` (cada uma devolve o resultado e o errno); a cifra XTEA, o `rand_r`, o `DelayThread`, o jogo (se roda, o pid da thread, o `kill`) e o `HandleLogin` são o `communication.IOEnv`. O `Conn` ganhou o cabeçalho do pacote de entrada (`InHeader`, +0x0) e o `WaitingForACK` (+0x804).
+
+| Original | Go | O que faz |
+|---|---|---|
+| `WriteToSocket(c, buf, n)` | `Comm.WriteToSocket` | completa `buf[2:2+n]` até múltiplo de 8 com o `rand_r` do `Random` da conexão, cifra os blocos, põe o tamanho em `buf[0:2]` e escreve: EINTR repete; EAGAIN espera (`DelayThread(0, 100000)`) até 50 vezes; EPIPE, ECONNRESET e o EAGAIN esgotado vão ao log ("Verbindung an Socket %d zusammengebrochen."); o resto (e a escrita 0) é o erro. Soma o enviado mais 0x30 à carga |
+| `SendLoginMessage(c, tipo, texto, espera)` | `Comm.SendLoginMessage` | o tipo (0x14 erro, 0x15 aviso, 0x16 espera), o texto (até 290 bytes) e a espera (1 a 255, no tipo 0x16), com os tamanhos; os inválidos são o erro e verdadeiro |
+| `SendData(c)` | `Comm.SendData` | o que está pronto no anel (de `Read` a `Commit`, dando a volta) com o tamanho; avança `Read` |
+| `SendData(c, dados, n)` | `Comm.SendRaw` | os dados no anel a partir do byte 2, `Read` 0 e `Commit` n+2, e o `SendData` |
+| `ReadFromSocket(c, buf, n)` | `ReadFromSocket` | lê n bytes: EINTR repete; EAGAIN no meio espera (`usleep`) até 50 vezes; o fim devolve o que leu; o erro, -1 |
+| `CallGameThread(c)` | `Comm.CallGameThread` | com o jogo rodando, `DataPending` e o SIGUSR1 à thread do jogo; sem ele, o erro, "The server is not online." e falso |
+| `CheckConnection(c)` | `CheckConnection` | o `poll` sem espera: verdadeiro se não há o que ler |
+| `ReceiveCommand(c)` | `Comm.ReceiveCommand` | o tamanho(2) (o fim: falso; o erro: verdadeiro; 1 byte: o print e verdadeiro); o grande ou vazio é descartado em leituras de 0x800 e verdadeiro; no login (estado 2) o pacote aberto vai ao `InData` e a `HandleLogin` (com `alarm(0)`); no jogo, criptografado a partir do cabeçalho (o tamanho de fora múltiplo de 8, o de dentro de 1 a 0x7fd) e `CallGameThread`. O cortado e os de tamanho ruim são descartados e o próximo é lido; com `DataPending`, `WaitingForACK` e verdadeiro |
+
+### Quirks preservados (fatia 2)
+| Quirk | Onde |
+|---|---|
+| O tipo, o texto ou a espera inválidos são o erro e devolvem verdadeiro | `SendLoginMessage` |
+| O enchimento conta o pacote sem os 2 bytes do tamanho dele: os bytes até o múltiplo de 8 são o lixo da pilha (aqui zeros) e o `WriteToSocket` completa mais 6 com o `rand_r` | `SendData` |
+| Os dados vão ao anel a partir do byte 2 (os 2 primeiros ficam como estavam) | `SendRaw` |
+| O erro da leitura do tamanho devolve verdadeiro (a conexão continua); o da leitura do pacote manda "Internal error" e devolve falso | `ReceiveCommand` |
+| O descarte lê por cima do cabeçalho e do `InData` e conta na carga até a leitura que falhou (-1 + 0x30) | `ReceiveCommand` |
+
+### Emulador (fatia 2)
+- **O socket:** o `write`, o `read`, o `poll` e o `alarm` do emulador seguem um modelo (`SocketWrite`: [resultado, errno] de cada escrita; `SocketStream`: os bytes que chegam; `SocketRead`: [limite, errno] de cada leitura; `Poll`); o `kill` devolve o próximo de `KillRet`. O lado Go tem o mesmo modelo.
+- **O mundo:** as 4 primeiras conexões de verdade, com o estado, o socket, o `Random`, a chave, o pacote de entrada, os flags, o nome e o anel (às vezes dando a volta) sorteados; os comandos do cliente (abertos no login, cifrados no jogo, com os tamanhos nas fronteiras, às vezes cortados); as falhas das escritas e leituras (EINTR, EAGAIN até esgotar, EPIPE, ECONNRESET, outras) e a conexão NULL.
+- **O real e os stubs:** as funções de `communication.c`, o `rand_r` e o XTEA são os de verdade; `DelayThread`, `GameRunning`, `GetGameThreadPID`, `HandleLogin`, `print` e o semáforo são stubs.
+- **O que o teste compara:** o retorno, as escritas (no `SendData`, decifradas e sem os bytes de lixo da pilha), os `kill`, as esperas, o `alarm`, o `HandleLogin`, os erros, os prints, os logs, os totais da carga e as conexões (o cabeçalho e o `InData`, o tamanho, os flags, o anel, `Read`, `Commit` e `Random`).
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
 | CM-1 | **A carga, as conexões ativas e a fila de espera:** 6 mundos com 5.000 operações (30.000), em 2 pedaços. Cobertura: 100% de `load.go` e `waitinglist.go` menos o semáforo (nil no teste) | L2 | pass |
 | Mutação (fatia 1) | 20 de 23 detectadas (depois das fronteiras no gerador); 1 equivalente (`EmergencyPing` não faz nada no estado 3); 2 fronteiras não alcançadas (a rodada 3599 exata no lag; os de Rookgaard online iguais ao limite com um premium de Rookgaard à frente) | L2 | pass |
+| CM-2 | **O socket:** 4 mundos com 2.000 operações (8.000), em 2 pedaços. Cobertura de `socket.go`: 100% | L2 | pass |
+| Mutação (fatia 2) | 20 de 22 detectadas; as 2 restantes são equivalentes (o laço da cifra com `i < n`, que com os blocos começando no byte 2 é o mesmo; `off+n >= outRing+1`) | L2 | pass |

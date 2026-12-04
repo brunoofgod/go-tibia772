@@ -1459,6 +1459,16 @@ def _circle_shape_spell(m: "Machine") -> None:
                                     "effect": _i32(m.arg(8))})
 
 
+def _recorder_ret(name: str, seq: str, default: int, *fields: tuple[str, str]) -> Callable:
+    """Um _recorder que devolve o próximo de qm_data[seq] (default sem)."""
+    rec = _recorder(name, *fields)
+
+    def stub(m: "Machine") -> int:
+        rec(m)
+        return _seq(m, seq, default) & 0xFFFFFFFF
+    return stub
+
+
 def _qm_int(name: str) -> Callable:
     """Um stub sem argumentos que devolve qm_data[name] (0 sem)."""
     def stub(m: "Machine") -> int:
@@ -1899,4 +1909,6 @@ STUBS: dict[str, Callable] = {
     "_Z16GetNewbiesOnlinev": _qm_int("NewbiesOnline"),
     "_Z19GetOrderBufferSpacev": _qm_int("OrderBufferSpace"),
     "_Z16SendLoginMessageP11TConnectioniPci": _recorder("SendLoginMessage", ("conn", "u32"), ("type", "i32"), ("text", "str"), ("wait", "i32")),
+    "_Z16GetGameThreadPIDv": _qm_int("GameThreadPID"),
+    "_Z11HandleLoginP11TConnection": _recorder_ret("HandleLogin", "HandleLoginRet", 1, ("conn", "u32")),
 }

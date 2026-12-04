@@ -54,8 +54,8 @@ type KnownCreature struct {
 
 // Conn é o TConnection.
 //
-// origin: TConnection (connections.c, 0x51f8 bytes): +0x2 (InData),
-// +0x800 (InDataSize), +0x805 (o pacote pendente), +0x806 a +0x4828 (o
+// origin: TConnection (connections.c, 0x51f8 bytes): +0x0 (InHeader), +0x2
+// (InData), +0x800 (InDataSize), +0x804 (WaitingForACK), +0x805 (o pacote pendente), +0x806 a +0x4828 (o
 // OutBuffer), +0x481c (Random), +0x482c (IPAddress), +0x483c (a chave
 // XTEA), +0x4850 (ConnectionIsOk), +0x4851 (ClosingIsDelayed), +0x4854
 // (TimeStamp), +0x4858 (TimeStampAction), +0x485c (TerminalType), +0x4860
@@ -64,8 +64,10 @@ type KnownCreature struct {
 // (KnownCreatureTable)
 type Conn struct {
 	OutBuffer
+	InHeader                   [2]byte // +0x0: o tamanho de dentro do pacote criptografado
 	InData                     [InDataSize]byte
 	InDataSize                 int32
+	WaitingForACK              bool // +0x804: o comando lido espera a thread do jogo
 	DataPending                bool
 	Random                     uint32
 	IPAddress                  string
@@ -342,3 +344,21 @@ const (
 	surface    = 7
 	floorRange = 2
 )
+
+// RawSize é o cabeçalho e o InData juntos (+0x0 a +0x800).
+const RawSize = 2 + InDataSize
+
+// Raw é o cabeçalho e o InData juntos, como ReceiveCommand os lê.
+func (c *Conn) Raw() (b [RawSize]byte) {
+	copy(b[:2], c.InHeader[:])
+	copy(b[2:], c.InData[:])
+	return b
+}
+
+// SetRaw grava b no cabeçalho e no InData (a partir do +0x0).
+func (c *Conn) SetRaw(b []byte) {
+	copy(c.InHeader[:], b)
+	if len(b) > 2 {
+		copy(c.InData[:], b[2:])
+	}
+}
