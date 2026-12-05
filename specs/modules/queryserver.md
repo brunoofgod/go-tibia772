@@ -1,0 +1,124 @@
+# QueryManager embutido — contrato dos comandos
+
+> Fatias R3a a R3c da [07-runtime](../07-runtime.md#53a-o-querymanager-e-o-login-server-embutidos-adr-009). Decisão: [ADR-009](../decisions/ADR-009-querymanager-e-login-embutidos.md).
+
+## 1. Responsabilidade
+O lado **servidor** do protocolo que o `query.c` verificado fala (`session/interfaces/querymanager`): recebe a consulta, executa sobre o banco de contas (`session/infrastructure/accountdb`) e responde no formato que o cliente lê. Não há binário original deste lado, então não há L2. A forma dos bytes é fixada pelo cliente verificado. A semântica de cada comando vem de três fontes:
+- o que o jogo faz com a resposta;
+- os textos e os comentários do `query.c` e do `communication.c`;
+- onde faltar, a referência da comunidade, que serve só de referência ([ADR-009](../decisions/ADR-009-querymanager-e-login-embutidos.md)).
+
+As escolhas sem fonte ficam marcadas como **[escolha]**.
+
+## 2. Transporte
+| Campo | Formato |
+|---|---|
+| inteiros | little-endian: byte, word (16), quad (32) |
+| texto | word com o tamanho e os bytes, Latin-1, sem NUL |
+| pedido | `word tamanho` (ou `0xffff` e `quad tamanho` acima de 0xfffe), `byte comando`, os campos |
+| resposta | `word tamanho` (ou `0xffff` e `quad`), `byte resultado`, os campos |
+| resultado | `0` ok, `1` recusado (o byte seguinte é o motivo), `2` **[escolha]** não usado, `3` erro (o cliente registra "Anfrage fehlgeschlagen" e devolve -1) |
+
+A primeira mensagem de cada conexão é a **autenticação**:
+- **pedido:** `byte 0` (o "comando" 0), `byte tipo da aplicação` (1 é o jogo), `string senha` e, no jogo, `string LoginData` (o nome do mundo).
+- **resposta ok:** `0`, sem campos.
+- **recusa:** senha errada ou mundo desconhecido; o cliente tenta o próximo QueryManager. Com o transporte local, a senha é a do `.tibia` (`QueryManager = {(...)}`).
+
+Os nomes de personagem têm até 29 bytes (o cliente lê com `max = 30`).
+
+## 3. Comandos do jogo
+"→" é o pedido; "←" é a resposta no resultado 0.
+
+| Cód. | Comando | → | ← | Recusas (resultado 1) | Efeito no banco |
+|---:|---|---|---|---|---|
+| 10 | CheckAccountPassword | quad conta, string senha, string IP | — | 1 conta não existe ou apagada; 2 senha errada; 3 conta bloqueada por tentativas; 4 IP bloqueado **[escolha]** (o jogo não usa este comando; é das ferramentas) | conta as tentativas erradas (como no 20) |
+| 12 | LoginAdmin | quad conta, byte flag | byte n, n × (string nome, string host, 4 bytes IP, word porta), word último | 1 a conta não tem direito de admin | — |
+| 20 | LoginGame | quad conta, string nome, string senha, string IP, byte mundo privado, byte zero, byte cliente de gamemaster | quad id, string nome (como no banco), byte sexo (1 homem, 2 mulher), string guilda, string posto, string título, byte n amigos, n × (quad id, string nome), byte n direitos, n × string direito, byte premium ativado agora | ver a seção 4 | marca o personagem online (`is_online`); guarda o IP e a hora |
+| 21 | LogoutGame | quad id, word nível, string vocação, string cidade, quad hora do login, word minutos online | — | — | grava nível, vocação, cidade, último login; soma o tempo online; desmarca online |
+| 23 | SetNamelock | quad id, punição¹ | — | 1 personagem não existe; 2 já tem namelock; 3 o personagem tem `NO_BANISHMENT`; 4 **[escolha]** quem pune não tem direito | registra o namelock |
+| 25 | BanishAccount | quad id, punição¹, byte aviso final pedido | quad número, byte dias (0xff para sempre), byte foi aviso final | 1 não existe; 2 já banido; 3 `NO_BANISHMENT` | registra o banimento; os dias vêm da escala **[escolha]** (`punishment.NextBanishment`): o 1º tem 7 dias, o 2º tem 30 com aviso final, e depois de um aviso final é para sempre; pedir o aviso final dá 30 dias com aviso |
+| 26 | SetNotation | quad id, punição¹ | quad número | 1 não existe; 2 `NO_BANISHMENT` | registra a anotação; **[escolha]** a 5ª anotação vira banimento |
+| 27 | ReportStatement | quad id, string motivo, string comentário, string gamemaster, quad quem denuncia, quad número da fala, word n, n × (quad hora, quad id, quad canal, string nome, string texto) | — | 1 o personagem não existe; 2 a fala já foi denunciada | guarda a denúncia e o contexto |
+| 28 | BanishIPAddress | quad id, punição¹ | — | 1 não existe; 2 `NO_BANISHMENT` | bane o último IP do personagem |
+| 29 | LogCharacterDeath | quad id, word nível, quad assassino (0 se não é jogador), string nome do assassino, byte injusta, quad hora | — | — | guarda a morte |
+| 30 | AddBuddy | quad conta, quad id do amigo | — | — | põe o amigo na lista da **conta** |
+| 31 | RemoveBuddy | quad conta, quad id do amigo | — | — | tira |
+| 32 | DecrementIsOnline | quad id | — | — | desmarca online (o login que não terminou) |
+| 33 | FinishAuctions | — | word n, n × (word casa, quad id, string nome, quad lance) | — | encerra os leilões vencidos e devolve os vencedores |
+| 35 | TransferHouses | — | word n, n × (word casa, quad novo dono, string nome, quad preço) | — | aplica as transferências pendentes |
+| 36 | EvictFreeAccounts | — | word n, n × (word casa, quad dono) | — | as casas de donos sem premium |
+| 37 | EvictDeletedCharacters | — | word n, n × word casa | — | as casas de donos apagados |
+| 38 | EvictExGuildleaders | word n, n × (word casa, quad líder) | word m, m × word casa | — | das casas de guilda mandadas, as cujo dono não lidera mais uma guilda |
+| 39 | InsertHouseOwner | word casa, quad dono, quad pago até | — | — | põe o dono |
+| 40 | UpdateHouseOwner | idem | — | — | troca o dono |
+| 41 | DeleteHouseOwner | word casa | — | — | tira o dono |
+| 42 | GetHouseOwners | — | word n, n × (word casa, quad dono, string nome, quad pago até) | — | — |
+| 43 | GetAuctions | — | word n, n × word casa | — | as casas em leilão |
+| 44 | StartAuction | word casa | — | — | abre o leilão (sem lances: **[escolha]** fica aberto 7 dias) |
+| 45 | InsertHouses | word n, n × (word id, string nome, quad aluguel, string descrição, word tamanho, word x, word y, byte z, string cidade, byte guilda) | — | — | substitui as casas do mundo |
+| 46 | ClearIsOnline | — | word quantos estavam | — | zera os online do mundo (o boot) |
+| 47 | CreatePlayerlist | word n (0xffff: sem lista), n × (string nome, word nível, string vocação) | byte é recorde | — | guarda a lista e o recorde do mundo |
+| 48 | LogKilledCreatures | word n, n × (string raça, quad mortas, quad mataram) | — | — | soma as estatísticas |
+| 50 | LoadPlayers | quad a partir do id | quad n, n × (string nome, quad id) | — | até 10.000 personagens do mundo com id ≥ o pedido, em ordem de id |
+| 51 | ExcludeFromAuctions | quad id, byte por banimento | — | — | tira os lances do personagem |
+| 52 | CancelHouseTransfer | word casa | — | — | cancela a transferência pendente |
+| 53 | LoadWorldConfig | — | byte tipo, byte hora do reboot (horas), 4 bytes IP, word porta, word máximo de jogadores, word reserva premium, word máximo de novatos, word reserva premium de novatos | — | — |
+
+¹ **punição** = string gamemaster, string motivo, string ação, string comentário.
+
+## 4. Os motivos do LoginGame (resultado 1)
+O texto mostrado ao cliente é o do `communication.c` verificado (`loginFailures`). A ordem das conferências é uma **[escolha]** e segue a do QueryManager da comunidade.
+
+| Ordem | Condição | Motivo |
+|---:|---|---|
+| 1 | o personagem não existe | 1 |
+| 2 | o personagem foi apagado | 2 |
+| 3 | o personagem é de outro mundo | 3 |
+| 4 | a conta do pedido não é a dona do personagem | 15 ("corrupt data") |
+| 5 | a conta foi apagada | 8 |
+| 6 | o IP está bloqueado por tentativas (10 erradas em 30 min, bloqueio de 30 min) | 9 |
+| 7 | a conta está bloqueada por tentativas (5 erradas seguidas, bloqueio de 5 min) | 7 |
+| 8 | a senha está errada (conta a tentativa na conta e no IP) | 6 |
+| 9 | a conta está banida (e o banimento não venceu) | 10 |
+| 10 | o personagem tem namelock | 11 |
+| 11 | o IP está banido | 12 |
+| 12 | o cliente é de gamemaster e a conta não tem o direito | 14 |
+| 13 | o mundo é privado e o personagem não foi convidado (direito `INVITED`) | 4 |
+| 14 | outro personagem da conta está online e a conta não tem `ALLOW_MULTICLIENT` | 13 |
+
+O motivo 5 não aparece no jogo e não é usado.
+
+## 5. Comandos de administração (200 a 215)
+Esses comandos (`GetKeptCharacters`, `GetDeletedCharacters`, `DeleteOldCharacter`, `GetHiddenCharacters`, `CreateHighscores`, `CreateCensus`, `CreateKillStatistics`, `GetPlayersOnline`, `GetWorlds`, `GetServerLoad` e os seis de pagamento) são das ferramentas e do site, não do loop do jogo. Na R3b eles respondem:
+- as listas: 0 itens;
+- `CreateHighscores`, `CreateCensus` e `CreateKillStatistics`: ok sem efeito;
+- `GetWorlds` e `GetPlayersOnline`: o mundo único;
+- `GetServerLoad`: 600 × `0xffff`;
+- os pagamentos: recusa 1.
+
+Eles ganham comportamento quando houver uma ferramenta que os use.
+
+## 6. O banco (`accountdb`, R3a)
+SQLite em Go puro (`modernc.org/sqlite`), num arquivo só (`/save/accounts.db` no Docker), com migrações numeradas em `schema_version`. Senhas com bcrypt.
+
+| Tabela | Conteúdo |
+|---|---|
+| `worlds` | o mundo: nome, tipo, hora do reboot, IP, porta, limites e o recorde de online |
+| `accounts` | número, hash da senha, premium até, apagada, tentativas erradas e bloqueio |
+| `account_rights`, `character_rights` | os direitos (os nomes do `query.c`) |
+| `characters` | id, conta, nome (único, sem caixa), mundo, sexo, guilda, posto, título, nível, vocação, cidade, último login e IP, tempo online, online, apagado, escondido, mantido, namelock |
+| `buddies` | conta e amigo |
+| `deaths` | as mortes |
+| `punishments` | anotações, namelocks, banimentos de conta e de IP: tipo, alvo, gamemaster, motivo, ação, comentário, hora, até, aviso final |
+| `ip_failures` | as tentativas erradas por IP |
+| `statements`, `statement_lines` | as denúncias e o contexto |
+| `houses`, `house_owners`, `house_auctions`, `house_transfers` | as casas do mundo, os donos, os leilões e as transferências |
+| `kill_statistics` | as mortes por raça |
+| `online_list` | a última lista de quem está online |
+
+## 7. Plano
+| Fatia | Entrega |
+|---|---|
+| R3a | este contrato; `session/domain/account` e `session/domain/punishment` (os tipos e as regras puras: a escala dos banimentos, o bloqueio por tentativas, o premium); `session/application/port.AccountStore`; `session/infrastructure/accountdb` com as migrações e testes sobre SQLite em memória |
+| R3b | os casos de uso, o codec servidor e o transporte local; a ida e volta dos 47 comandos contra o cliente verificado |
+| R3c | o login server e `gameserver account ...` |

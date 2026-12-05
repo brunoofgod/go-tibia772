@@ -242,7 +242,7 @@ Cada fatia segue o [workflow](05-workflow.md), trocando o L2 pela verificação 
 | **R0** | `gen_ports.py` e `ports.csv` (**feito**); teste `ports_test.go` que falha se um adaptador não cobrir a porta; marcar como `wired` o que já existe (`GoPosix`, `LocalSysV`) | ~15 | o backlog medido |
 | **R1** | `platform/posix` (**feito**): descritores, TCP, poll, O_ASYNC/F_SETOWN com SIGIO, sinais por thread (pendentes, máscara, `sigwait`, `sigpause`, `kill`), `alarm`, `setitimer`, `exec`, `umask` e os sinais de fora. L1 com sockets de loopback, no Windows e no Linux (com `-race`). | — | a base do SO |
 | **R2** | `tools/synthworld` e `test/fixtures/world` (**feito**) | — | um mundo que os leitores verificados aceitam |
-| **R3a** | `specs/modules/queryserver.md` (o contrato dos 47 comandos); `session/domain/{account,punishment}`; `session/infrastructure/accountdb` (SQLite, migrações, bcrypt) | — | o banco de contas |
+| **R3a** | `specs/modules/queryserver.md` (o contrato dos 47 comandos); `session/domain/{account,punishment}`; `session/application/port.AccountStore`; `session/infrastructure/accountdb` (SQLite em Go puro, migrações, bcrypt) (**feito**) | 42 (`AccountStore`) | o banco de contas |
 | **R3b** | os casos de uso e o codec servidor; `qmclient.Local` e `qmclient.TCP`. Teste de ida e volta dos 47 comandos. | 12 | **R8: o QueryManager embutido** |
 | **R3c** | o login server (`ProtocolOld`, a lista de personagens, o status) e `gameserver account ...` | — | a lista de personagens chega a um cliente sintético |
 | **R4** | `game/infrastructure/realm`, parte 1: o estado, os `platform`/`kernel`, a persistência, o writer e o reader, `gameloop.LifecycleEnv`/`SignalEnv`, e o `sessionbridge` | ~200 | **R2: o boot** até entrar no loop, sem jogadores |

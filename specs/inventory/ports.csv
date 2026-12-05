@@ -1265,6 +1265,50 @@ platform,internal/platform/threads,Posix,Join,(id uint32) *int32,,todo,
 platform,internal/platform/threads,Posix,Sleep,(s int32),,todo,
 platform,internal/platform/threads,Posix,Usleep,(us int32),,todo,
 platform,internal/platform/threads,Posix,Yield,(),,todo,
+session,internal/session/application/port,AccountStore,Account,"(number uint32) (account.Account, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,AddBuddy,"(accountNumber, buddy uint32) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,AddKillStatistics,"(world string, stats []KillStatistic) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,AddPunishment,"(p punishment.Punishment) (uint32, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,AddReport,(r Report) error,session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,AddTransfer,"(world string, t Transfer) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,Auctions,"(world string) ([]Auction, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,Buddies,"(accountNumber uint32) ([]account.Character, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,CancelTransfer,"(world string, house uint16) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,CharacterByID,"(id uint32) (account.Character, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,CharacterByName,"(name string) (account.Character, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,Characters,"(accountNumber uint32) ([]account.Character, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,ClearOnline,"(world string) (int, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,Close,() error,session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,CreateAccount,"(number uint32, password string) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,CreateCharacter,"(c account.Character) (uint32, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,DeleteHouseOwner,"(world string, house uint16) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,ExcludeFromAuctions,(character uint32) error,session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,FinishAuctions,"(world string, now int64) ([]Auction, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,HouseOwners,"(world string) ([]HouseOwner, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,Houses,"(world string) ([]House, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,IPFailures,"(ip string, since int64) (int, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,LoadPlayers,"(world string, from uint32, limit int) ([]account.Character, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,LogDeath,(d Death) error,session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,OnlineCharacters,"(accountNumber uint32) ([]account.Character, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,Punishments,"(kind punishment.Kind, accountNumber, character uint32, ip string) ([]punishment.Punishment, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,RecordIPFailure,"(ip string, now int64) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,RemoveBuddy,"(accountNumber, buddy uint32) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,ReplaceHouses,"(world string, houses []House) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,Reported,"(character, statement uint32) (bool, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,SaveAccount,(a account.Account) error,session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,SaveCharacter,(c account.Character) error,session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,SaveWorld,(w World) error,session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,SetAccountRights,"(number uint32, rights []string) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,SetCharacterRights,"(id uint32, rights []string) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,SetHouseOwner,"(world string, house uint16, owner uint32, paidUntil int64) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,SetOnlineList,"(world string, list []OnlineEntry, now int64) (bool, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,SetPassword,"(number uint32, password string) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,StartAuction,"(world string, house uint16, ends int64) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,TakeTransfers,"(world string) ([]Transfer, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,VerifyPassword,"(number uint32, password string) (bool, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/application/port,AccountStore,World,"(name string) (World, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
+session,internal/session/infrastructure/accountdb,querier,Query,"(query string, args ...any) (*sql.Rows, error)",,n/a,"auxiliar interno do accountdb, não é porta"
+session,internal/session/infrastructure/accountdb,scanner,Scan,(dest ...any) error,,n/a,"auxiliar interno do accountdb, não é porta"
 session,internal/session/interfaces/querymanager,Env,Error,(text string),,todo,
 session,internal/session/interfaces/querymanager,Env,Print,"(level int32, text string)",,todo,
 session,internal/session/interfaces/querymanager,OS,Close,"(fd int32) (ret, errno int32)",,todo,
