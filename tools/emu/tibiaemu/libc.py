@@ -970,6 +970,13 @@ def _divdi3(m: "Machine") -> tuple[int, int]:
     return q & M32, q >> 32
 
 
+def _pthread_cancel(m: "Machine") -> int:
+    """pthread_cancel(thread): só registra no stream "call"."""
+    import json
+    m.libc.output.append(("call", json.dumps({"fn": "pthread_cancel", "id": m.arg(0)}).encode()))
+    return 0
+
+
 def _kill(m: "Machine") -> int:
     """kill(pid, sig): só registra no stream "call" (o jogo acorda a thread
     de envio com SIGUSR2)."""
@@ -1078,6 +1085,7 @@ def default_stubs() -> dict[str, Callable]:
         "ungetc": _ungetc,
         "getpid": lambda m: 1000,
         "kill": _kill,
+        "pthread_cancel": _pthread_cancel,
         "__cxa_atexit": _zero,
         "__cxa_allocate_exception": _cxa_allocate_exception,
         "__cxa_throw": _cxa_throw,

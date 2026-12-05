@@ -1282,8 +1282,11 @@ def _broadcast_message(m: "Machine") -> None:
     """BroadcastMessage(int mode, char* fmt, ...) (communication.c): o
     formato e o primeiro argumento (char*), sem formatar."""
     arg = m.read_u32(m.uc_esp() + 12)
-    _record(m, "BroadcastMessage", {"mode": _i32(m.arg(0)), "fmt": m.read_cstr(m.arg(1)).decode("latin-1"),
-                                    "arg": m.read_cstr(arg).decode("latin-1") if arg else ""})
+    try:  # sem argumento, a posição tem lixo da pilha
+        text = m.read_cstr(arg).decode("latin-1") if arg else ""
+    except Exception:  # noqa: BLE001
+        text = "?"
+    _record(m, "BroadcastMessage", {"mode": _i32(m.arg(0)), "fmt": m.read_cstr(m.arg(1)).decode("latin-1"), "arg": text})
 
 
 def _effective_profession(m: "Machine") -> int:
@@ -1591,6 +1594,28 @@ def _log_call(m: "Machine") -> None:
     _record(m, "Log", {"file": m.read_cstr(m.arg(0)).decode("latin-1"), "text": text.decode("latin-1")})
 
 
+def _semaphore(op: str) -> Callable:
+    """Semaphore::down/up: nada (sem threads no emulador); com
+    qm_data["SemRecord"], registra o semáforo."""
+    def stub(m: "Machine") -> None:
+        if m.libc.qm_data.get("SemRecord"):
+            _record(m, "Semaphore::" + op, {"sem": m.arg(0)})
+    return stub
+
+
+def _get_player_by_name(m: "Machine") -> int:
+    # GetPlayer(char*) (crplayer.c): o TPlayer de qm_data["GetPlayerByName"] ({nome: endereço}).
+    return (m.libc.qm_data.get("GetPlayerByName") or {}).get(m.read_cstr(m.arg(0)).decode("latin-1"), 0)
+
+
+def _refresh_sector(m: "Machine") -> None:
+    """RefreshSector(int x, int y, int z, unsigned char* data, int size)
+    (operate.c): registra o setor e os dados (em hex)."""
+    p, n = m.arg(3), _i32(m.arg(4))
+    data = m.read(p, n).hex() if p and n > 0 else ""
+    _record(m, "RefreshSector", {"x": _i32(m.arg(0)), "y": _i32(m.arg(1)), "z": _i32(m.arg(2)), "data": data, "size": n})
+
+
 def _qm_int(name: str) -> Callable:
     """Um stub sem argumentos que devolve qm_data[name] (0 sem)."""
     def stub(m: "Machine") -> int:
@@ -1809,8 +1834,8 @@ STUBS: dict[str, Callable] = {
     "_ZN7TPlayerD0Ev": lambda m: _record(m, "DeletePlayer", {}),
     "_ZN7TPlayer15ClearConnectionEv": _recorder("ClearConnection", ("cr", "u32")),
     "_Z8SendPingP11TConnection": _recorder("SendPing", ("conn", "u32")),
-    "_ZN9Semaphore4downEv": lambda m: None,  # o semáforo das conexões (sem threads no emulador)
-    "_ZN9Semaphore2upEv": lambda m: None,
+    "_ZN9Semaphore4downEv": _semaphore("down"),  # o semáforo das conexões (sem threads no emulador)
+    "_ZN9Semaphore2upEv": _semaphore("up"),
     "_Z7CGoPathP11TConnectionR11TReadBuffer": _handler("CGoPath", "buf"),
     "_Z11CMoveObjectP11TConnectionR11TReadBuffer": _handler("CMoveObject", "buf"),
     "_Z12CTradeObjectP11TConnectionR11TReadBuffer": _handler("CTradeObject", "buf"),
@@ -2072,4 +2097,7 @@ STUBS: dict[str, Callable] = {
     "_Z3LogPcS_z": _log_call,
     # o vetor das falas denunciadas como um array simples (0x114 cada)
     "_ZN6vectorI18TReportedStatementEclEi": lambda m: (m.arg(0) + 0x114 * _i32(m.arg(1))) & 0xFFFFFFFF,
+    "_Z9GetPlayerPc": _get_player_by_name,
+    "_ZN23TQueryManagerConnection13clearIsOnlineERi": _wq("clearIsOnline", lambda m: ({}, [(m.arg(1), "ClearIsOnlineCount", 4)])),
+    "_Z13RefreshSectoriiiPhi": _refresh_sector,
 }

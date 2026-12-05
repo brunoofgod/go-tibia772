@@ -1560,7 +1560,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080eddf0,vlong.c,vlong::convert,802,drop,,,verified,sem chamador no binário (código morto)
 0x080ee120,vlong.c,vlong::convert,217,stdlib,math/big,big.Int.SetBytes,verified,big-endian; L2 pelo RSA
 0x080ee200,vlong.c,vlong::convert,235,rename,network/infrastructure/crypto,putBytes,verified,"big-endian, sem os bytes altos; L2 pelo RSA"
-0x08068a20,writer.c,__static_initialization_and_destruction_0,344,drop,,,todo,gerado pelo compilador
+0x08068a20,writer.c,__static_initialization_and_destruction_0,344,drop,,,verified,gerado pelo compilador: os semáforos e os globais viram campos das Queues e do Protocol
 0x08068b80,writer.c,InitProtocol,19,rename,platform/logging,Protocol.InitProtocol,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
 0x08068ba0,writer.c,InsertProtocolOrder,301,rename,platform/logging,Protocol.InsertProtocolOrder,verified,"QUIRK: o anel cheio é o erro (menos no log ""error"") e a linha entra assim mesmo, por cima da mais velha; L2 fatia 1 de writer (4 mundos, 6.000 operações)"
 0x08068cd0,writer.c,GetProtocolOrder,169,rename,platform/logging,Protocol.GetProtocolOrder,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
@@ -1595,18 +1595,18 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0806b250,writer.c,ProcessRemoveBuddyOrder,98,rename,game/infrastructure/filestore,Queues.ProcessRemoveBuddyOrder,verified,"L2 fatia 3 de writer (4 mundos, 6.000 operações)"
 0x0806b2c0,writer.c,ProcessDecrementIsOnlineOrder,49,rename,game/infrastructure/filestore,Queues.ProcessDecrementIsOnlineOrder,verified,"L2 fatia 3 de writer (4 mundos, 6.000 operações)"
 0x0806b300,writer.c,WriterThreadLoop,623,rename,game/infrastructure/filestore,Queues.WriterThreadLoop,verified,"L2 fatia 3 de writer (4 mundos, 6.000 operações)"
-0x0806b570,writer.c,ProcessBroadcastReply,66,,,,todo,
-0x0806b5c0,writer.c,ProcessDirectReply,99,,,,todo,
-0x0806b630,writer.c,ProcessLogoutReply,117,,,,todo,
-0x0806b6b0,writer.c,ProcessWriterThreadReplies,295,,,,todo,
-0x0806b7e0,writer.c,ClearPlayers,80,,,,todo,
-0x0806b830,writer.c,InitWriter,462,,,,todo,
-0x0806ba00,writer.c,AbortWriter,52,,,,todo,
-0x0806ba40,writer.c,ExitWriter,256,,,,todo,
-0x0806bb40,writer.c,__tcf_0,16,drop,,,todo,gerado pelo compilador
-0x0806bb50,writer.c,__tcf_1,16,drop,,,todo,gerado pelo compilador
-0x0806bb60,writer.c,__tcf_2,16,drop,,,todo,gerado pelo compilador
-0x0806bb70,writer.c,__tcf_3,16,drop,,,todo,gerado pelo compilador
-0x0806bb80,writer.c,__tcf_4,16,drop,,,todo,gerado pelo compilador
-0x0806bb90,writer.c,_GLOBAL__I__Z12InitProtocolv,30,drop,,,todo,gerado pelo compilador
-0x0806bbb0,writer.c,vector<TReportedStatement>::operator(),1126,,,,todo,
+0x0806b570,writer.c,ProcessBroadcastReply,66,rename,game/infrastructure/filestore,Queues.ProcessBroadcastReply,verified,"QUIRK: o texto vai como o formato; L2 fatia 4 de writer (4 mundos, 6.000 operações)"
+0x0806b5c0,writer.c,ProcessDirectReply,99,rename,game/infrastructure/filestore,Queues.ProcessDirectReply,verified,"L2 fatia 4 de writer (4 mundos, 6.000 operações)"
+0x0806b630,writer.c,ProcessLogoutReply,117,rename,game/infrastructure/filestore,Queues.ProcessLogoutReply,verified,"L2 fatia 4 de writer (4 mundos, 6.000 operações)"
+0x0806b6b0,writer.c,ProcessWriterThreadReplies,295,rename,game/infrastructure/filestore,Queues.ProcessWriterThreadReplies,verified,"L2 fatia 4 de writer (4 mundos, 6.000 operações)"
+0x0806b7e0,writer.c,ClearPlayers,80,rename,game/infrastructure/filestore,Writer.ClearPlayers,verified,"L2 fatia 4 de writer (4 mundos, 6.000 operações)"
+0x0806b830,writer.c,InitWriter,462,rename,game/infrastructure/filestore,Writer.InitWriter,verified,"L2 fatia 4 de writer (4 mundos, 6.000 operações)"
+0x0806ba00,writer.c,AbortWriter,52,rename,game/infrastructure/filestore,Writer.AbortWriter,verified,"QUIRK: o cancelamento vai ao id já zerado; L2 fatia 4 de writer (4 mundos, 6.000 operações)"
+0x0806ba40,writer.c,ExitWriter,256,rename,game/infrastructure/filestore,Writer.ExitWriter,verified,"L2 fatia 4 de writer (4 mundos, 6.000 operações)"
+0x0806bb40,writer.c,__tcf_0,16,drop,,,verified,gerado pelo compilador: os semáforos e os globais viram campos das Queues e do Protocol
+0x0806bb50,writer.c,__tcf_1,16,drop,,,verified,gerado pelo compilador: os semáforos e os globais viram campos das Queues e do Protocol
+0x0806bb60,writer.c,__tcf_2,16,drop,,,verified,gerado pelo compilador: os semáforos e os globais viram campos das Queues e do Protocol
+0x0806bb70,writer.c,__tcf_3,16,drop,,,verified,gerado pelo compilador: os semáforos e os globais viram campos das Queues e do Protocol
+0x0806bb80,writer.c,__tcf_4,16,drop,,,verified,gerado pelo compilador: os semáforos e os globais viram campos das Queues e do Protocol
+0x0806bb90,writer.c,_GLOBAL__I__Z12InitProtocolv,30,drop,,,verified,gerado pelo compilador: os semáforos e os globais viram campos das Queues e do Protocol
+0x0806bbb0,writer.c,vector<TReportedStatement>::operator(),1126,merge,game/infrastructure/filestore,Statement,verified,o vector vira slice; L2 fatia 3 de writer
