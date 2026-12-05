@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -41,6 +42,7 @@ type qmWorld struct {
 	obj     uint32 // a conexão no emulador
 	conn    *querymanager.Connection
 	scratch uint32
+	out     uint32 // as saídas das consultas (fatia 2)
 	hosts   map[string][4]byte
 	// o modelo do socket
 	writes  [][2]int32
@@ -450,7 +452,7 @@ func (w *qmWorld) compare(where string, o emuclient.Result, goRet, emuRet any) {
 	if g, e := strings.Join(w.calls, "\n"), strings.Join(calls, "\n"); g != e {
 		t.Fatalf("%s: chamadas\nGo:\n%s\noriginal:\n%s", where, g, e)
 	}
-	if strings.Join(o.Errors(), "") != strings.Join(w.errs, "") {
+	if g, e := qmStack(strings.Join(w.errs, "")), qmStack(strings.Join(o.Errors(), "")); g != e {
 		t.Fatalf("%s: erros Go %q, original %q", where, w.errs, o.Errors())
 	}
 	w.calls, w.errs = nil, nil
@@ -696,3 +698,10 @@ func (w *qmWorld) poolCompare(where string, obj uint32, p *querymanager.Pool) {
 		w.t.Fatalf("%s: pool (livre, socket) Go %v, original %v", where, g, e)
 	}
 }
+
+// qmStackRe acha o código inválido de cancelPayment* logo depois do erro
+// de getByte: o original mostra o que sobrou na pilha, o ponteiro do texto
+// da exceção (um endereço do emulador).
+var qmStackRe = regexp.MustCompile("(getByte: buffer empty\\.\\n[^\\n]*cancelPayment(Old|New): Ung.ltiger Fehlercode )-?[0-9]+")
+
+func qmStack(s string) string { return qmStackRe.ReplaceAllString(s, "${1}<pilha>") }

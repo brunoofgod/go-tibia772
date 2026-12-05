@@ -1111,54 +1111,54 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080e0e30,query.c,TQueryManagerConnection::getString,111,rename,session/interfaces/querymanager,Connection.GetString,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
 0x080e0ea0,query.c,TQueryManagerConnection::getBytes,99,rename,session/interfaces/querymanager,Connection.GetBytes,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
 0x080e0f10,query.c,TQueryManagerConnection::executeQuery,1326,rename,session/interfaces/querymanager,Connection.ExecuteQuery,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
-0x080e1440,query.c,TQueryManagerConnection::checkAccountPassword,463,,,,todo,
-0x080e1610,query.c,TQueryManagerConnection::loginAdmin,822,,,,todo,
-0x080e1950,query.c,TQueryManagerConnection::loadWorldConfig,697,,,,todo,
-0x080e1c10,query.c,TQueryManagerConnection::loginGame,5105,,,,todo,
-0x080e3010,query.c,TQueryManagerConnection::logoutGame,553,,,,todo,
-0x080e3240,query.c,TQueryManagerConnection::setNotation,681,,,,todo,
-0x080e34f0,query.c,TQueryManagerConnection::setNamelock,615,,,,todo,
-0x080e3760,query.c,TQueryManagerConnection::banishAccount,913,,,,todo,
-0x080e3b00,query.c,TQueryManagerConnection::reportStatement,1203,,,,todo,
-0x080e3fc0,query.c,TQueryManagerConnection::banishIPAddress,615,,,,todo,
-0x080e4230,query.c,TQueryManagerConnection::logCharacterDeath,585,,,,todo,
-0x080e4480,query.c,TQueryManagerConnection::addBuddy,301,,,,todo,
-0x080e45b0,query.c,TQueryManagerConnection::removeBuddy,301,,,,todo,
-0x080e46e0,query.c,TQueryManagerConnection::decrementIsOnline,251,,,,todo,
-0x080e47e0,query.c,TQueryManagerConnection::finishAuctions,583,,,,todo,
-0x080e4a30,query.c,TQueryManagerConnection::excludeFromAuctions,267,,,,todo,
-0x080e4b40,query.c,TQueryManagerConnection::transferHouses,583,,,,todo,
-0x080e4d90,query.c,TQueryManagerConnection::cancelHouseTransfer,251,,,,todo,
-0x080e4e90,query.c,TQueryManagerConnection::evictFreeAccounts,416,,,,todo,
-0x080e5030,query.c,TQueryManagerConnection::evictDeletedCharacters,361,,,,todo,
-0x080e51a0,query.c,TQueryManagerConnection::evictExGuildleaders,575,,,,todo,
-0x080e53e0,query.c,TQueryManagerConnection::insertHouseOwner,365,,,,todo,
-0x080e5550,query.c,TQueryManagerConnection::updateHouseOwner,365,,,,todo,
-0x080e56c0,query.c,TQueryManagerConnection::deleteHouseOwner,251,,,,todo,
-0x080e57c0,query.c,TQueryManagerConnection::getHouseOwners,583,,,,todo,
-0x080e5a10,query.c,TQueryManagerConnection::getAuctions,361,,,,todo,
-0x080e5b80,query.c,TQueryManagerConnection::startAuction,251,,,,todo,
-0x080e5c80,query.c,TQueryManagerConnection::insertHouses,1018,,,,todo,
-0x080e6080,query.c,TQueryManagerConnection::clearIsOnline,237,,,,todo,
-0x080e6170,query.c,TQueryManagerConnection::createPlayerlist,569,,,,todo,
-0x080e63b0,query.c,TQueryManagerConnection::logKilledCreatures,479,,,,todo,
-0x080e6590,query.c,TQueryManagerConnection::loadPlayers,476,,,,todo,
-0x080e6770,query.c,TQueryManagerConnection::getKeptCharacters,393,,,,todo,
-0x080e6900,query.c,TQueryManagerConnection::getDeletedCharacters,393,,,,todo,
-0x080e6a90,query.c,TQueryManagerConnection::deleteOldCharacter,251,,,,todo,
-0x080e6b90,query.c,TQueryManagerConnection::getHiddenCharacters,393,,,,todo,
-0x080e6d20,query.c,TQueryManagerConnection::createHighscores,1070,,,,todo,
-0x080e7150,query.c,TQueryManagerConnection::createCensus,175,,,,todo,
-0x080e7200,query.c,TQueryManagerConnection::createKillStatistics,175,,,,todo,
-0x080e72b0,query.c,TQueryManagerConnection::getPlayersOnline,403,,,,todo,
-0x080e7450,query.c,TQueryManagerConnection::getWorlds,346,,,,todo,
-0x080e75b0,query.c,TQueryManagerConnection::getServerLoad,395,,,,todo,
-0x080e7740,query.c,TQueryManagerConnection::insertPaymentDataOld,1465,,,,todo,
-0x080e7d00,query.c,TQueryManagerConnection::addPaymentOld,613,,,,todo,
-0x080e7f70,query.c,TQueryManagerConnection::cancelPaymentOld,615,,,,todo,
-0x080e81e0,query.c,TQueryManagerConnection::insertPaymentDataNew,1465,,,,todo,
-0x080e87a0,query.c,TQueryManagerConnection::addPaymentNew,563,,,,todo,
-0x080e89e0,query.c,TQueryManagerConnection::cancelPaymentNew,665,,,,todo,
+0x080e1440,query.c,TQueryManagerConnection::checkAccountPassword,463,rename,session/interfaces/querymanager,Connection.CheckAccountPassword,verified,"L2 fatia 2 de query (6 mundos, 9.000 consultas)"
+0x080e1610,query.c,TQueryManagerConnection::loginAdmin,822,rename,session/interfaces/querymanager,Connection.LoginAdmin,verified,"L2 fatia 2 de query (6 mundos, 9.000 consultas)"
+0x080e1950,query.c,TQueryManagerConnection::loadWorldConfig,697,rename,session/interfaces/querymanager,Connection.LoadWorldConfig,verified,"QUIRK: a hora do reinício vem em horas e vira minutos (×60); L2 fatia 2 de query (6 mundos, 9.000 consultas)"
+0x080e1c10,query.c,TQueryManagerConnection::loginGame,5105,rename,session/interfaces/querymanager,Connection.LoginGame,verified,"QUIRK: o nome do chamador é trocado pelo do QueryManager; os direitos não são zerados; L2 fatia 2 de query (6 mundos, 9.000 consultas)"
+0x080e3010,query.c,TQueryManagerConnection::logoutGame,553,rename,session/interfaces/querymanager,Connection.LogoutGame,verified,"L2 fatia 2 de query (6 mundos, 9.000 consultas)"
+0x080e3240,query.c,TQueryManagerConnection::setNotation,681,rename,session/interfaces/querymanager,Connection.SetNotation,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e34f0,query.c,TQueryManagerConnection::setNamelock,615,rename,session/interfaces/querymanager,Connection.SetNamelock,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e3760,query.c,TQueryManagerConnection::banishAccount,913,rename,session/interfaces/querymanager,Connection.BanishAccount,verified,"QUIRK: os dias 0xff são para sempre (-1); o aviso final é pedido e resposta no mesmo bool; L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e3b00,query.c,TQueryManagerConnection::reportStatement,1203,rename,session/interfaces/querymanager,Connection.ReportStatement,verified,"QUIRK: o número das falas é o total menos as de hora 0 do começo; L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e3fc0,query.c,TQueryManagerConnection::banishIPAddress,615,rename,session/interfaces/querymanager,Connection.BanishIPAddress,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e4230,query.c,TQueryManagerConnection::logCharacterDeath,585,rename,session/interfaces/querymanager,Connection.LogCharacterDeath,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e4480,query.c,TQueryManagerConnection::addBuddy,301,rename,session/interfaces/querymanager,Connection.AddBuddy,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e45b0,query.c,TQueryManagerConnection::removeBuddy,301,rename,session/interfaces/querymanager,Connection.RemoveBuddy,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e46e0,query.c,TQueryManagerConnection::decrementIsOnline,251,rename,session/interfaces/querymanager,Connection.DecrementIsOnline,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e47e0,query.c,TQueryManagerConnection::finishAuctions,583,rename,session/interfaces/querymanager,Connection.FinishAuctions,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e4a30,query.c,TQueryManagerConnection::excludeFromAuctions,267,rename,session/interfaces/querymanager,Connection.ExcludeFromAuctions,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e4b40,query.c,TQueryManagerConnection::transferHouses,583,rename,session/interfaces/querymanager,Connection.TransferHouses,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e4d90,query.c,TQueryManagerConnection::cancelHouseTransfer,251,rename,session/interfaces/querymanager,Connection.CancelHouseTransfer,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e4e90,query.c,TQueryManagerConnection::evictFreeAccounts,416,rename,session/interfaces/querymanager,Connection.EvictFreeAccounts,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e5030,query.c,TQueryManagerConnection::evictDeletedCharacters,361,rename,session/interfaces/querymanager,Connection.EvictDeletedCharacters,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e51a0,query.c,TQueryManagerConnection::evictExGuildleaders,575,rename,session/interfaces/querymanager,Connection.EvictExGuildleaders,verified,"QUIRK: os despejados vão para o vetor das casas mandadas; L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e53e0,query.c,TQueryManagerConnection::insertHouseOwner,365,rename,session/interfaces/querymanager,Connection.InsertHouseOwner,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e5550,query.c,TQueryManagerConnection::updateHouseOwner,365,rename,session/interfaces/querymanager,Connection.UpdateHouseOwner,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e56c0,query.c,TQueryManagerConnection::deleteHouseOwner,251,rename,session/interfaces/querymanager,Connection.DeleteHouseOwner,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e57c0,query.c,TQueryManagerConnection::getHouseOwners,583,rename,session/interfaces/querymanager,Connection.GetHouseOwners,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e5a10,query.c,TQueryManagerConnection::getAuctions,361,rename,session/interfaces/querymanager,Connection.GetAuctions,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e5b80,query.c,TQueryManagerConnection::startAuction,251,rename,session/interfaces/querymanager,Connection.StartAuction,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e5c80,query.c,TQueryManagerConnection::insertHouses,1018,rename,session/interfaces/querymanager,Connection.InsertHouses,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e6080,query.c,TQueryManagerConnection::clearIsOnline,237,rename,session/interfaces/querymanager,Connection.ClearIsOnline,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e6170,query.c,TQueryManagerConnection::createPlayerlist,569,rename,session/interfaces/querymanager,Connection.CreatePlayerlist,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e63b0,query.c,TQueryManagerConnection::logKilledCreatures,479,rename,session/interfaces/querymanager,Connection.LogKilledCreatures,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e6590,query.c,TQueryManagerConnection::loadPlayers,476,rename,session/interfaces/querymanager,Connection.LoadPlayers,verified,"L2 fatia 3 de query (6 mundos, 9.000 consultas)"
+0x080e6770,query.c,TQueryManagerConnection::getKeptCharacters,393,rename,session/interfaces/querymanager,Connection.GetKeptCharacters,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e6900,query.c,TQueryManagerConnection::getDeletedCharacters,393,rename,session/interfaces/querymanager,Connection.GetDeletedCharacters,verified,"QUIRK: a falha diz getKeptCharacters; L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e6a90,query.c,TQueryManagerConnection::deleteOldCharacter,251,rename,session/interfaces/querymanager,Connection.DeleteOldCharacter,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e6b90,query.c,TQueryManagerConnection::getHiddenCharacters,393,rename,session/interfaces/querymanager,Connection.GetHiddenCharacters,verified,"L2 fatia 4 de query (6 mundos, 9.000 consultas)"
+0x080e6d20,query.c,TQueryManagerConnection::createHighscores,1070,rename,session/interfaces/querymanager,Connection.CreateHighscores,verified,"L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e7150,query.c,TQueryManagerConnection::createCensus,175,rename,session/interfaces/querymanager,Connection.CreateCensus,verified,"L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e7200,query.c,TQueryManagerConnection::createKillStatistics,175,rename,session/interfaces/querymanager,Connection.CreateKillStatistics,verified,"L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e72b0,query.c,TQueryManagerConnection::getPlayersOnline,403,rename,session/interfaces/querymanager,Connection.GetPlayersOnline,verified,"L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e7450,query.c,TQueryManagerConnection::getWorlds,346,rename,session/interfaces/querymanager,Connection.GetWorlds,verified,"L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e75b0,query.c,TQueryManagerConnection::getServerLoad,395,rename,session/interfaces/querymanager,Connection.GetServerLoad,verified,"L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e7740,query.c,TQueryManagerConnection::insertPaymentDataOld,1465,rename,session/interfaces/querymanager,Connection.InsertPaymentDataOld,verified,"L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e7d00,query.c,TQueryManagerConnection::addPaymentOld,613,rename,session/interfaces/querymanager,Connection.AddPaymentOld,verified,"L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e7f70,query.c,TQueryManagerConnection::cancelPaymentOld,615,rename,session/interfaces/querymanager,Connection.CancelPaymentOld,verified,"QUIRK: o código inválido mostra o que sobrou na pilha (360); L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e81e0,query.c,TQueryManagerConnection::insertPaymentDataNew,1465,rename,session/interfaces/querymanager,Connection.InsertPaymentDataNew,verified,"L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e87a0,query.c,TQueryManagerConnection::addPaymentNew,563,rename,session/interfaces/querymanager,Connection.AddPaymentNew,verified,"L2 fatia 5 de query (6 mundos, 9.000 consultas)"
+0x080e89e0,query.c,TQueryManagerConnection::cancelPaymentNew,665,rename,session/interfaces/querymanager,Connection.CancelPaymentNew,verified,"QUIRK: o código inválido mostra o que sobrou na pilha (360); L2 fatia 5 de query (6 mundos, 9.000 consultas)"
 0x080e8c80,query.c,TQueryManagerConnectionPool::TQueryManagerConnectionPool,149,rename,session/interfaces/querymanager,NewPool,verified,"ctor C2; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
 0x080e8d20,query.c,TQueryManagerConnectionPool::TQueryManagerConnectionPool,149,rename,session/interfaces/querymanager,NewPool,verified,"ctor C1; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
 0x080e8dc0,query.c,TQueryManagerConnectionPool::init,335,rename,session/interfaces/querymanager,Pool.Init,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
