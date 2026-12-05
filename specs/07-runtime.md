@@ -111,6 +111,14 @@ As portas de rede e SO têm a forma POSIX do original (`fd int32`, `errno`, `pol
 | threads e semáforos | os `threads.GoPosix` e `Semaphore` que já existem |
 | SHM | o `shm.LocalSysV` que já existe (memória do processo). O monitor externo vem depois, por `game/interfaces/monitor`. |
 
+**Como ficou na R1.** `posix.Kernel` é o processo (a tabela de descritores, as threads e as disposições dos sinais), e `posix.Thread` é uma thread com pid próprio. Detalhes:
+- Cada conexão tem uma goroutine leitora, que faz o papel do buffer de recepção do kernel. Ela acumula até 1 MiB e manda o SIGIO ao dono quando chegam dados ou o fim.
+- O `Bind` já escuta, porque no Go o bind e o listen são uma chamada só. O `Listen` só confirma.
+- Os tratadores rodam só no `SigPause` da thread, nunca no meio do código.
+- As esperas não devolvem `EINTR`. O acceptor acaba pelo close do socket (`EBADF`).
+- O `Thread.Write` levanta o SIGPIPE no `EPIPE`.
+- O `SIG_DFL` que terminaria o processo é descartado no `SigPause`, porque o código portado instala tratadores para tudo o que recebe.
+
 ### 5.3 As pontes
 O código portado fixou quem chama quem. As pontes passam a ser as abaixo, todas de `infrastructure` para `interfaces` do outro módulo, como o ADR-004 exige:
 
@@ -209,7 +217,7 @@ Cada fatia segue o [workflow](05-workflow.md), trocando o L2 pela verificação 
 | Fatia | Entrega | Portas | Saída |
 |---|---|---|---|
 | **R0** | `gen_ports.py` e `ports.csv` (**feito**); teste `ports_test.go` que falha se um adaptador não cobrir a porta; marcar como `wired` o que já existe (`GoPosix`, `LocalSysV`) | ~15 | o backlog medido |
-| **R1** | `platform/posix`: descritores, TCP, poll, alarm, sinais, exec. L1 com sockets de loopback. | — | a base do SO |
+| **R1** | `platform/posix` (**feito**): descritores, TCP, poll, O_ASYNC/F_SETOWN com SIGIO, sinais por thread (pendentes, máscara, `sigwait`, `sigpause`, `kill`), `alarm`, `setitimer`, `exec`, `umask` e os sinais de fora. L1 com sockets de loopback, no Windows e no Linux (com `-race`). | — | a base do SO |
 | **R2** | `tools/synthworld` e `test/fixtures/world` | — | um mundo que os leitores verificados aceitam |
 | **R3a** | `specs/modules/queryserver.md` (o contrato dos 47 comandos); `session/domain/{account,punishment}`; `session/infrastructure/accountdb` (SQLite, migrações, bcrypt) | — | o banco de contas |
 | **R3b** | os casos de uso e o codec servidor; `qmclient.Local` e `qmclient.TCP`. Teste de ida e volta dos 47 comandos. | 12 | **R8: o QueryManager embutido** |
