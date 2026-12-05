@@ -1,0 +1,196 @@
+# objects.srv sintético (tibia-go, tools/synthworld)
+
+TypeID      = 0
+Name        = ""
+Flags       = {Container}
+
+TypeID      = 99
+Name        = ""
+Flags       = {Container}
+
+TypeID      = 100
+Name        = "grass"
+Flags       = {Bank}
+Attributes  = {Waypoints=150}
+
+TypeID      = 101
+Name        = "stone floor"
+Flags       = {Bank}
+Attributes  = {Waypoints=100}
+
+TypeID      = 102
+Name        = "stone wall"
+Flags       = {Bottom,Unpass,Unmove,Unthrow,Unlay}
+
+TypeID      = 103
+Name        = "gold coin"
+Flags       = {Cumulative,Take}
+Attributes  = {Weight=10,Meaning=1}
+
+TypeID      = 104
+Name        = "platinum coin"
+Flags       = {Cumulative,Take}
+Attributes  = {Weight=10,Meaning=2}
+
+TypeID      = 105
+Name        = "crystal coin"
+Flags       = {Cumulative,Take}
+Attributes  = {Weight=10,Meaning=3}
+
+TypeID      = 106
+Name        = "backpack"
+Flags       = {Container,Take}
+Attributes  = {Capacity=20,Weight=1800,BodyPosition=3}
+
+TypeID      = 107
+Name        = ""
+Flags       = {Unmove}
+Attributes  = {Meaning=10}
+
+TypeID      = 108
+Name        = ""
+Flags       = {Unmove}
+Attributes  = {Meaning=11}
+
+TypeID      = 109
+Name        = ""
+Flags       = {Unmove}
+Attributes  = {Meaning=12}
+
+TypeID      = 110
+Name        = ""
+Flags       = {Unmove}
+Attributes  = {Meaning=13}
+
+TypeID      = 111
+Name        = ""
+Flags       = {Unmove}
+Attributes  = {Meaning=15}
+
+TypeID      = 112
+Name        = "locker"
+Flags       = {Container,Unmove,Unpass}
+Attributes  = {Capacity=30,Meaning=20}
+
+TypeID      = 113
+Name        = "depot chest"
+Flags       = {Container,Take}
+Attributes  = {Capacity=30,Weight=1000,Meaning=21}
+
+TypeID      = 114
+Name        = "parcel"
+Flags       = {Container,Take}
+Attributes  = {Capacity=10,Weight=1800,Meaning=22}
+
+TypeID      = 115
+Name        = "parcel"
+Flags       = {Container,Take}
+Attributes  = {Capacity=10,Weight=1800,Meaning=23}
+
+TypeID      = 116
+Name        = "label"
+Flags       = {Text,Write,Take}
+Attributes  = {MaxLength=80,Weight=10,Meaning=24}
+
+TypeID      = 117
+Name        = "letter"
+Flags       = {Text,Write,Take}
+Attributes  = {MaxLength=1000,Weight=50,Meaning=25}
+
+TypeID      = 118
+Name        = "letter"
+Flags       = {Text,Take}
+Attributes  = {Weight=50,Meaning=26}
+
+TypeID      = 119
+Name        = "blood"
+Flags       = {LiquidPool,Unmove,Expire}
+Attributes  = {TotalExpireTime=60,Meaning=30}
+
+TypeID      = 120
+Name        = "pool"
+Flags       = {LiquidPool,Unmove,Expire}
+Attributes  = {TotalExpireTime=120,Meaning=31}
+
+TypeID      = 121
+Name        = "blank rune"
+Flags       = {Take}
+Attributes  = {Weight=120,Meaning=40}
+
+TypeID      = 130
+Name        = "dead human"
+Flags       = {Container,Corpse,Unmove,Expire}
+Attributes  = {Capacity=10,TotalExpireTime=600}
+
+TypeID      = 131
+Name        = "dead rat"
+Flags       = {Container,Corpse,Take,Expire}
+Attributes  = {Capacity=5,Weight=1000,TotalExpireTime=300}
+
+TypeID      = 132
+Name        = "training sword"
+Flags       = {Weapon,Take}
+Attributes  = {WeaponType=1,WeaponAttackValue=10,WeaponDefendValue=8,Weight=2500,BodyPosition=6}
+
+TypeID      = 133
+Name        = "apple"
+Flags       = {Food,Cumulative,Take}
+Attributes  = {Nutrition=6,Weight=150}
+
+TypeID      = 134
+Name        = "sign"
+Flags       = {Text,Unmove,Unpass}
+
+TypeID      = 135
+Name        = "door"
+Flags       = {Unpass,Unmove,Unthrow,Unlay,NameDoor}
+Attributes  = {NameDoorTarget=136}
+
+TypeID      = 136
+Name        = "open door"
+Flags       = {Unmove,Unlay}
+
+TypeID      = 137
+Name        = "bed"
+Flags       = {Bed,Unmove}
+
+TypeID      = 122
+Name        = "fire field"
+Flags       = {MagicField,Unmove,Avoid,Expire}
+Attributes  = {TotalExpireTime=120,Meaning=41}
+
+TypeID      = 123
+Name        = "fire field"
+Flags       = {MagicField,Unmove,Avoid,Expire}
+Attributes  = {TotalExpireTime=120,Meaning=42}
+
+TypeID      = 124
+Name        = "poison field"
+Flags       = {MagicField,Unmove,Avoid,Expire}
+Attributes  = {TotalExpireTime=120,Meaning=43}
+
+TypeID      = 125
+Name        = "poison field"
+Flags       = {MagicField,Unmove,Avoid,Expire}
+Attributes  = {TotalExpireTime=120,Meaning=44}
+
+TypeID      = 126
+Name        = "energy field"
+Flags       = {MagicField,Unmove,Avoid,Expire}
+Attributes  = {TotalExpireTime=120,Meaning=45}
+
+TypeID      = 127
+Name        = "energy field"
+Flags       = {MagicField,Unmove,Avoid,Expire}
+Attributes  = {TotalExpireTime=120,Meaning=46}
+
+TypeID      = 128
+Name        = "magic wall"
+Flags       = {MagicField,Unmove,Avoid,Expire}
+Attributes  = {TotalExpireTime=120,Meaning=47}
+
+TypeID      = 129
+Name        = "rush wood"
+Flags       = {MagicField,Unmove,Avoid,Expire}
+Attributes  = {TotalExpireTime=120,Meaning=48}
+

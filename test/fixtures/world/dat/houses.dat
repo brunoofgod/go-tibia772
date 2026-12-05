@@ -1,0 +1,10 @@
+# houses.dat sintético
+ID = 1
+Name = "Synthetic Cottage"
+Description = "A small synthetic house."
+RentOffset = 0
+Area = 1
+GuildHouse = false
+Exit = [32031,32034,7]
+Center = [32031,32031,7]
+Fields = {[32030,32030,7], [32030,32031,7], [32030,32032,7], [32031,32030,7], [32031,32031,7], [32031,32032,7], [32032,32030,7], [32032,32031,7], [32032,32032,7]}

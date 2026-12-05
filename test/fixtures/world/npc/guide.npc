@@ -1,0 +1,20 @@
+# NPC sintético
+Name      = "Guide Synth"
+Sex       = male
+Race      = 1
+Outfit    = (128, 20-30-40-50)
+Home      = [32018,32024,7]
+Radius    = 2
+
+Behaviour = {
+ADDRESS,"hello$",! -> "Hello, %N. Welcome to Synthtown."
+ADDRESS,"hi$",!    -> "Hello, %N."
+ADDRESS,!          -> Idle
+BUSY,"hello$",!    -> "Wait, %N.", Queue
+BUSY,!             -> NOP
+VANISH,!           -> "Good bye."
+
+"bye"              -> "Good bye, %N.", Idle
+"name"             -> "I am the guide of this synthetic town."
+"job"              -> "I show newcomers around."
+}

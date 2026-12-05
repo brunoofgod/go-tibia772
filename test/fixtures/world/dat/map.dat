@@ -1,0 +1,15 @@
+# map.dat sintético
+SectorXMin = 1000
+SectorXMax = 1001
+SectorYMin = 1000
+SectorYMax = 1001
+SectorZMin = 0
+SectorZMax = 15
+RefreshedCylinders = 1
+Objects = 65536
+CacheSize = 65536
+Depot = (0, "Synthtown", 1000)
+Mark = ("temple", [32020,32020,7])
+Mark = ("depot", [32024,32018,7])
+NewbieStart = [32020,32020,7]
+VeteranStart = [32022,32020,7]

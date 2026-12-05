@@ -1,0 +1,5 @@
+# moveuse.dat sintético
+BEGIN "Synthetic"
+Use, IsType (Obj1, 134) -> Text (Obj1, "Welcome to Synthtown.", 0)
+Use, IsType (Obj1, 133), IsPlayer (User) -> Delete (Obj1)
+END

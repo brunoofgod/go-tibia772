@@ -1,0 +1,18 @@
+# raça sintética do jogador
+RaceNumber    = 1
+Name          = "human"
+Article       = "a"
+Outfit        = (128, 78-69-58-76)
+Corpses       = 130, 130
+Blood         = Blood
+Experience    = 0
+SummonCost    = 0
+FleeThreshold = 0
+Attack        = 0
+Defend        = 0
+Armor         = 0
+Poison        = 0
+LoseTarget    = 0
+Strategy      = (100, 0, 0, 0)
+Skills        = {(HitPoints, 150, 0, -1, 0, 0, 0),
+                 (GoStrength, 220, 0, -1, 0, 0, 0)}

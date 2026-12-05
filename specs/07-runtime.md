@@ -181,9 +181,32 @@ Elas falam pelas filas com semáforo que já existem. Isso cumpre o que o ADR-00
 Toda a ordem de `InitAll`/`ExitAll` já está no `gameloop` verificado; o `main` só injeta.
 
 ### 5.6 Mundo sintético
-- **`tools/synthworld`**: gera o mundo sintético em `test/fixtures/world`. São poucos setores, objetos, uma raça, um NPC, um `moveuse.dat` mínimo, o `.tibia` com chave RSA de teste gerada e o `map.dat`.
-  - Tudo é produzido pelos escritores já portados, para ser lido pelos leitores verificados.
-  - Também cria o `accounts.db` de exemplo, com uma conta e dois personagens sintéticos.
+`tools/synthworld` (**R2 feita**) gera `test/fixtures/world`. O teste do gerador falha se o fixture do repositório estiver desatualizado.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `.tibia` | os caminhos relativos ao diretório do mundo, o mundo `Synthetica`, `Beat = 50` e um QueryManager em `127.0.0.1:7174`. A senha sintética é gravada disfarçada, como o original lê. |
+| `dat/objects.srv` | 41 tipos inventados (a partir de 100, mais os tipos 0 e 99): chão, parede, moedas, mochila, depot, cartas, sangue, runa, os 8 campos mágicos, cadáveres, espada, maçã, placa, porta e cama. Todos os 26 significados especiais estão definidos. |
+| `dat/map.dat` | 2×2 setores no andar 7 (os campos 32000–32063); a cidade `Synthtown` com depot, as marcas e o início de novatos e veteranos |
+| `map/*.sec` | 4 setores: a borda de parede, o templo e o depot em zona de proteção, uma casa 3×3 com cama e porta, e uma placa com texto |
+| `dat/moveuse.dat` | 2 regras de uso (a placa e a maçã) |
+| `dat/circles.dat` | os anéis 0 a 4, em 11×11 |
+| `mon/human.mon`, `mon/rat.mon` | a raça 1 e um monstro (raça 2) |
+| `dat/monster.db` | um ninho de 2 ratos |
+| `npc/guide.npc` | um NPC com 9 regras de conversa |
+| `dat/houseareas.dat`, `dat/houses.dat` | uma área e uma casa |
+| `conversion.lst` | vazio |
+| `usr/`, `log/`, `save/`, `origmap/`, `bin/` | vazios |
+
+**Como é validado.** Os arquivos de texto são escritos direto no formato. A prova é o teste do gerador: ele carrega o mundo com os leitores já verificados (L2), do jeito que o boot os chama, e exige log de erros vazio:
+- o `.tibia` (`config.Read`);
+- os tipos de objeto (`objecttypes.Load`), o `map.dat` (`mapconfig.Read`) e os setores (`sectorfile.Map.Load`);
+- o `moveuse.dat` (`InitMoveUse`) e os anéis (`InitCircles`);
+- as raças (`Races.LoadAll`) e as casas (`LoadAreas`, `LoadHouses`).
+
+O NPC e os ninhos criam criaturas, o que precisa do mundo vivo. Por enquanto eles são conferidos pelo léxico e pelo banco de comportamento; a carga completa entra no teste do boot (R4).
+
+**Pendente para a R4/R8: a chave RSA.** O original tinha os primos dentro do binário, e eles não entram no repositório. O `gameserver` vai ler a chave de um arquivo do operador. O mundo sintético terá uma chave de teste gerada.
 
 ### 5.7 Docker
 - `Dockerfile` multi-stage: `golang` → `gcr.io/distroless/static`, com `CGO_ENABLED=0`.
@@ -218,7 +241,7 @@ Cada fatia segue o [workflow](05-workflow.md), trocando o L2 pela verificação 
 |---|---|---|---|
 | **R0** | `gen_ports.py` e `ports.csv` (**feito**); teste `ports_test.go` que falha se um adaptador não cobrir a porta; marcar como `wired` o que já existe (`GoPosix`, `LocalSysV`) | ~15 | o backlog medido |
 | **R1** | `platform/posix` (**feito**): descritores, TCP, poll, O_ASYNC/F_SETOWN com SIGIO, sinais por thread (pendentes, máscara, `sigwait`, `sigpause`, `kill`), `alarm`, `setitimer`, `exec`, `umask` e os sinais de fora. L1 com sockets de loopback, no Windows e no Linux (com `-race`). | — | a base do SO |
-| **R2** | `tools/synthworld` e `test/fixtures/world` | — | um mundo que os leitores verificados aceitam |
+| **R2** | `tools/synthworld` e `test/fixtures/world` (**feito**) | — | um mundo que os leitores verificados aceitam |
 | **R3a** | `specs/modules/queryserver.md` (o contrato dos 47 comandos); `session/domain/{account,punishment}`; `session/infrastructure/accountdb` (SQLite, migrações, bcrypt) | — | o banco de contas |
 | **R3b** | os casos de uso e o codec servidor; `qmclient.Local` e `qmclient.TCP`. Teste de ida e volta dos 47 comandos. | 12 | **R8: o QueryManager embutido** |
 | **R3c** | o login server (`ProtocolOld`, a lista de personagens, o status) e `gameserver account ...` | — | a lista de personagens chega a um cliente sintético |

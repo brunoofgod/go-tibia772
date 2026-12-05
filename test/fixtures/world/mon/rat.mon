@@ -1,0 +1,23 @@
+# raça sintética de monstro
+RaceNumber    = 2
+Name          = "rat"
+Article       = "a"
+Outfit        = (21, 0-0-0-0)
+Corpses       = 131, 131
+Blood         = Blood
+Experience    = 5
+SummonCost    = 200
+FleeThreshold = 5
+Attack        = 8
+Defend        = 4
+Armor         = 1
+Poison        = 0
+LoseTarget    = 0
+Strategy      = (100, 0, 0, 0)
+Flags         = {KickBoxes}
+Skills        = {(HitPoints, 20, 0, 20, 0, 0, 0),
+                 (GoStrength, 70, 0, 70, 0, 0, 0),
+                 (CarryStrength, 0, 0, 0, 0, 0, 0),
+                 (FistFighting, 15, 15, 15, 50, 1100, 0)}
+Talk          = {"Meep!"}
+Inventory     = {(133, 2, 300)}
