@@ -116,9 +116,17 @@ SQLite em Go puro (`modernc.org/sqlite`), num arquivo só (`/save/accounts.db` n
 | `kill_statistics` | as mortes por raça |
 | `online_list` | a última lista de quem está online |
 
+## 6a. Escolhas da R3b
+- **Direitos internos:** a conta de gamemaster é marcada com `CREATECHAR_GAMEMASTER`, o convite do mundo privado com `INVITED` e o multiclient com `ALLOW_MULTICLIENT`. Os três são ignorados pelo jogo, que não os mostra ao cliente.
+- **`PREMIUM_ACCOUNT`:** é somado aos direitos enquanto a conta tem premium. O byte "premium ativado agora" vai sempre 0.
+- **Ex-líderes de guilda:** o banco não guarda os postos das guildas, então quem não lidera mais é quem não tem guilda, foi apagado ou não existe.
+- **`EvictFreeAccounts`:** um dono que não existe não entra (o `EvictDeletedCharacters` o pega).
+- **`AddBuddy`:** com um amigo inexistente, responde ok e não grava.
+- **Comandos de administração:** respondem como na seção 5. O `LoginAdmin` recusa (1).
+
 ## 7. Plano
 | Fatia | Entrega |
 |---|---|
 | R3a | este contrato; `session/domain/account` e `session/domain/punishment` (os tipos e as regras puras: a escala dos banimentos, o bloqueio por tentativas, o premium); `session/application/port.AccountStore`; `session/infrastructure/accountdb` com as migrações e testes sobre SQLite em memória |
-| R3b | os casos de uso, o codec servidor e o transporte local; a ida e volta dos 47 comandos contra o cliente verificado |
+| R3b (**feito**) | os casos de uso (`session/application/accounts.Service`), o codec servidor (`session/interfaces/querymanager/server`) e os transportes (`qmclient.Local`, `qmclient.TCP`); a ida e volta dos comandos contra o cliente verificado (`qmclient/roundtrip_test.go`), sem nenhum erro registrado pelo cliente |
 | R3c | o login server e `gameserver account ...` |

@@ -1311,13 +1311,13 @@ session,internal/session/infrastructure/accountdb,querier,Query,"(query string, 
 session,internal/session/infrastructure/accountdb,scanner,Scan,(dest ...any) error,,n/a,"auxiliar interno do accountdb, não é porta"
 session,internal/session/interfaces/querymanager,Env,Error,(text string),,todo,
 session,internal/session/interfaces/querymanager,Env,Print,"(level int32, text string)",,todo,
-session,internal/session/interfaces/querymanager,OS,Close,"(fd int32) (ret, errno int32)",,todo,
-session,internal/session/interfaces/querymanager,OS,Connect,"(fd int32, addr uint32, port int32) int32",,todo,
-session,internal/session/interfaces/querymanager,OS,DelayThread,"(s, ms int32)",,todo,
-session,internal/session/interfaces/querymanager,OS,OpenTCP,() int32,,todo,
-session,internal/session/interfaces/querymanager,OS,Poll,"(fd, ms int32) int32",,todo,
-session,internal/session/interfaces/querymanager,OS,Read,"(fd int32, p []byte) (n, errno int32)",,todo,
-session,internal/session/interfaces/querymanager,OS,Resolve,"(host string) (addr uint32, resolved bool)",,todo,
-session,internal/session/interfaces/querymanager,OS,Write,"(fd int32, p []byte) (n, errno int32)",,todo,
+session,internal/session/interfaces/querymanager,OS,Close,"(fd int32) (ret, errno int32)",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
+session,internal/session/interfaces/querymanager,OS,Connect,"(fd int32, addr uint32, port int32) int32",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
+session,internal/session/interfaces/querymanager,OS,DelayThread,"(s, ms int32)",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
+session,internal/session/interfaces/querymanager,OS,OpenTCP,() int32,session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
+session,internal/session/interfaces/querymanager,OS,Poll,"(fd, ms int32) int32",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
+session,internal/session/interfaces/querymanager,OS,Read,"(fd int32, p []byte) (n, errno int32)",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
+session,internal/session/interfaces/querymanager,OS,Resolve,"(host string) (addr uint32, resolved bool)",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
+session,internal/session/interfaces/querymanager,OS,Write,"(fd int32, p []byte) (n, errno int32)",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
 session,internal/session/interfaces/querymanager,Semaphore,Down,(),,todo,
 session,internal/session/interfaces/querymanager,Semaphore,Up,(),,todo,

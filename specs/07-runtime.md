@@ -153,7 +153,7 @@ O lado **cliente** do QueryManager (`query.c`) está portado e verificado, e nã
 | Peça | Pacote | Conteúdo |
 |---|---|---|
 | domínio | `session/domain/account`, `.../punishment` | conta (número, hash da senha, premium, tipo), personagem (nome, mundo, sexo, guilda, `online`, apagado), banimentos, notações e namelocks |
-| casos de uso | `session/application/*` | um por grupo de comandos: o login no jogo e o do admin, o logout, a morte e as estatísticas, os amigos, as punições, as casas e os leilões, a configuração do mundo, a lista de online e a carga dos jogadores |
+| casos de uso | `session/application/accounts` | um método por comando (o pacote único foi a escolha da R3b; o login server da R3c usa `session/application/login`): o login no jogo e o do admin, o logout, a morte e as estatísticas, os amigos, as punições, as casas e os leilões, a configuração do mundo, a lista de online e a carga dos jogadores |
 | codec servidor | `session/interfaces/querymanager/server` | o inverso de cada comando do cliente: lê o pedido, chama o caso de uso e escreve a resposta no formato que o cliente verificado espera, incluindo o pacote de autenticação `0x00` |
 | transporte local | `session/infrastructure/qmclient.Local` | implementa `querymanager.OS` dentro do processo: o `Write` entrega o pedido ao codec servidor, o `Poll`/`Read` devolvem a resposta. O pool, os timeouts e os reenvios do cliente continuam os verificados. |
 | banco | `session/infrastructure/accountdb` | SQLite num arquivo do volume (`/save/accounts.db`), com migrações versionadas. As senhas ficam com hash (bcrypt). |
@@ -243,7 +243,7 @@ Cada fatia segue o [workflow](05-workflow.md), trocando o L2 pela verificação 
 | **R1** | `platform/posix` (**feito**): descritores, TCP, poll, O_ASYNC/F_SETOWN com SIGIO, sinais por thread (pendentes, máscara, `sigwait`, `sigpause`, `kill`), `alarm`, `setitimer`, `exec`, `umask` e os sinais de fora. L1 com sockets de loopback, no Windows e no Linux (com `-race`). | — | a base do SO |
 | **R2** | `tools/synthworld` e `test/fixtures/world` (**feito**) | — | um mundo que os leitores verificados aceitam |
 | **R3a** | `specs/modules/queryserver.md` (o contrato dos 47 comandos); `session/domain/{account,punishment}`; `session/application/port.AccountStore`; `session/infrastructure/accountdb` (SQLite em Go puro, migrações, bcrypt) (**feito**) | 42 (`AccountStore`) | o banco de contas |
-| **R3b** | os casos de uso e o codec servidor; `qmclient.Local` e `qmclient.TCP`. Teste de ida e volta dos 47 comandos. | 12 | **R8: o QueryManager embutido** |
+| **R3b** | os casos de uso (`session/application/accounts`), o codec servidor (`session/interfaces/querymanager/server`), `qmclient.Local` e `qmclient.TCP` (**feito**). Ida e volta dos 47 comandos contra o cliente verificado. Mutação: 17 de 19 (um equivalente; ficam a ordem do aviso final na escala e a contagem das falas da denúncia). | 8 (`querymanager.OS`) | **R8: o QueryManager embutido** |
 | **R3c** | o login server (`ProtocolOld`, a lista de personagens, o status) e `gameserver account ...` | — | a lista de personagens chega a um cliente sintético |
 | **R4** | `game/infrastructure/realm`, parte 1: o estado, os `platform`/`kernel`, a persistência, o writer e o reader, `gameloop.LifecycleEnv`/`SignalEnv`, e o `sessionbridge` | ~200 | **R2: o boot** até entrar no loop, sem jogadores |
 | **R5** | `realm`, parte 2: o mundo, os objetos e o `itemaction` | ~250 | o cron, o refresh e o `SaveMap` rodam |

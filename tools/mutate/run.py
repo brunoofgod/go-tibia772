@@ -2,6 +2,7 @@
 (git worktree), roda o teste diferencial e restaura.
 
 uso: python tools/mutate/run.py <mutações.json> <padrão -run> [--full] [--workers N] [--dir D] [--timeout 60m]
+    [--pkg ./test/differential/]
 
 <mutações.json> é uma lista de [arquivo, trecho, troca]: o arquivo é
 relativo ao repositório, e o trecho é trocado na primeira ocorrência.
@@ -61,7 +62,7 @@ def sync(wt: str) -> None:
             os.remove(p)
 
 
-def run_one(wt: str, mut: list, pattern: str, full: bool, timeout: str, cache: str) -> tuple[str, str]:
+def run_one(wt: str, mut: list, pattern: str, full: bool, timeout: str, cache: str, pkg: str = "./test/differential/") -> tuple[str, str]:
     path, old, new = mut
     full_path = os.path.join(wt, path)
     src = open(full_path, encoding="utf-8").read()
@@ -73,7 +74,7 @@ def run_one(wt: str, mut: list, pattern: str, full: bool, timeout: str, cache: s
     # um teste pulado (que contaria como "não detectada").
     env = dict(os.environ, TIBIA_FAILFAST="1", TIBIA_MUT_STRICT="1", GOCACHE=cache)
     try:
-        cmd = ["go", "test", "./test/differential/", "-run", pattern, "-count=1", "-failfast", "-timeout", timeout]
+        cmd = ["go", "test", pkg, "-run", pattern, "-count=1", "-failfast", "-timeout", timeout]
         if not full:
             cmd.append("-short")
         for _ in range(3):  # o emulador que não subiu: de novo
@@ -100,6 +101,7 @@ def main() -> None:
     ap.add_argument("muts")
     ap.add_argument("pattern")
     ap.add_argument("--full", action="store_true", help="roda o teste completo (sem -short)")
+    ap.add_argument("--pkg", default="./test/differential/", help="o pacote dos testes (padrão: os diferenciais)")
     ap.add_argument("--timeout", default="60m",
                     help="tempo máximo de cada teste (go test -timeout); um mutante que não termina conta como detectado")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2 - 1))
@@ -122,7 +124,7 @@ def main() -> None:
         wt = free.get()
         t1 = time.time()
         try:
-            status, why = run_one(wt, muts[i], a.pattern, a.full, a.timeout, cache)
+            status, why = run_one(wt, muts[i], a.pattern, a.full, a.timeout, cache, a.pkg)
         finally:
             free.put(wt)
         return i, status, f"{time.time() - t1:.0f} s" + (f"; {why}" if why else "")
