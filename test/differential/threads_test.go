@@ -170,9 +170,10 @@ func (w *thrWorld) step(r *rand.Rand, semp **threads.Semaphore, semAddr uint32, 
 			o = call(t, w.emu, "_ZN9SemaphoreC1Ei", semAddr, v)
 		} else if r.IntN(2) == 0 {
 			where += ".down"
+			start := sem.Value() // antes da goroutine, que pode descer logo
 			done := make(chan struct{})
 			go func(s *threads.Semaphore) { s.Down(); close(done) }(sem)
-			for v := sem.Value(); v <= 0; v++ { // espera; outra thread sobe o semáforo
+			for v := start; v <= 0; v++ { // espera; outra thread sobe o semáforo
 				select {
 				case <-done:
 					t.Fatalf("%s: Down não esperou o valor %d", where, v)

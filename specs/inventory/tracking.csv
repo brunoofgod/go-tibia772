@@ -1376,43 +1376,43 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080d6580,sending.c,DeleteGamemasterRequest,134,rename,game/interfaces/protocol/encode,Encoder.DeleteGamemasterRequest,verified,"L2 fatia 3a de sending (6 mundos, 2.400 operações)"
 0x080d6610,sending.c,_GLOBAL__I__Z13BeginSendDataP11TConnection,30,drop,,,verified,construtor global (o Skip -1 de NewEncoder)
 0x080d6630,sending.c,SendText,282,rename,network/domain/connection,OutBuffer.Text,verified,"L2 fatia 1 de sending (8 mundos, 4.800 operações)"
-0x08056610,shm.c,__static_initialization_and_destruction_0,90,drop,,,todo,gerado pelo compilador
-0x08056670,shm.c,StartGame,54,,,,todo,
-0x080566b0,shm.c,CloseGame,62,,,,todo,
-0x080566f0,shm.c,EndGame,46,,,,todo,
-0x08056720,shm.c,LoginAllowed,48,,,,todo,
-0x08056750,shm.c,GameRunning,48,,,,todo,
-0x08056780,shm.c,GameStarting,49,,,,todo,
-0x080567c0,shm.c,GameEnding,53,,,,todo,
-0x08056800,shm.c,GetGameThreadPID,23,,,,todo,
-0x08056820,shm.c,ErrorHandler,138,,,,todo,
-0x080568b0,shm.c,PrintHandler,296,,,,todo,
-0x080569e0,shm.c,GetPrintlogPosition,23,,,,todo,
-0x08056a00,shm.c,GetPrintlogLine,39,,,,todo,
-0x08056a30,shm.c,IncrementObjectCounter,20,,,,todo,
-0x08056a50,shm.c,DecrementObjectCounter,20,,,,todo,
-0x08056a70,shm.c,GetObjectCounter,23,,,,todo,
-0x08056a90,shm.c,IncrementPlayersOnline,20,,,,todo,
-0x08056ab0,shm.c,DecrementPlayersOnline,20,,,,todo,
-0x08056ad0,shm.c,GetPlayersOnline,23,,,,todo,
-0x08056af0,shm.c,IncrementNewbiesOnline,20,,,,todo,
-0x08056b10,shm.c,DecrementNewbiesOnline,20,,,,todo,
-0x08056b30,shm.c,GetNewbiesOnline,23,,,,todo,
-0x08056b50,shm.c,SetRoundNr,24,,,,todo,
-0x08056b70,shm.c,GetRoundNr,23,,,,todo,
-0x08056b90,shm.c,SetCommand,73,,,,todo,
-0x08056be0,shm.c,GetCommand,19,,,,todo,
-0x08056c00,shm.c,GetCommandBuffer,37,,,,todo,
-0x08056c30,shm.c,DeleteSHM,142,,,,todo,
-0x08056cc0,shm.c,CreateSHM,197,,,,todo,
-0x08056d90,shm.c,AttachSHM,215,,,,todo,
-0x08056e70,shm.c,DetachSHM,63,,,,todo,
-0x08056eb0,shm.c,InitSHM,331,,,,todo,
-0x08057000,shm.c,ExitSHM,92,,,,todo,
-0x08057060,shm.c,InitSHMExtern,42,,,,todo,
-0x08057090,shm.c,ExitSHMExtern,63,,,,todo,
-0x080570d0,shm.c,__tcf_0,16,drop,,,todo,gerado pelo compilador
-0x080570e0,shm.c,_GLOBAL__I_IsGameServer,30,drop,,,todo,gerado pelo compilador
+0x08056610,shm.c,__static_initialization_and_destruction_0,90,drop,,,verified,gerado pelo compilador: o semáforo do printlog
+0x08056670,shm.c,StartGame,54,rename,platform/shm,SHM.StartGame,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x080566b0,shm.c,CloseGame,62,rename,platform/shm,SHM.CloseGame,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x080566f0,shm.c,EndGame,46,rename,platform/shm,SHM.EndGame,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056720,shm.c,LoginAllowed,48,rename,platform/shm,SHM.LoginAllowed,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056750,shm.c,GameRunning,48,rename,platform/shm,SHM.GameRunning,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056780,shm.c,GameStarting,49,rename,platform/shm,SHM.GameStarting,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x080567c0,shm.c,GameEnding,53,rename,platform/shm,SHM.GameEnding,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056800,shm.c,GetGameThreadPID,23,rename,platform/shm,SHM.GetGameThreadPID,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056820,shm.c,ErrorHandler,138,rename,platform/shm,SHM.ErrorHandler,verified,"QUIRK: o contador passa do limite; L2 de shm (4 mundos, 6.000 operações)"
+0x080568b0,shm.c,PrintHandler,296,rename,platform/shm,SHM.PrintHandler,verified,"QUIRK: a linha guarda até 126 bytes; L2 de shm (4 mundos, 6.000 operações)"
+0x080569e0,shm.c,GetPrintlogPosition,23,rename,platform/shm,SHM.GetPrintlogPosition,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056a00,shm.c,GetPrintlogLine,39,rename,platform/shm,SHM.GetPrintlogLine,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056a30,shm.c,IncrementObjectCounter,20,rename,platform/shm,SHM.IncrementObjectCounter,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056a50,shm.c,DecrementObjectCounter,20,rename,platform/shm,SHM.DecrementObjectCounter,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056a70,shm.c,GetObjectCounter,23,rename,platform/shm,SHM.GetObjectCounter,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056a90,shm.c,IncrementPlayersOnline,20,rename,platform/shm,SHM.IncrementPlayersOnline,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056ab0,shm.c,DecrementPlayersOnline,20,rename,platform/shm,SHM.DecrementPlayersOnline,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056ad0,shm.c,GetPlayersOnline,23,rename,platform/shm,SHM.GetPlayersOnline,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056af0,shm.c,IncrementNewbiesOnline,20,rename,platform/shm,SHM.IncrementNewbiesOnline,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056b10,shm.c,DecrementNewbiesOnline,20,rename,platform/shm,SHM.DecrementNewbiesOnline,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056b30,shm.c,GetNewbiesOnline,23,rename,platform/shm,SHM.GetNewbiesOnline,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056b50,shm.c,SetRoundNr,24,rename,platform/shm,SHM.SetRoundNr,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056b70,shm.c,GetRoundNr,23,rename,platform/shm,SHM.GetRoundNr,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056b90,shm.c,SetCommand,73,rename,platform/shm,SHM.SetCommand,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056be0,shm.c,GetCommand,19,rename,platform/shm,SHM.GetCommand,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056c00,shm.c,GetCommandBuffer,37,rename,platform/shm,SHM.GetCommandBuffer,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056c30,shm.c,DeleteSHM,142,rename,platform/shm,SHM.DeleteSHM,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056cc0,shm.c,CreateSHM,197,rename,platform/shm,SHM.CreateSHM,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056d90,shm.c,AttachSHM,215,rename,platform/shm,SHM.AttachSHM,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056e70,shm.c,DetachSHM,63,rename,platform/shm,SHM.DetachSHM,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08056eb0,shm.c,InitSHM,331,rename,platform/shm,SHM.InitSHM,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08057000,shm.c,ExitSHM,92,rename,platform/shm,SHM.ExitSHM,verified,"QUIRK: apaga mesmo sem ligar; L2 de shm (4 mundos, 6.000 operações)"
+0x08057060,shm.c,InitSHMExtern,42,rename,platform/shm,SHM.InitSHMExtern,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x08057090,shm.c,ExitSHMExtern,63,rename,platform/shm,SHM.ExitSHMExtern,verified,"L2 de shm (4 mundos, 6.000 operações)"
+0x080570d0,shm.c,__tcf_0,16,drop,,,verified,gerado pelo compilador: o semáforo do printlog
+0x080570e0,shm.c,_GLOBAL__I_IsGameServer,30,drop,,,verified,gerado pelo compilador: o semáforo do printlog
 0x08051870,strings.c,__static_initialization_and_destruction_0,130,drop,,,verified,gerado pelo compilador
 0x08051900,strings.c,AddStaticString,287,stdlib,,,verified,strings Go; limite de 65535 bytes não reproduzido; L1
 0x08051a20,strings.c,AddDynamicString,442,rename,game/domain/stringtable,Dynamic.Add,verified,reprodução byte a byte; L2 10.000 operações

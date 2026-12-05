@@ -1067,6 +1067,33 @@ def _shmctl(m: "Machine") -> int:
     return _thr_seq(m, "ShmctlRet", 0) & M32
 
 
+def _sigemptyset(m: "Machine") -> int:
+    """sigemptyset(set): zera os 128 bytes."""
+    m.write(m.arg(0), bytes(128))
+    return 0
+
+
+def _sigaction(m: "Machine") -> int:
+    """sigaction(sig, act, oldact): registra o sinal, o tratador e os flags
+    (sa_flags em +0x84); o resultado é o próximo de qm_data["SigactionRet"]
+    (0) e, com 0, o tratador antigo é o próximo de SigactionOld (0)."""
+    act = m.arg(1)
+    _thr_call(m, "sigaction", sig=_s32(m.arg(0)), handler=m.read_u32(act) if act else None,
+              flags=m.read_u32(act + 0x84) if act else None)
+    ret = _thr_seq(m, "SigactionRet", 0)
+    if ret == 0 and m.arg(2):
+        m.write_u32(m.arg(2), _thr_seq(m, "SigactionOld", 0) & M32)
+    return ret & M32
+
+
+def _setitimer(m: "Machine") -> int:
+    """setitimer(which, new, old): registra o intervalo e o valor."""
+    v = m.arg(1)
+    f = [_s32(m.read_u32(v + 4 * i)) for i in range(4)] if v else [None] * 4
+    _thr_call(m, "setitimer", which=_s32(m.arg(0)), isec=f[0], iusec=f[1], sec=f[2], usec=f[3])
+    return 0
+
+
 def _pthread_cancel(m: "Machine") -> int:
     """pthread_cancel(thread): só registra no stream "call"."""
     import json
@@ -1223,6 +1250,9 @@ def default_stubs() -> dict[str, Callable]:
         "sched_yield": _thr_flagged("sched_yield"),
         "usleep": _thr_flagged("usleep", "us"),
         "pthread_create": _pthread_create,
+        "sigemptyset": _sigemptyset,
+        "sigaction": _sigaction,
+        "setitimer": _setitimer,
         "shmget": _shmget,
         "shmat": _shmat,
         "shmdt": _shmdt,
