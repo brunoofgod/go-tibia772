@@ -129,4 +129,30 @@ SQLite em Go puro (`modernc.org/sqlite`), num arquivo só (`/save/accounts.db` n
 |---|---|
 | R3a | este contrato; `session/domain/account` e `session/domain/punishment` (os tipos e as regras puras: a escala dos banimentos, o bloqueio por tentativas, o premium); `session/application/port.AccountStore`; `session/infrastructure/accountdb` com as migrações e testes sobre SQLite em memória |
 | R3b (**feito**) | os casos de uso (`session/application/accounts.Service`), o codec servidor (`session/interfaces/querymanager/server`) e os transportes (`qmclient.Local`, `qmclient.TCP`); a ida e volta dos comandos contra o cliente verificado (`qmclient/roundtrip_test.go`), sem nenhum erro registrado pelo cliente |
-| R3c | o login server e `gameserver account ...` |
+| R3c (**feito**) | o login server e `gameserver account ...` |
+
+## 8. O login server (R3c)
+**Pedido** (sem o tamanho):
+- `byte 0x01`, `word sistema`, `word versão`, 12 bytes (as assinaturas dos arquivos do cliente) e o bloco RSA de 128 bytes.
+- O bloco RSA, decifrado com a chave do jogo, traz `byte 0`, `16 bytes de chave XTEA`, `quad conta` e `string senha`.
+- O bloco que não começa com 0 fecha a conexão sem resposta: sem a chave, não há como cifrar.
+
+**Resposta:** cifrada com XTEA no enquadramento do `WriteToSocket` do jogo. O conteúdo é `0x14 string "número
+MOTD"`, depois `0x64 byte n`, n × (`string nome`, `string mundo`, `4 bytes IP`, `word porta`), e por fim `word dias de premium` (`0xffff` com o premium grátis). Ou, na recusa, `0x0a string mensagem`.
+
+**Conferências e mensagens:**
+
+| Ordem | Condição | Mensagem |
+|---:|---|---|
+| 1 | versão diferente de 772 | `Only clients with protocol 7.72 allowed!` |
+| 2 | conta inexistente ou apagada | `Accountnumber or password is not correct.` |
+| 3 | IP bloqueado | a mensagem do jogo (communication.c) |
+| 4 | conta bloqueada por tentativas | a mensagem do jogo |
+| 5 | senha errada (conta a tentativa, como no `LoginGame`) | `Accountnumber or password is not correct.` |
+| 6 | conta banida | `Your account is banished.` |
+
+**A lista:** os personagens ficam em ordem de nome, sem os apagados e sem os de mundo inexistente, até 255.
+
+**Status:** `0xff 0xff "info"` devolve o XML `tsqp` das listas de servidores, sem cifra.
+
+**Comando de contas:** `gameserver account world|create|passwd|addchar|rights|list -db save/accounts.db ...`. A senha pode vir pela entrada (`-password-stdin`), para não ficar no histórico do shell.

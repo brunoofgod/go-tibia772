@@ -129,7 +129,7 @@ O código portado fixou quem chama quem. As pontes passam a ser as abaixo, todas
 | `network/infrastructure/sessionlink` *(novo)* | `communication.QueryManager`, `LoginEnv` | `session/interfaces/querymanager` |
 | `game/infrastructure/sessionbridge` | `filestore.QueryManager`, `gameloop.WorldConfigConn`, `port.PlayerDirectory`, `port.HouseAuctions` | `session/interfaces/querymanager` |
 | `session/infrastructure/qmclient` | `querymanager.OS`: o transporte **local** (padrão) e o TCP (QueryManager externo) | `platform/posix` |
-| `network/infrastructure/loginlink` *(novo)* | o listener da porta 7171 entrega o pacote decifrado ao login server | `session/interfaces/protocol` |
+| `network/infrastructure/loginlink` *(novo, R3c)* | o listener da porta 7171: decifra o RSA, entrega as credenciais ao login server e cifra a resposta com XTEA, no enquadramento do `WriteToSocket` do jogo | `session/interfaces/protocol`, `network/infrastructure/crypto` |
 
 - `session/infrastructure/gamebridge` e `session/interfaces/gameapi` continuam vazios. O QueryManager não chama o jogo, e o login no jogo entra pelo `communication.c`.
 - O ADR-008 registra essa mudança no desenho do ADR-004.
@@ -244,7 +244,7 @@ Cada fatia segue o [workflow](05-workflow.md), trocando o L2 pela verificação 
 | **R2** | `tools/synthworld` e `test/fixtures/world` (**feito**) | — | um mundo que os leitores verificados aceitam |
 | **R3a** | `specs/modules/queryserver.md` (o contrato dos 47 comandos); `session/domain/{account,punishment}`; `session/application/port.AccountStore`; `session/infrastructure/accountdb` (SQLite em Go puro, migrações, bcrypt) (**feito**) | 42 (`AccountStore`) | o banco de contas |
 | **R3b** | os casos de uso (`session/application/accounts`), o codec servidor (`session/interfaces/querymanager/server`), `qmclient.Local` e `qmclient.TCP` (**feito**). Ida e volta dos 47 comandos contra o cliente verificado. Mutação: 17 de 19 (um equivalente; ficam a ordem do aviso final na escala e a contagem das falas da denúncia). | 8 (`querymanager.OS`) | **R8: o QueryManager embutido** |
-| **R3c** | o login server (`ProtocolOld`, a lista de personagens, o status) e `gameserver account ...` | — | a lista de personagens chega a um cliente sintético |
+| **R3c** | o login server (**feito**): o caso de uso `session/application/login`, o formato em `session/interfaces/protocol` e o servidor TCP com RSA e XTEA em `network/infrastructure/loginlink`, mais o status `0xff info`. Também o `gameserver account world\|create\|passwd\|addchar\|rights\|list`. Testes com um cliente 7.72 sintético (chave RSA de teste gerada na hora). Mutação: 12 de 13 (o outro é equivalente). | — | a lista de personagens chega a um cliente sintético |
 | **R4** | `game/infrastructure/realm`, parte 1: o estado, os `platform`/`kernel`, a persistência, o writer e o reader, `gameloop.LifecycleEnv`/`SignalEnv`, e o `sessionbridge` | ~200 | **R2: o boot** até entrar no loop, sem jogadores |
 | **R5** | `realm`, parte 2: o mundo, os objetos e o `itemaction` | ~250 | o cron, o refresh e o `SaveMap` rodam |
 | **R6** | `realm`, parte 3: criaturas, combate, skills, monstros, NPCs e raids | ~350 | os monstros nascem e andam no loop |
