@@ -731,9 +731,97 @@ def _alarm(m: "Machine") -> int:
 
 
 def _close(m: "Machine") -> int:
+    """close(fd). Com qm_data["CloseRet"] (as threads de communication.c),
+    registra e devolve o próximo [ret, errno] (sem entradas: 0)."""
+    if "CloseRet" in m.libc.qm_data:
+        _call(m, "close", fd=_s32(m.arg(0)))
+        seq = m.libc.qm_data["CloseRet"]
+        ret, errno = seq.pop(0) if seq else (0, 0)
+        m.libc.set_errno(errno)
+        return ret & 0xFFFFFFFF
     if m.libc.os.close_errno is not None:
         m.libc.set_errno(m.libc.os.close_errno)
         return -1
+    return 0
+
+
+def _call(m: "Machine", fn: str, **args) -> None:
+    import json
+    m.libc.output.append(("call", json.dumps({"fn": fn, **args}).encode()))
+
+
+def _seq_ret(m: "Machine", name: str) -> int:
+    """O próximo [ret, errno] de qm_data[name] (sem entradas: 0); grava o errno."""
+    seq = m.libc.qm_data.get(name) or []
+    ret, errno = seq.pop(0) if seq else (0, 0)
+    m.libc.set_errno(errno)
+    return ret & 0xFFFFFFFF
+
+
+def _fcntl(m: "Machine") -> int:
+    _call(m, "fcntl", fd=_s32(m.arg(0)), cmd=_s32(m.arg(1)), arg=_s32(m.arg(2)))
+    return _seq_ret(m, "FcntlRet")
+
+
+def _sigprocmask(m: "Machine") -> int:
+    _call(m, "sigprocmask", how=_s32(m.arg(0)))
+    return 0
+
+
+def _sigwait(m: "Machine") -> int:
+    """sigwait(set, &sig): o próximo sinal de qm_data["Sigwait"]."""
+    seq = m.libc.qm_data.get("Sigwait") or []
+    if not seq:
+        from .machine import EmuError
+        raise EmuError("sigwait sem sinais")
+    m.write_u32(m.arg(1), seq.pop(0))
+    return 0
+
+
+def _socket(m: "Machine") -> int:
+    _call(m, "socket", domain=_s32(m.arg(0)), type=_s32(m.arg(1)), proto=_s32(m.arg(2)))
+    return m.libc.qm_data.get("SocketFd", 100) & 0xFFFFFFFF
+
+
+def _setsockopt(m: "Machine") -> int:
+    n = m.arg(4)
+    _call(m, "setsockopt", fd=_s32(m.arg(0)), level=_s32(m.arg(1)), opt=_s32(m.arg(2)),
+          val=m.read(m.arg(3), n).hex(), len=n)
+    return _seq_ret(m, "SetsockoptRet")
+
+
+def _inet_addr(m: "Machine") -> int:
+    parts = m.read_cstr(m.arg(0)).decode("latin-1").split(".")
+    try:
+        b = bytes(int(x) for x in parts)
+        return int.from_bytes(b, "little") if len(b) == 4 else 0xFFFFFFFF
+    except ValueError:
+        return 0xFFFFFFFF
+
+
+def _bind(m: "Machine") -> int:
+    _call(m, "bind", fd=_s32(m.arg(0)), addr=m.read(m.arg(1), m.arg(2)).hex())
+    return _seq_ret(m, "BindRet")
+
+
+def _listen(m: "Machine") -> int:
+    _call(m, "listen", fd=_s32(m.arg(0)), backlog=_s32(m.arg(1)))
+    return _seq_ret(m, "ListenRet")
+
+
+def _accept(m: "Machine") -> int:
+    _call(m, "accept", fd=_s32(m.arg(0)))
+    return _seq_ret(m, "Accept")
+
+
+def _sleep(m: "Machine") -> int:
+    """sleep(s): registra; cada chamada consome a próxima lista de
+    [endereço, valor] de qm_data["Sleep"] e a grava (u32)."""
+    _call(m, "sleep", s=m.arg(0))
+    acts = m.libc.qm_data.get("Sleep")
+    if acts:
+        for addr, val in acts.pop(0):
+            m.write_u32(addr, val & 0xFFFFFFFF)
     return 0
 
 
@@ -1004,5 +1092,15 @@ def default_stubs() -> dict[str, Callable]:
         "pthread_cond_signal": _zero,
         "sched_yield": _zero,
         "usleep": _zero,
-        "sleep": _zero,
+        "sleep": _sleep,
+        "fcntl": _fcntl,
+        "sigfillset": _zero,
+        "sigprocmask": _sigprocmask,
+        "sigwait": _sigwait,
+        "socket": _socket,
+        "setsockopt": _setsockopt,
+        "inet_addr": _inet_addr,
+        "bind": _bind,
+        "listen": _listen,
+        "accept": _accept,
     }

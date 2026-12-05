@@ -21,7 +21,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080ea3e0,TXTEASymmetricKey.c,TXTEASymmetricKey::decrypt,157,rename,network/infrastructure/crypto,XTEAKey.DecryptBlock,verified,L2 10.000 casos
 0x080ea480,TXTEASymmetricKey.c,TXTEASymmetricKey::encrypt,141,rename,network/infrastructure/crypto,EncryptWords,verified,versão estática; L2 10.000 casos
 0x080ea510,TXTEASymmetricKey.c,TXTEASymmetricKey::decrypt,141,rename,network/infrastructure/crypto,DecryptWords,verified,versão estática; L2 10.000 casos
-0x080dba30,communication.c,__static_initialization_and_destruction_0,415,drop,,,todo,gerado pelo compilador
+0x080dba30,communication.c,__static_initialization_and_destruction_0,415,drop,,,verified,"gerado pelo compilador: o semáforo, a chave RSA, o RSAMutex, o pool do QueryManager (10 conexões) e o store da fila (valores zero e alocação Go)"
 0x080dbbd0,communication.c,InitCommunicationThreadStacks,94,drop,,,verified,"as goroutines têm a pilha delas (o runtime do Go): o vetor das 1.100 pilhas de 64 KiB, preenchido com 0xaa e a lista das livres, não existe"
 0x080dbc30,communication.c,GetCommunicationThreadStack,209,drop,,,verified,"as goroutines têm a pilha delas (o runtime do Go): o vetor das 1.100 pilhas de 64 KiB, a pilha livre (ou a da thread morta, pelo kill(pid, 0)) dada à thread nova, não existe"
 0x080dbd10,communication.c,AttachCommunicationThreadStack,25,drop,,,verified,"as goroutines têm a pilha delas (o runtime do Go): o vetor das 1.100 pilhas de 64 KiB, o getpid da thread dona, não existe"
@@ -49,20 +49,20 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080dde60,communication.c,ReceiveCommand,954,rename,network/domain/communication,Comm.ReceiveCommand,verified,"L2 fatia 2 de communication (4 mundos, 8.000 operações)"
 0x080de220,communication.c,IncrementActiveConnections,40,rename,network/domain/communication,Comm.IncrementActiveConnections,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
 0x080de250,communication.c,DecrementActiveConnections,40,rename,network/domain/communication,Comm.DecrementActiveConnections,verified,"L2 fatia 1 de communication (6 mundos, 30.000 operações)"
-0x080de280,communication.c,CommunicationThread,720,,,,todo,
-0x080de550,communication.c,HandleConnection,319,,,,todo,
-0x080de690,communication.c,OpenSocket,538,,,,todo,
-0x080de8b0,communication.c,AcceptorThreadLoop,879,,,,todo,
-0x080dec20,communication.c,CheckThreadlibVersion,63,,,,todo,
-0x080dec60,communication.c,InitCommunication,449,,,,todo,
-0x080dee30,communication.c,ExitCommunication,229,,,,todo,
-0x080def20,communication.c,__tcf_0,16,drop,,,todo,gerado pelo compilador
-0x080def30,communication.c,__tcf_1,16,drop,,,todo,gerado pelo compilador
-0x080def40,communication.c,__tcf_2,16,drop,,,todo,gerado pelo compilador
-0x080def50,communication.c,__tcf_3,16,drop,,,todo,gerado pelo compilador
-0x080def60,communication.c,__tcf_4,33,drop,,,todo,gerado pelo compilador
-0x080def90,communication.c,__tcf_5,100,drop,,,todo,gerado pelo compilador
-0x080df000,communication.c,_GLOBAL__I_TCPSocket,30,drop,,,todo,gerado pelo compilador
+0x080de280,communication.c,CommunicationThread,720,rename,network/domain/communication,Comm.CommunicationThread,verified,"os sinais viram eventos (OS.Sigwait); L2 fatia 4 de communication (4 mundos, 6.000 operações)"
+0x080de550,communication.c,HandleConnection,319,rename,network/domain/communication,Comm.HandleConnection,verified,"sem a pilha própria e sem o catch das exceções (não há nenhuma no Go); L2 fatia 4 de communication (4 mundos, 6.000 operações)"
+0x080de690,communication.c,OpenSocket,538,rename,network/domain/communication,Threads.OpenSocket,verified,"QUIRK: o SO_REUSEADDR recebe o endereço como valor; as falhas do LINGER e do SO_REUSEADDR deixam o socket aberto; L2 fatia 4 de communication (4 mundos, 6.000 operações)"
+0x080de8b0,communication.c,AcceptorThreadLoop,879,rename,network/domain/communication,Comm.AcceptorThreadLoop,verified,"o caminho sem pilhas próprias (goroutines); L2 fatia 4 de communication (4 mundos, 6.000 operações)"
+0x080dec20,communication.c,CheckThreadlibVersion,63,drop,,,verified,as goroutines têm a pilha delas: o teste do /etc/image-release que escolhe as pilhas próprias é o de InitCommunication
+0x080dec60,communication.c,InitCommunication,449,rename,network/domain/communication,Comm.InitCommunication,verified,"a chave RSA vem da configuração (o original tem os primos no binário); sem as pilhas próprias; L2 fatia 4 de communication (4 mundos, 6.000 operações)"
+0x080dee30,communication.c,ExitCommunication,229,rename,network/domain/communication,Comm.ExitCommunication,verified,"L2 fatia 4 de communication (4 mundos, 6.000 operações)"
+0x080def20,communication.c,__tcf_0,16,drop,,,verified,gerado pelo compilador: o destrutor de um vlong (GC)
+0x080def30,communication.c,__tcf_1,16,drop,,,verified,gerado pelo compilador: o destrutor do semáforo (GC)
+0x080def40,communication.c,__tcf_2,16,drop,,,verified,gerado pelo compilador: o destrutor da chave RSA (GC)
+0x080def50,communication.c,__tcf_3,16,drop,,,verified,gerado pelo compilador: o destrutor do RSAMutex (GC)
+0x080def60,communication.c,__tcf_4,33,drop,,,verified,gerado pelo compilador: os destrutores dos semáforos do pool do QueryManager (GC)
+0x080def90,communication.c,__tcf_5,100,drop,,,verified,gerado pelo compilador: o destrutor do store da fila (GC)
+0x080df000,communication.c,_GLOBAL__I_TCPSocket,30,drop,,,verified,gerado pelo compilador
 0x080df020,communication.c,"store<TWaitinglistEntry,100>::getFreeItem",233,merge,network/domain/communication,Waitinglist,verified,"as entradas da fila viram valores Go (sem store); L2 fatia 1 de communication (6 mundos, 30.000 operações)"
 0x080df110,communication.c,"list<storeunit<TWaitinglistEntry, 100> >::append",125,merge,network/domain/communication,Waitinglist,verified,"as entradas da fila viram valores Go (sem store); L2 fatia 1 de communication (6 mundos, 30.000 operações)"
 0x08052c10,config.c,DisguisePassword,239,rename,platform/config,DisguisePassword,verified,L2 10.000 casos

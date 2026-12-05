@@ -45,23 +45,26 @@ const (
 )
 
 type ioWorld struct {
-	t      *testing.T
-	emu    *emuclient.Client
-	cm     *communication.Comm
-	conns  [ioConns]*connection.Conn
-	keys   [ioConns]crypto.XTEAKey
-	log    *sdLog
-	logs   []string
-	buf    uint32 // o buffer de WriteToSocket, ReadFromSocket e SendData
-	msg    uint32 // o texto de SendLoginMessage
-	round  uint32
-	sock   ioSocket
-	game   bool
-	kill   []int32
-	login  []int32
-	masked bool // SendData: os bytes de lixo da pilha do original
-	maskN  int32
-	maskK  [16]byte
+	t     *testing.T
+	emu   *emuclient.Client
+	cm    *communication.Comm
+	conns [ioConns]*connection.Conn
+	keys  [ioConns]crypto.XTEAKey
+	log   *sdLog
+	logs  []string
+	buf   uint32 // o buffer de WriteToSocket, ReadFromSocket e SendData
+	msg   uint32 // o texto de SendLoginMessage
+	round uint32
+	sock  ioSocket
+	game  bool
+	kill  []int32
+	login []int32
+	tab   *connection.Table // a fatia 4: o vetor inteiro
+	// loginEnter: o stub de HandleLogin faz o Login e o DataPending (a fatia 4)
+	loginEnter bool
+	masked     bool // SendData: os bytes de lixo da pilha do original
+	maskN      int32
+	maskK      [16]byte
 }
 
 // ioSocket é o modelo do socket (o mesmo de libc.py).
@@ -161,6 +164,9 @@ func (e ioEnv) HandleLogin(c *connection.Conn) bool {
 	if len(e.w.login) > 0 {
 		ret, e.w.login = e.w.login[0], e.w.login[1:]
 	}
+	if ret&0xff != 0 && e.w.loginEnter {
+		c.State, c.DataPending = connection.StateLogin, true
+	}
 	return ret&0xff != 0
 }
 
@@ -170,6 +176,13 @@ func (w *ioWorld) addr(c *connection.Conn) uint32 {
 	for i, k := range w.conns {
 		if k == c {
 			return cnAddr(i)
+		}
+	}
+	if w.tab != nil { // o vetor inteiro (a fatia 4)
+		for i := range w.tab.Conns {
+			if &w.tab.Conns[i] == c {
+				return cnAddr(i)
+			}
 		}
 	}
 	w.t.Fatal("conexão fora do teste")

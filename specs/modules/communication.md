@@ -1,16 +1,16 @@
 # Módulo original: `communication.c` (a comunicação com os clientes)
 
-- **Status da spec:** em andamento. O módulo é o lado de rede do servidor: a thread que aceita as conexões, uma thread por cliente (com as pilhas próprias), a leitura e a escrita no socket (com a criptografia XTEA), o login (o registro no QueryManager, a fila de espera) e a carga da rede (a detecção do lag). É portado em fatias:
+- **Status da spec:** completa (2026-12-05): as 4 fatias feitas e verificadas. O módulo é o lado de rede do servidor: a thread que aceita as conexões, uma thread por cliente (com as pilhas próprias), a leitura e a escrita no socket (com a criptografia XTEA), o login (o registro no QueryManager, a fila de espera) e a carga da rede (a detecção do lag). É portado em fatias:
 
 | Fatia | Conteúdo | Status |
 |---|---|---|
 | **1. A carga, as conexões ativas e a fila de espera** | as pilhas das threads (drop), `InitLoadHistory`, `LagDetected`, `NetLoad`, `NetLoadSummary`, `NetLoadCheck`, `IncrementActiveConnections`, `DecrementActiveConnections`, `GetWaitinglistEntry`, `InsertWaitinglistEntry`, `DeleteWaitinglistEntry`, `GetWaitinglistPosition`, `CheckWaitingTime` e o store da fila | **feita** (2026-12-04) |
 | **2. O socket** | `WriteToSocket`, `SendLoginMessage`, os dois `SendData`, `ReadFromSocket`, `CallGameThread`, `CheckConnection`, `ReceiveCommand` | **feita** (2026-12-04) |
 | **3. O login** | `PerformRegistration`, `HandleLogin` | **feita** (2026-12-04) |
-| 4. As threads | `CommunicationThread`, `HandleConnection`, `OpenSocket`, `AcceptorThreadLoop`, `CheckThreadlibVersion`, `InitCommunication`, `ExitCommunication` e as geradas pelo compilador | a fazer |
+| **4. As threads** | `CommunicationThread`, `HandleConnection`, `OpenSocket`, `AcceptorThreadLoop`, `CheckThreadlibVersion`, `InitCommunication`, `ExitCommunication` e as geradas pelo compilador | **feita** (2026-12-05) |
 
 - **Destino Go:** [`internal/network/domain/communication`](../../internal/network/domain/communication/load.go): o `Comm` (as globais do módulo: os limites, o histórico, os contadores, o lag, o adiamento, as conexões ativas e a fila), o `communication.Env` (a rodada, os logs, os prints e os contadores do jogo) e o `Locker` (o `CommunicationThreadMutex`).
-- **Prova:** [`test/differential/communication_test.go`](../../test/differential/communication_test.go) (fatia 1), [`communication2_test.go`](../../test/differential/communication2_test.go) (fatia 2) e [`communication3_test.go`](../../test/differential/communication3_test.go) (fatia 3).
+- **Prova:** [`test/differential/communication_test.go`](../../test/differential/communication_test.go) (fatia 1), [`communication2_test.go`](../../test/differential/communication2_test.go) (fatia 2), [`communication3_test.go`](../../test/differential/communication3_test.go) (fatia 3) e [`communication4_test.go`](../../test/differential/communication4_test.go) (fatia 4).
 
 ## 1. Fatia 1
 
@@ -104,6 +104,34 @@ Em [`login.go`](../../internal/network/domain/communication/login.go). O QueryMa
 - **O real e os stubs:** `HandleLogin`, `PerformRegistration`, a fila, `CheckWaitingTime`, `SendLoginMessage`, `Login` e o XTEA são os de verdade; o QueryManager (a conexão às vezes cai entre o registro e a devolução do slot), o pool, o RSA (que não mexe no bloco ou lança `char*`), `IsPlayerOnline`, o estado do jogo e os contadores são stubs.
 - **O que o teste compara:** o da fatia 2, mais o estado, a chave e o anel das conexões, a fila e a memória dos 2 slots.
 
+## 1c. Fatia 4: as threads
+
+Em [`thread.go`](../../internal/network/domain/communication/thread.go). As threads viram goroutines e os sinais, eventos: as chamadas do sistema operacional (fcntl, os sinais, close, sleep, o socket do servidor, accept) são o `communication.OS`; iniciar e esperar as threads, o `FileExists`, o pool do QueryManager e a chave RSA (os primos vêm da configuração, não do código) são o `communication.ThreadEnv`; `TCPSocket`, `AcceptorThread`, `AcceptorThreadPID`, `UseOwnStacks`, `GameAddress` e `GamePort` são o `Threads`.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `CommunicationThread(fd)` | `Comm.CommunicationThread` | a conexão livre (sem ela: o print e o socket fechado), `Connect`, o dono do socket e o modo assíncrono (as falhas: o erro, o socket fechado e a conexão livre), os sinais bloqueados, o prazo do login (5 s) e o primeiro comando. Enquanto o jogo roda e a conexão está boa: SIGHUP e SIGPIPE fecham; SIGUSR1 (só com a espera) e SIGIO leem o próximo comando, ou marcam a espera se o jogo ainda não terminou o anterior; SIGUSR2 manda o anel (a falha fecha); SIGALRM no estado 2 é o prazo vencido. No fim: espera o jogo soltar a conexão (estados 3 a 6), o atraso do fechamento, o socket fechado e a conexão livre |
+| `HandleConnection(arg)` | `Comm.HandleConnection` | a thread do cliente e uma conexão ativa a menos (sem a pilha própria nem o catch) |
+| `OpenSocket()` | `Threads.OpenSocket` | os prints, o socket, LINGER 0, o SO_REUSEADDR, o bind (que, falhando, insiste a cada segundo) e o listen (512) |
+| `AcceptorThreadLoop()` | `Comm.AcceptorThreadLoop` | o PID, e enquanto o jogo roda: accept (o erro com o jogo rodando), até 1.100 conexões ativas, a thread nova (a falha fecha o socket); no fim espera as threads |
+| `InitCommunication()` | `Comm.InitCommunication` | as pilhas (o print), o pool do QueryManager, o socket (sem ele: "cannot open socket"), o histórico da carga, a fila vazia, a chave RSA e a thread do accept (sem ela: "cannot start acceptor thread") |
+| `ExitCommunication()` | `Comm.ExitCommunication` | SIGHUP a cada conexão, `ProcessConnections`, o socket fechado, o SIGHUP e o join da thread do accept, o pool fechado |
+| `CheckThreadlibVersion`, as pilhas, as geradas pelo compilador | drop | as goroutines têm a pilha delas; os globais são valores zero e o GC |
+
+### Quirks preservados (fatia 4)
+| Quirk | Onde |
+|---|---|
+| O SO_REUSEADDR recebe o endereço (16 bytes) como valor | `OpenSocket` |
+| As falhas do LINGER e do SO_REUSEADDR deixam o socket aberto em `TCPSocket` (e `InitCommunication` segue) | `OpenSocket` |
+| O erro do F_SETFL diz "ConnectionThread" | `CommunicationThread` |
+| `ExitCommunication` não volta `TCPSocket` a -1 | `ExitCommunication` |
+
+### Emulador (fatia 4)
+- **O sistema operacional:** fcntl, sigprocmask, sigwait, close, socket, setsockopt, inet_addr, bind, listen, accept e sleep seguem um modelo em `libc.py` (os resultados em sequência, os sinais em `Sigwait`, as ações de `sleep` e de `DelayThread` que gravam a memória: o fim das threads e a conexão solta pelo jogo); `GameRunning` aceita uma sequência.
+- **O mundo:** o da fatia 2 (as 4 primeiras conexões e o socket do cliente, que começa sem dados) com o vetor inteiro de conexões; os sinais sorteados (terminados com SIGHUP); o login que entra no jogo (o stub de `HandleLogin` faz o `Login` e o `DataPending`); as falhas do fcntl, do close, do setsockopt, do bind e do listen; os accept; as threads que não iniciam; o `FileExists`.
+- **O real e os stubs:** as funções de `communication.c` e de `connections.c` são as de verdade; `StartThread`, `JoinThread`, `FileExists`, o pool do QueryManager, `TRSAPrivateKey::init`, `HandleLogin`, `DelayThread`, `GameRunning` e `print` são stubs. As pilhas próprias ficam desligadas (`UseOwnStacks` 0).
+- **O que o teste compara:** o da fatia 2, mais o retorno (ou a exceção), `TCPSocket`, `AcceptorThread`, `AcceptorThreadPID`, as conexões ativas e o estado, o socket, os flags e o IP das conexões. Não coberto: nenhuma das 1.100 conexões livre.
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
@@ -113,3 +141,5 @@ Em [`login.go`](../../internal/network/domain/communication/login.go). O QueryMa
 | Mutação (fatia 2) | 20 de 22 detectadas; as 2 restantes são equivalentes (o laço da cifra com `i < n`, que com os blocos começando no byte 2 é o mesmo; `off+n >= outRing+1`) | L2 | pass |
 | CM-3 | **O login:** 4 mundos com 2.000 operações (8.000), em 2 pedaços. Cobertura de `login.go`: 100% | L2 | pass |
 | Mutação (fatia 3) | 22 de 22 detectadas | L2 | pass |
+| CM-4 | **As threads:** 4 mundos com 1.500 operações (6.000), em 2 pedaços. Cobertura de `thread.go`: 100% menos nenhuma conexão livre | L2 | pass |
+| Mutação (fatia 4) | 20 de 21 detectadas; a que sobrou (o SO_REUSEADDR com resultado positivo) foi coberta depois pelo gerador | L2 | pass |

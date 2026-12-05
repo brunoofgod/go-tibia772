@@ -921,6 +921,9 @@ def _receive_data_conn(m: "Machine") -> None:
 
 def _game_running(m: "Machine") -> int:
     """GameRunning() (map.c): qm_data["GameRunning"] (1 sem), sem registrar."""
+    seq = m.libc.qm_data.get("GameRunningSeq")  # um por chamada; depois, GameRunning
+    if seq:
+        return seq.pop(0) & 1
     return m.libc.qm_data.get("GameRunning", 1) & 1
 
 
@@ -1526,6 +1529,20 @@ def _rsa_decrypt(m: "Machine") -> object:
     return _throw_cstr(m, text) if text else None
 
 
+def _handle_login(m: "Machine") -> int:
+    """HandleLogin(TConnection*) (communication.c; os testes do socket e das
+    threads): registra e devolve o próximo de qm_data["HandleLoginRet"] (1
+    sem); com qm_data["HandleLoginEnter"], o que entra faz o que o login de
+    verdade faz com a conexão: o estado 3 (Login) e o DataPending."""
+    c = m.arg(0)
+    _record(m, "HandleLogin", {"conn": c})
+    ret = _seq(m, "HandleLoginRet", 1) & 0xFFFFFFFF
+    if ret & 0xFF and m.libc.qm_data.get("HandleLoginEnter"):
+        m.write_u32(c + 0x4820, 3)
+        m.write(c + 0x805, b"")
+    return ret
+
+
 def _qm_int(name: str) -> Callable:
     """Um stub sem argumentos que devolve qm_data[name] (0 sem)."""
     def stub(m: "Machine") -> int:
@@ -1967,7 +1984,7 @@ STUBS: dict[str, Callable] = {
     "_Z19GetOrderBufferSpacev": _qm_int("OrderBufferSpace"),
     "_Z16SendLoginMessageP11TConnectioniPci": _recorder("SendLoginMessage", ("conn", "u32"), ("type", "i32"), ("text", "str"), ("wait", "i32")),
     "_Z16GetGameThreadPIDv": _qm_int("GameThreadPID"),
-    "_Z11HandleLoginP11TConnection": _recorder_ret("HandleLogin", "HandleLoginRet", 1, ("conn", "u32")),
+    "_Z11HandleLoginP11TConnection": _handle_login,
     # communication.c, o login
     "_ZN27TQueryManagerPoolConnectionC1EP27TQueryManagerConnectionPool": _qm_connect,
     "_ZN27TQueryManagerPoolConnectionC2EP27TQueryManagerConnectionPool": _qm_connect,
@@ -1982,4 +1999,12 @@ STUBS: dict[str, Callable] = {
     "_Z14IsPlayerOnlinePc": _recorder_ret("IsPlayerOnline", "IsPlayerOnline", 0, ("name", "str")),
     "_Z12GameStartingv": _qm_int("GameStarting"),
     "_ZNK14TRSAPrivateKey7decryptEPh": _rsa_decrypt,
+    # communication.c, as threads
+    "_Z11StartThreadPFiPvES_jb": _recorder_ret("StartThread", "StartThreadRet", 1, ("func", "u32"), ("arg", "i32"), ("stack", "u32"), ("detach", "u8")),
+    "_Z11StartThreadPFiPvES_b": _recorder_ret("StartAcceptor", "StartAcceptorRet", 0x7777, ("func", "u32"), ("arg", "u32"), ("detach", "u8")),
+    "_Z10JoinThreadm": _recorder("JoinThread", ("id", "u32")),
+    "_Z10FileExistsPc": _recorder_ret("FileExists", "FileExists", 0, ("path", "str")),
+    "_ZN27TQueryManagerConnectionPool4initEv": _recorder("QMPoolInit"),
+    "_ZN27TQueryManagerConnectionPool4exitEv": _recorder("QMPoolExit"),
+    "_ZN14TRSAPrivateKey4initEPKcS1_": _recorder("RSAInit"),
 }
