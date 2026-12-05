@@ -868,11 +868,11 @@ game,internal/game/interfaces/persistence/monsterscript,HomeEnv,IsOnMap,"(x, y, 
 game,internal/game/interfaces/persistence/monsterscript,HomeEnv,Script,() script.Env,,todo,
 game,internal/game/interfaces/persistence/monsterscript,Log,Error,(text string),,todo,
 game,internal/game/interfaces/persistence/monsterscript,Log,Print,"(level int32, text string)",,todo,
-game,internal/game/interfaces/persistence/moveusefile,Env,AddDynamicString,(text string) uint32,,todo,
-game,internal/game/interfaces/persistence/moveusefile,Env,Catalog,() *item.Catalog,,todo,
-game,internal/game/interfaces/persistence/moveusefile,Env,Error,(text string),,todo,
-game,internal/game/interfaces/persistence/moveusefile,Env,Print,"(level int32, text string)",,todo,
-game,internal/game/interfaces/persistence/moveusefile,Env,Script,() script.Env,,todo,
+game,internal/game/interfaces/persistence/moveusefile,Env,AddDynamicString,(text string) uint32,game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
+game,internal/game/interfaces/persistence/moveusefile,Env,Catalog,() *item.Catalog,game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
+game,internal/game/interfaces/persistence/moveusefile,Env,Error,(text string),game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
+game,internal/game/interfaces/persistence/moveusefile,Env,Print,"(level int32, text string)",game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
+game,internal/game/interfaces/persistence/moveusefile,Env,Script,() script.Env,game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
 game,internal/game/interfaces/persistence/npcscript,Env,(embed) npc.ListEnv,,,n/a,
 game,internal/game/interfaces/persistence/npcscript,Env,IsOnMap,"(x, y, z int32) bool",,todo,
 game,internal/game/interfaces/persistence/npcscript,Env,List,"(dir string) ([]string, bool)",,todo,
