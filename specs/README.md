@@ -13,7 +13,7 @@ Este diretório guia, em **SDD (Spec-Driven Development)**, a reimplementação 
 | 04 | [Verificação](04-verification.md) | Estados e níveis de prova (L1 revisão, L2 diferencial, L3 replay) |
 | 05 | [Workflow SDD](05-workflow.md) | Specify → Analyze → Name → Plan → Port → Verify → Close |
 | 06 | [Roadmap](06-roadmap.md) | Fases e métricas |
-| 07 | [Runtime](07-runtime.md) | Adaptadores, pontes e Docker para o servidor rodar |
+| 07 | [Runtime](07-runtime.md) | Adaptadores, pontes, QueryManager e login server embutidos, e Docker para o servidor rodar |
 | — | [decisions/](decisions/) | ADRs |
 | — | [modules/](modules/) | Uma spec por módulo original ([template](modules/_TEMPLATE.md), piloto [time.c](modules/time.md)) |
 | — | [inventory/](inventory/) | Inventário do DWARF e **[tracking.csv](inventory/tracking.csv)**, o backlog |
@@ -31,6 +31,7 @@ Este diretório guia, em **SDD (Spec-Driven Development)**, a reimplementação 
 | [006](decisions/ADR-006-concorrencia.md) | Game loop em 1 goroutine; paralelismo em rede/I/O | proposto |
 | [007](decisions/ADR-007-excecoes-do-lexico.md) | Exceções do léxico de scripts como `panic`/`recover` | aceito |
 | [008](decisions/ADR-008-composicao-do-runtime.md) | Runtime: estado único com adaptadores finos por porta, SO emulado em `platform/posix`, threads do original | aceito |
+| [009](decisions/ADR-009-querymanager-e-login-embutidos.md) | QueryManager e login server reimplementados dentro do binário, sobre SQLite; projetos da comunidade só como referência | aceito |
 
 ## Fatos de base (medidos no binário)
 - ELF 32-bit i386, **não stripped, com DWARF 2**, G++ 3.2.2, glibc 2.3.2.

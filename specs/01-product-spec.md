@@ -28,7 +28,7 @@ Todos os 33 módulos originais, reagrupados por domínio (ver [02-architecture](
 
 ## Fora de escopo (por enquanto)
 - Utilitários auxiliares de `bin/` (`gamelog`, `highscores`, `deloldusr`, `npccheck`…).
-- O **QueryManager** e o login server: não estão no tarball. Entram só como **port + adapter** com contrato especificado; para testes, um stub em Go.
+- Equivalência do **QueryManager** e do login server: não estão no tarball, então não há oráculo. Eles entram **reimplementados dentro do binário** ([ADR-009](decisions/ADR-009-querymanager-e-login-embutidos.md)), com contrato especificado e sem L2.
 - O cliente.
 - Paralelizar a lógica do jogo ([ADR-006](decisions/ADR-006-concorrencia.md)).
 - Correções de bugs e novas funcionalidades (P2).

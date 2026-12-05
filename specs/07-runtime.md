@@ -1,6 +1,6 @@
 # 07 — Runtime: do código verificado ao servidor que roda
 
-> Fase 5b do [roadmap](06-roadmap.md). Decisão base: [ADR-008](decisions/ADR-008-composicao-do-runtime.md).
+> Fase 5b do [roadmap](06-roadmap.md). Decisões base: [ADR-008](decisions/ADR-008-composicao-do-runtime.md) (a composição) e [ADR-009](decisions/ADR-009-querymanager-e-login-embutidos.md) (o QueryManager e o login server dentro do binário).
 
 ## 1. Problema
 As 1.611 funções do `bin/game` estão portadas e verificadas (`tracking.csv` 100%). Mesmo assim, o binário Go ainda não sobe. Cada função portada recebe o resto do jogo por **portas** (interfaces `Env`, `OS`, `Socket`, `Sink`…), e hoje só os testes as implementam, com fakes e com o emulador.
@@ -22,13 +22,24 @@ Medido em 2026-12-05 com [`tools/gen_ports.py`](tools/gen_ports.py) (o inventár
 
 O `cmd/gameserver` ainda é o esqueleto da Fase 0. Os pacotes de ponte (`sessionbridge`, `gamebridge`, `dispatch`, `tcpserver`, `loop`) estão vazios.
 
+Além disso, o `bin/game` sozinho não basta para jogar. Dois serviços que o tarball não traz completam o sistema:
+
+| Serviço | O que faz | Referência da comunidade |
+|---|---|---|
+| **QueryManager** | o banco de contas e personagens: o jogo pede, por TCP e num protocolo binário de 47 comandos (mais a autenticação `0x00`), o login, o logout, a morte, os amigos, as punições, as casas e os leilões `realots-query-manager` (cópia local do mantenedor, fora do repositório): C++ sobre MySQL, 2017, GPL |
+| **Login server** | a porta 7171: o cliente 7.72 manda conta e senha (RSA, depois XTEA) e recebe o MOTD e a lista de personagens com o IP e a porta do mundo; só então conecta no jogo | [HeavenIsLost/realotsloginserver](https://github.com/HeavenIsLost/realotsloginserver): C++ derivado do TFS, MySQL, 2016, GPLv2 |
+
+Os dois usam o mesmo banco MySQL (tabelas `users` e `players`). Pelo [ADR-009](decisions/ADR-009-querymanager-e-login-embutidos.md), os dois passam a ser **reimplementados dentro do binário Go**, sobre um banco SQLite. Os projetos da comunidade servem só de referência do protocolo e do comportamento.
+
 ## 2. Objetivo
-Um binário `gameserver` que:
+Um binário `gameserver`, sem processos auxiliares, que:
 1. lê o `.tibia` e os dados (`dat/`, `map/`, `mon/`, `npc/`, `usr/`) de diretórios configuráveis;
-2. conecta num QueryManager por TCP;
-3. aceita o cliente 7.72 na porta do jogo;
-4. roda o loop do jogo com o código já verificado, sem reescrever regra nenhuma;
-5. roda em Docker, junto de um QueryManager de desenvolvimento, sobre um **mundo sintético**.
+2. tem o QueryManager **embutido**, com as contas num SQLite; um QueryManager externo por TCP continua possível por configuração;
+3. tem o login server **embutido**, na porta 7171;
+4. aceita o cliente 7.72 na porta do jogo (7172);
+5. roda o loop do jogo com o código já verificado, sem reescrever regra nenhuma;
+6. traz um comando para criar contas e personagens, já que não há site;
+7. roda em Docker num container só, sobre um **mundo sintético** ou sobre o mundo que o operador montar.
 
 ## 3. Escopo
 **Dentro:**
@@ -36,12 +47,16 @@ Um binário `gameserver` que:
 - o estado global do jogo, que no original são as globais;
 - as pontes entre módulos;
 - o composition root;
-- o QueryManager de desenvolvimento;
+- o QueryManager embutido: o lado servidor dos 47 comandos, o banco e o transporte dentro do processo;
+- o login server embutido (lista de personagens) e, opcional, o protocolo de status (`0xFF info`);
+- o comando de contas (`gameserver account ...`);
 - o gerador do mundo sintético;
 - o Docker.
 
 **Fora:**
-- o QueryManager real, que não está no tarball ([01](01-product-spec.md#fora-de-escopo-por-enquanto));
+- equivalência com o QueryManager e o login server da CipSoft: não há binário deles para comparar, então não há L2 (ver a seção 6);
+- copiar código dos projetos da comunidade (GPL): eles são só referência ([ADR-009](decisions/ADR-009-querymanager-e-login-embutidos.md));
+- vários mundos atrás de um login server, o site, o highscore público;
 - mudanças de regra;
 - paralelizar o jogo ([ADR-006](decisions/ADR-006-concorrencia.md));
 - os cenários L3 de equivalência, que ficam na Fase 6 mas passam a ser possíveis com o runtime pronto.
@@ -56,9 +71,10 @@ Um binário `gameserver` que:
 |---|---|---|
 | R1 | Portas ligadas | `ports.csv` sem `todo`. Cada adaptador tem `var _ Porta = (*Adaptador)(nil)` e o build quebra se faltar método. |
 | R2 | Boot | `gameserver` carrega o mundo sintético e o original carrega o mesmo mundo; os logs de boot (`game.log`, `error.log`) são iguais, a menos de datas e PIDs. |
-| R3 | Rede | Um cliente sintético em Go faz o handshake RSA e o XTEA, entra na fila, loga pelo QueryManager de desenvolvimento, anda, fala e sai. |
+| R3 | Rede | Um cliente sintético em Go pede a lista de personagens ao login server embutido e recebe o MOTD, os personagens e o IP e a porta do mundo. Depois ele faz o handshake RSA e o XTEA no jogo, entra na fila, loga pelo QueryManager embutido, anda, fala e sai. |
 | R4 | Persistência | Ao sair, o `.usr` do personagem é escrito e um novo login o lê igual. O `SaveMap` e o reboot por sinal funcionam. |
-| R5 | Docker | `docker compose up` sobe o QueryManager de desenvolvimento e o `gameserver` com o mundo sintético. O cliente 7.72 conecta em `localhost:7172`. |
+| R5 | Docker | `docker compose up` sobe **um** container com o mundo sintético e uma conta de exemplo. O cliente 7.72 apontado para `localhost:7171` loga e entra no jogo. |
+| R8 | Contas | Os 47 comandos do QueryManager passam ida e volta: o cliente verificado (`session/interfaces/querymanager`) conversa com o servidor embutido, e as respostas batem com o contrato de cada comando, sucesso e erros. As senhas ficam com hash no banco. |
 | R6 | Arquitetura | `go-cleanarch` e `archlint` verdes. As pontes ficam só em `infrastructure` e importam só `interfaces` do outro módulo. |
 | R7 | Desligamento | `SIGTERM`/`SIGINT` salvam e encerram limpo, e `SIGHUP` recarrega, como no original. Os testes não vazam goroutine. |
 
@@ -104,11 +120,40 @@ O código portado fixou quem chama quem. As pontes passam a ser as abaixo, todas
 | `network/infrastructure/dispatch` | `connection.GameEnv` e o `encode.Sink` por conexão | `game/interfaces/protocol/{decode,encode}` |
 | `network/infrastructure/sessionlink` *(novo)* | `communication.QueryManager`, `LoginEnv` | `session/interfaces/querymanager` |
 | `game/infrastructure/sessionbridge` | `filestore.QueryManager`, `gameloop.WorldConfigConn`, `port.PlayerDirectory`, `port.HouseAuctions` | `session/interfaces/querymanager` |
-| `session/infrastructure/qmclient` | `querymanager.OS` (o socket TCP) | `platform/posix` |
+| `session/infrastructure/qmclient` | `querymanager.OS`: o transporte **local** (padrão) e o TCP (QueryManager externo) | `platform/posix` |
+| `network/infrastructure/loginlink` *(novo)* | o listener da porta 7171 entrega o pacote decifrado ao login server | `session/interfaces/protocol` |
 
-- `session/infrastructure/gamebridge` e `session/interfaces/gameapi` continuam vazios. No original o QueryManager não chama o jogo, e o login entra pelo `communication.c`.
+- `session/infrastructure/gamebridge` e `session/interfaces/gameapi` continuam vazios. O QueryManager não chama o jogo, e o login no jogo entra pelo `communication.c`.
 - O ADR-008 registra essa mudança no desenho do ADR-004.
-- As camadas `session/application` e `session/domain` ficam vazias: o código de sessão do original foi verificado onde está (rede e `querymanager`).
+
+### 5.3a O QueryManager e o login server embutidos ([ADR-009](decisions/ADR-009-querymanager-e-login-embutidos.md))
+O lado **cliente** do QueryManager (`query.c`) está portado e verificado, e não muda. O que entra é o lado **servidor**, que ocupa as camadas de `session` previstas desde o ADR-004 e até agora vazias:
+
+```
+ jogo (código verificado)                       login server (7171)
+   │ TQueryManagerConnection                       │ ProtocolOld do 7.72
+   ▼  session/interfaces/querymanager (cliente)    ▼  session/interfaces/protocol (codec do login)
+ querymanager.OS ── transporte local ──► session/interfaces/querymanager/server (codec dos 47 comandos)
+   (ou TCP para um QM externo)                    │
+                                                  ▼
+                              session/application/{accounts,login,logout,punishments,houses,worldinfo}
+                                                  │ port.AccountStore
+                                                  ▼
+                              session/infrastructure/accountdb (SQLite, modernc.org/sqlite, sem cgo)
+```
+
+| Peça | Pacote | Conteúdo |
+|---|---|---|
+| domínio | `session/domain/account`, `.../punishment` | conta (número, hash da senha, premium, tipo), personagem (nome, mundo, sexo, guilda, `online`, apagado), banimentos, notações e namelocks |
+| casos de uso | `session/application/*` | um por grupo de comandos: o login no jogo e o do admin, o logout, a morte e as estatísticas, os amigos, as punições, as casas e os leilões, a configuração do mundo, a lista de online e a carga dos jogadores |
+| codec servidor | `session/interfaces/querymanager/server` | o inverso de cada comando do cliente: lê o pedido, chama o caso de uso e escreve a resposta no formato que o cliente verificado espera, incluindo o pacote de autenticação `0x00` |
+| transporte local | `session/infrastructure/qmclient.Local` | implementa `querymanager.OS` dentro do processo: o `Write` entrega o pedido ao codec servidor, o `Poll`/`Read` devolvem a resposta. O pool, os timeouts e os reenvios do cliente continuam os verificados. |
+| banco | `session/infrastructure/accountdb` | SQLite num arquivo do volume (`/save/accounts.db`), com migrações versionadas. As senhas ficam com hash (bcrypt). |
+| login server | `session/interfaces/protocol` e `session/application/login` | o `ProtocolOld` do 7.72: versão (só 772), RSA com a **mesma chave privada do jogo** (o `.tibia`), a chave XTEA, conta e senha; a resposta é o MOTD (`0x14`), a lista (`0x64`: nome, mundo, IP e porta) e os dias de premium, ou o erro `0x0A` com o texto |
+| status (opcional) | idem | o `0xFF info` da porta 7171, em XML, para listas de servidores |
+| contas | `cmd/gameserver account {create,passwd,addchar,list}` | sem site; o comando abre o mesmo banco |
+
+O comportamento de cada comando é especificado numa tabela por comando em `specs/modules/queryserver.md`, que é a spec da fatia. A tabela registra o pedido, a resposta, os códigos de erro (os 15 do `LoginGame`) e o que muda no banco. Os comandos de código 200 em diante (census, pagamentos, mundos, carga) são da ferramenta de administração e entram por último, com resposta de "sem dados" até lá. A forma dos bytes vem do cliente verificado. A semântica vem dos comentários do `query.c`, do que o jogo faz com cada resposta e, onde faltar, da referência da comunidade.
 
 ### 5.4 Concorrência
 As threads seguem o original, que já está portado e verificado:
@@ -127,20 +172,16 @@ Elas falam pelas filas com semáforo que já existem. Isso cumpre o que o ADR-00
 
 Toda a ordem de `InitAll`/`ExitAll` já está no `gameloop` verificado; o `main` só injeta.
 
-### 5.6 QueryManager de desenvolvimento e mundo sintético
-- **`tools/qmstub`**: um servidor TCP que fala o protocolo do QueryManager.
-  - Ele reaproveita o codec de `session/interfaces/querymanager` ao contrário.
-  - Contas e personagens vêm de um JSON sintético.
-  - Responde a `CheckAccountPassword`, `LoginGame`, `LogoutGame`, `LoadWorldConfig`, `LoadPlayers` e às consultas de casas.
-  - Para o resto devolve "sem dados".
-  - Serve para Docker e testes, não para produção.
+### 5.6 Mundo sintético
 - **`tools/synthworld`**: gera o mundo sintético em `test/fixtures/world`. São poucos setores, objetos, uma raça, um NPC, um `moveuse.dat` mínimo, o `.tibia` com chave RSA de teste gerada e o `map.dat`.
   - Tudo é produzido pelos escritores já portados, para ser lido pelos leitores verificados.
+  - Também cria o `accounts.db` de exemplo, com uma conta e dois personagens sintéticos.
 
 ### 5.7 Docker
 - `Dockerfile` multi-stage: `golang` → `gcr.io/distroless/static`, com `CGO_ENABLED=0`.
-- `docker-compose.yml` com os serviços `qmstub` e `gameserver`. A porta 7172 é a do jogo; o QueryManager só fica na rede interna.
-- `/data` e `/save` são volumes. Sem volume, a imagem usa o mundo sintético. O operador monta o mundo real dele; o `.dockerignore` barra `dat/`, `usr/`, `save/` e `*.tibia`.
+- `docker-compose.yml` com **um** serviço, `gameserver`, expondo a 7171 (login) e a 7172 (jogo). O QueryManager é interno ao processo e não abre porta.
+- O IP que o login server anuncia na lista de personagens vem da configuração (`-public-ip`). No compose o padrão é `127.0.0.1`, para o cliente na mesma máquina.
+- `/data` e `/save` são volumes; o `accounts.db` fica em `/save`. Sem volume, a imagem usa o mundo sintético. O operador monta o mundo real dele; o `.dockerignore` barra `dat/`, `usr/`, `save/` e `*.tibia`.
 
 ## 6. Estados de uma porta (`ports.csv`)
 | Status | Significa |
@@ -150,7 +191,13 @@ Toda a ordem de `InitAll`/`ExitAll` já está no `gameloop` verificado; o `main`
 | `verified` | coberto por um teste de integração que passa pelo método (o boot, a rede, a sessão sintética) ou por L3 |
 | `n/a` | interface embutida, contada na que embute |
 
-Um adaptador que faz mais do que delegar precisa de um teste unitário próprio (L1), como nos casos de `posix`, `qmstub` e `synthworld`.
+Um adaptador que faz mais do que delegar precisa de um teste unitário próprio (L1), como nos casos de `posix` e `synthworld`.
+
+**QueryManager e login server.** São código novo, sem binário original para comparar, então não entram no `tracking.csv`. A prova deles é:
+- **ida e volta:** o cliente verificado do `query.c` contra o codec servidor, para cada um dos 47 comandos, com sucesso e com cada código de erro;
+- **testes de caso de uso** sobre um SQLite em memória;
+- **o login server** testado com um cliente sintético que cifra como o 7.72 (RSA com a chave de teste, depois XTEA);
+- **manual:** o cliente 7.72 real loga, com o resultado registrado no roadmap.
 
 ## 7. Plano em fatias
 Cada fatia segue o [workflow](05-workflow.md), trocando o L2 pela verificação desta seção 6. Cada uma fecha com:
@@ -164,15 +211,17 @@ Cada fatia segue o [workflow](05-workflow.md), trocando o L2 pela verificação 
 | **R0** | `gen_ports.py` e `ports.csv` (**feito**); teste `ports_test.go` que falha se um adaptador não cobrir a porta; marcar como `wired` o que já existe (`GoPosix`, `LocalSysV`) | ~15 | o backlog medido |
 | **R1** | `platform/posix`: descritores, TCP, poll, alarm, sinais, exec. L1 com sockets de loopback. | — | a base do SO |
 | **R2** | `tools/synthworld` e `test/fixtures/world` | — | um mundo que os leitores verificados aceitam |
-| **R3** | `session/infrastructure/qmclient` (o `querymanager.OS` real) e `tools/qmstub`. Teste: o pool conecta no stub e faz `LoadWorldConfig` e `LoginGame`. | 12 | o QueryManager por socket |
+| **R3a** | `specs/modules/queryserver.md` (o contrato dos 47 comandos); `session/domain/{account,punishment}`; `session/infrastructure/accountdb` (SQLite, migrações, bcrypt) | — | o banco de contas |
+| **R3b** | os casos de uso e o codec servidor; `qmclient.Local` e `qmclient.TCP`. Teste de ida e volta dos 47 comandos. | 12 | **R8: o QueryManager embutido** |
+| **R3c** | o login server (`ProtocolOld`, a lista de personagens, o status) e `gameserver account ...` | — | a lista de personagens chega a um cliente sintético |
 | **R4** | `game/infrastructure/realm`, parte 1: o estado, os `platform`/`kernel`, a persistência, o writer e o reader, `gameloop.LifecycleEnv`/`SignalEnv`, e o `sessionbridge` | ~200 | **R2: o boot** até entrar no loop, sem jogadores |
 | **R5** | `realm`, parte 2: o mundo, os objetos e o `itemaction` | ~250 | o cron, o refresh e o `SaveMap` rodam |
 | **R6** | `realm`, parte 3: criaturas, combate, skills, monstros, NPCs e raids | ~350 | os monstros nascem e andam no loop |
 | **R7** | `realm`, parte 4: jogador, magia, moveuse, chat, party e casas | ~280 | — |
-| **R8** | rede: `tcpserver`, `dispatch` (decode, encode e `Sink`) e `sessionlink`; o cliente sintético em `test/integration` | ~330 | **R3 e R4** |
-| **R9** | `cmd/gameserver` final, `Dockerfile`, compose e `.dockerignore`. Smoke test do compose no CI. | — | **R5 e R7** |
+| **R8** | rede: `tcpserver` (as portas 7171 e 7172), `dispatch` (decode, encode e `Sink`), `sessionlink` e `loginlink`; o cliente sintético em `test/integration`, do login server até sair do jogo | ~330 | **R3 e R4** |
+| **R9** | `cmd/gameserver` final, `Dockerfile`, compose de um serviço e `.dockerignore`. Smoke test do compose no CI. | — | **R5 e R7** |
 
-R5 a R7 podem ser feitas em qualquer ordem depois da R4. A R8 depende de todas.
+As R3a a R3c não dependem do jogo e podem andar em paralelo com as R4 a R7. As R5 a R7 podem ser feitas em qualquer ordem depois da R4. A R8 depende de todas.
 
 ## 8. Riscos
 | Risco | Mitigação |
@@ -182,4 +231,7 @@ R5 a R7 podem ser feitas em qualquer ordem depois da R4. A R8 depende de todas.
 | `SIGALRM` interrompendo `read` (o `SA_INTERRUPT` do `handler()`) | o ticker do `posix` acorda a espera com `EINTR`; teste do laço de conexão com batidas |
 | `fork`/daemon | divergência documentada; o modo daemon é o supervisor |
 | O mundo sintético não exercitar o carregador como o real | o operador roda localmente o boot com o mundo dele (nunca commitado) e compara o log com o do original (R2) |
+| Semântica de um comando do QueryManager diferente da CipSoft | o contrato por comando em `queryserver.md`, guiado pelo que o jogo verificado faz com a resposta; divergências registradas lá |
+| Licença dos projetos da comunidade (GPL) | só referência de comportamento e protocolo; nenhum trecho copiado ([ADR-009](decisions/ADR-009-querymanager-e-login-embutidos.md)) |
+| Senhas e contas | hash no banco; o `accounts.db` só no volume; nenhuma senha em log (o QueryManager da comunidade imprime a senha no console, e isso não é reproduzido) |
 | Vazar dado real pelo Docker | `.dockerignore`, imagem sem dados e o grep de segurança cobrindo `Dockerfile` e compose |
