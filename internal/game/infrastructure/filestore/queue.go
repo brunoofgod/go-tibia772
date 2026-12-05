@@ -11,8 +11,9 @@ const (
 	directReplyLen  = 100 // o texto da resposta direta (char[100])
 	unlimitedOrders = 0x7fffffff
 	// os tipos das respostas
-	ReplyDirect = 1
-	ReplyLogout = 2
+	ReplyBroadcast = 0
+	ReplyDirect    = 1
+	ReplyLogout    = 2
 )
 
 // Semaphore é o semáforo contador (a infraestrutura dá um canal).

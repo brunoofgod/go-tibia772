@@ -6,11 +6,11 @@
 |---|---|---|
 | **1. O protocolo, os logs e as filas** | `InitProtocol`, `InsertProtocolOrder`, `GetProtocolOrder`, `WriteProtocol`, `ProtocolThreadLoop`, `InitLog`, `Log`, `InitWriterBuffers`, `GetOrderBufferSpace`, `InsertOrder`, `GetOrder`, `InsertReply`, `DirectReply`, `LogoutReply`, `GetReply` | **feita** (2026-12-05) |
 | **2. As ordens** | `TerminateWriterOrder` … `SavePlayerDataOrder` | **feita** (2026-12-05) |
-| 3. O processamento das ordens | `ProcessLogoutOrder` … `WriterThreadLoop` | a fazer |
+| **3. O processamento das ordens** | `ProcessLogoutOrder` … `WriterThreadLoop` | **feita** (2026-12-05) |
 | 4. As respostas, o início e o fim | `ProcessBroadcastReply` … `ExitWriter` e as geradas pelo compilador | a fazer |
 
 - **Destino Go:** [`internal/platform/logging`](../../internal/platform/logging/protocol.go) (o `Protocol`: o anel, os arquivos de log; os arquivos pela interface `Files`, a hora e a rodada pela `Clock`) e [`internal/game/infrastructure/filestore`](../../internal/game/infrastructure/filestore/queue.go) (as `Queues`). Os semáforos são a interface `Semaphore`.
-- **Prova:** [`test/differential/writer_test.go`](../../test/differential/writer_test.go) (fatia 1) e [`writer2_test.go`](../../test/differential/writer2_test.go) (fatia 2).
+- **Prova:** [`test/differential/writer_test.go`](../../test/differential/writer_test.go) (fatia 1) , [`writer2_test.go`](../../test/differential/writer2_test.go) (fatia 2) e [`writer3_test.go`](../../test/differential/writer3_test.go) (fatia 3).
 
 ## 1. Fatia 1
 
@@ -59,6 +59,32 @@ Em [`orders.go`](../../internal/game/infrastructure/filestore/orders.go). Cada o
 - **O mundo:** a criatura na memória do emulador (o id, o nome, o templo nas 10 cidades e fora delas, o tipo, a conta, o PlayerData ou não, os pontos de tutor; o nível e a vocação pelos stubs), os vetores das listas (às vezes nulos), os textos no tamanho dos campos (os maiores transbordariam no original), a thread de escrita ligada e desligada.
 - **O que o teste compara:** os erros, os ponteiros da fila e os dados da ordem inserida, lidos da memória do original.
 
+## 1b. Fatia 3: o processamento das ordens
+
+Em [`process.go`](../../internal/game/infrastructure/filestore/process.go). Cada ordem vira a consulta ao QueryManager da thread (a interface `filestore.QueryManager`); o lado de fora (o motivo do banimento, o nome da vocação, o Log, o print, a gravação dos personagens) é a `ProcessEnv`. Os dados nulos são o erro "Keine Daten übergeben"; a consulta que falha é o erro do processamento.
+
+| Original | Go | O que faz |
+|---|---|---|
+| `ProcessLogoutOrder` | `Queues.ProcessLogoutOrder` | a vocação pelo nome (sem artigo, maiúscula); os pontos de tutor acima de 0 vão ao print (nível 3); `logoutGame` |
+| `ProcessPlayerlistOrder` | `Queues.ProcessPlayerlistOrder` | `createPlayerlist` (sem jogadores: os vetores nulos); o recorde novo é a resposta a todos ("New record: %d players are logged in.") |
+| `ProcessKillStatisticsOrder` | `Queues.ProcessKillStatisticsOrder` | `logKilledCreatures` |
+| `ProcessPunishmentOrder` | `Queues.ProcessPunishmentOrder` | em ordem: a anotação (ação 0), o nome bloqueado (1, 3, 5), o banimento da conta (2 a 5; o aviso final em 4 e 5; os dias, -1 para sempre), a denúncia da fala (o canal ou o modo de cada fala; o modo desconhecido é o erro e "Unknown") e o banimento do IP; cada uma com a mensagem direta ao gamemaster, o log "banish" e a saída forçada do punido |
+| `ProcessCharacterDeathOrder`, `ProcessAddBuddyOrder`, `ProcessRemoveBuddyOrder`, `ProcessDecrementIsOnlineOrder` | `Queues.*` | a consulta correspondente |
+| `WriterThreadLoop` | `Queues.WriterThreadLoop` | tira as ordens até a do fim; a gravação chama `SavePlayerPoolSlots`; o tipo desconhecido é o erro |
+
+### Quirks preservados (fatia 3)
+| Quirk | Onde |
+|---|---|
+| A recusa (o jogador que não existe, o gamemaster, o nome já aprovado, a fala já denunciada) para os passos seguintes; "já denunciado para renomear" e "já banido" não param | `ProcessPunishmentOrder` |
+| "Já banido" manda a saída forçada assim mesmo | `ProcessPunishmentOrder` |
+| A denúncia usa o número devolvido pela anotação ou pelo banimento (0 sem eles) | `ProcessPunishmentOrder` |
+| As respostas da denúncia só vão ao gamemaster na ação 6; o log vai sempre | `ProcessPunishmentOrder` |
+| Sem falas (o número 0 ou o vetor nulo) é o erro e o banimento do IP não acontece | `ProcessPunishmentOrder` |
+
+### Emulador (fatia 3)
+- **O mundo:** as consultas do QueryManager registram os argumentos (os vetores inteiros) e devolvem resultados sorteados (e as saídas: o recorde, o número, o aviso final, os dias); `GetBanishmentReason` é "Reason <n>"; `Log`, `print` e `SavePlayerPoolSlots` registram; o vetor das falas é um array simples. As ordens chamadas uma a uma (às vezes com os dados nulos) e em lote pelo laço da thread (com o tipo desconhecido e o fim). As vocações fora da tabela, as ações de 0 a 7, as falas em todos os modos e canais.
+- **O que o teste compara:** as chamadas em ordem (as consultas, o Log, o print), os erros, os ponteiros das filas e as respostas inseridas.
+
 ## 2. Verificação
 | ID | Cenário | Tipo | Status |
 |---|---|---|---|
@@ -66,3 +92,5 @@ Em [`orders.go`](../../internal/game/infrastructure/filestore/orders.go). Cada o
 | Mutação (fatia 1) | 17 de 18 detectadas (1 não compilou) | L2 | pass |
 | WR-2 | **As ordens:** 4 mundos com 2.000 operações (8.000). Cobertura de `orders.go`: 100% | L2 | pass |
 | Mutação (fatia 2) | 13 de 15 detectadas; as restantes são equivalentes no teste (a vocação já vem num byte; o IP de mais de 15 bytes transbordaria no original) | L2 | pass |
+| WR-3 | **O processamento das ordens:** 4 mundos com 1.500 operações (6.000). Cobertura de `process.go`: 100% | L2 | pass |
+| Mutação (fatia 3) | 24 de 24 detectadas (uma depois de o gerador dar falas vazias não nulas) | L2 | pass |

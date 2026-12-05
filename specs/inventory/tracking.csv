@@ -1586,15 +1586,15 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0806a030,writer.c,RemoveBuddyOrder,257,rename,game/infrastructure/filestore,Queues.RemoveBuddyOrder,verified,"L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
 0x0806a140,writer.c,DecrementIsOnlineOrder,157,rename,game/infrastructure/filestore,Queues.DecrementIsOnlineOrder,verified,"L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
 0x0806a1e0,writer.c,SavePlayerDataOrder,142,rename,game/infrastructure/filestore,Queues.SavePlayerDataOrder,verified,"L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
-0x0806a270,writer.c,ProcessLogoutOrder,194,,,,todo,
-0x0806a340,writer.c,ProcessPlayerlistOrder,542,,,,todo,
-0x0806a560,writer.c,ProcessKillStatisticsOrder,259,,,,todo,
-0x0806a670,writer.c,ProcessPunishmentOrder,2781,,,,todo,
-0x0806b150,writer.c,ProcessCharacterDeathOrder,130,,,,todo,
-0x0806b1e0,writer.c,ProcessAddBuddyOrder,98,,,,todo,
-0x0806b250,writer.c,ProcessRemoveBuddyOrder,98,,,,todo,
-0x0806b2c0,writer.c,ProcessDecrementIsOnlineOrder,49,,,,todo,
-0x0806b300,writer.c,WriterThreadLoop,623,,,,todo,
+0x0806a270,writer.c,ProcessLogoutOrder,194,rename,game/infrastructure/filestore,Queues.ProcessLogoutOrder,verified,"L2 fatia 3 de writer (4 mundos, 6.000 operações)"
+0x0806a340,writer.c,ProcessPlayerlistOrder,542,rename,game/infrastructure/filestore,Queues.ProcessPlayerlistOrder,verified,"QUIRK: a falha da consulta vaza os vetores; L2 fatia 3 de writer (4 mundos, 6.000 operações)"
+0x0806a560,writer.c,ProcessKillStatisticsOrder,259,rename,game/infrastructure/filestore,Queues.ProcessKillStatisticsOrder,verified,"L2 fatia 3 de writer (4 mundos, 6.000 operações)"
+0x0806a670,writer.c,ProcessPunishmentOrder,2781,rename,game/infrastructure/filestore,Queues.ProcessPunishmentOrder,verified,"QUIRK: a recusa para o resto, menos ""já denunciado"" e ""já banido""; L2 fatia 3 de writer (4 mundos, 6.000 operações)"
+0x0806b150,writer.c,ProcessCharacterDeathOrder,130,rename,game/infrastructure/filestore,Queues.ProcessCharacterDeathOrder,verified,"L2 fatia 3 de writer (4 mundos, 6.000 operações)"
+0x0806b1e0,writer.c,ProcessAddBuddyOrder,98,rename,game/infrastructure/filestore,Queues.ProcessAddBuddyOrder,verified,"L2 fatia 3 de writer (4 mundos, 6.000 operações)"
+0x0806b250,writer.c,ProcessRemoveBuddyOrder,98,rename,game/infrastructure/filestore,Queues.ProcessRemoveBuddyOrder,verified,"L2 fatia 3 de writer (4 mundos, 6.000 operações)"
+0x0806b2c0,writer.c,ProcessDecrementIsOnlineOrder,49,rename,game/infrastructure/filestore,Queues.ProcessDecrementIsOnlineOrder,verified,"L2 fatia 3 de writer (4 mundos, 6.000 operações)"
+0x0806b300,writer.c,WriterThreadLoop,623,rename,game/infrastructure/filestore,Queues.WriterThreadLoop,verified,"L2 fatia 3 de writer (4 mundos, 6.000 operações)"
 0x0806b570,writer.c,ProcessBroadcastReply,66,,,,todo,
 0x0806b5c0,writer.c,ProcessDirectReply,99,,,,todo,
 0x0806b630,writer.c,ProcessLogoutReply,117,,,,todo,

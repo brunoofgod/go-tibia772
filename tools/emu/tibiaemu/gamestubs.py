@@ -1543,6 +1543,54 @@ def _handle_login(m: "Machine") -> int:
     return ret
 
 
+def _wq_str(m: "Machine", a: int) -> str:
+    return m.read_cstr(a).decode("latin-1") if a else None
+
+
+def _wq_u32s(m: "Machine", a: int, n: int) -> list:
+    return [_i32(m.read_u32(a + 4 * i)) for i in range(max(n, 0))] if a else None
+
+
+def _wq_fixed(m: "Machine", a: int, n: int, size: int) -> list:
+    return [m.read_cstr(a + size * i).decode("latin-1") for i in range(max(n, 0))] if a else None
+
+
+def _wq(name: str, build: Callable) -> Callable:
+    """Uma consulta do QueryManager da thread de escrita (writer.c): registra
+    os argumentos (build) e devolve o próximo de qm_data[name + "Ret"] (0)."""
+    def stub(m: "Machine") -> int:
+        args, outs = build(m)
+        _record(m, name, args)
+        for addr, key, size in outs:
+            v = _seq(m, key, 0)
+            m.write(addr, (v & ((1 << (8 * size)) - 1)).to_bytes(size, "little"))
+        return _seq(m, name + "Ret", 0) & 0xFFFFFFFF
+    return stub
+
+
+def _wq_pun(m: "Machine") -> dict:
+    return {"gm": m.arg(1), "name": _wq_str(m, m.arg(2)), "ip": _wq_str(m, m.arg(3)),
+            "reason": _wq_str(m, m.arg(4)), "comment": _wq_str(m, m.arg(5))}
+
+
+_WQ_REASONS: dict = {}
+
+
+def _banishment_reason(m: "Machine") -> int:
+    """GetBanishmentReason(int) (info.c): "Reason <n>" num texto do emulador."""
+    r = _i32(m.arg(0))
+    if r not in _WQ_REASONS or not m.read_cstr(_WQ_REASONS[r]).startswith(b"Reason"):
+        _WQ_REASONS[r] = _malloc_cstr(m, f"Reason {r}")
+    return _WQ_REASONS[r]
+
+
+def _log_call(m: "Machine") -> None:
+    """Log(char* file, char* fmt, ...) (writer.c): registra o arquivo e o texto."""
+    from .libc import format_c
+    text = format_c(m, m.read_cstr(m.arg(1)), m.uc_esp() + 12)
+    _record(m, "Log", {"file": m.read_cstr(m.arg(0)).decode("latin-1"), "text": text.decode("latin-1")})
+
+
 def _qm_int(name: str) -> Callable:
     """Um stub sem argumentos que devolve qm_data[name] (0 sem)."""
     def stub(m: "Machine") -> int:
@@ -1991,7 +2039,7 @@ STUBS: dict[str, Callable] = {
     "_ZN27TQueryManagerPoolConnectionD1Ev": _recorder("QMClose"),
     "_ZN27TQueryManagerPoolConnectionD2Ev": _recorder("QMClose"),
     "_ZN23TQueryManagerConnection9loginGameEmPcS0_S0_bbbRmRiS0_S0_S0_S2_PmPA30_cPhRb": _login_game,
-    "_ZN23TQueryManagerConnection17decrementIsOnlineEm": _recorder("decrementIsOnline", ("this", "u32"), ("id", "u32")),
+    "_ZN23TQueryManagerConnection17decrementIsOnlineEm": _wq("decrementIsOnline", lambda m: ({"this": m.arg(0), "id": m.arg(1)}, [])),
     "_Z20AssignPlayerPoolSlotmb": _recorder_ret("AssignPlayerPoolSlot", "AssignSlot", 0, ("id", "u32"), ("dontWait", "u8")),
     "_Z28IncreasePlayerPoolSlotStickyP11TPlayerData": _recorder("IncreasePlayerPoolSlotSticky", ("slot", "u32")),
     "_Z28DecreasePlayerPoolSlotStickyP11TPlayerData": _recorder("DecreasePlayerPoolSlotStickySlot", ("slot", "u32")),
@@ -2007,4 +2055,21 @@ STUBS: dict[str, Callable] = {
     "_ZN27TQueryManagerConnectionPool4initEv": _recorder("QMPoolInit"),
     "_ZN27TQueryManagerConnectionPool4exitEv": _recorder("QMPoolExit"),
     "_ZN14TRSAPrivateKey4initEPKcS1_": _recorder("RSAInit"),
+    # writer.c: as consultas da thread de escrita
+    "_ZN23TQueryManagerConnection10logoutGameEmiPcS0_li": _wq("logoutGame", lambda m: ({"id": m.arg(1), "level": _i32(m.arg(2)), "prof": _wq_str(m, m.arg(3)), "res": _wq_str(m, m.arg(4)), "login": _i32(m.arg(5)), "tutor": _i32(m.arg(6))}, [])),
+    "_ZN23TQueryManagerConnection16createPlayerlistEiPPcPiPA30_cRb": _wq("createPlayerlist", lambda m: ({"n": _i32(m.arg(1)), "names": [_wq_str(m, x) for x in (_wq_u32s(m, m.arg(2), _i32(m.arg(1))) or [])] if m.arg(2) else None, "levels": _wq_u32s(m, m.arg(3), _i32(m.arg(1))), "profs": _wq_fixed(m, m.arg(4), _i32(m.arg(1)), 30)}, [(m.arg(5), "PlayerlistRecord", 1)])),
+    "_ZN23TQueryManagerConnection18logKilledCreaturesEiPPcPiS2_": _wq("logKilledCreatures", lambda m: ({"n": _i32(m.arg(1)), "names": [_wq_str(m, x) for x in (_wq_u32s(m, m.arg(2), _i32(m.arg(1))) or [])], "killed": _wq_u32s(m, m.arg(3), _i32(m.arg(1))), "killers": _wq_u32s(m, m.arg(4), _i32(m.arg(1)))}, [])),
+    "_ZN23TQueryManagerConnection11setNotationEmPcS0_S0_S0_Rm": _wq("setNotation", lambda m: (_wq_pun(m), [(m.arg(6), "NotationNumber", 4)])),
+    "_ZN23TQueryManagerConnection11setNamelockEmPcS0_S0_S0_": _wq("setNamelock", lambda m: (_wq_pun(m), [])),
+    "_ZN23TQueryManagerConnection13banishAccountEmPcS0_S0_S0_RbRiRm": _wq("banishAccount", lambda m: ({**_wq_pun(m), "final": m.read(m.arg(6), 1)[0]}, [(m.arg(6), "BanishFinal", 1), (m.arg(7), "BanishDays", 4), (m.arg(8), "BanishNumber", 4)])),
+    "_ZN23TQueryManagerConnection15reportStatementEmPcS0_S0_mmiPmS1_S1_PA30_cPA256_c": _wq("reportStatement", lambda m: ({"gm": m.arg(1), "name": _wq_str(m, m.arg(2)), "reason": _wq_str(m, m.arg(3)), "comment": _wq_str(m, m.arg(4)), "number": m.arg(5), "sid": m.arg(6), "n": _i32(m.arg(7)), "ids": _wq_u32s(m, m.arg(8), _i32(m.arg(7))), "times": _wq_u32s(m, m.arg(9), _i32(m.arg(7))), "chars": _wq_u32s(m, m.arg(10), _i32(m.arg(7))), "channels": _wq_fixed(m, m.arg(11), _i32(m.arg(7)), 30), "texts": _wq_fixed(m, m.arg(12), _i32(m.arg(7)), 256)}, [])),
+    "_ZN23TQueryManagerConnection15banishIPAddressEmPcS0_S0_S0_": _wq("banishIPAddress", lambda m: (_wq_pun(m), [])),
+    "_ZN23TQueryManagerConnection17logCharacterDeathEmimPcbl": _wq("logCharacterDeath", lambda m: ({"id": m.arg(1), "level": _i32(m.arg(2)), "off": m.arg(3), "remark": _wq_str(m, m.arg(4)), "unj": m.arg(5) & 0xFF, "time": _i32(m.arg(6))}, [])),
+    "_ZN23TQueryManagerConnection8addBuddyEmm": _wq("addBuddy", lambda m: ({"account": m.arg(1), "buddy": m.arg(2)}, [])),
+    "_ZN23TQueryManagerConnection11removeBuddyEmm": _wq("removeBuddy", lambda m: ({"account": m.arg(1), "buddy": m.arg(2)}, [])),
+    "_Z19GetBanishmentReasoni": _banishment_reason,
+    "_Z19SavePlayerPoolSlotsv": _recorder("SavePlayerPoolSlots"),
+    "_Z3LogPcS_z": _log_call,
+    # o vetor das falas denunciadas como um array simples (0x114 cada)
+    "_ZN6vectorI18TReportedStatementEclEi": lambda m: (m.arg(0) + 0x114 * _i32(m.arg(1))) & 0xFFFFFFFF,
 }
