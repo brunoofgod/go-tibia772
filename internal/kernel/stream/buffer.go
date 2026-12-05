@@ -192,6 +192,10 @@ func NewDynamicWriteBuffer(initial int32) *DynamicWriteBuffer {
 // Position devolve quantos bytes já foram escritos.
 func (w *DynamicWriteBuffer) Position() int32 { return w.pos }
 
+// Reset volta a escrita ao começo, sem soltar a memória (o Position = 0
+// direto do original, em reader.c).
+func (w *DynamicWriteBuffer) Reset() { w.pos = 0 }
+
 // Capacity devolve o tamanho alocado atual (o Size do original).
 func (w *DynamicWriteBuffer) Capacity() int32 { return w.size }
 

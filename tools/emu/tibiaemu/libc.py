@@ -970,6 +970,103 @@ def _divdi3(m: "Machine") -> tuple[int, int]:
     return q & M32, q >> 32
 
 
+def _thr_call(m: "Machine", fn: str, **args) -> None:
+    import json
+    m.libc.output.append(("call", json.dumps({"fn": fn, **args}).encode()))
+
+
+def _thr_seq(m: "Machine", key: str, default):
+    seq = m.libc.qm_data.get(key)
+    return seq.pop(0) if seq else default
+
+
+def _pthread_create(m: "Machine") -> int:
+    """pthread_create(thread*, attr*, start, arg): registra a rotina e o
+    bloco do ThreadStarter (fn, arg, detach); devolve o próximo de
+    qm_data["PthreadCreateRet"] (0) e, com 0, grava o id (PthreadId, 0x9009)."""
+    arg = m.arg(3)
+    _thr_call(m, "pthread_create", attr=1 if m.arg(1) else 0, start=m.arg(2),
+              body=m.read_u32(arg), arg=m.read_u32(arg + 4), detach=m.read(arg + 8, 1)[0])
+    ret = _thr_seq(m, "PthreadCreateRet", 0) & M32
+    if ret == 0:
+        m.write_u32(m.arg(0), _thr_seq(m, "PthreadId", 0x9009) & M32)
+    return ret
+
+
+def _pthread_join(m: "Machine") -> int:
+    """pthread_join(id, void**): registra; o valor de saída é o próximo de
+    qm_data["PthreadJoinValue"]: null (nenhum) ou um int (num bloco novo)."""
+    _thr_call(m, "pthread_join", id=m.arg(0))
+    v = _thr_seq(m, "PthreadJoinValue", None)
+    p = 0
+    if v is not None:
+        p = m.malloc(4)
+        m.write_u32(p, v & M32)
+    if m.arg(1):
+        m.write_u32(m.arg(1), p)
+    return 0
+
+
+def _pthread_exit(m: "Machine") -> None:
+    """pthread_exit(void*): registra o valor (o int apontado) e termina."""
+    v = m.arg(0)
+    _thr_call(m, "pthread_exit", value=_s32(m.read_u32(v)) if v else None)
+    raise ProcessExit(0)
+
+
+def _pthread_cond_wait(m: "Machine") -> int:
+    """pthread_cond_wait(cond, mutex): outra thread sobe o semáforo (o
+    contador fica 0x1c antes da condição, em threads.c) e registra."""
+    _thr_call(m, "pthread_cond_wait")
+    sem = m.arg(0) - 0x1c
+    m.write_u32(sem, (m.read_u32(sem) + 1) & M32)
+    return 0
+
+
+def _thr_flagged(fn: str, *names: str) -> Callable:
+    """Um modelo que devolve 0 e, com qm_data["ThreadsRecord"], registra."""
+    def impl(m: "Machine") -> int:
+        if m.libc.qm_data.get("ThreadsRecord"):
+            _thr_call(m, fn, **{n: m.arg(i) for i, n in enumerate(names) if n})
+        return 0
+    return impl
+
+
+def _shmget(m: "Machine") -> int:
+    """shmget(key, size, flags): registra; o resultado é o próximo par
+    [id, errno] de qm_data["Shmget"] (sem: [7, 0]); -1 grava o errno."""
+    _thr_call(m, "shmget", key=_s32(m.arg(0)), size=m.arg(1), flags=m.arg(2))
+    ret, errno = _thr_seq(m, "Shmget", [7, 0])
+    if ret == -1:
+        m.libc.set_errno(errno)
+    return ret & M32
+
+
+def _shmat(m: "Machine") -> int:
+    """shmat(id, addr, flags): registra; com qm_data["ShmatFail"] (o
+    próximo), -1; senão o segmento (um só por emulador, 0x6524 bytes)."""
+    _thr_call(m, "shmat", id=_s32(m.arg(0)))
+    if _thr_seq(m, "ShmatFail", 0):
+        return M32
+    seg = getattr(m.libc, "shm_segment", 0)
+    if not seg:
+        seg = m.libc.shm_segment = m.malloc(0x6524)
+        m.write(seg, b"\0" * 0x6524)
+    return seg
+
+
+def _shmdt(m: "Machine") -> int:
+    """shmdt(addr): registra; o resultado é o próximo de qm_data["ShmdtRet"] (0)."""
+    _thr_call(m, "shmdt", seg=1 if m.arg(0) == getattr(m.libc, "shm_segment", 0) else 0)
+    return _thr_seq(m, "ShmdtRet", 0) & M32
+
+
+def _shmctl(m: "Machine") -> int:
+    """shmctl(id, cmd, buf): registra; o resultado é o próximo de qm_data["ShmctlRet"] (0)."""
+    _thr_call(m, "shmctl", id=_s32(m.arg(0)), cmd=m.arg(1))
+    return _thr_seq(m, "ShmctlRet", 0) & M32
+
+
 def _pthread_cancel(m: "Machine") -> int:
     """pthread_cancel(thread): só registra no stream "call"."""
     import json
@@ -1123,8 +1220,21 @@ def default_stubs() -> dict[str, Callable]:
         "pthread_cond_init": _zero,
         "pthread_cond_destroy": _zero,
         "pthread_cond_signal": _zero,
-        "sched_yield": _zero,
-        "usleep": _zero,
+        "sched_yield": _thr_flagged("sched_yield"),
+        "usleep": _thr_flagged("usleep", "us"),
+        "pthread_create": _pthread_create,
+        "shmget": _shmget,
+        "shmat": _shmat,
+        "shmdt": _shmdt,
+        "shmctl": _shmctl,
+        "pthread_join": _pthread_join,
+        "pthread_exit": _pthread_exit,
+        "pthread_cond_wait": _pthread_cond_wait,
+        "pthread_detach": _thr_flagged("pthread_detach", "id"),
+        "pthread_attr_init": _thr_flagged("pthread_attr_init"),
+        "pthread_attr_destroy": _thr_flagged("pthread_attr_destroy"),
+        "pthread_attr_setstacksize": _thr_flagged("pthread_attr_setstacksize", "", "size"),
+        "pthread_attr_setstack": _thr_flagged("pthread_attr_setstack", "", "stack", "size"),
         "sleep": _sleep,
         "fcntl": _fcntl,
         "sigfillset": _zero,

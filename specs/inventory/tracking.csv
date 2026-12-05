@@ -1170,27 +1170,27 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080e9190,query.c,TQueryManagerPoolConnection::~TQueryManagerPoolConnection,130,rename,session/interfaces/querymanager,PoolConnection.Release,verified,"dtor D2; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
 0x080e9220,query.c,TQueryManagerPoolConnection::~TQueryManagerPoolConnection,130,rename,session/interfaces/querymanager,PoolConnection.Release,verified,"dtor D1; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
 0x080e92b0,query.c,_GLOBAL__I_ApplicationType,30,drop,,,verified,gerado pelo compilador
-0x080df190,reader.c,__static_initialization_and_destruction_0,220,drop,,,todo,gerado pelo compilador
-0x080df270,reader.c,InitReaderBuffers,35,,,,todo,
-0x080df2a0,reader.c,InsertOrder,194,,,,todo,
-0x080df370,reader.c,GetOrder,277,,,,todo,
-0x080df490,reader.c,InsertReply,193,,,,todo,
-0x080df560,reader.c,GetReply,260,,,,todo,
-0x080df670,reader.c,TerminateReaderOrder,161,,,,todo,
-0x080df720,reader.c,LoadSectorOrder,193,,,,todo,
-0x080df7f0,reader.c,LoadCharacterOrder,168,,,,todo,
-0x080df8a0,reader.c,ProcessLoadSectorOrder,879,,,,todo,
-0x080dfc10,reader.c,ProcessLoadCharacterOrder,318,,,,todo,
-0x080dfd50,reader.c,ReaderThreadLoop,215,,,,todo,
-0x080dfe30,reader.c,ProcessSectorReply,71,,,,todo,
-0x080dfe80,reader.c,ProcessCharacterReply,100,,,,todo,
-0x080dfef0,reader.c,ProcessReaderThreadReplies,311,,,,todo,
-0x080e0030,reader.c,InitReader,139,,,,todo,
-0x080e00c0,reader.c,ExitReader,209,,,,todo,
-0x080e01a0,reader.c,__tcf_0,16,drop,,,todo,gerado pelo compilador
-0x080e01b0,reader.c,__tcf_1,16,drop,,,todo,gerado pelo compilador
-0x080e01c0,reader.c,__tcf_2,16,drop,,,todo,gerado pelo compilador
-0x080e01d0,reader.c,_GLOBAL__I__Z17InitReaderBuffersv,30,drop,,,todo,gerado pelo compilador
+0x080df190,reader.c,__static_initialization_and_destruction_0,220,drop,,,verified,gerado pelo compilador: os semáforos e o HelpBuffer (NewHelpBuffer)
+0x080df270,reader.c,InitReaderBuffers,35,rename,game/infrastructure/readerthread,Queues.InitReaderBuffers,verified,"L2 fatia 1 de reader (4 mundos, 8.000 operações)"
+0x080df2a0,reader.c,InsertOrder,194,rename,game/infrastructure/readerthread,Queues.InsertOrder,verified,"L2 fatia 1 de reader (4 mundos, 8.000 operações)"
+0x080df370,reader.c,GetOrder,277,rename,game/infrastructure/readerthread,Queues.GetOrder,verified,"L2 fatia 1 de reader (4 mundos, 8.000 operações)"
+0x080df490,reader.c,InsertReply,193,rename,game/infrastructure/readerthread,Queues.InsertReply,verified,"QUIRK: cheia, espera 5 s e repete o erro; L2 fatia 1 de reader (4 mundos, 8.000 operações)"
+0x080df560,reader.c,GetReply,260,rename,game/infrastructure/readerthread,Queues.GetReply,verified,"L2 fatia 1 de reader (4 mundos, 8.000 operações)"
+0x080df670,reader.c,TerminateReaderOrder,161,rename,game/infrastructure/readerthread,Queues.TerminateReaderOrder,verified,"L2 fatia 1 de reader (4 mundos, 8.000 operações)"
+0x080df720,reader.c,LoadSectorOrder,193,rename,game/infrastructure/readerthread,Queues.LoadSectorOrder,verified,"L2 fatia 1 de reader (4 mundos, 8.000 operações)"
+0x080df7f0,reader.c,LoadCharacterOrder,168,rename,game/infrastructure/readerthread,Queues.LoadCharacterOrder,verified,"L2 fatia 1 de reader (4 mundos, 8.000 operações)"
+0x080df8a0,reader.c,ProcessLoadSectorOrder,879,rename,game/infrastructure/readerthread,Reader.ProcessLoadSectorOrder,verified,"L2 fatia 2 de reader (6 mundos do pool, 8 dos setores)"
+0x080dfc10,reader.c,ProcessLoadCharacterOrder,318,rename,game/infrastructure/readerthread,Reader.ProcessLoadCharacterOrder,verified,"QUIRK: travado pela thread do jogo, sem resposta e a segurança fica; L2 fatia 2 de reader (6 mundos do pool, 8 dos setores)"
+0x080dfd50,reader.c,ReaderThreadLoop,215,rename,game/infrastructure/readerthread,Reader.ReaderThreadLoop,verified,"L2 fatia 2 de reader (6 mundos do pool, 8 dos setores)"
+0x080dfe30,reader.c,ProcessSectorReply,71,rename,game/infrastructure/readerthread,Reader.ProcessSectorReply,verified,"L2 fatia 2 de reader (6 mundos do pool, 8 dos setores)"
+0x080dfe80,reader.c,ProcessCharacterReply,100,rename,game/infrastructure/readerthread,Reader.ProcessCharacterReply,verified,"L2 fatia 2 de reader (6 mundos do pool, 8 dos setores)"
+0x080dfef0,reader.c,ProcessReaderThreadReplies,311,rename,game/infrastructure/readerthread,Reader.ProcessReaderThreadReplies,verified,"L2 fatia 2 de reader (6 mundos do pool, 8 dos setores)"
+0x080e0030,reader.c,InitReader,139,rename,game/infrastructure/readerthread,Reader.InitReader,verified,"L2 fatia 2 de reader (6 mundos do pool, 8 dos setores)"
+0x080e00c0,reader.c,ExitReader,209,rename,game/infrastructure/readerthread,Reader.ExitReader,verified,"L2 fatia 2 de reader (6 mundos do pool, 8 dos setores)"
+0x080e01a0,reader.c,__tcf_0,16,drop,,,verified,gerado pelo compilador: os semáforos e o HelpBuffer (NewHelpBuffer)
+0x080e01b0,reader.c,__tcf_1,16,drop,,,verified,gerado pelo compilador: os semáforos e o HelpBuffer (NewHelpBuffer)
+0x080e01c0,reader.c,__tcf_2,16,drop,,,verified,gerado pelo compilador: os semáforos e o HelpBuffer (NewHelpBuffer)
+0x080e01d0,reader.c,_GLOBAL__I__Z17InitReaderBuffersv,30,drop,,,verified,gerado pelo compilador: os semáforos e o HelpBuffer (NewHelpBuffer)
 0x080d6750,receiving.c,__static_initialization_and_destruction_0,32,drop,,,verified,"gerado pelo compilador: só a cópia de NONE (= 0, world.None)"
 0x080d6770,receiving.c,CommandAllowed,133,rename,game/interfaces/protocol/decode,Commands.CommandAllowed,verified,"L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
 0x080d6800,receiving.c,CheckSpecialCoordinates,136,rename,game/interfaces/protocol/decode,Commands.CheckSpecialCoordinates,verified,"QUIRK: x 0xffff com y 0 vale o flag; L2 fatia 1 de receiving (4 mundos, 6.000 operações)"
@@ -1436,18 +1436,18 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08052af0,strings.c,_GLOBAL__I_StaticStringTable,30,drop,,,verified,gerado pelo compilador
 0x08052b10,strings.c,list<TStaticStringTableBlock>::append,125,drop,,,verified,template containr.h; append de slice
 0x08052b90,strings.c,list<TDynamicStringTableBlock>::append,125,drop,,,verified,template containr.h; append de slice
-0x08068540,threads.c,ThreadStarter,82,,,,todo,
-0x080685a0,threads.c,StartThread,132,,,,todo,
-0x08068630,threads.c,StartThread,164,,,,todo,
-0x080686e0,threads.c,StartThread,169,,,,todo,
-0x08068790,threads.c,DelayThread,61,,,,todo,
-0x080687d0,threads.c,JoinThread,64,,,,todo,
-0x08068810,threads.c,Semaphore::Semaphore,95,,,,todo,
-0x08068870,threads.c,Semaphore::Semaphore,95,,,,todo,
-0x080688d0,threads.c,Semaphore::~Semaphore,75,,,,todo,
-0x08068920,threads.c,Semaphore::~Semaphore,75,,,,todo,
-0x08068970,threads.c,Semaphore::down,100,,,,todo,
-0x080689e0,threads.c,Semaphore::up,56,,,,todo,
+0x08068540,threads.c,ThreadStarter,82,rename,platform/threads,Threads.ThreadStarter,verified,"L2 de threads (4 mundos, 6.000 operações) e L1 do GoPosix"
+0x080685a0,threads.c,StartThread,132,rename,platform/threads,Threads.StartThread,verified,"L2 de threads (4 mundos, 6.000 operações) e L1 do GoPosix"
+0x08068630,threads.c,StartThread,164,rename,platform/threads,Threads.StartThreadStackSize,verified,"L2 de threads (4 mundos, 6.000 operações) e L1 do GoPosix"
+0x080686e0,threads.c,StartThread,169,rename,platform/threads,Threads.StartThreadStack,verified,"L2 de threads (4 mundos, 6.000 operações) e L1 do GoPosix"
+0x08068790,threads.c,DelayThread,61,rename,platform/threads,Threads.DelayThread,verified,"L2 de threads (4 mundos, 6.000 operações) e L1 do GoPosix"
+0x080687d0,threads.c,JoinThread,64,rename,platform/threads,Threads.JoinThread,verified,"L2 de threads (4 mundos, 6.000 operações) e L1 do GoPosix"
+0x08068810,threads.c,Semaphore::Semaphore,95,rename,platform/threads,NewSemaphore,verified,"L2 de threads (4 mundos, 6.000 operações) e L1 do GoPosix"
+0x08068870,threads.c,Semaphore::Semaphore,95,rename,platform/threads,NewSemaphore,verified,"L2 de threads (4 mundos, 6.000 operações) e L1 do GoPosix"
+0x080688d0,threads.c,Semaphore::~Semaphore,75,drop,,,verified,o destrutor do semáforo: o Go solta sozinho (os erros são código morto)
+0x08068920,threads.c,Semaphore::~Semaphore,75,drop,,,verified,o destrutor do semáforo: o Go solta sozinho (os erros são código morto)
+0x08068970,threads.c,Semaphore::down,100,rename,platform/threads,Semaphore.Down,verified,"L2 de threads (4 mundos, 6.000 operações) e L1 do GoPosix"
+0x080689e0,threads.c,Semaphore::up,56,rename,platform/threads,Semaphore.Up,verified,"L2 de threads (4 mundos, 6.000 operações) e L1 do GoPosix"
 0x08053c00,time.c,GetAmbiente,260,rename,game/domain/gameclock,Clock.AmbientLight,verified,lógica pura em AmbientLightAt; L2 10.000 casos
 0x08053d10,time.c,GetDate,117,rename,game/domain/gameclock,Clock.Date,verified,"QUIRK: year em UTC, day = hora; L2 10.000 casos"
 0x08053d90,time.c,GetTime,144,rename,game/domain/gameclock,Clock.GameTime,verified,1 dia do jogo = 1 h real; L2 10.000 casos
