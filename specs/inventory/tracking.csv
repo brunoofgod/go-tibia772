@@ -1576,16 +1576,16 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080694d0,writer.c,DirectReply,199,rename,game/infrastructure/filestore,Queues.DirectReply,verified,"QUIRK: o personagem 0 não é erro (nada); L2 fatia 1 de writer (4 mundos, 6.000 operações)"
 0x080695a0,writer.c,LogoutReply,152,rename,game/infrastructure/filestore,Queues.LogoutReply,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
 0x08069640,writer.c,GetReply,108,rename,game/infrastructure/filestore,Queues.GetReply,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
-0x080696b0,writer.c,TerminateWriterOrder,142,,,,todo,
-0x08069740,writer.c,LogoutOrder,698,,,,todo,
-0x08069a00,writer.c,PlayerlistOrder,282,,,,todo,
-0x08069b20,writer.c,KillStatisticsOrder,282,,,,todo,
-0x08069c40,writer.c,PunishmentOrder,429,,,,todo,
-0x08069df0,writer.c,CharacterDeathOrder,292,,,,todo,
-0x08069f20,writer.c,AddBuddyOrder,257,,,,todo,
-0x0806a030,writer.c,RemoveBuddyOrder,257,,,,todo,
-0x0806a140,writer.c,DecrementIsOnlineOrder,157,,,,todo,
-0x0806a1e0,writer.c,SavePlayerDataOrder,142,,,,todo,
+0x080696b0,writer.c,TerminateWriterOrder,142,rename,game/infrastructure/filestore,Queues.TerminateWriterOrder,verified,"L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
+0x08069740,writer.c,LogoutOrder,698,rename,game/infrastructure/filestore,Queues.LogoutOrder,verified,"QUIRK: a cidade vem só da coordenada x do templo; L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
+0x08069a00,writer.c,PlayerlistOrder,282,rename,game/infrastructure/filestore,Queues.PlayerlistOrder,verified,"QUIRK: os vetores não são copiados; L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
+0x08069b20,writer.c,KillStatisticsOrder,282,rename,game/infrastructure/filestore,Queues.KillStatisticsOrder,verified,"QUIRK: os vetores não são copiados; L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
+0x08069c40,writer.c,PunishmentOrder,429,rename,game/infrastructure/filestore,Queues.PunishmentOrder,verified,"L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
+0x08069df0,writer.c,CharacterDeathOrder,292,rename,game/infrastructure/filestore,Queues.CharacterDeathOrder,verified,"L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
+0x08069f20,writer.c,AddBuddyOrder,257,rename,game/infrastructure/filestore,Queues.AddBuddyOrder,verified,"L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
+0x0806a030,writer.c,RemoveBuddyOrder,257,rename,game/infrastructure/filestore,Queues.RemoveBuddyOrder,verified,"L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
+0x0806a140,writer.c,DecrementIsOnlineOrder,157,rename,game/infrastructure/filestore,Queues.DecrementIsOnlineOrder,verified,"L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
+0x0806a1e0,writer.c,SavePlayerDataOrder,142,rename,game/infrastructure/filestore,Queues.SavePlayerDataOrder,verified,"L2 fatia 2 de writer (4 mundos, 8.000 ordens)"
 0x0806a270,writer.c,ProcessLogoutOrder,194,,,,todo,
 0x0806a340,writer.c,ProcessPlayerlistOrder,542,,,,todo,
 0x0806a560,writer.c,ProcessKillStatisticsOrder,259,,,,todo,
