@@ -1561,21 +1561,21 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080ee120,vlong.c,vlong::convert,217,stdlib,math/big,big.Int.SetBytes,verified,big-endian; L2 pelo RSA
 0x080ee200,vlong.c,vlong::convert,235,rename,network/infrastructure/crypto,putBytes,verified,"big-endian, sem os bytes altos; L2 pelo RSA"
 0x08068a20,writer.c,__static_initialization_and_destruction_0,344,drop,,,todo,gerado pelo compilador
-0x08068b80,writer.c,InitProtocol,19,,,,todo,
-0x08068ba0,writer.c,InsertProtocolOrder,301,,,,todo,
-0x08068cd0,writer.c,GetProtocolOrder,169,,,,todo,
-0x08068d80,writer.c,WriteProtocol,138,,,,todo,
-0x08068e10,writer.c,ProtocolThreadLoop,353,,,,todo,
-0x08068f80,writer.c,InitLog,222,,,,todo,
-0x08069060,writer.c,Log,591,,,,todo,
-0x080692b0,writer.c,InitWriterBuffers,37,,,,todo,
-0x080692e0,writer.c,GetOrderBufferSpace,43,,,,todo,
-0x08069310,writer.c,InsertOrder,173,,,,todo,
-0x080693c0,writer.c,GetOrder,113,,,,todo,
-0x08069440,writer.c,InsertReply,138,,,,todo,
-0x080694d0,writer.c,DirectReply,199,,,,todo,
-0x080695a0,writer.c,LogoutReply,152,,,,todo,
-0x08069640,writer.c,GetReply,108,,,,todo,
+0x08068b80,writer.c,InitProtocol,19,rename,platform/logging,Protocol.InitProtocol,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x08068ba0,writer.c,InsertProtocolOrder,301,rename,platform/logging,Protocol.InsertProtocolOrder,verified,"QUIRK: o anel cheio é o erro (menos no log ""error"") e a linha entra assim mesmo, por cima da mais velha; L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x08068cd0,writer.c,GetProtocolOrder,169,rename,platform/logging,Protocol.GetProtocolOrder,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x08068d80,writer.c,WriteProtocol,138,rename,platform/logging,Protocol.WriteProtocol,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x08068e10,writer.c,ProtocolThreadLoop,353,rename,platform/logging,Protocol.ProtocolThreadLoop,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x08068f80,writer.c,InitLog,222,rename,platform/logging,Protocol.InitLog,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x08069060,writer.c,Log,591,rename,platform/logging,Protocol.Log,verified,"QUIRK: bugreport, client-error e load vão sem o print e sem a data; L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x080692b0,writer.c,InitWriterBuffers,37,rename,game/infrastructure/filestore,Queues.InitWriterBuffers,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x080692e0,writer.c,GetOrderBufferSpace,43,rename,game/infrastructure/filestore,Queues.GetOrderBufferSpace,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x08069310,writer.c,InsertOrder,173,rename,game/infrastructure/filestore,Queues.InsertOrder,verified,"QUIRK: sem a thread de escrita a ordem se perde; L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x080693c0,writer.c,GetOrder,113,rename,game/infrastructure/filestore,Queues.GetOrder,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x08069440,writer.c,InsertReply,138,rename,game/infrastructure/filestore,Queues.InsertReply,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x080694d0,writer.c,DirectReply,199,rename,game/infrastructure/filestore,Queues.DirectReply,verified,"QUIRK: o personagem 0 não é erro (nada); L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x080695a0,writer.c,LogoutReply,152,rename,game/infrastructure/filestore,Queues.LogoutReply,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
+0x08069640,writer.c,GetReply,108,rename,game/infrastructure/filestore,Queues.GetReply,verified,"L2 fatia 1 de writer (4 mundos, 6.000 operações)"
 0x080696b0,writer.c,TerminateWriterOrder,142,,,,todo,
 0x08069740,writer.c,LogoutOrder,698,,,,todo,
 0x08069a00,writer.c,PlayerlistOrder,282,,,,todo,
