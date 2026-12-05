@@ -1,0 +1,16 @@
+# .tibia sintético (os caminhos são relativos ao diretório do mundo)
+BinPath     = "bin"
+MapPath     = "map"
+OrigMapPath = "origmap"
+DataPath    = "dat"
+MonsterPath = "mon"
+NPCPath     = "npc"
+UserPath    = "usr"
+LogPath     = "log"
+SavePath    = "save"
+SHM         = 10011
+DebugLevel  = 2
+World       = "Synthetica"
+State       = public
+Beat        = 50
+QueryManager = {("127.0.0.1", 7174, "\\s>7(3-")}

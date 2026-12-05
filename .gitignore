@@ -19,6 +19,8 @@
 /game
 /game.old
 .tibia
+# o .tibia sintético do mundo de teste (tools/synthworld) pode entrar
+!test/fixtures/world/.tibia
 .ssh/
 *.pem
 *.key
