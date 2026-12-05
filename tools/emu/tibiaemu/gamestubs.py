@@ -1616,6 +1616,51 @@ def _refresh_sector(m: "Machine") -> None:
     _record(m, "RefreshSector", {"x": _i32(m.arg(0)), "y": _i32(m.arg(1)), "z": _i32(m.arg(2)), "data": data, "size": n})
 
 
+def _get_real_time(m: "Machine") -> None:
+    """GetRealTime(int& hour, int& minute) (time.c): qm_data["RealTime"] =
+    a lista de [hora, minuto] (uma por chamada), sem registrar."""
+    seq = m.libc.qm_data.get("RealTime") or []
+    h, mi = seq.pop(0) if seq else [0, 0]
+    m.write_u32(m.arg(0), h & 0xFFFFFFFF)
+    m.write_u32(m.arg(1), mi & 0xFFFFFFFF)
+
+
+def _lc_step(name: str, *fields: tuple[str, str]) -> Callable:
+    """Um passo do ciclo de vida (main.c): registra e, com
+    qm_data["Throw"][name], lança (texto: char*; número: RESULT); devolve o
+    próximo de qm_data[name + "Ret"] (0)."""
+    rec = _recorder(name, *fields)
+
+    def stub(m: "Machine") -> object:
+        rec(m)
+        t = (m.libc.qm_data.get("Throw") or {}).get(name)
+        if isinstance(t, str):
+            return _throw_cstr(m, t)
+        if isinstance(t, int):
+            return _throw_result(m, t)
+        return _seq(m, name + "Ret", 0) & 0xFFFFFFFF
+    return stub
+
+
+def _load_world_config(m: "Machine") -> int:
+    """TQueryManagerConnection::loadWorldConfig(int& tipo, int& reinício,
+    int* ip, int& porta, int& max, int& premium, int& novatos, int&
+    premium novatos): registra; grava qm_data["WorldConfig"] (os 11
+    números) e devolve o próximo de qm_data["loadWorldConfigRet"] (0)."""
+    _record(m, "loadWorldConfig", {})
+    ret = _seq(m, "loadWorldConfigRet", 0) & 0xFFFFFFFF
+    if ret:
+        return ret
+    v = m.libc.qm_data.get("WorldConfig") or [0] * 11
+    m.write_u32(m.arg(1), v[0] & 0xFFFFFFFF)
+    m.write_u32(m.arg(2), v[1] & 0xFFFFFFFF)
+    for i in range(4):
+        m.write_u32(m.arg(3) + 4 * i, v[2 + i] & 0xFFFFFFFF)
+    for i, k in enumerate((4, 5, 6, 7, 8)):
+        m.write_u32(m.arg(k), v[6 + i] & 0xFFFFFFFF)
+    return 0
+
+
 def _qm_int(name: str) -> Callable:
     """Um stub sem argumentos que devolve qm_data[name] (0 sem)."""
     def stub(m: "Machine") -> int:
@@ -2100,4 +2145,68 @@ STUBS: dict[str, Callable] = {
     "_Z9GetPlayerPc": _get_player_by_name,
     "_ZN23TQueryManagerConnection13clearIsOnlineERi": _wq("clearIsOnline", lambda m: ({}, [(m.arg(1), "ClearIsOnlineCount", 4)])),
     "_Z13RefreshSectoriiiPhi": _refresh_sector,
+    "_Z16ProcessCreaturesv": _recorder("ProcessCreatures"),
+    "_Z17ProcessCronSystemv": _recorder("ProcessCronSystem"),
+    "_Z13ProcessSkillsv": _recorder("ProcessSkills"),
+    "_Z18ProcessConnectionsv": _recorder("ProcessConnections"),
+    "_Z19ProcessMonsterhomesv": _recorder("ProcessMonsterhomes"),
+    "_Z19ProcessMonsterRaidsv": _recorder("ProcessMonsterRaids"),
+    "_Z27ProcessCommunicationControlv": _recorder("ProcessCommunicationControl"),
+    "_Z26ProcessWriterThreadRepliesv": _recorder("ProcessWriterThreadReplies"),
+    "_Z12NetLoadCheckv": _recorder("NetLoadCheck"),
+    "_Z16RefreshCylindersv": _recorder("RefreshCylinders"),
+    "_Z14NetLoadSummaryv": _recorder("NetLoadSummary"),
+    "_Z16LogoutAllPlayersv": _recorder("LogoutAllPlayers"),
+    "_Z7SendAllv": _recorder("SendAll"),
+    "_Z10RefreshMapv": _recorder("RefreshMap"),
+    "_Z7SaveMapv": _recorder("SaveMap"),
+    "_Z21CleanupDynamicStringsv": _recorder("CleanupDynamicStrings"),
+    "_Z26ProcessReaderThreadRepliesPFviiiPhiEPFvP11TPlayerDataE": _recorder("ProcessReaderThreadReplies", ("sector", "u32"), ("character", "u32")),
+    "_Z16CreatePlayerListb": _recorder("CreatePlayerList", ("changed", "u8")),
+    "_Z13MoveCreaturesi": _recorder("MoveCreatures", ("delay", "i32")),
+    "_Z11GetRealTimeRiS_": _get_real_time,
+    "_Z21GetRoundForNextMinutev": _seq_value("GetRoundForNextMinute", 0),
+    "_Z19SavePlayerDataOrderv": _recorder("SavePlayerDataOrder"),
+    "_Z11AbortWriterv": _recorder("AbortWriter"),
+    "_Z10ReadConfigv": _lc_step("ReadConfig"),
+    "_Z8LockGamev": _lc_step("LockGame"),
+    "_Z10UnlockGamev": _lc_step("UnlockGame"),
+    "_Z17InitSignalHandlerv": _lc_step("InitSignalHandler"),
+    "_Z15InitConnectionsv": _lc_step("InitConnections"),
+    "_Z17InitCommunicationv": _lc_step("InitCommunication"),
+    "_Z11InitStringsv": _lc_step("InitStrings"),
+    "_Z10InitWriterv": _lc_step("InitWriter"),
+    "_Z10InitReaderv": _lc_step("InitReader"),
+    "_Z11InitObjectsv": _lc_step("InitObjects"),
+    "_Z7InitMapv": _lc_step("InitMap"),
+    "_Z8InitInfov": _lc_step("InitInfo"),
+    "_Z11InitMoveUsev": _lc_step("InitMoveUse"),
+    "_Z9InitMagicv": _lc_step("InitMagic"),
+    "_Z6InitCrv": _lc_step("InitCr"),
+    "_Z10InitHousesv": _lc_step("InitHouses"),
+    "_Z12ApplyPatchesv": _lc_step("ApplyPatches"),
+    "_Z6ExitCrv": _lc_step("ExitCr"),
+    "_Z9ExitMagicv": _lc_step("ExitMagic"),
+    "_Z11ExitMoveUsev": _lc_step("ExitMoveUse"),
+    "_Z8ExitInfov": _lc_step("ExitInfo"),
+    "_Z10ExitHousesv": _lc_step("ExitHouses"),
+    "_Z11ExitObjectsv": _lc_step("ExitObjects"),
+    "_Z10ExitReaderv": _lc_step("ExitReader"),
+    "_Z10ExitWriterv": _lc_step("ExitWriter"),
+    "_Z11ExitStringsv": _lc_step("ExitStrings"),
+    "_Z17ExitCommunicationv": _lc_step("ExitCommunication"),
+    "_Z15ExitConnectionsv": _lc_step("ExitConnections"),
+    "_Z7ExitSHMv": _lc_step("ExitSHM"),
+    "_Z7InitAllv": _lc_step("InitAll"),
+    "_Z7ExitAllv": _lc_step("ExitAll"),
+    "_Z10LaunchGamev": _lc_step("LaunchGame"),
+    "_Z11ReceiveDatav": _lc_step("ReceiveData"),
+    "_Z24SetQueryManagerLoginDataiPc": _lc_step("SetQueryManagerLoginData", ("type", "i32"), ("password", "str")),
+    "_Z7InitSHMb": _lc_step("InitSHM", ("verbose", "u8")),
+    "_Z7InitLogPc": _lc_step("InitLog", ("name", "str")),
+    "_Z7ExitMapb": _lc_step("ExitMap", ("save", "u8")),
+    "_Z10DaemonInitb": _lc_step("DaemonInit", ("nofork", "u8")),
+    "_Z11AdvanceGamei": _lc_step("AdvanceGame", ("delay", "i32")),
+    "atexit": _lc_step("atexit", ("func", "u32")),
+    "_ZN23TQueryManagerConnection15loadWorldConfigERiS0_PiS0_S0_S0_S0_S0_": _load_world_config,
 }

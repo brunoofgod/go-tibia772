@@ -1094,6 +1094,38 @@ def _setitimer(m: "Machine") -> int:
     return 0
 
 
+def _sys_rec(fn: str, *names: str, ret: int = 0, strs: tuple = ()) -> Callable:
+    """Um modelo que registra os argumentos (os de strs como texto) e devolve ret."""
+    def impl(m: "Machine") -> int:
+        args = {}
+        for i, n in enumerate(names):
+            v = m.arg(i)
+            args[n] = m.read_cstr(v).decode("latin-1") if n in strs else _s32(v)
+        _thr_call(m, fn, **args)
+        return ret & M32
+    return impl
+
+
+def _sysconf(m: "Machine") -> int:
+    """sysconf(name): registra; devolve o próximo de qm_data["Sysconf"] (4)."""
+    _thr_call(m, "sysconf", name=_s32(m.arg(0)))
+    return _thr_seq(m, "Sysconf", 4) & M32
+
+
+def _sigpause(m: "Machine") -> int:
+    """__sigpause(mask, is_sig): registra; cada chamada consome a próxima
+    lista de [endereço, valor] de qm_data["Sigpause"] (os sinais que
+    chegam) e a grava."""
+    _thr_call(m, "sigpause")
+    acts = m.libc.qm_data.get("Sigpause")
+    if acts:
+        for addr, val in acts.pop(0):
+            m.write_u32(addr, val & M32)
+    else:  # sem roteiro, o laço não teria fim
+        raise ProcessExit(99)
+    return M32
+
+
 def _pthread_cancel(m: "Machine") -> int:
     """pthread_cancel(thread): só registra no stream "call"."""
     import json
@@ -1250,6 +1282,13 @@ def default_stubs() -> dict[str, Callable]:
         "sched_yield": _thr_flagged("sched_yield"),
         "usleep": _thr_flagged("usleep", "us"),
         "pthread_create": _pthread_create,
+        "setsid": _sys_rec("setsid"),
+        "umask": _sys_rec("umask", "mask"),
+        "chdir": _sys_rec("chdir", "path", strs=("path",)),
+        "sysconf": _sysconf,
+        "execv": _sys_rec("execv", "path", ret=-1, strs=("path",)),
+        "sigblock": _sys_rec("sigblock", "mask"),
+        "__sigpause": _sigpause,
         "sigemptyset": _sigemptyset,
         "sigaction": _sigaction,
         "setitimer": _setitimer,

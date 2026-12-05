@@ -103,7 +103,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080cc010,connections.c,__tcf_0,68,drop,,,verified,gerado pelo compilador: os destrutores das chaves XTEA (GC)
 0x080cc060,connections.c,__tcf_1,16,drop,,,verified,gerado pelo compilador: o destrutor do semáforo (GC)
 0x080cc070,connections.c,_GLOBAL__I_Connections,30,drop,,,verified,gerado pelo compilador
-0x080bdf10,cract.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
+0x080bdf10,cract.c,__static_initialization_and_destruction_0,32,drop,,,verified,gerado pelo compilador: zera um global (sem construtor)
 0x080bdf30,cract.c,TShortway::TShortway,260,rename,game/domain/creature,Registry.NewShortway,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
 0x080be040,cract.c,TShortway::TShortway,260,rename,game/domain/creature,Registry.NewShortway,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
 0x080be150,cract.c,TShortway::~TShortway,56,rename,game/domain/creature,(coletor),verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
@@ -147,11 +147,11 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c3490,cract.c,TCreature::ToDoUse,456,rename,game/domain/creature,Registry.ToDoUseObjects,verified,"L2 fatia 3 de cract (30 mundos, 6.000 operações)"
 0x080c3660,cract.c,TCreature::ToDoTurn,522,rename,game/domain/creature,Registry.ToDoTurn,verified,"L2 fatia 3 de cract (30 mundos, 6.000 operações)"
 0x080c3870,cract.c,TCreature::ToDoAttack,216,rename,game/domain/creature,Registry.ToDoAttack,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
-0x080c3950,cract.c,_GLOBAL__I__ZN9TShortwayC2EP9TCreatureii,30,drop,,,todo,gerado pelo compilador
+0x080c3950,cract.c,_GLOBAL__I__ZN9TShortwayC2EP9TCreatureii,30,drop,,,verified,gerado pelo compilador: zera um global (sem construtor)
 0x080c3970,cract.c,matrix<TShortwayPoint>::matrix,224,rename,game/domain/creature,Registry.NewShortway,verified,"L2 fatia 2 de cract (30 mundos, 6.000 operações)"
 0x080c3a50,cract.c,vector<TToDoEntry>::operator(),926,rename,game/domain/creature,Creature.toDo,verified,"L2 fatia 1 de cract (30 mundos, 6.000 operações)"
 0x080c3df0,cract.c,"priority_queue<long unsigned int,long unsigned int>::insert",258,rename,game/domain/creature,Heap.Insert,verified,"L2 fatia 6 de cract (30 mundos, 6.000 operações)"
-0x080c3f00,crcombat.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
+0x080c3f00,crcombat.c,__static_initialization_and_destruction_0,32,drop,,,verified,gerado pelo compilador: zera um global (sem construtor)
 0x080c3f20,crcombat.c,TCombat::TCombat,205,rename,game/domain/creature,Combat.initCombat,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c3ff0,crcombat.c,TCombat::TCombat,205,rename,game/domain/creature,Combat.initCombat,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c40c0,crcombat.c,TCombat::CanToDoAttack,854,rename,game/domain/creature,Registry.CanToDoAttack,verified,"L2 fatia 2a de combate (40 mundos, 8.000 operações)"
@@ -179,8 +179,8 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080c6e00,crcombat.c,TCombat::GetAttackDamage,216,rename,game/domain/creature,Registry.GetAttackDamage,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c6ee0,crcombat.c,TCombat::GetDefendDamage,663,rename,game/domain/creature,Registry.GetDefendDamage,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
 0x080c7180,crcombat.c,TCombat::ActivateLearning,19,rename,game/domain/creature,Registry.ActivateLearning,verified,"L2 fatia 1 de combate (40 mundos, 6.000 operações)"
-0x080c71a0,crcombat.c,_GLOBAL__I__ZN7TCombatC2Ev,30,drop,,,todo,gerado pelo compilador
-0x0809dc20,crmain.c,__static_initialization_and_destruction_0,751,drop,,,todo,gerado pelo compilador
+0x080c71a0,crcombat.c,_GLOBAL__I__ZN7TCombatC2Ev,30,drop,,,verified,gerado pelo compilador: zera um global (sem construtor)
+0x0809dc20,crmain.c,__static_initialization_and_destruction_0,751,drop,,,verified,"gerado pelo compilador: a tabela das raças (TRaceData), a HashList e as listas das criaturas; no Go, os campos montados por creature.NewRegistry e pela carga das raças; os destrutores são do GC"
 0x0809df10,crmain.c,GetCreature,86,rename,game/domain/creature,Registry.Get / GetByObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
 0x0809df70,crmain.c,GetCreature,28,rename,game/domain/creature,Registry.Get / GetByObject,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
 0x0809df90,crmain.c,IsCreaturePlayer,17,rename,game/domain/creature,IsPlayerID,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
@@ -241,11 +241,11 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080a4a40,crmain.c,ProcessMonsterRaids,1707,rename,game/domain/creature,Registry.ProcessRaids,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
 0x080a50f0,crmain.c,InitCr,254,rename,game/application/creatures,Module.Init,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
 0x080a51f0,crmain.c,ExitCr,74,rename,game/application/creatures,Module.Exit,verified,"L2 fatia 4 de crmain (160 mundos de invasões, 12 de InitCr)"
-0x080a5240,crmain.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
-0x080a5260,crmain.c,__tcf_1,145,drop,,,todo,gerado pelo compilador
-0x080a5300,crmain.c,__tcf_2,57,drop,,,todo,gerado pelo compilador
-0x080a5340,crmain.c,__tcf_3,57,drop,,,todo,gerado pelo compilador
-0x080a5380,crmain.c,_GLOBAL__I_HashList,30,drop,,,todo,gerado pelo compilador
+0x080a5240,crmain.c,__tcf_0,25,drop,,,verified,"gerado pelo compilador: a tabela das raças (TRaceData), a HashList e as listas das criaturas; no Go, os campos montados por creature.NewRegistry e pela carga das raças; os destrutores são do GC"
+0x080a5260,crmain.c,__tcf_1,145,drop,,,verified,"gerado pelo compilador: a tabela das raças (TRaceData), a HashList e as listas das criaturas; no Go, os campos montados por creature.NewRegistry e pela carga das raças; os destrutores são do GC"
+0x080a5300,crmain.c,__tcf_2,57,drop,,,verified,"gerado pelo compilador: a tabela das raças (TRaceData), a HashList e as listas das criaturas; no Go, os campos montados por creature.NewRegistry e pela carga das raças; os destrutores são do GC"
+0x080a5340,crmain.c,__tcf_3,57,drop,,,verified,"gerado pelo compilador: a tabela das raças (TRaceData), a HashList e as listas das criaturas; no Go, os campos montados por creature.NewRegistry e pela carga das raças; os destrutores são do GC"
+0x080a5380,crmain.c,_GLOBAL__I_HashList,30,drop,,,verified,"gerado pelo compilador: a tabela das raças (TRaceData), a HashList e as listas das criaturas; no Go, os campos montados por creature.NewRegistry e pela carga das raças; os destrutores são do GC"
 0x080a53a0,crmain.c,TCreature::IsPeaceful,10,rename,game/domain/creature,Creature.IsPeaceful,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
 0x080a53b0,crmain.c,TCreature::GetMaster,7,rename,game/domain/creature,Creature.Master,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
 0x080a53c0,crmain.c,TCreature::TalkStimulus,5,rename,game/domain/creature,Creature.TalkStimulus,verified,"L2 fatia 3a de crmain (40 mundos, 8.000 operações)"
@@ -267,7 +267,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080a6a40,crmain.c,matrix<long unsigned int>::matrix,174,rename,game/domain/creature,NewRegistry,verified,"L2 fatia 2 de crmain (40 mundos, 10.000 operações)"
 0x080a6af0,crmain.c,"vector<priority_queue_entry<long unsigned int, long unsigned int> >::operator()",575,merge,game/domain/creature,Heap,verified,o vector vira slice; L2 das fatias de crmain
 0x080a6d30,crmain.c,"vector<priority_queue_entry<long unsigned int, TAttackWave*> >::operator()",575,merge,game/domain/creature,Heap,verified,o vector vira slice; L2 das fatias de crmain
-0x080afe90,crnonpl.c,__static_initialization_and_destruction_0,338,drop,,,todo,gerado pelo compilador
+0x080afe90,crnonpl.c,__static_initialization_and_destruction_0,338,drop,,,verified,"gerado pelo compilador: as listas dos NPCs e dos comportamentos; no Go, os slices de npc.Nonplayers e da base de comportamentos; os destrutores são do GC"
 0x080afff0,crnonpl.c,NewNode,40,merge,game/domain/npc,Node,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080b0020,crnonpl.c,NewNode,48,merge,game/domain/npc,Node,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080b0050,crnonpl.c,DeleteNode,59,rename,game/domain/npc,(coletor),verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
@@ -339,9 +339,9 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080bc530,crnonpl.c,InitNPCs,295,rename,game/interfaces/persistence/npcscript,InitNPCs,verified,"L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
 0x080bc660,crnonpl.c,InitNonplayer,190,rename,game/interfaces/persistence/monsterscript,InitNonplayer,verified,"L2 fatia 6 de crnonpl (16 mundos, 1.280 operações)"
 0x080bc720,crnonpl.c,ExitNonplayer,140,rename,game/domain/npc,Nonplayers.Exit,verified,"L2 fatia 6 de crnonpl (16 mundos, 1.280 operações)"
-0x080bc7b0,crnonpl.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
-0x080bc7d0,crnonpl.c,__tcf_1,25,drop,,,todo,gerado pelo compilador
-0x080bc7f0,crnonpl.c,_GLOBAL__I_NonplayerList,30,drop,,,todo,gerado pelo compilador
+0x080bc7b0,crnonpl.c,__tcf_0,25,drop,,,verified,"gerado pelo compilador: as listas dos NPCs e dos comportamentos; no Go, os slices de npc.Nonplayers e da base de comportamentos; os destrutores são do GC"
+0x080bc7d0,crnonpl.c,__tcf_1,25,drop,,,verified,"gerado pelo compilador: as listas dos NPCs e dos comportamentos; no Go, os slices de npc.Nonplayers e da base de comportamentos; os destrutores são do GC"
+0x080bc7f0,crnonpl.c,_GLOBAL__I_NonplayerList,30,drop,,,verified,"gerado pelo compilador: as listas dos NPCs e dos comportamentos; no Go, os slices de npc.Nonplayers e da base de comportamentos; os destrutores são do GC"
 0x080bc810,crnonpl.c,TMonster::GetMaster,14,rename,game/domain/monster,Monster.GetMaster,verified,"L2 fatia 4a de crnonpl (16 mundos, 1.920 operações)"
 0x080bc820,crnonpl.c,"store<TNode,256>::getFreeItem",216,merge,game/domain/npc,Node,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080bc900,crnonpl.c,vector<TCondition>::vector,186,merge,game/domain/npc,Behaviour.Conditions,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
@@ -354,7 +354,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080bdc60,crnonpl.c,vector<TNonplayer*>::operator(),472,merge,game/domain/npc,Nonplayers.List,verified,"o vector vira slice; L2 fatia 3b de crnonpl (16 mundos, 960 operações)"
 0x080bde40,crnonpl.c,"list<storeunit<TNode, 256> >::remove",73,rename,game/domain/npc,(coletor),verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
 0x080bde90,crnonpl.c,"list<storeunit<TNode, 256> >::append",125,merge,game/domain/npc,Node,verified,L2 fatia 1 de crnonpl (1.500 blocos sorteados)
-0x080a6f70,crplayer.c,__static_initialization_and_destruction_0,499,drop,,,todo,gerado pelo compilador
+0x080a6f70,crplayer.c,__static_initialization_and_destruction_0,499,drop,,,verified,"gerado pelo compilador: a PlayerList, o pool e os semáforos do pool e do índice; no Go, player.Pool (o Mutex) e a lista dos jogadores; os destrutores são do GC"
 0x080a7170,crplayer.c,GetNumberOfPlayers,10,rename,game/domain/player,List.Count,verified,L2 fatia 2 de jogadores (400 mundos)
 0x080a7180,crplayer.c,GetPlayer,95,rename,game/domain/player,List.ByName,verified,L2 fatia 2 de jogadores (400 mundos)
 0x080a71e0,crplayer.c,GetPlayer,64,rename,game/domain/player,List.ByID,verified,L2 fatia 2 de jogadores (400 mundos)
@@ -448,12 +448,12 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080af7d0,crplayer.c,TPlayer::CheckForMuting,33,rename,game/domain/player,Player.CheckForMuting,verified,"L2 fatia 3a de jogadores (60 mundos, 18.000 operações)"
 0x080af800,crplayer.c,InitPlayer,85,rename,game/application/players,Module.Init,verified,L2 (12 mundos)
 0x080af860,crplayer.c,ExitPlayer,27,rename,game/application/players,Module.Exit,verified,L2 (12 mundos)
-0x080af880,crplayer.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
-0x080af8a0,crplayer.c,__tcf_1,16,drop,,,todo,gerado pelo compilador
-0x080af8b0,crplayer.c,__tcf_2,16,drop,,,todo,gerado pelo compilador
-0x080af8c0,crplayer.c,__tcf_3,100,drop,,,todo,gerado pelo compilador
-0x080af930,crplayer.c,__tcf_4,100,drop,,,todo,gerado pelo compilador
-0x080af9a0,crplayer.c,_GLOBAL__I_PlayerList,30,drop,,,todo,gerado pelo compilador
+0x080af880,crplayer.c,__tcf_0,25,drop,,,verified,"gerado pelo compilador: a PlayerList, o pool e os semáforos do pool e do índice; no Go, player.Pool (o Mutex) e a lista dos jogadores; os destrutores são do GC"
+0x080af8a0,crplayer.c,__tcf_1,16,drop,,,verified,"gerado pelo compilador: a PlayerList, o pool e os semáforos do pool e do índice; no Go, player.Pool (o Mutex) e a lista dos jogadores; os destrutores são do GC"
+0x080af8b0,crplayer.c,__tcf_2,16,drop,,,verified,"gerado pelo compilador: a PlayerList, o pool e os semáforos do pool e do índice; no Go, player.Pool (o Mutex) e a lista dos jogadores; os destrutores são do GC"
+0x080af8c0,crplayer.c,__tcf_3,100,drop,,,verified,"gerado pelo compilador: a PlayerList, o pool e os semáforos do pool e do índice; no Go, player.Pool (o Mutex) e a lista dos jogadores; os destrutores são do GC"
+0x080af930,crplayer.c,__tcf_4,100,drop,,,verified,"gerado pelo compilador: a PlayerList, o pool e os semáforos do pool e do índice; no Go, player.Pool (o Mutex) e a lista dos jogadores; os destrutores são do GC"
+0x080af9a0,crplayer.c,_GLOBAL__I_PlayerList,30,drop,,,verified,"gerado pelo compilador: a PlayerList, o pool e os semáforos do pool e do índice; no Go, player.Pool (o Mutex) e a lista dos jogadores; os destrutores são do GC"
 0x080af9c0,crplayer.c,vector<TPlayer*>::operator(),472,merge,game/domain/player,Env.PlayerList,verified,vector<TPlayer*> vira slice; L2 fatias 3e e 3f de jogadores
 0x080afba0,crplayer.c,"store<TPlayerIndexLeafNode,100>::getFreeItem",250,merge,game/domain/player,Index,verified,"os nós do índice viram valores Go (sem store); L2 (400 índices, 60.000 consultas)"
 0x080afca0,crplayer.c,"store<TPlayerIndexInternalNode,100>::getFreeItem",233,merge,game/domain/player,Index,verified,"os nós do índice viram valores Go (sem store); L2 (400 índices, 60.000 consultas)"
@@ -665,7 +665,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080720e0,info.c,_GLOBAL__I__Z7GetName6Object,30,drop,,,verified,construtor global de info.c (só o NONE)
 0x08072100,info.c,matrix<int>::matrix,169,rename,game/domain/objectinfo,newMatrix,verified,"só pela busca de spawn; L2 fatia 3b de info (24 mundos, 12.000 consultas)"
 0x080721b0,info.c,RandomShuffle<int>,92,rename,game/domain/objectinfo,randomShuffle,verified,"só pela busca de fuga; L2 fatia 3b de info (24 mundos, 12.000 consultas)"
-0x0807e510,magic.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
+0x0807e510,magic.c,__static_initialization_and_destruction_0,32,drop,,,verified,gerado pelo compilador: zera um global (sem construtor)
 0x0807e530,magic.c,Direction,139,rename,game/domain/spell,spell.Direction,verified,"L2 fatia 1 de magic (20 mundos, 6.000 operações)"
 0x0807e5c0,magic.c,CheckSpellbook,171,rename,game/domain/spell,Magic.CheckSpellbook,verified,"L2 fatia 1 de magic (20 mundos, 6.000 operações)"
 0x0807e670,magic.c,CheckAccount,201,rename,game/domain/spell,Magic.CheckAccount,verified,"L2 fatia 1 de magic (20 mundos, 6.000 operações)"
@@ -792,36 +792,36 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0808db10,magic.c,InitMagic,56,rename,game/domain/spell,Magic.InitMagic,verified,"L2 fatia 9 de magic (10 mundos, 400 operações)"
 0x0808db50,magic.c,ExitMagic,5,rename,game/domain/spell,Magic.ExitMagic,verified,"L2 fatia 9 de magic (10 mundos, 400 operações)"
 0x0808db60,magic.c,CreateField,654,rename,game/domain/spell,Magic.CreateField,verified,"L2 fatia 4 de magic (20 mundos, 4.000 operações)"
-0x0808ddf0,magic.c,_GLOBAL__I_SpellSyllable,30,drop,,,todo,gerado pelo compilador
+0x0808ddf0,magic.c,_GLOBAL__I_SpellSyllable,30,drop,,,verified,gerado pelo compilador: zera um global (sem construtor)
 0x0808de10,magic.c,TImpact::handleField,5,rename,game/domain/spell,baseImpact.HandleField,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
 0x0808de20,magic.c,TImpact::handleCreature,5,rename,game/domain/spell,baseImpact.HandleCreature,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
 0x0808de30,magic.c,TImpact::isAggressive,10,rename,game/domain/spell,baseImpact.IsAggressive,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
 0x0808de40,magic.c,THealingImpact::isAggressive,7,rename,game/domain/spell,HealingImpact.IsAggressive,verified,"L2 fatia 2 de magic (20 mundos, 6.000 operações)"
-0x0808de50,magic.c,"basic_stringbuf<char,std::char_traits<char>,std::allocator<char> >::~basic_stringbuf",128,,,,todo,
-0x0808ded0,magic.c,"basic_string<char,std::char_traits<char>,std::allocator<char> >::_S_construct<const char*>",138,,,,todo,
-0x0804b2b0,main.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
-0x0804b2d0,main.c,ProcessCommand,124,,,,todo,
-0x0804b350,main.c,AdvanceGame,1066,,,,todo,
-0x0804b780,main.c,HandlerSigAlarm,77,,,,todo,
-0x0804b7d0,main.c,TimeReset,12,,,,todo,
-0x0804b7e0,main.c,InitTime,104,,,,todo,
-0x0804b850,main.c,ExitTime,84,,,,todo,
-0x0804b8b0,main.c,SigHupHandler,5,,,,todo,
-0x0804b8c0,main.c,SigAbortHandler,34,,,,todo,
-0x0804b8f0,main.c,HandlerSigUsr1,11,,,,todo,
-0x0804b900,main.c,DefaultHandler,346,,,,todo,
-0x0804ba60,main.c,ErrorHandler,98,,,,todo,
-0x0804bad0,main.c,InitSignalHandler,616,,,,todo,
-0x0804bd40,main.c,ExitSignalHandler,5,,,,todo,
-0x0804bd50,main.c,UnlockGame,632,,,,todo,
-0x0804bfd0,main.c,LockGame,1432,,,,todo,
-0x0804c570,main.c,LoadWorldConfig,344,,,,todo,
-0x0804c6d0,main.c,InitAll,333,,,,todo,
-0x0804c820,main.c,ExitAll,164,,,,todo,
-0x0804c8d0,main.c,LaunchGame,240,,,,todo,
-0x0804c9c0,main.c,DaemonInit,141,,,,todo,
-0x0804ca50,main.c,main,516,,,,todo,
-0x0804cc60,main.c,_GLOBAL__I_BeADaemon,30,drop,,,todo,gerado pelo compilador
+0x0808de50,magic.c,"basic_stringbuf<char,std::char_traits<char>,std::allocator<char> >::~basic_stringbuf",128,stdlib,,string,verified,"instância do template da libstdc++ (std::string, std::stringbuf): o Go usa string e strings.Builder"
+0x0808ded0,magic.c,"basic_string<char,std::char_traits<char>,std::allocator<char> >::_S_construct<const char*>",138,stdlib,,string,verified,"instância do template da libstdc++ (std::string, std::stringbuf): o Go usa string e strings.Builder"
+0x0804b2b0,main.c,__static_initialization_and_destruction_0,32,drop,,,verified,gerado pelo compilador: um global zerado
+0x0804b2d0,main.c,ProcessCommand,124,rename,game/application/gameloop,Clock.ProcessCommand,verified,"L2 fatia 1 de main (4 mundos, 6.000 operações)"
+0x0804b350,main.c,AdvanceGame,1066,rename,game/application/gameloop,Clock.AdvanceGame,verified,"QUIRK: os contadores voltam 1.000; o lag avisa uma vez e só depois da rodada 10; L2 fatia 1 de main (4 mundos, 6.000 operações)"
+0x0804b780,main.c,HandlerSigAlarm,77,rename,game/application/gameloop,Signals.HandlerSigAlarm,verified,"L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804b7d0,main.c,TimeReset,12,rename,game/application/gameloop,Signals.TimeReset,verified,"L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804b7e0,main.c,InitTime,104,rename,game/application/gameloop,Signals.InitTime,verified,"L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804b850,main.c,ExitTime,84,rename,game/application/gameloop,Signals.ExitTime,verified,"L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804b8b0,main.c,SigHupHandler,5,rename,game/application/gameloop,Signals.SigHupHandler,verified,"L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804b8c0,main.c,SigAbortHandler,34,rename,game/application/gameloop,Signals.SigAbortHandler,verified,"L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804b8f0,main.c,HandlerSigUsr1,11,rename,game/application/gameloop,Signals.HandlerSigUsr1,verified,"L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804b900,main.c,DefaultHandler,346,rename,game/application/gameloop,Signals.DefaultHandler,verified,"L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804ba60,main.c,ErrorHandler,98,rename,game/application/gameloop,Signals.ErrorHandler,verified,"L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804bad0,main.c,InitSignalHandler,616,rename,game/application/gameloop,Signals.InitSignalHandler,verified,"QUIRK: diz Soll=28 com 21 tratadores; L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804bd40,main.c,ExitSignalHandler,5,rename,game/application/gameloop,Signals.ExitSignalHandler,verified,"L2 fatia 2 de main (4 mundos, 6.000 operações)"
+0x0804bd50,main.c,UnlockGame,632,infra,game/application/gameloop,PidLock.UnlockGame,verified,L1 (o iostream do C++ não roda no emulador)
+0x0804bfd0,main.c,LockGame,1432,infra,game/application/gameloop,PidLock.LockGame,verified,"QUIRK: o arquivo com 0 entra sem gravar; L1 (o iostream do C++ não roda no emulador)L2 fatia 3 de main (4 mundos, 1.600 operações)"
+0x0804c570,main.c,LoadWorldConfig,344,rename,game/application/gameloop,Lifecycle.LoadWorldConfig,verified,"L2 fatia 3 de main (4 mundos, 1.600 operações)"
+0x0804c6d0,main.c,InitAll,333,rename,game/application/gameloop,Lifecycle.InitAll,verified,"L2 fatia 3 de main (4 mundos, 1.600 operações)"
+0x0804c820,main.c,ExitAll,164,rename,game/application/gameloop,Lifecycle.ExitAll,verified,"L2 fatia 3 de main (4 mundos, 1.600 operações)"
+0x0804c8d0,main.c,LaunchGame,240,rename,game/application/gameloop,Lifecycle.LaunchGame,verified,"L2 fatia 3 de main (4 mundos, 1.600 operações)"
+0x0804c9c0,main.c,DaemonInit,141,rename,game/application/gameloop,Lifecycle.DaemonInit,verified,"L2 fatia 3 de main (4 mundos, 1.600 operações)"
+0x0804ca50,main.c,main,516,rename,game/application/gameloop,Lifecycle.Main,verified,"QUIRK: a exceção da inicialização que não é char* escapa; L2 fatia 3 de main (4 mundos, 1.600 operações)"
+0x0804cc60,main.c,_GLOBAL__I_BeADaemon,30,drop,,,verified,gerado pelo compilador: chama o estático
 0x08057100,map.c,__static_initialization_and_destruction_0,485,merge,game/domain/world,NewStore,verified,"vectors do cron, depots e marcas; HelpBuffer fica para a fatia 5; L2 fatia 4 (400 map.dat, 8.000 consultas)"
 0x080572f0,map.c,AccessObject,149,rename,game/domain/world,Store.access,verified,"QUIRK: objeto inexistente devolve o vazio da posição 0; L2 fatia 1 (~9.000 operações, 9 cenários)"
 0x08057390,map.c,Object::exists,108,rename,game/domain/world,Store.Exists,verified,"QUIRK: traz de volta o setor da posição da hash; L2 fatia 1 (~9.000 operações, 9 cenários)"
@@ -906,7 +906,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08060140,map.c,vector<TDepotInfo>::operator(),926,rename,game/domain/world,Depots.At,verified,"cresce para baixo e para cima; L2 fatia 4 (400 map.dat, 8.000 consultas)"
 0x080604e0,map.c,vector<TMark>::operator(),1020,merge,game/domain/world,Config.Marks,verified,"vector<TMark> vira slice; L2 fatia 4 (400 map.dat, 8.000 consultas)"
 0x080608e0,map.c,matrix3d<TSector*>::matrix3d,283,rename,game/domain/world,newSectorGrid,verified,"L2 fatia 1 (~9.000 operações, 9 cenários)"
-0x08072210,moveuse.c,__static_initialization_and_destruction_0,576,drop,,,todo,gerado pelo compilador
+0x08072210,moveuse.c,__static_initialization_and_destruction_0,576,drop,,,verified,"gerado pelo compilador: os vetores das regras, condições e ações do moveuse (vector<TMoveUseRule>); no Go, os slices da base do moveuse; os destrutores são do GC"
 0x08072450,moveuse.c,GetEventObject,103,rename,game/domain/moveuse,GetEventObject,verified,"L2 fatia 2 de moveuse (16 mundos, 9.600 condições)"
 0x080724c0,moveuse.c,Compare,107,rename,game/domain/moveuse,Compare,verified,"L2 fatia 2 de moveuse (16 mundos, 9.600 condições)"
 0x08072530,moveuse.c,CheckCondition,4933,rename,game/domain/moveuse,CheckCondition,verified,"L2 fatia 2 de moveuse (16 mundos, 9.600 condições)"
@@ -946,17 +946,17 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0807d100,moveuse.c,LoadDataBase,1054,rename,game/interfaces/persistence/moveusefile,LoadDataBase,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
 0x0807d520,moveuse.c,InitMoveUse,56,rename,game/interfaces/persistence/moveusefile,InitMoveUse,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
 0x0807d560,moveuse.c,ExitMoveUse,77,rename,game/domain/moveuse,Database.Exit,verified,"L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
-0x0807d5b0,moveuse.c,__tcf_0,25,drop,,,todo,gerado pelo compilador
-0x0807d5d0,moveuse.c,__tcf_1,25,drop,,,todo,gerado pelo compilador
-0x0807d5f0,moveuse.c,__tcf_2,64,drop,,,todo,gerado pelo compilador
-0x0807d630,moveuse.c,__tcf_3,25,drop,,,todo,gerado pelo compilador
-0x0807d650,moveuse.c,_GLOBAL__I_MoveUseConditions,30,drop,,,todo,gerado pelo compilador
+0x0807d5b0,moveuse.c,__tcf_0,25,drop,,,verified,"gerado pelo compilador: os vetores das regras, condições e ações do moveuse (vector<TMoveUseRule>); no Go, os slices da base do moveuse; os destrutores são do GC"
+0x0807d5d0,moveuse.c,__tcf_1,25,drop,,,verified,"gerado pelo compilador: os vetores das regras, condições e ações do moveuse (vector<TMoveUseRule>); no Go, os slices da base do moveuse; os destrutores são do GC"
+0x0807d5f0,moveuse.c,__tcf_2,64,drop,,,verified,"gerado pelo compilador: os vetores das regras, condições e ações do moveuse (vector<TMoveUseRule>); no Go, os slices da base do moveuse; os destrutores são do GC"
+0x0807d630,moveuse.c,__tcf_3,25,drop,,,verified,"gerado pelo compilador: os vetores das regras, condições e ações do moveuse (vector<TMoveUseRule>); no Go, os slices da base do moveuse; os destrutores são do GC"
+0x0807d650,moveuse.c,_GLOBAL__I_MoveUseConditions,30,drop,,,verified,"gerado pelo compilador: os vetores das regras, condições e ações do moveuse (vector<TMoveUseRule>); no Go, os slices da base do moveuse; os destrutores são do GC"
 0x0807d670,moveuse.c,vector<TMoveUseRule>::vector,145,merge,game/domain/moveuse,Database.Rules,verified,"o vector vira slice; L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
 0x0807d710,moveuse.c,vector<TDelayedMail>::operator(),784,merge,game/domain/moveuse,Database.DelayedMails,verified,"o vector vira slice; L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
 0x0807da20,moveuse.c,vector<TMoveUseRule>::operator(),784,merge,game/domain/moveuse,Database.Rules,verified,"o vector vira slice; L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
 0x0807dd30,moveuse.c,vector<TMoveUseCondition>::operator(),1077,merge,game/domain/moveuse,Database.Conditions,verified,"o vector vira slice; L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
 0x0807e170,moveuse.c,vector<TMoveUseAction>::operator(),926,merge,game/domain/moveuse,Database.Actions,verified,"o vector vira slice; L2 fatia 1 de moveuse (30 mundos, 1.200 arquivos moveuse.dat)"
-0x0804cc80,mudinc.c,handler,109,infra,cmd/gameserver,os/signal,named,"SA_RESTART, exceto SIGALRM (SA_INTERRUPT); portar junto com main.c"
+0x0804cc80,mudinc.c,handler,109,rename,platform/sigaction,Handler,verified,"SA_RESTART, exceto SIGALRM (SA_INTERRUPT); L2 (3.000 instalações)"
 0x0804ccf0,mudinc.c,isSpace,57,rename,kernel/text,IsSpace,verified,L2 exaustivo
 0x0804cd30,mudinc.c,isAlpha,75,rename,kernel/text,IsAlpha,verified,QUIRK: letras alemãs só com sinal; L2 exaustivo
 0x0804cd80,mudinc.c,isEngAlpha,33,rename,kernel/text,IsEngAlpha,verified,L2 exaustivo
@@ -990,7 +990,7 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x08056160,objects.c,__tcf_0,25,drop,,,verified,atexit: delete[] do vetor; GC
 0x08056180,objects.c,_GLOBAL__I_FlagNames,30,merge,game/domain/item,NewCatalog,verified,"construtor global de objects.c; L2 (80 casos, 16.000 consultas)"
 0x080561a0,objects.c,vector<TObjectType>::operator(),1126,rename,game/domain/item,Catalog.at,verified,"cresce para baixo e para cima como o vector do original; L2 (80 casos, 16.000 consultas)"
-0x0808df60,operate.c,__static_initialization_and_destruction_0,855,drop,,,todo,gerado pelo compilador
+0x0808df60,operate.c,__static_initialization_and_destruction_0,855,drop,,,verified,"gerado pelo compilador: os canais (TChannel) e os grupos (TParty) e os vetores deles; no Go, os campos de chat e de party montados nos construtores; os destrutores são do GC"
 0x0808e2c0,operate.c,AnnounceMovingCreature,319,rename,game/application/itemaction,Operator.AnnounceMovingCreature,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x0808e400,operate.c,AnnounceChangedCreature,296,rename,game/application/itemaction,Operator.AnnounceChangedCreature,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
 0x0808e530,operate.c,AnnounceChangedField,415,rename,game/application/itemaction,Operator.AnnounceChangedField,verified,"L2 fatia 1 de operate (40 mundos, 8.000 operações)"
@@ -1073,11 +1073,11 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0809c0c0,operate.c,JoinParty,882,rename,game/application/party,Manager.Join,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
 0x0809c440,operate.c,PassLeadership,763,rename,game/application/party,Manager.PassLeadership,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
 0x0809c740,operate.c,LeaveParty,952,rename,game/application/party,Manager.Leave,verified,"L2 fatia 7 de operate (60 mundos, 18.000 operações)"
-0x0809cb00,operate.c,__tcf_0,135,drop,,,todo,gerado pelo compilador
-0x0809cb90,operate.c,__tcf_1,25,drop,,,todo,gerado pelo compilador
-0x0809cbb0,operate.c,__tcf_2,25,drop,,,todo,gerado pelo compilador
-0x0809cbd0,operate.c,__tcf_3,135,drop,,,todo,gerado pelo compilador
-0x0809cc60,operate.c,_GLOBAL__I_Channel,30,drop,,,todo,gerado pelo compilador
+0x0809cb00,operate.c,__tcf_0,135,drop,,,verified,"gerado pelo compilador: os canais (TChannel) e os grupos (TParty) e os vetores deles; no Go, os campos de chat e de party montados nos construtores; os destrutores são do GC"
+0x0809cb90,operate.c,__tcf_1,25,drop,,,verified,"gerado pelo compilador: os canais (TChannel) e os grupos (TParty) e os vetores deles; no Go, os campos de chat e de party montados nos construtores; os destrutores são do GC"
+0x0809cbb0,operate.c,__tcf_2,25,drop,,,verified,"gerado pelo compilador: os canais (TChannel) e os grupos (TParty) e os vetores deles; no Go, os campos de chat e de party montados nos construtores; os destrutores são do GC"
+0x0809cbd0,operate.c,__tcf_3,135,drop,,,verified,"gerado pelo compilador: os canais (TChannel) e os grupos (TParty) e os vetores deles; no Go, os campos de chat e de party montados nos construtores; os destrutores são do GC"
+0x0809cc60,operate.c,_GLOBAL__I_Channel,30,drop,,,verified,"gerado pelo compilador: os canais (TChannel) e os grupos (TParty) e os vetores deles; no Go, os campos de chat e de party montados nos construtores; os destrutores são do GC"
 0x0809cc80,operate.c,TChannel::TChannel,140,merge,game/application/chat,Channel,verified,o construtor vira o valor zero; L2 da fatia 6a
 0x0809cd10,operate.c,TParty::TParty,140,merge,game/application/party,Party,verified,o construtor vira o valor zero; L2 da fatia 7
 0x0809cda0,operate.c,vector<long unsigned int>::vector,145,merge,game/application/chat,Channel.Subscribers,verified,o vector vira slice; L2 das fatias 6a e 7
