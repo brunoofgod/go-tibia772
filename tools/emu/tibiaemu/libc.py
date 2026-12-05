@@ -814,6 +814,31 @@ def _accept(m: "Machine") -> int:
     return _seq_ret(m, "Accept")
 
 
+def _connect(m: "Machine") -> int:
+    """connect(fd, addr, len): registra o endereço; o próximo [ret, errno] de
+    qm_data["ConnectRet"] (sem entradas: 0)."""
+    _call(m, "connect", fd=_s32(m.arg(0)), addr=m.read(m.arg(1), m.arg(2)).hex())
+    return _seq_ret(m, "ConnectRet")
+
+
+def _gethostbyname_r(m: "Machine") -> int:
+    """gethostbyname_r(name, ret, buf, buflen, &result, &herr): o endereço de
+    qm_data["Hosts"][name] ([a, b, c, d]); sem ele, result NULL."""
+    name = m.read_cstr(m.arg(0)).decode("latin-1")
+    ret, buf, result = m.arg(1), m.arg(2), m.arg(4)
+    addr = (m.libc.qm_data.get("Hosts") or {}).get(name)
+    _call(m, "gethostbyname", name=name)
+    if addr is None:
+        m.write_u32(result, 0)
+        return 0
+    m.write(buf, bytes(addr))
+    m.write_u32(buf + 8, buf)
+    m.write_u32(buf + 12, 0)
+    m.write_u32(ret + 0x10, buf + 8)
+    m.write_u32(result, ret)
+    return 0
+
+
 def _sleep(m: "Machine") -> int:
     """sleep(s): registra; cada chamada consome a próxima lista de
     [endereço, valor] de qm_data["Sleep"] e a grava (u32)."""
@@ -1103,4 +1128,6 @@ def default_stubs() -> dict[str, Callable]:
         "bind": _bind,
         "listen": _listen,
         "accept": _accept,
+        "connect": _connect,
+        "gethostbyname_r": _gethostbyname_r,
     }

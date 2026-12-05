@@ -1087,30 +1087,30 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x0809d600,operate.c,fifo<TListener>::append,180,merge,game/application/chat,Communication.Listeners,verified,a fifo vira slice; L2 da fatia 6b
 0x0809d6c0,operate.c,vector<TReportedStatement>::vector,160,merge,game/application/chat,ReportedStatement,verified,o vector vira slice; L2 da fatia 6b
 0x0809d760,operate.c,vector<TParty>::operator(),1209,merge,game/application/party,Manager.Parties,verified,o vector vira slice; L2 da fatia 7
-0x080e01f0,query.c,__static_initialization_and_destruction_0,32,drop,,,todo,gerado pelo compilador
-0x080e0210,query.c,SetQueryManagerLoginData,58,,,,todo,
-0x080e0250,query.c,TQueryManagerConnection::TQueryManagerConnection,185,,,,todo,
-0x080e0310,query.c,TQueryManagerConnection::TQueryManagerConnection,185,,,,todo,
-0x080e03d0,query.c,TQueryManagerConnection::~TQueryManagerConnection,100,,,,todo,
-0x080e0440,query.c,TQueryManagerConnection::~TQueryManagerConnection,100,,,,todo,
-0x080e04b0,query.c,TQueryManagerConnection::connect,879,,,,todo,
-0x080e0820,query.c,TQueryManagerConnection::disconnect,79,,,,todo,
-0x080e0870,query.c,TQueryManagerConnection::write,130,,,,todo,
-0x080e0900,query.c,TQueryManagerConnection::read,209,,,,todo,
-0x080e09e0,query.c,TQueryManagerConnection::prepareQuery,127,,,,todo,
-0x080e0a60,query.c,TQueryManagerConnection::sendFlag,30,,,,todo,
-0x080e0a80,query.c,TQueryManagerConnection::sendByte,103,,,,todo,
-0x080e0af0,query.c,TQueryManagerConnection::sendWord,103,,,,todo,
-0x080e0b60,query.c,TQueryManagerConnection::sendQuad,103,,,,todo,
-0x080e0bd0,query.c,TQueryManagerConnection::sendString,103,,,,todo,
-0x080e0c40,query.c,TQueryManagerConnection::sendBytes,111,,,,todo,
-0x080e0cb0,query.c,TQueryManagerConnection::getFlag,95,,,,todo,
-0x080e0d10,query.c,TQueryManagerConnection::getByte,86,,,,todo,
-0x080e0d70,query.c,TQueryManagerConnection::getWord,86,,,,todo,
-0x080e0dd0,query.c,TQueryManagerConnection::getQuad,85,,,,todo,
-0x080e0e30,query.c,TQueryManagerConnection::getString,111,,,,todo,
-0x080e0ea0,query.c,TQueryManagerConnection::getBytes,99,,,,todo,
-0x080e0f10,query.c,TQueryManagerConnection::executeQuery,1326,,,,todo,
+0x080e01f0,query.c,__static_initialization_and_destruction_0,32,drop,,,verified,gerado pelo compilador: zera um global (valor zero)
+0x080e0210,query.c,SetQueryManagerLoginData,58,rename,session/interfaces/querymanager,Config.SetLoginData,verified,"QUIRK: o strncpy de 30 bytes não termina o texto de 30 ou mais; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0250,query.c,TQueryManagerConnection::TQueryManagerConnection,185,rename,session/interfaces/querymanager,NewConnection,verified,"ctor C2; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0310,query.c,TQueryManagerConnection::TQueryManagerConnection,185,rename,session/interfaces/querymanager,NewConnection,verified,"ctor C1; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e03d0,query.c,TQueryManagerConnection::~TQueryManagerConnection,100,rename,session/interfaces/querymanager,Connection.Close,verified,"dtor D2 (o buffer: GC); L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0440,query.c,TQueryManagerConnection::~TQueryManagerConnection,100,rename,session/interfaces/querymanager,Connection.Close,verified,"dtor D1 (o buffer: GC); L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e04b0,query.c,TQueryManagerConnection::connect,879,rename,session/interfaces/querymanager,Connection.Connect,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0820,query.c,TQueryManagerConnection::disconnect,79,rename,session/interfaces/querymanager,Connection.Disconnect,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0870,query.c,TQueryManagerConnection::write,130,rename,session/interfaces/querymanager,Connection.write,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0900,query.c,TQueryManagerConnection::read,209,rename,session/interfaces/querymanager,Connection.read,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e09e0,query.c,TQueryManagerConnection::prepareQuery,127,rename,session/interfaces/querymanager,Connection.PrepareQuery,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0a60,query.c,TQueryManagerConnection::sendFlag,30,rename,session/interfaces/querymanager,Connection.SendFlag,verified,"o erro escapa (devolvido); L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0a80,query.c,TQueryManagerConnection::sendByte,103,rename,session/interfaces/querymanager,Connection.SendByte,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0af0,query.c,TQueryManagerConnection::sendWord,103,rename,session/interfaces/querymanager,Connection.SendWord,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0b60,query.c,TQueryManagerConnection::sendQuad,103,rename,session/interfaces/querymanager,Connection.SendQuad,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0bd0,query.c,TQueryManagerConnection::sendString,103,rename,session/interfaces/querymanager,Connection.SendString,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0c40,query.c,TQueryManagerConnection::sendBytes,111,rename,session/interfaces/querymanager,Connection.SendBytes,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0cb0,query.c,TQueryManagerConnection::getFlag,95,rename,session/interfaces/querymanager,Connection.GetFlag,verified,"QUIRK: o erro diz getByte; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0d10,query.c,TQueryManagerConnection::getByte,86,rename,session/interfaces/querymanager,Connection.GetByte,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0d70,query.c,TQueryManagerConnection::getWord,86,rename,session/interfaces/querymanager,Connection.GetWord,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0dd0,query.c,TQueryManagerConnection::getQuad,85,rename,session/interfaces/querymanager,Connection.GetQuad,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0e30,query.c,TQueryManagerConnection::getString,111,rename,session/interfaces/querymanager,Connection.GetString,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0ea0,query.c,TQueryManagerConnection::getBytes,99,rename,session/interfaces/querymanager,Connection.GetBytes,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e0f10,query.c,TQueryManagerConnection::executeQuery,1326,rename,session/interfaces/querymanager,Connection.ExecuteQuery,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
 0x080e1440,query.c,TQueryManagerConnection::checkAccountPassword,463,,,,todo,
 0x080e1610,query.c,TQueryManagerConnection::loginAdmin,822,,,,todo,
 0x080e1950,query.c,TQueryManagerConnection::loadWorldConfig,697,,,,todo,
@@ -1159,17 +1159,17 @@ address,module,original,size,mapping,go_package,go_symbol,status,notes
 0x080e81e0,query.c,TQueryManagerConnection::insertPaymentDataNew,1465,,,,todo,
 0x080e87a0,query.c,TQueryManagerConnection::addPaymentNew,563,,,,todo,
 0x080e89e0,query.c,TQueryManagerConnection::cancelPaymentNew,665,,,,todo,
-0x080e8c80,query.c,TQueryManagerConnectionPool::TQueryManagerConnectionPool,149,,,,todo,
-0x080e8d20,query.c,TQueryManagerConnectionPool::TQueryManagerConnectionPool,149,,,,todo,
-0x080e8dc0,query.c,TQueryManagerConnectionPool::init,335,,,,todo,
-0x080e8f10,query.c,TQueryManagerConnectionPool::exit,125,,,,todo,
-0x080e8f90,query.c,TQueryManagerConnectionPool::getConnection,111,,,,todo,
-0x080e9000,query.c,TQueryManagerConnectionPool::releaseConnection,79,,,,todo,
-0x080e9050,query.c,TQueryManagerPoolConnection::TQueryManagerPoolConnection,160,,,,todo,
-0x080e90f0,query.c,TQueryManagerPoolConnection::TQueryManagerPoolConnection,160,,,,todo,
-0x080e9190,query.c,TQueryManagerPoolConnection::~TQueryManagerPoolConnection,130,,,,todo,
-0x080e9220,query.c,TQueryManagerPoolConnection::~TQueryManagerPoolConnection,130,,,,todo,
-0x080e92b0,query.c,_GLOBAL__I_ApplicationType,30,drop,,,todo,gerado pelo compilador
+0x080e8c80,query.c,TQueryManagerConnectionPool::TQueryManagerConnectionPool,149,rename,session/interfaces/querymanager,NewPool,verified,"ctor C2; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e8d20,query.c,TQueryManagerConnectionPool::TQueryManagerConnectionPool,149,rename,session/interfaces/querymanager,NewPool,verified,"ctor C1; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e8dc0,query.c,TQueryManagerConnectionPool::init,335,rename,session/interfaces/querymanager,Pool.Init,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e8f10,query.c,TQueryManagerConnectionPool::exit,125,rename,session/interfaces/querymanager,Pool.Exit,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e8f90,query.c,TQueryManagerConnectionPool::getConnection,111,rename,session/interfaces/querymanager,Pool.GetConnection,verified,"QUIRK: sem conexão livre o semáforo das livres continua baixado; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e9000,query.c,TQueryManagerConnectionPool::releaseConnection,79,rename,session/interfaces/querymanager,Pool.ReleaseConnection,verified,"L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e9050,query.c,TQueryManagerPoolConnection::TQueryManagerPoolConnection,160,rename,session/interfaces/querymanager,Borrow,verified,"ctor C2 de TQueryManagerPoolConnection; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e90f0,query.c,TQueryManagerPoolConnection::TQueryManagerPoolConnection,160,rename,session/interfaces/querymanager,Borrow,verified,"ctor C1 de TQueryManagerPoolConnection; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e9190,query.c,TQueryManagerPoolConnection::~TQueryManagerPoolConnection,130,rename,session/interfaces/querymanager,PoolConnection.Release,verified,"dtor D2; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e9220,query.c,TQueryManagerPoolConnection::~TQueryManagerPoolConnection,130,rename,session/interfaces/querymanager,PoolConnection.Release,verified,"dtor D1; L2 fatia 1 de query (6 mundos, 24.000 operações; 12 pools)"
+0x080e92b0,query.c,_GLOBAL__I_ApplicationType,30,drop,,,verified,gerado pelo compilador
 0x080df190,reader.c,__static_initialization_and_destruction_0,220,drop,,,todo,gerado pelo compilador
 0x080df270,reader.c,InitReaderBuffers,35,,,,todo,
 0x080df2a0,reader.c,InsertOrder,194,,,,todo,
