@@ -140,8 +140,10 @@ func (q *request) string() string {
 	return v
 }
 
+// penalty lê a punição: o gamemaster e o nome, o IP, o motivo e o
+// comentário (setNotation(ulong, char*, char*, char*, char*, …) no query.c).
 func (q *request) penalty() accounts.Penalty {
-	return accounts.Penalty{Gamemaster: q.string(), Reason: q.string(), Action: q.string(), Comment: q.string()}
+	return accounts.Penalty{Gamemaster: q.quad(), Name: q.string(), IP: q.string(), Reason: q.string(), Comment: q.string()}
 }
 
 // response é a resposta: o resultado e os campos.
@@ -224,23 +226,23 @@ func (s *Session) dispatch(cmd byte, q *request) *response {
 	case cmdLoginGame:
 		return s.loginGame(q)
 	case cmdLogoutGame:
-		id, level, prof, res, last, online := q.quad(), q.word(), q.string(), q.string(), q.quad(), q.word()
+		id, level, prof, res, last, tutor := q.quad(), q.word(), q.string(), q.string(), q.quad(), q.word()
 		if q.err != nil {
 			return rejected
 		}
-		return newResponse(svc.LogoutGame(id, int32(level), prof, res, int64(last), int64(online)))
+		return newResponse(svc.LogoutGame(id, int32(level), prof, res, int64(int32(last)), int32(tutor)))
 	case cmdSetNamelock:
-		id, p := q.quad(), q.penalty()
+		p := q.penalty()
 		if q.err != nil {
 			return rejected
 		}
-		return newResponse(svc.SetNamelock(id, p))
+		return newResponse(svc.SetNamelock(p))
 	case cmdBanishAccount:
-		id, p, final := q.quad(), q.penalty(), q.flag()
+		p, final := q.penalty(), q.flag()
 		if q.err != nil {
 			return rejected
 		}
-		b, r := svc.BanishAccount(id, p, final)
+		b, r := svc.BanishAccount(p, final)
 		out := newResponse(r)
 		if r.Code == accounts.OK {
 			out.quad(b.Number)
@@ -249,11 +251,11 @@ func (s *Session) dispatch(cmd byte, q *request) *response {
 		}
 		return out
 	case cmdSetNotation:
-		id, p := q.quad(), q.penalty()
+		p := q.penalty()
 		if q.err != nil {
 			return rejected
 		}
-		n, r := svc.SetNotation(id, p)
+		n, r := svc.SetNotation(p)
 		out := newResponse(r)
 		if r.Code == accounts.OK {
 			out.quad(n)
@@ -262,11 +264,11 @@ func (s *Session) dispatch(cmd byte, q *request) *response {
 	case cmdReportStatement:
 		return s.reportStatement(q)
 	case cmdBanishIPAddress:
-		id, p := q.quad(), q.penalty()
+		p := q.penalty()
 		if q.err != nil {
 			return rejected
 		}
-		return newResponse(svc.BanishIPAddress(id, p))
+		return newResponse(svc.BanishIPAddress(p))
 	case cmdLogCharacterDeath:
 		d := port.Death{Character: q.quad(), Level: int32(q.word()), Killer: q.quad(), KillerName: q.string(),
 			Unjustified: q.flag(), Time: int64(q.quad())}
@@ -339,18 +341,24 @@ func (s *Session) loginGame(q *request) *response {
 	return out
 }
 
+// reportStatement lê a denúncia: reportStatement(ulong gamemaster, char*
+// nome, char* motivo, char* comentário, ulong punição, ulong fala, int n,
+// ulong* ids, ulong* horas, ulong* personagens, char (*)[30] canais,
+// char (*)[256] textos) no query.c. As falas de número 0 não vêm (o
+// cliente as pula), mas o n as conta: a leitura para no fim do pedido.
 func (s *Session) reportStatement(q *request) *response {
-	r := port.Report{Reported: q.quad(), Reason: q.string(), Comment: q.string(), Gamemaster: q.string(),
-		Reporter: q.quad(), Statement: q.quad()}
+	gm, name, reason, comment := q.quad(), q.string(), q.string(), q.string()
+	number, statement := q.quad(), q.quad()
 	n := int(q.word())
+	var lines []port.StatementLine
 	for i := 0; i < n && q.err == nil && q.r.Remaining() > 0; i++ {
-		r.Lines = append(r.Lines, port.StatementLine{Time: int64(q.quad()), Character: q.quad(), Channel: q.quad(),
-			Name: q.string(), Text: q.string()})
+		lines = append(lines, port.StatementLine{ID: q.quad(), Time: int64(q.quad()), Character: q.quad(),
+			Channel: q.string(), Text: q.string()})
 	}
 	if q.err != nil {
 		return rejected
 	}
-	return newResponse(s.svc.ReportStatement(r))
+	return newResponse(s.svc.ReportStatement(gm, name, reason, comment, number, statement, lines))
 }
 
 func (s *Session) houses(cmd byte, q *request) *response {

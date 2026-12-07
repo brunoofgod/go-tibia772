@@ -29,14 +29,14 @@ const (
 
 // Punishment é uma punição registrada.
 type Punishment struct {
-	ID         uint32
-	Kind       Kind
-	Account    uint32
-	Character  uint32
-	IP         string
-	Gamemaster string
+	ID        uint32
+	Kind      Kind
+	Account   uint32
+	Character uint32
+	IP        string
+	// Gamemaster é o personagem que puniu.
+	Gamemaster uint32
 	Reason     string
-	Action     string
 	Comment    string
 	Time       int64
 	// Until é quando ela acaba; 0 é para sempre (ou não expira, nas

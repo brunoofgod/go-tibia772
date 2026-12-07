@@ -60,8 +60,8 @@ func cut29(s string) string { return s[:min(len(s), 29)] }
 
 func qmPunishment(r *rand.Rand) querymanager.Punishment {
 	return querymanager.Punishment{
-		Gamemaster: []string{"GM Synthetic", ""}[r.IntN(2)], Reason: []string{"Insulting", "Spam"}[r.IntN(2)],
-		Action: []string{"Notation", ""}[r.IntN(2)], Comment: []string{"a comment", ""}[r.IntN(2)],
+		Name: []string{"Synthetic Target", ""}[r.IntN(2)], IP: []string{"10.0.0.1", ""}[r.IntN(2)],
+		Reason: []string{"Insulting", ""}[r.IntN(2)], Comment: []string{"a comment", ""}[r.IntN(2)],
 	}
 }
 
@@ -126,7 +126,7 @@ func (w *qmWorld) step3(r *rand.Rand, where string) {
 	id := r.Uint32()
 	p := qmPunishment(r)
 	pp := func() []any {
-		return []any{a.str(p.Gamemaster), a.str(p.Reason), a.str(p.Action), a.str(p.Comment)}
+		return []any{a.str(p.Name), a.str(p.IP), a.str(p.Reason), a.str(p.Comment)}
 	}
 	callp := func(fn string, args ...any) emuclient.Result {
 		return call(t, w.emu, mn+fn, args...)
@@ -162,16 +162,16 @@ func (w *qmWorld) step3(r *rand.Rand, where string) {
 		var t1, t2, t3 []uint32
 		var names, texts []string
 		for i := range st {
-			st[i] = querymanager.Statement{Time: []uint32{0, 0, r.Uint32()}[r.IntN(3)], CharacterID: r.Uint32(), Channel: r.Uint32N(10),
-				Name: cut29(qmName(r)), Text: []string{"hello", "", "a longer statement text"}[r.IntN(3)]}
-			t1, t2, t3 = append(t1, st[i].Time), append(t2, st[i].CharacterID), append(t3, st[i].Channel)
-			names, texts = append(names, st[i].Name), append(texts, st[i].Text)
+			st[i] = querymanager.Statement{ID: []uint32{0, 0, r.Uint32()}[r.IntN(3)], Time: r.Uint32(), Character: r.Uint32N(10),
+				Channel: cut29(qmName(r)), Text: []string{"hello", "", "a longer statement text"}[r.IntN(3)]}
+			t1, t2, t3 = append(t1, st[i].ID), append(t2, st[i].Time), append(t3, st[i].Character)
+			names, texts = append(names, st[i].Channel), append(texts, st[i].Text)
 		}
-		reason, comment, gm := "Insulting", "synthetic", "GM Synthetic"
-		reporter, number := r.Uint32(), r.Uint32()
-		o = callp("15reportStatementEmPcS0_S0_mmiPmS1_S1_PA30_cPA256_c", w.obj, id, a.str(reason), a.str(comment), a.str(gm),
-			reporter, number, int32(n), a.u32s(t1), a.u32s(t2), a.u32s(t3), a.fixed(names, 30), a.fixed(texts, 256))
-		goRet, emuRet = q.ReportStatement(id, reason, comment, gm, reporter, number, st), int32(o.EAX)
+		name, reason, comment := "Synthetic Target", "Insulting", "synthetic"
+		number, statement := r.Uint32(), r.Uint32()
+		o = callp("15reportStatementEmPcS0_S0_mmiPmS1_S1_PA30_cPA256_c", w.obj, id, a.str(name), a.str(reason), a.str(comment),
+			number, statement, int32(n), a.u32s(t1), a.u32s(t2), a.u32s(t3), a.fixed(names, 30), a.fixed(texts, 256))
+		goRet, emuRet = q.ReportStatement(id, name, reason, comment, number, statement, st), int32(o.EAX)
 	case 4:
 		where += " banishIPAddress"
 		s := pp()

@@ -34,12 +34,12 @@ Os nomes de personagem têm até 29 bytes (o cliente lê com `max = 30`).
 | 10 | CheckAccountPassword | quad conta, string senha, string IP | — | 1 conta não existe ou apagada; 2 senha errada; 3 conta bloqueada por tentativas; 4 IP bloqueado **[escolha]** (o jogo não usa este comando; é das ferramentas) | conta as tentativas erradas (como no 20) |
 | 12 | LoginAdmin | quad conta, byte flag | byte n, n × (string nome, string host, 4 bytes IP, word porta), word último | 1 a conta não tem direito de admin | — |
 | 20 | LoginGame | quad conta, string nome, string senha, string IP, byte mundo privado, byte zero, byte cliente de gamemaster | quad id, string nome (como no banco), byte sexo (1 homem, 2 mulher), string guilda, string posto, string título, byte n amigos, n × (quad id, string nome), byte n direitos, n × string direito, byte premium ativado agora | ver a seção 4 | marca o personagem online (`is_online`); guarda o IP e a hora |
-| 21 | LogoutGame | quad id, word nível, string vocação, string cidade, quad hora do login, word minutos online | — | — | grava nível, vocação, cidade, último login; soma o tempo online; desmarca online |
-| 23 | SetNamelock | quad id, punição¹ | — | 1 personagem não existe; 2 já tem namelock; 3 o personagem tem `NO_BANISHMENT`; 4 **[escolha]** quem pune não tem direito | registra o namelock |
-| 25 | BanishAccount | quad id, punição¹, byte aviso final pedido | quad número, byte dias (0xff para sempre), byte foi aviso final | 1 não existe; 2 já banido; 3 `NO_BANISHMENT` | registra o banimento; os dias vêm da escala **[escolha]** (`punishment.NextBanishment`): o 1º tem 7 dias, o 2º tem 30 com aviso final, e depois de um aviso final é para sempre; pedir o aviso final dá 30 dias com aviso |
-| 26 | SetNotation | quad id, punição¹ | quad número | 1 não existe; 2 `NO_BANISHMENT` | registra a anotação; **[escolha]** a 5ª anotação vira banimento |
-| 27 | ReportStatement | quad id, string motivo, string comentário, string gamemaster, quad quem denuncia, quad número da fala, word n, n × (quad hora, quad id, quad canal, string nome, string texto) | — | 1 o personagem não existe; 2 a fala já foi denunciada | guarda a denúncia e o contexto |
-| 28 | BanishIPAddress | quad id, punição¹ | — | 1 não existe; 2 `NO_BANISHMENT` | bane o último IP do personagem |
+| 21 | LogoutGame | quad id, word nível, string vocação, string cidade, quad hora do login, word pontos de tutor | — | — | grava nível, vocação, cidade e último login; desmarca online; **[escolha]** os pontos de tutor não são guardados |
+| 23 | SetNamelock | quad gamemaster, punição¹ | — | 1 o nome não existe; 2 o nome "já foi aprovado" (**[escolha]**: o alvo é imune, `NO_BANISHMENT`); 3 já está denunciado (o jogo segue) | registra o namelock |
+| 25 | BanishAccount | quad gamemaster, punição¹, byte aviso final pedido | quad número, byte dias (0xff para sempre), byte foi aviso final | 1 o nome não existe; 2 o alvo é deus ou gamemaster (`NO_BANISHMENT`); 3 já banido (o jogo segue e derruba o jogador) | registra o banimento; os dias vêm da escala **[escolha]** (`punishment.NextBanishment`): o 1º tem 7 dias, o 2º tem 30 com aviso final, e depois de um aviso final é para sempre; pedir o aviso final dá 30 dias com aviso |
+| 26 | SetNotation | quad gamemaster, punição¹ | quad número | 1 o nome não existe; 2 o alvo é deus ou gamemaster | registra a anotação; **[escolha]** a 5ª anotação vira banimento |
+| 27 | ReportStatement | quad gamemaster, string nome do denunciado, string motivo, string comentário, quad número da punição aplicada junto, quad a fala denunciada, word n, n × (quad número da fala, quad hora, quad personagem, string canal, string texto); as falas de número 0 não vêm, mas o n as conta | — | 1 o nome não existe; 2 a fala já foi denunciada | guarda a denúncia e o contexto |
+| 28 | BanishIPAddress | quad gamemaster, punição¹ | — | 1 o nome não existe; 2 o alvo é deus ou gamemaster | bane o IP mandado (sem ele, o último do personagem) |
 | 29 | LogCharacterDeath | quad id, word nível, quad assassino (0 se não é jogador), string nome do assassino, byte injusta, quad hora | — | — | guarda a morte |
 | 30 | AddBuddy | quad conta, quad id do amigo | — | — | põe o amigo na lista da **conta** |
 | 31 | RemoveBuddy | quad conta, quad id do amigo | — | — | tira |
@@ -64,7 +64,9 @@ Os nomes de personagem têm até 29 bytes (o cliente lê com `max = 30`).
 | 52 | CancelHouseTransfer | word casa | — | — | cancela a transferência pendente |
 | 53 | LoadWorldConfig | — | byte tipo, byte hora do reboot (horas), 4 bytes IP, word porta, word máximo de jogadores, word reserva premium, word máximo de novatos, word reserva premium de novatos | — | — |
 
-¹ **punição** = string gamemaster, string motivo, string ação, string comentário.
+¹ **punição** = string nome do punido, string IP dele, string texto do motivo, string comentário. O `quad` antes é o personagem do **gamemaster** que pune.
+
+A forma vem do mangling do `query.c` (`setNotation(ulong, char*, char*, char*, char*, ulong&)`) e do `ProcessPunishmentOrder` do `writer.c`, que chama com `(GamemasterID, Name, IP, motivo, Comment)` e mostra o texto de cada recusa. A primeira versão deste contrato (R3b) tinha lido os campos como gamemaster, motivo, ação e comentário; a correção veio na R4b, ao ligar o writer. O cliente verificado não mudou, só os nomes dos campos dele.
 
 ## 4. Os motivos do LoginGame (resultado 1)
 O texto mostrado ao cliente é o do `communication.c` verificado (`loginFailures`). A ordem das conferências é uma **[escolha]** e segue a do QueryManager da comunidade.

@@ -164,5 +164,32 @@ CREATE TABLE house_transfers (
 	price     INTEGER NOT NULL,
 	PRIMARY KEY (world, house)
 );
+`, // 2: as punições guardam o id do gamemaster que puniu; as denúncias
+	// seguem o reportStatement do jogo (o número da punição, a fala
+	// denunciada única, as falas com o número e o canal pelo nome)
+	`
+ALTER TABLE punishments ADD COLUMN gamemaster_id INTEGER NOT NULL DEFAULT 0;
+DROP TABLE statement_lines;
+DROP TABLE statements;
+CREATE TABLE statements (
+	id         INTEGER PRIMARY KEY AUTOINCREMENT,
+	gamemaster INTEGER NOT NULL,
+	reported   INTEGER NOT NULL,
+	reason     TEXT    NOT NULL,
+	comment    TEXT    NOT NULL,
+	punishment INTEGER NOT NULL,
+	statement  INTEGER NOT NULL UNIQUE,
+	time       INTEGER NOT NULL
+);
+CREATE TABLE statement_lines (
+	report       INTEGER NOT NULL REFERENCES statements(id) ON DELETE CASCADE,
+	seq          INTEGER NOT NULL,
+	statement_id INTEGER NOT NULL,
+	time         INTEGER NOT NULL,
+	character    INTEGER NOT NULL,
+	channel      TEXT    NOT NULL,
+	text         TEXT    NOT NULL,
+	PRIMARY KEY (report, seq)
+);
 `,
 }

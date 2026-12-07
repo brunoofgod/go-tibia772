@@ -309,14 +309,15 @@ func equalFold(a, b string) bool {
 	return true
 }
 
-// LogoutGame grava o fim da sessão e tira o personagem de online.
-func (s *Service) LogoutGame(id uint32, level int32, profession, residence string, lastLogin int64, onlineTime int64) Result {
+// LogoutGame grava o fim da sessão e tira o personagem de online. Os
+// pontos de tutor (o último campo do logoutGame) não são guardados
+// [escolha]: o banco não tem o sistema de tutores do site.
+func (s *Service) LogoutGame(id uint32, level int32, profession, residence string, lastLogin int64, _ int32) Result {
 	c, err := s.Store.CharacterByID(id)
 	if err != nil {
 		return failed
 	}
 	c.Level, c.Profession, c.Residence, c.LastLogin = level, profession, residence, lastLogin
-	c.OnlineTime += onlineTime
 	c.Online = false
 	return s.result(s.Store.SaveCharacter(c))
 }
@@ -388,14 +389,29 @@ func (s *Service) RemoveBuddy(number, buddy uint32) Result {
 
 // ---- as punições ----
 
-// Penalty são os dados de uma punição vindos do jogo.
+// Penalty é uma punição vinda do jogo (o ProcessPunishmentOrder do
+// writer.c): o personagem do gamemaster que pune, o nome e o IP do punido,
+// o texto do motivo e o comentário.
 type Penalty struct {
-	Gamemaster, Reason, Action, Comment string
+	Gamemaster      uint32
+	Name, IP        string
+	Reason, Comment string
 }
 
-// target lê o personagem e diz se ele pode ser punido.
-func (s *Service) target(id uint32) (account.Character, account.Account, bool, error) {
-	c, err := s.Store.CharacterByID(id)
+// Os motivos das recusas das punições (as mensagens do writer.c).
+const (
+	PunishNoPlayer   = 1 // "A player with this name does not exist."
+	PunishImmune     = 2 // "You may not report a god or gamemaster."
+	NamelockApproved = 2 // SetNamelock: "This name has already been approved."
+	NamelockAlready  = 3 // SetNamelock: "This player has already been reported."
+	BanishAlready    = 3 // BanishAccount: "has already been banished"
+	ReportAlready    = 2 // ReportStatement: "Statement has already been reported."
+)
+
+// target lê o punido pelo nome e diz se ele é imune (NO_BANISHMENT na
+// conta ou no personagem: os deuses e os gamemasters).
+func (s *Service) target(name string) (account.Character, account.Account, bool, error) {
+	c, err := s.Store.CharacterByName(name)
 	if err != nil {
 		return c, account.Account{}, false, err
 	}
@@ -409,8 +425,7 @@ func (s *Service) target(id uint32) (account.Character, account.Account, bool, e
 
 func (s *Service) punish(kind punishment.Kind, c account.Character, p Penalty, ip string, until int64, final bool) (uint32, error) {
 	return s.Store.AddPunishment(punishment.Punishment{Kind: kind, Account: c.Account, Character: c.ID, IP: ip,
-		Gamemaster: p.Gamemaster, Reason: p.Reason, Action: p.Action, Comment: p.Comment, Time: s.Now(),
-		Until: until, FinalWarning: final})
+		Gamemaster: p.Gamemaster, Reason: p.Reason, Comment: p.Comment, Time: s.Now(), Until: until, FinalWarning: final})
 }
 
 // banish bane a conta do personagem pela escala.
@@ -429,21 +444,21 @@ func (s *Service) banish(c account.Character, p Penalty, finalRequested bool) (u
 }
 
 // SetNotation anota o personagem; a quinta anotação bane a conta.
-func (s *Service) SetNotation(id uint32, p Penalty) (uint32, Result) {
-	c, _, immune, err := s.target(id)
+func (s *Service) SetNotation(p Penalty) (uint32, Result) {
+	c, _, immune, err := s.target(p.Name)
 	switch {
 	case errors.Is(err, port.ErrNotFound):
-		return 0, refuse(1)
+		return 0, refuse(PunishNoPlayer)
 	case err != nil:
 		return 0, failed
 	case immune:
-		return 0, refuse(2)
+		return 0, refuse(PunishImmune)
 	}
 	n, err := s.punish(punishment.Notation, c, p, "", 0, false)
 	if err != nil {
 		return 0, failed
 	}
-	notes, err := s.Store.Punishments(punishment.Notation, 0, id, "")
+	notes, err := s.Store.Punishments(punishment.Notation, 0, c.ID, "")
 	if err != nil {
 		return 0, failed
 	}
@@ -455,18 +470,19 @@ func (s *Service) SetNotation(id uint32, p Penalty) (uint32, Result) {
 	return n, ok
 }
 
-// SetNamelock bloqueia o nome.
-func (s *Service) SetNamelock(id uint32, p Penalty) Result {
-	c, _, immune, err := s.target(id)
+// SetNamelock bloqueia o nome. [escolha] o nome de um imune conta como
+// "já aprovado" (2).
+func (s *Service) SetNamelock(p Penalty) Result {
+	c, _, immune, err := s.target(p.Name)
 	switch {
 	case errors.Is(err, port.ErrNotFound):
-		return refuse(1)
+		return refuse(PunishNoPlayer)
 	case err != nil:
 		return failed
-	case c.Namelock:
-		return refuse(2)
 	case immune:
-		return refuse(3)
+		return refuse(NamelockApproved)
+	case c.Namelock:
+		return refuse(NamelockAlready)
 	}
 	if _, err := s.punish(punishment.Namelock, c, p, "", 0, false); err != nil {
 		return failed
@@ -483,22 +499,22 @@ type Banishment struct {
 }
 
 // BanishAccount bane a conta do personagem.
-func (s *Service) BanishAccount(id uint32, p Penalty, finalRequested bool) (Banishment, Result) {
-	c, a, immune, err := s.target(id)
+func (s *Service) BanishAccount(p Penalty, finalRequested bool) (Banishment, Result) {
+	c, a, immune, err := s.target(p.Name)
 	switch {
 	case errors.Is(err, port.ErrNotFound):
-		return Banishment{}, refuse(1)
+		return Banishment{}, refuse(PunishNoPlayer)
 	case err != nil:
 		return Banishment{}, failed
+	case immune:
+		return Banishment{}, refuse(PunishImmune)
 	}
 	active, err := s.activePunishment(punishment.AccountBanishment, a.Number, 0, "", s.Now())
 	switch {
 	case err != nil:
 		return Banishment{}, failed
 	case active:
-		return Banishment{}, refuse(2)
-	case immune:
-		return Banishment{}, refuse(3)
+		return Banishment{}, refuse(BanishAlready)
 	}
 	n, days, final, err := s.banish(c, p, finalRequested)
 	if err != nil {
@@ -507,32 +523,40 @@ func (s *Service) BanishAccount(id uint32, p Penalty, finalRequested bool) (Bani
 	return Banishment{Number: n, Days: days, FinalWarning: final}, ok
 }
 
-// BanishIPAddress bane o último IP do personagem.
-func (s *Service) BanishIPAddress(id uint32, p Penalty) Result {
-	c, _, immune, err := s.target(id)
+// BanishIPAddress bane o IP do personagem (o que o jogo mandou; sem ele, o
+// último do banco).
+func (s *Service) BanishIPAddress(p Penalty) Result {
+	c, _, immune, err := s.target(p.Name)
 	switch {
 	case errors.Is(err, port.ErrNotFound):
-		return refuse(1)
+		return refuse(PunishNoPlayer)
 	case err != nil:
 		return failed
 	case immune:
-		return refuse(2)
+		return refuse(PunishImmune)
 	}
-	_, err = s.punish(punishment.IPBanishment, c, p, c.LastIP, 0, false)
+	ip := p.IP
+	if ip == "" {
+		ip = c.LastIP
+	}
+	_, err = s.punish(punishment.IPBanishment, c, p, ip, 0, false)
 	return s.result(err)
 }
 
-// ReportStatement guarda a denúncia.
-func (s *Service) ReportStatement(r port.Report) Result {
-	if _, err := s.Store.CharacterByID(r.Reported); errors.Is(err, port.ErrNotFound) {
-		return refuse(1)
+// ReportStatement guarda a denúncia da fala.
+func (s *Service) ReportStatement(gamemaster uint32, name, reason, comment string, number, statement uint32,
+	lines []port.StatementLine) Result {
+	c, err := s.Store.CharacterByName(name)
+	if errors.Is(err, port.ErrNotFound) {
+		return refuse(PunishNoPlayer)
 	} else if err != nil {
 		return failed
 	}
-	r.Time = s.Now()
-	err := s.Store.AddReport(r)
+	r := port.Report{Gamemaster: gamemaster, Reported: c.ID, Reason: reason, Comment: comment, Punishment: number,
+		Statement: statement, Time: s.Now(), Lines: lines}
+	err = s.Store.AddReport(r)
 	if errors.Is(err, port.ErrExists) {
-		return refuse(2)
+		return refuse(ReportAlready)
 	}
 	return s.result(err)
 }

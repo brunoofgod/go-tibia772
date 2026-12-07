@@ -53,7 +53,8 @@ type AccountStore interface {
 	// (o zero e o vazio não filtram).
 	Punishments(kind punishment.Kind, accountNumber, character uint32, ip string) ([]punishment.Punishment, error)
 	AddReport(r Report) error
-	Reported(character, statement uint32) (bool, error)
+	// Reported diz se a fala já foi denunciada.
+	Reported(statement uint32) (bool, error)
 
 	// O mundo.
 	World(name string) (World, error)
@@ -113,24 +114,27 @@ type Death struct {
 	Time        int64
 }
 
-// Report é uma denúncia de fala (reportStatement).
+// Report é uma denúncia de fala (reportStatement): quem denuncia (o
+// gamemaster), o denunciado, o motivo, o comentário, o número da punição
+// aplicada junto (0: nenhuma), a fala denunciada e as falas do contexto.
 type Report struct {
+	Gamemaster uint32
 	Reported   uint32
 	Reason     string
 	Comment    string
-	Gamemaster string
-	Reporter   uint32
+	Punishment uint32
 	Statement  uint32
 	Time       int64
 	Lines      []StatementLine
 }
 
-// StatementLine é uma fala do contexto da denúncia.
+// StatementLine é uma fala do contexto da denúncia: o número dela, a hora,
+// quem falou, o canal (o nome) e o texto.
 type StatementLine struct {
+	ID        uint32
 	Time      int64
 	Character uint32
-	Channel   uint32
-	Name      string
+	Channel   string
 	Text      string
 }
 

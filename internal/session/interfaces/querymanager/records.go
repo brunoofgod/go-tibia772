@@ -56,16 +56,16 @@ func (q *Connection) simple(fn string, ret int32, ok func()) int32 {
 	return 0
 }
 
-// Punishment são os dados de uma punição: quem pune, o motivo, a ação e o
-// comentário.
+// Punishment são os dados de uma punição: o nome e o IP do punido, o
+// texto do motivo e o comentário (os char* de setNotation e das outras).
 type Punishment struct {
-	Gamemaster, Reason, Action, Comment string
+	Name, IP, Reason, Comment string
 }
 
 func (q *Connection) sendPunishment(p *Punishment) {
-	q.SendString(p.Gamemaster)
+	q.SendString(p.Name)
+	q.SendString(p.IP)
 	q.SendString(p.Reason)
-	q.SendString(p.Action)
 	q.SendString(p.Comment)
 }
 
@@ -73,9 +73,9 @@ func (q *Connection) sendPunishment(p *Punishment) {
 // 1 e 2, -1.
 //
 // origin: TQueryManagerConnection::setNotation @0x080e3240 (query.c)
-func (q *Connection) SetNotation(id uint32, p *Punishment, number *uint32) int32 {
+func (q *Connection) SetNotation(gamemaster uint32, p *Punishment, number *uint32) int32 {
 	q.PrepareQuery(cmdSetNotation)
-	q.SendQuad(id)
+	q.SendQuad(gamemaster)
 	q.sendPunishment(p)
 	return q.answer("setNotation", q.ExecuteQuery(queryTimeout, true), 2, func() { *number = q.GetQuad() })
 }
@@ -83,9 +83,9 @@ func (q *Connection) SetNotation(id uint32, p *Punishment, number *uint32) int32
 // SetNamelock bloqueia o nome: 0, as recusas 1 a 4, -1.
 //
 // origin: TQueryManagerConnection::setNamelock @0x080e34f0 (query.c)
-func (q *Connection) SetNamelock(id uint32, p *Punishment) int32 {
+func (q *Connection) SetNamelock(gamemaster uint32, p *Punishment) int32 {
 	q.PrepareQuery(cmdSetNamelock)
-	q.SendQuad(id)
+	q.SendQuad(gamemaster)
 	q.sendPunishment(p)
 	return q.answer("setNamelock", q.ExecuteQuery(queryTimeout, true), 4, nil)
 }
@@ -95,9 +95,9 @@ func (q *Connection) SetNamelock(id uint32, p *Punishment) int32 {
 // do aviso final.
 //
 // origin: TQueryManagerConnection::banishAccount @0x080e3760 (query.c)
-func (q *Connection) BanishAccount(id uint32, p *Punishment, finalWarning *bool, days *int32, number *uint32) int32 {
+func (q *Connection) BanishAccount(gamemaster uint32, p *Punishment, finalWarning *bool, days *int32, number *uint32) int32 {
 	q.PrepareQuery(cmdBanishAccount)
-	q.SendQuad(id)
+	q.SendQuad(gamemaster)
 	q.sendPunishment(p)
 	b := byte(0)
 	if *finalWarning {
@@ -115,44 +115,44 @@ func (q *Connection) BanishAccount(id uint32, p *Punishment, finalWarning *bool,
 	})
 }
 
-// Statement é uma fala da denúncia: a hora, o personagem, o canal, o nome e
-// o texto.
+// Statement é uma fala do contexto da denúncia: o número, a hora, quem
+// falou, o canal (o nome) e o texto.
 type Statement struct {
-	Time, CharacterID, Channel uint32
-	Name, Text                 string
+	ID, Time, Character uint32
+	Channel, Text       string
 }
 
-// ReportStatement denuncia a fala: o denunciado, o motivo, o comentário, o
-// gamemaster, o número da fala denunciada e as falas do contexto (só as de
-// hora diferente de 0): 0, as recusas 1 e 2, -1.
-// QUIRK: o número das falas mandado é o total menos as de hora 0 do começo;
-// as de hora 0 depois da primeira não são mandadas mas contam.
-//
+// ReportStatement denuncia a fala: o gamemaster que denuncia, o nome do
+// denunciado, o motivo, o comentário, o número da punição aplicada junto, a
+// fala denunciada e as falas do contexto (só as de número diferente de 0):
+// 0, as recusas 1 e 2, -1.
+// QUIRK: o número das falas mandado é o total menos as de número 0 do
+// começo; as de número 0 depois da primeira não são mandadas mas contam.
 // origin: TQueryManagerConnection::reportStatement @0x080e3b00 (query.c)
-func (q *Connection) ReportStatement(id uint32, reason, comment, gm string, reporter, number uint32, statements []Statement) int32 {
+func (q *Connection) ReportStatement(gamemaster uint32, name, reason, comment string, number, statement uint32, statements []Statement) int32 {
 	q.PrepareQuery(cmdReportStatement)
-	q.SendQuad(id)
+	q.SendQuad(gamemaster)
+	q.SendString(name)
 	q.SendString(reason)
 	q.SendString(comment)
-	q.SendString(gm)
-	q.SendQuad(reporter)
 	q.SendQuad(number)
+	q.SendQuad(statement)
 	n := int32(len(statements))
 	for _, s := range statements {
-		if s.Time != 0 {
+		if s.ID != 0 {
 			break
 		}
 		n--
 	}
 	q.SendWord(uint16(n))
 	for _, s := range statements {
-		if s.Time == 0 {
+		if s.ID == 0 {
 			continue
 		}
+		q.SendQuad(s.ID)
 		q.SendQuad(s.Time)
-		q.SendQuad(s.CharacterID)
-		q.SendQuad(s.Channel)
-		q.SendString(s.Name)
+		q.SendQuad(s.Character)
+		q.SendString(s.Channel)
 		q.SendString(s.Text)
 	}
 	return q.answer("reportStatement", q.ExecuteQuery(reportTimeout, true), 2, nil)
@@ -161,9 +161,9 @@ func (q *Connection) ReportStatement(id uint32, reason, comment, gm string, repo
 // BanishIPAddress bane o IP do personagem: 0, as recusas 1 e 2, -1.
 //
 // origin: TQueryManagerConnection::banishIPAddress @0x080e3fc0 (query.c)
-func (q *Connection) BanishIPAddress(id uint32, p *Punishment) int32 {
+func (q *Connection) BanishIPAddress(gamemaster uint32, p *Punishment) int32 {
 	q.PrepareQuery(cmdBanishIPAddress)
-	q.SendQuad(id)
+	q.SendQuad(gamemaster)
 	q.sendPunishment(p)
 	return q.answer("banishIPAddress", q.ExecuteQuery(queryTimeout, true), 2, nil)
 }

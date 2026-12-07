@@ -287,12 +287,8 @@ func TestSessionCommands(t *testing.T) {
 		t.Fatal("LogoutGame")
 	}
 	c, _ := f.store.CharacterByID(f.amy)
-	if c.Online || c.Level != 12 || c.Profession != "Knight" || c.Residence != "Synthtown" || c.OnlineTime != 30 {
+	if c.Online || c.Level != 12 || c.Profession != "Knight" || c.Residence != "Synthtown" || c.LastLogin != f.now {
 		t.Fatalf("logout %+v", c)
-	}
-	q.LogoutGame(f.amy, 12, "Knight", "Synthtown", int32(f.now), 15)
-	if c, _ := f.store.CharacterByID(f.amy); c.OnlineTime != 45 {
-		t.Fatalf("o tempo online soma: %d", c.OnlineTime)
 	}
 	if q.AddBuddy(accA, f.cid) != 0 || q.AddBuddy(accA, 9999) != 0 || q.RemoveBuddy(accA, 9999) != 0 {
 		t.Fatal("amigos")
@@ -336,66 +332,84 @@ func TestPunishments(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
 	q := f.conn
-	p := &qm.Punishment{Gamemaster: "GM Synth", Reason: "r", Action: "a", Comment: "c"}
+	gm := f.bob // quem pune
+	pen := func(name string) *qm.Punishment {
+		return &qm.Punishment{Name: name, IP: "10.0.0.9", Reason: "Insulting", Comment: "c"}
+	}
 	var num uint32
-	if q.SetNotation(9999, p, &num) != 1 {
+	if q.SetNotation(gm, pen("Ninguem"), &num) != accounts.PunishNoPlayer {
 		t.Fatal("anotação de inexistente")
 	}
 	for i := 0; i < punishment.NotationsForBanishment; i++ {
-		if q.SetNotation(f.cid, p, &num) != 0 || num == 0 {
+		if q.SetNotation(gm, pen("Cid Synth"), &num) != 0 || num == 0 {
 			t.Fatalf("anotação %d", i)
 		}
+	}
+	ps, _ := f.store.Punishments(punishment.Notation, 0, f.cid, "")
+	if len(ps) != punishment.NotationsForBanishment || ps[0].Gamemaster != gm || ps[0].Reason != "Insulting" {
+		t.Fatalf("anotações %+v", ps)
 	}
 	// a quinta anotação baniu a conta B
 	if bs, _ := f.store.Punishments(punishment.AccountBanishment, accB, 0, ""); len(bs) != 1 {
 		t.Fatal("a quinta anotação não baniu")
 	}
 	final, days := false, int32(0)
-	if q.BanishAccount(f.cid, p, &final, &days, &num) != 2 {
+	if q.BanishAccount(gm, pen("Cid Synth"), &final, &days, &num) != accounts.BanishAlready {
 		t.Fatal("já banida")
 	}
 	// a conta A: a escala
-	if q.BanishAccount(f.amy, p, &final, &days, &num) != 0 || days != punishment.FirstBanishmentDays || final {
+	if q.BanishAccount(gm, pen("Amy Synth"), &final, &days, &num) != 0 || days != punishment.FirstBanishmentDays || final {
 		t.Fatalf("1º banimento %d %v", days, final)
 	}
 	f.now += 8 * 86400
-	if q.BanishAccount(f.amy, p, &final, &days, &num) != 0 || days != punishment.FinalWarningDays || !final {
+	if q.BanishAccount(gm, pen("Amy Synth"), &final, &days, &num) != 0 || days != punishment.FinalWarningDays || !final {
 		t.Fatalf("2º banimento %d %v", days, final)
 	}
 	f.now += 31 * 86400
 	final = false
-	if q.BanishAccount(f.amy, p, &final, &days, &num) != 0 || days != -1 || final {
+	if q.BanishAccount(gm, pen("Amy Synth"), &final, &days, &num) != 0 || days != -1 || final {
 		t.Fatalf("3º banimento %d %v", days, final)
 	}
-	if q.BanishAccount(9999, p, &final, &days, &num) != 1 {
+	if q.BanishAccount(gm, pen("Ninguem"), &final, &days, &num) != accounts.PunishNoPlayer {
 		t.Fatal("banir inexistente")
 	}
-	// NO_BANISHMENT
+	// NO_BANISHMENT: o deus ou gamemaster
 	f.store.SetCharacterRights(f.bob, []string{accounts.RightNoBanish})
-	if q.SetNotation(f.bob, p, &num) != 2 || q.SetNamelock(f.bob, p) != 3 || q.BanishIPAddress(f.bob, p) != 2 {
+	if q.SetNotation(gm, pen("Bob Synth"), &num) != accounts.PunishImmune ||
+		q.SetNamelock(gm, pen("Bob Synth")) != accounts.NamelockApproved ||
+		q.BanishAccount(gm, pen("Bob Synth"), &final, &days, &num) != accounts.PunishImmune ||
+		q.BanishIPAddress(gm, pen("Bob Synth")) != accounts.PunishImmune {
 		t.Fatal("NO_BANISHMENT")
 	}
-	if q.SetNamelock(f.cid, p) != 0 || q.SetNamelock(f.cid, p) != 2 || q.SetNamelock(9999, p) != 1 {
+	if q.SetNamelock(gm, pen("Cid Synth")) != 0 || q.SetNamelock(gm, pen("Cid Synth")) != accounts.NamelockAlready ||
+		q.SetNamelock(gm, pen("Ninguem")) != accounts.PunishNoPlayer {
 		t.Fatal("namelock")
 	}
 	if c, _ := f.store.CharacterByID(f.cid); !c.Namelock {
 		t.Fatal("namelock gravado")
 	}
-	if q.BanishIPAddress(f.cid, p) != 0 || q.BanishIPAddress(9999, p) != 1 {
+	if q.BanishIPAddress(gm, pen("Cid Synth")) != 0 || q.BanishIPAddress(gm, pen("Ninguem")) != accounts.PunishNoPlayer {
 		t.Fatal("BanishIPAddress")
 	}
-	sts := []qm.Statement{{Time: 0}, {Time: 5, CharacterID: f.cid, Channel: 1, Name: "Cid Synth", Text: "oi"}}
-	if q.ReportStatement(f.cid, "spam", "c", "GM Synth", f.amy, 77, sts) != 0 {
+	if ips, _ := f.store.Punishments(punishment.IPBanishment, 0, 0, "10.0.0.9"); len(ips) != 1 {
+		t.Fatal("o IP mandado pelo jogo")
+	}
+	// a denúncia: as falas de número 0 não vão
+	sts := []qm.Statement{{ID: 0}, {ID: 76, Time: 4, Character: f.amy, Channel: "Game-Chat", Text: "oi"},
+		{ID: 77, Time: 5, Character: f.cid, Channel: "Game-Chat", Text: "ei"}}
+	if q.ReportStatement(gm, "Cid Synth", "Insulting", "c", num, 77, sts) != 0 {
 		t.Fatalf("denúncia %v", f.env.errs)
 	}
-	if q.ReportStatement(f.cid, "spam", "c", "GM Synth", f.amy, 77, sts) != 2 ||
-		q.ReportStatement(9999, "spam", "c", "GM", f.amy, 1, nil) != 1 {
+	lines, _ := f.store.ReportLines(77)
+	if len(lines) != 2 || lines[0].ID != 76 || lines[1].Character != f.cid || lines[1].Channel != "Game-Chat" || lines[1].Text != "ei" {
+		t.Fatalf("falas %+v", lines)
+	}
+	if q.ReportStatement(gm, "Cid Synth", "Insulting", "c", 0, 77, sts) != accounts.ReportAlready ||
+		q.ReportStatement(gm, "Ninguem", "Insulting", "c", 0, 1, nil) != accounts.PunishNoPlayer {
 		t.Fatal("denúncia repetida ou de inexistente")
 	}
-	for _, e := range f.env.errs {
-		if !strings.Contains(e, "Fehlercode") {
-			t.Fatalf("o cliente registrou erros: %v", f.env.errs)
-		}
+	if len(f.env.errs) != 0 {
+		t.Fatalf("o cliente registrou erros: %v", f.env.errs)
 	}
 }
 

@@ -385,10 +385,9 @@ func (s *Store) LogDeath(d port.Death) error {
 
 // AddPunishment guarda a punição e devolve o número dela.
 func (s *Store) AddPunishment(p punishment.Punishment) (uint32, error) {
-	r, err := s.db.Exec(`INSERT INTO punishments (kind, account, character, ip, gamemaster, reason, action, comment,
-		time, until, final_warning) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		p.Kind, p.Account, p.Character, p.IP, p.Gamemaster, p.Reason, p.Action, p.Comment, p.Time, p.Until,
-		b2i(p.FinalWarning))
+	r, err := s.db.Exec(`INSERT INTO punishments (kind, account, character, ip, gamemaster, gamemaster_id, reason,
+		action, comment, time, until, final_warning) VALUES (?, ?, ?, ?, '', ?, ?, '', ?, ?, ?, ?)`,
+		p.Kind, p.Account, p.Character, p.IP, p.Gamemaster, p.Reason, p.Comment, p.Time, p.Until, b2i(p.FinalWarning))
 	if err != nil {
 		return 0, err
 	}
@@ -399,7 +398,7 @@ func (s *Store) AddPunishment(p punishment.Punishment) (uint32, error) {
 // Punishments são as punições do tipo, filtradas pela conta, pelo
 // personagem e pelo IP que não forem zero ou vazios, em ordem.
 func (s *Store) Punishments(kind punishment.Kind, number, character uint32, ip string) ([]punishment.Punishment, error) {
-	q := `SELECT id, kind, account, character, ip, gamemaster, reason, action, comment, time, until, final_warning
+	q := `SELECT id, kind, account, character, ip, gamemaster_id, reason, comment, time, until, final_warning
 		FROM punishments WHERE kind = ?`
 	args := []any{kind}
 	if number != 0 {
@@ -423,8 +422,8 @@ func (s *Store) Punishments(kind punishment.Kind, number, character uint32, ip s
 	for rows.Next() {
 		var p punishment.Punishment
 		var final int
-		if err := rows.Scan(&p.ID, &p.Kind, &p.Account, &p.Character, &p.IP, &p.Gamemaster, &p.Reason, &p.Action,
-			&p.Comment, &p.Time, &p.Until, &final); err != nil {
+		if err := rows.Scan(&p.ID, &p.Kind, &p.Account, &p.Character, &p.IP, &p.Gamemaster, &p.Reason, &p.Comment,
+			&p.Time, &p.Until, &final); err != nil {
 			return nil, err
 		}
 		p.FinalWarning = final != 0
@@ -437,8 +436,8 @@ func (s *Store) Punishments(kind punishment.Kind, number, character uint32, ip s
 // é ErrExists.
 func (s *Store) AddReport(r port.Report) error {
 	return s.tx(func(tx *sql.Tx) error {
-		res, err := tx.Exec(`INSERT INTO statements (reported, reason, comment, gamemaster, reporter, statement, time)
-			VALUES (?, ?, ?, ?, ?, ?, ?)`, r.Reported, r.Reason, r.Comment, r.Gamemaster, r.Reporter, r.Statement, r.Time)
+		res, err := tx.Exec(`INSERT INTO statements (gamemaster, reported, reason, comment, punishment, statement, time)
+			VALUES (?, ?, ?, ?, ?, ?, ?)`, r.Gamemaster, r.Reported, r.Reason, r.Comment, r.Punishment, r.Statement, r.Time)
 		if isUnique(err) {
 			return port.ErrExists
 		}
@@ -447,8 +446,8 @@ func (s *Store) AddReport(r port.Report) error {
 		}
 		id, _ := res.LastInsertId()
 		for i, l := range r.Lines {
-			if _, err := tx.Exec(`INSERT INTO statement_lines (report, seq, time, character, channel, name, text)
-				VALUES (?, ?, ?, ?, ?, ?, ?)`, id, i, l.Time, l.Character, l.Channel, l.Name, l.Text); err != nil {
+			if _, err := tx.Exec(`INSERT INTO statement_lines (report, seq, statement_id, time, character, channel, text)
+				VALUES (?, ?, ?, ?, ?, ?, ?)`, id, i, l.ID, l.Time, l.Character, l.Channel, l.Text); err != nil {
 				return err
 			}
 		}
@@ -456,11 +455,31 @@ func (s *Store) AddReport(r port.Report) error {
 	})
 }
 
-// Reported diz se a fala do personagem já foi denunciada.
-func (s *Store) Reported(character, statement uint32) (bool, error) {
+// Reported diz se a fala já foi denunciada.
+func (s *Store) Reported(statement uint32) (bool, error) {
 	var n int
-	err := s.db.QueryRow("SELECT COUNT(*) FROM statements WHERE reported = ? AND statement = ?", character, statement).Scan(&n)
+	err := s.db.QueryRow("SELECT COUNT(*) FROM statements WHERE statement = ?", statement).Scan(&n)
 	return n > 0, err
+}
+
+// ReportLines são as falas guardadas de uma denúncia (pela fala
+// denunciada), em ordem.
+func (s *Store) ReportLines(statement uint32) ([]port.StatementLine, error) {
+	rows, err := s.db.Query(`SELECT l.statement_id, l.time, l.character, l.channel, l.text FROM statement_lines l
+		JOIN statements s ON s.id = l.report WHERE s.statement = ? ORDER BY l.seq`, statement)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []port.StatementLine
+	for rows.Next() {
+		var l port.StatementLine
+		if err := rows.Scan(&l.ID, &l.Time, &l.Character, &l.Channel, &l.Text); err != nil {
+			return nil, err
+		}
+		out = append(out, l)
+	}
+	return out, rows.Err()
 }
 
 // ---- o mundo ----

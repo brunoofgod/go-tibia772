@@ -235,17 +235,17 @@ func (q *Connection) LoginGame(account uint32, name *string, password, ip string
 }
 
 // LogoutGame é a saída do personagem: o nível, a vocação, a cidade, a hora
-// do login e o tempo online; 0 ok, -1 a falha.
+// do login e os pontos de tutor; 0 ok, -1 a falha.
 //
 // origin: TQueryManagerConnection::logoutGame @0x080e3010 (query.c)
-func (q *Connection) LogoutGame(id uint32, level int32, profession, residence string, lastLogin int32, onlineTime int32) int32 {
+func (q *Connection) LogoutGame(id uint32, level int32, profession, residence string, lastLogin int32, tutorPoints int32) int32 {
 	q.PrepareQuery(cmdLogoutGame)
 	q.SendQuad(id)
 	q.SendWord(uint16(level))
 	q.SendString(profession)
 	q.SendString(residence)
 	q.SendQuad(uint32(lastLogin))
-	q.SendWord(uint16(onlineTime))
+	q.SendWord(uint16(tutorPoints))
 	if q.ExecuteQuery(gameTimeout, true) != ResultOK {
 		return -1
 	}

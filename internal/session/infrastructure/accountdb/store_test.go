@@ -193,14 +193,14 @@ func TestPunishmentsAndReports(t *testing.T) {
 	s := open(t)
 	must(t, s.LogDeath(port.Death{Character: 1, Level: 5, KillerName: "a rat", Time: 10}))
 	n1, err := s.AddPunishment(punishment.Punishment{Kind: punishment.AccountBanishment, Account: 111, Character: 1,
-		Gamemaster: "GM", Reason: "r", Action: "a", Comment: "c", Time: 10, Until: 20, FinalWarning: true})
+		Gamemaster: 9, Reason: "r", Comment: "c", Time: 10, Until: 20, FinalWarning: true})
 	must(t, err)
 	n2, _ := s.AddPunishment(punishment.Punishment{Kind: punishment.IPBanishment, IP: "10.0.0.1", Time: 10})
 	if n2 != n1+1 {
 		t.Fatal("números")
 	}
 	ps, _ := s.Punishments(punishment.AccountBanishment, 111, 0, "")
-	if len(ps) != 1 || !ps[0].FinalWarning || ps[0].Until != 20 || ps[0].Gamemaster != "GM" {
+	if len(ps) != 1 || !ps[0].FinalWarning || ps[0].Until != 20 || ps[0].Gamemaster != 9 {
 		t.Fatalf("banimentos %+v", ps)
 	}
 	if ps, _ := s.Punishments(punishment.AccountBanishment, 222, 0, ""); len(ps) != 0 {
@@ -212,17 +212,23 @@ func TestPunishmentsAndReports(t *testing.T) {
 	if ps, _ := s.Punishments(punishment.IPBanishment, 0, 7, ""); len(ps) != 0 {
 		t.Fatal("filtro do personagem")
 	}
-	r := port.Report{Reported: 1, Statement: 77, Reason: "x", Time: 5,
-		Lines: []port.StatementLine{{Time: 4, Character: 1, Name: "A", Text: "oi"}, {Time: 5, Character: 2, Name: "B", Text: "ei"}}}
+	r := port.Report{Gamemaster: 9, Reported: 1, Statement: 77, Punishment: n1, Reason: "x", Time: 5,
+		Lines: []port.StatementLine{{ID: 76, Time: 4, Character: 1, Channel: "Game-Chat", Text: "oi"},
+			{ID: 77, Time: 5, Character: 2, Channel: "Game-Chat", Text: "ei"}}}
 	must(t, s.AddReport(r))
 	if err := s.AddReport(r); !errors.Is(err, port.ErrExists) {
 		t.Fatalf("denúncia repetida: %v", err)
 	}
-	if ok, _ := s.Reported(1, 77); !ok {
+	if ok, _ := s.Reported(77); !ok {
 		t.Fatal("Reported")
 	}
-	if ok, _ := s.Reported(1, 78); ok {
+	if ok, _ := s.Reported(78); ok {
 		t.Fatal("Reported outra")
+	}
+	lines, err := s.ReportLines(77)
+	must(t, err)
+	if len(lines) != 2 || lines[1].ID != 77 || lines[1].Channel != "Game-Chat" || lines[0].Text != "oi" {
+		t.Fatalf("falas %+v", lines)
 	}
 }
 
