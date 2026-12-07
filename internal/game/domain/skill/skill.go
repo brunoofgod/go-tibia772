@@ -61,6 +61,7 @@ const (
 	NrFist       = 11
 	NrFishing    = 13
 	NrFed        = 14
+	NrShining    = 15 // a luz (SKILL_LIGHT)
 	NrSoulpoints = 22
 	Count        = 25 // tamanho de TSkillBase::Skills
 )

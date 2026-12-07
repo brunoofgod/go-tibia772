@@ -72,6 +72,7 @@ const (
 	tDoor         = 135
 	tDoorOpen     = 136
 	tBed          = 137
+	tSlotBag      = 138 // o espaço da mochila (INVENTORY_CONTAINER)
 	lastFieldType = tFieldFireD + 7
 )
 
@@ -87,18 +88,27 @@ func objectTypes() []objectType {
 	ts := []objectType{
 		{id: 0, name: "", flags: []string{"Container"}},  // o container de um campo do mapa
 		{id: 99, name: "", flags: []string{"Container"}}, // o container de uma criatura
+		// 1 a 10: as posições do corpo, que o Create põe em cada criatura
+		// (cabeça, colar, mochila, armadura, mão direita, mão esquerda,
+		// pernas, pés, anel e munição)
+		{id: 1, name: "", flags: []string{"Container", "Take"}}, {id: 2, name: "", flags: []string{"Container", "Take"}},
+		{id: 3, name: "", flags: []string{"Container", "Take"}}, {id: 4, name: "", flags: []string{"Container", "Take"}},
+		{id: 5, name: "", flags: []string{"Container", "Take"}}, {id: 6, name: "", flags: []string{"Container", "Take"}},
+		{id: 7, name: "", flags: []string{"Container", "Take"}}, {id: 8, name: "", flags: []string{"Container", "Take"}},
+		{id: 9, name: "", flags: []string{"Container", "Take"}}, {id: 10, name: "", flags: []string{"Container", "Take"}},
 		{id: tGrass, name: "grass", flags: []string{"Bank"}, attrs: [][2]any{{"Waypoints", 150}}},
 		{id: tFloor, name: "stone floor", flags: []string{"Bank"}, attrs: [][2]any{{"Waypoints", 100}}},
 		{id: tWall, name: "stone wall", flags: []string{"Bottom", "Unpass", "Unmove", "Unthrow", "Unlay"}},
 		{id: tCoin, name: "gold coin", flags: []string{"Cumulative", "Take"}, attrs: [][2]any{{"Weight", 10}, {"Meaning", 1}}},
 		{id: tCoinHundred, name: "platinum coin", flags: []string{"Cumulative", "Take"}, attrs: [][2]any{{"Weight", 10}, {"Meaning", 2}}},
 		{id: tCoinTenK, name: "crystal coin", flags: []string{"Cumulative", "Take"}, attrs: [][2]any{{"Weight", 10}, {"Meaning", 3}}},
-		{id: tBackpack, name: "backpack", flags: []string{"Container", "Take"}, attrs: [][2]any{{"Capacity", 20}, {"Weight", 1800}, {"BodyPosition", 3}}},
-		{id: tSlotRight, name: "", flags: []string{"Unmove"}, attrs: [][2]any{{"Meaning", 10}}},
-		{id: tSlotLeft, name: "", flags: []string{"Unmove"}, attrs: [][2]any{{"Meaning", 11}}},
-		{id: tSlotBodyM, name: "", flags: []string{"Unmove"}, attrs: [][2]any{{"Meaning", 12}}},
-		{id: tSlotBodyF, name: "", flags: []string{"Unmove"}, attrs: [][2]any{{"Meaning", 13}}},
-		{id: tSlotFood, name: "", flags: []string{"Unmove"}, attrs: [][2]any{{"Meaning", 15}}},
+		{id: tBackpack, name: "backpack", flags: []string{"Container", "Take", "Clothes"}, attrs: [][2]any{{"Capacity", 20}, {"Weight", 1800}, {"BodyPosition", 3}}},
+		{id: tSlotRight, name: "", flags: []string{"Container", "Unmove"}, attrs: [][2]any{{"Capacity", 1}, {"Meaning", 10}}},
+		{id: tSlotLeft, name: "", flags: []string{"Container", "Unmove"}, attrs: [][2]any{{"Capacity", 1}, {"Meaning", 11}}},
+		{id: tSlotBodyM, name: "", flags: []string{"Container", "Unmove"}, attrs: [][2]any{{"Capacity", 1}, {"Meaning", 12}}},
+		{id: tSlotBodyF, name: "", flags: []string{"Container", "Unmove"}, attrs: [][2]any{{"Capacity", 1}, {"Meaning", 13}}},
+		{id: tSlotFood, name: "", flags: []string{"Container", "Unmove"}, attrs: [][2]any{{"Capacity", 1}, {"Meaning", 15}}},
+		{id: tSlotBag, name: "bag", flags: []string{"Container", "Take", "Clothes"}, attrs: [][2]any{{"Capacity", 8}, {"Weight", 800}, {"BodyPosition", 3}, {"Meaning", 14}}},
 		{id: tDepotLocker, name: "locker", flags: []string{"Container", "Unmove", "Unpass"}, attrs: [][2]any{{"Capacity", 30}, {"Meaning", 20}}},
 		{id: tDepotChest, name: "depot chest", flags: []string{"Container", "Take"}, attrs: [][2]any{{"Capacity", 30}, {"Weight", 1000}, {"Meaning", 21}}},
 		{id: tParcel, name: "parcel", flags: []string{"Container", "Take"}, attrs: [][2]any{{"Capacity", 10}, {"Weight", 1800}, {"Meaning", 22}}},
@@ -283,7 +293,7 @@ Strategy      = (100, 0, 0, 0)
 Flags         = {KickBoxes}
 Skills        = {(HitPoints, 20, 0, 20, 0, 0, 0),
                  (GoStrength, 70, 0, 70, 0, 0, 0),
-                 (CarryStrength, 0, 0, 0, 0, 0, 0),
+                 (CarryStrength, 1000, 0, 1000, 0, 0, 0),
                  (FistFighting, 15, 15, 15, 50, 1100, 0)}
 Talk          = {"Meep!"}
 Inventory     = {(133, 2, 300)}

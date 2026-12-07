@@ -17,7 +17,7 @@ Strategy      = (100, 0, 0, 0)
 Flags         = {KickBoxes}
 Skills        = {(HitPoints, 20, 0, 20, 0, 0, 0),
                  (GoStrength, 70, 0, 70, 0, 0, 0),
-                 (CarryStrength, 0, 0, 0, 0, 0, 0),
+                 (CarryStrength, 1000, 0, 1000, 0, 0, 0),
                  (FistFighting, 15, 15, 15, 50, 1100, 0)}
 Talk          = {"Meep!"}
 Inventory     = {(133, 2, 300)}

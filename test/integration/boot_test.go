@@ -69,10 +69,31 @@ func TestBootWriterReader(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, m := range []string{"InitStrings", "InitWriter", "InitReader", "InitObjects", "InitMap", "InitInfo",
-		"InitMoveUse", "InitMagic"} {
+		"InitMoveUse", "InitMagic", "InitCr"} {
 		if err := r.InitModule(m); err != nil {
 			t.Fatalf("%s: %v (%v %v)", m, err, c.errors(), qenv.errs)
 		}
+	}
+	// as criaturas iniciais: o NPC e os dois ratos do ninho, no mapa
+	if n := len(r.Nonplayers.List); n != 3 {
+		t.Fatalf("%d NPCs e monstros", n)
+	}
+	names := map[string]int{}
+	for _, np := range r.Nonplayers.List {
+		c := np.Creature
+		names[c.Name]++
+		if c.Object == 0 || r.Registry.Get(c.ID) != c {
+			t.Fatalf("%s fora do mapa ou do registro", c.Name)
+		}
+	}
+	if names["Guide Synth"] != 1 || names["a rat"] != 2 {
+		t.Fatalf("criaturas %v", names)
+	}
+	if len(r.Homes.Homes) != 1 || r.Homes.Homes[0].ActMonsters != 2 {
+		t.Fatalf("ninhos %+v", r.Homes.Homes)
+	}
+	if r.Races.Data[2].Name != "rat" {
+		t.Fatal("raças")
 	}
 	game := "game"
 	r.Protocol.InitLog(&game)

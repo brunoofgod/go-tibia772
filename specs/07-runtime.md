@@ -119,6 +119,17 @@ As portas de rede e SO têm a forma POSIX do original (`fd int32`, `errno`, `pol
 - O `Thread.Write` levanta o SIGPIPE no `EPIPE`.
 - O `SIG_DFL` que terminaria o processo é descartado no `SigPause`, porque o código portado instala tratadores para tudo o que recebe.
 
+**Os stubs gerados (R4c).** Cada adaptador é um tipo com os métodos da porta. O `tools/gen/stubs` gera, em `realm/stubs_gen.go`, os métodos que ainda não foram escritos à mão, cada um com um `panic` que nomeia a porta. Assim:
+- o build confere que a porta está inteira;
+- o teste do boot mostra a próxima porta que a inicialização chama, e só ela é ligada à mão, com o `origin:` da função portada;
+- no `ports.csv`, um método que está nos stubs fica `todo`.
+
+Ligar o `InitCr` assim revelou dois erros de porta:
+- o `CreatePlayerList` mandava vetores `nil` sem jogadores, e o original sempre os aloca com `new[]`;
+- o virtual `CreatureMoveStimulus` do monstro chama no fim a versão **base**, não a virtual.
+
+Revelou também o que o mundo sintético precisava: os tipos 1 a 10 (as posições do corpo, containers pegáveis), a mochila com o significado 14 e capacidade para os ratos.
+
 ### 5.3 As pontes
 O código portado fixou quem chama quem. As pontes passam a ser as abaixo, todas de `infrastructure` para `interfaces` do outro módulo, como o ADR-004 exige:
 
@@ -247,7 +258,7 @@ Cada fatia segue o [workflow](05-workflow.md), trocando o L2 pela verificação 
 | **R3c** | o login server (**feito**): o caso de uso `session/application/login`, o formato em `session/interfaces/protocol` e o servidor TCP com RSA e XTEA em `network/infrastructure/loginlink`, mais o status `0xff info`. Também o `gameserver account world\|create\|passwd\|addchar\|rights\|list`. Testes com um cliente 7.72 sintético (chave RSA de teste gerada na hora). Mutação: 12 de 13 (o outro é equivalente). | — | a lista de personagens chega a um cliente sintético |
 | **R4a** | `game/infrastructure/realm` (**feito**): o estado (`Realm`); o `.tibia` lido do diretório do mundo; os Init de dados (`InitStrings`, `InitObjects`, `InitMap` = `ReadMapConfig` + o mundo vazio com a troca em SAVEPATH + `LoadMap`, `InitInfo`, `InitMoveUse`, `InitMagic`) e os Exit deles. O teste carrega o mundo sintético sem nenhum erro no log. | 5 | o mapa e as regras carregados |
 | **R4b** | o `sessionbridge` (**feito**): a configuração do mundo, a conexão do writer, as casas e o índice dos jogadores, pelo cliente verificado até o QueryManager embutido; o `InitWriter` e o `InitReader` no `Realm` (goroutines, os semáforos do `platform/threads` e o protocolo dos logs em LOGPATH). Ao ligar o writer apareceu a semântica real das punições e da denúncia, corrigida no QueryManager embutido (commit `40e6fc4`). | ~45 | o writer grava no QueryManager e nos logs |
-| **R4c** | `InitCr` (as raças, as invasões, o pool e o índice dos jogadores, os NPCs e os ninhos), `InitHouses` (que precisa da cama do moveuse e dos aluguéis com os leilões) e `ApplyPatches` (que recoloca as criaturas). São as `Env` de criatura, NPC, monstro e casas de que a carga precisa, e adiantam parte da R6. | ~200 | as criaturas iniciais no mapa |
+| **R4c** | `InitCr` (**feito**: as raças, as invasões, o pool e o índice dos jogadores pelo QueryManager embutido, o NPC e os ninhos com os monstros iniciais e o inventário deles, sem nenhum erro no log), `InitHouses` (que precisa da cama do moveuse e dos aluguéis com os leilões) e `ApplyPatches` (que recoloca as criaturas). São as `Env` de criatura, NPC, monstro e casas de que a carga precisa, e adiantam parte da R6. | ~200 | as criaturas iniciais no mapa |
 | **R4d** | a parte de SO do `gameloop.LifecycleEnv` e o `SignalEnv` (a thread principal do `posix`, o PID, a SHM, a semente), `InitConnections` e `InitCommunication` (com a R8) e o teste do `Lifecycle.Main` até "Game-Server ist bereit", saindo pelo SIGTERM | ~60 | **R2: o boot** até entrar no loop |
 | **R5** | `realm`, parte 2: o mundo, os objetos e o `itemaction` | ~250 | o cron, o refresh e o `SaveMap` rodam |
 | **R6** | `realm`, parte 3: criaturas, combate, skills, monstros, NPCs e raids | ~350 | os monstros nascem e andam no loop |

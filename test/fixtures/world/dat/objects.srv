@@ -8,6 +8,46 @@ TypeID      = 99
 Name        = ""
 Flags       = {Container}
 
+TypeID      = 1
+Name        = ""
+Flags       = {Container,Take}
+
+TypeID      = 2
+Name        = ""
+Flags       = {Container,Take}
+
+TypeID      = 3
+Name        = ""
+Flags       = {Container,Take}
+
+TypeID      = 4
+Name        = ""
+Flags       = {Container,Take}
+
+TypeID      = 5
+Name        = ""
+Flags       = {Container,Take}
+
+TypeID      = 6
+Name        = ""
+Flags       = {Container,Take}
+
+TypeID      = 7
+Name        = ""
+Flags       = {Container,Take}
+
+TypeID      = 8
+Name        = ""
+Flags       = {Container,Take}
+
+TypeID      = 9
+Name        = ""
+Flags       = {Container,Take}
+
+TypeID      = 10
+Name        = ""
+Flags       = {Container,Take}
+
 TypeID      = 100
 Name        = "grass"
 Flags       = {Bank}
@@ -39,33 +79,38 @@ Attributes  = {Weight=10,Meaning=3}
 
 TypeID      = 106
 Name        = "backpack"
-Flags       = {Container,Take}
+Flags       = {Container,Take,Clothes}
 Attributes  = {Capacity=20,Weight=1800,BodyPosition=3}
 
 TypeID      = 107
 Name        = ""
-Flags       = {Unmove}
-Attributes  = {Meaning=10}
+Flags       = {Container,Unmove}
+Attributes  = {Capacity=1,Meaning=10}
 
 TypeID      = 108
 Name        = ""
-Flags       = {Unmove}
-Attributes  = {Meaning=11}
+Flags       = {Container,Unmove}
+Attributes  = {Capacity=1,Meaning=11}
 
 TypeID      = 109
 Name        = ""
-Flags       = {Unmove}
-Attributes  = {Meaning=12}
+Flags       = {Container,Unmove}
+Attributes  = {Capacity=1,Meaning=12}
 
 TypeID      = 110
 Name        = ""
-Flags       = {Unmove}
-Attributes  = {Meaning=13}
+Flags       = {Container,Unmove}
+Attributes  = {Capacity=1,Meaning=13}
 
 TypeID      = 111
 Name        = ""
-Flags       = {Unmove}
-Attributes  = {Meaning=15}
+Flags       = {Container,Unmove}
+Attributes  = {Capacity=1,Meaning=15}
+
+TypeID      = 138
+Name        = "bag"
+Flags       = {Container,Take,Clothes}
+Attributes  = {Capacity=8,Weight=800,BodyPosition=3,Meaning=14}
 
 TypeID      = 112
 Name        = "locker"

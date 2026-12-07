@@ -109,7 +109,7 @@ func TestSyntheticWorldLoads(t *testing.T) {
 	if err := objecttypes.Load(env, dat, cat); err != nil {
 		t.Fatalf("objects.srv: %v", err)
 	}
-	for _, m := range []int32{1, 2, 3, 10, 11, 12, 13, 15, 20, 21, 22, 23, 24, 25, 26, 30, 31, 40, 41, 42, 43, 44, 45, 46, 47, 48} {
+	for _, m := range []int32{1, 2, 3, 10, 11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 25, 26, 30, 31, 40, 41, 42, 43, 44, 45, 46, 47, 48} {
 		if !cat.HasSpecial(item.SpecialMeaning(m)) {
 			t.Errorf("objects.srv: sem o objeto especial %d", m)
 		}

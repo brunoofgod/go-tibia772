@@ -237,8 +237,9 @@ func visibleProfession(p *Online, rights Rights) int32 {
 // origin: CreatePlayerList @0x080a76a0 (crplayer.c)
 func (l *List) CreateList(online bool, rights Rights, order ListOrder, now func() int64) {
 	n := int32(-1)
-	var names []string
-	var levels, profs []int32
+	// os três vetores vêm do new[] do começo: nunca NULL, mesmo sem
+	// jogadores (o PlayerlistOrder recusa o NULL)
+	names, levels, profs := []string{}, []int32{}, []int32{}
 	if online {
 		n = 0
 		for _, p := range l.Players {

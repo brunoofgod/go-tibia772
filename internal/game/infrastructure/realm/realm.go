@@ -73,6 +73,10 @@ type Realm struct {
 	// writer); GamePid é o pid da thread do jogo.
 	MaxPlayers int32
 	GamePid    int32
+	// RebootTime é a hora do reinício em minutos do dia (o mundo).
+	RebootTime int32
+
+	creatureState
 }
 
 // New cria o estado vazio sobre o diretório do mundo.
@@ -94,6 +98,8 @@ func (r *Realm) Path(p string) string {
 }
 
 func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
+
+func removeFile(p string) { _ = os.Remove(p) }
 
 func listDir(dir string) ([]string, bool) {
 	es, err := os.ReadDir(dir)
