@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/realm"
+	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/protocol/encode"
 	"github.com/brunoofgod/go-tibia772/internal/platform/posix"
 )
 
@@ -19,12 +20,16 @@ import (
 // principal, o fim do laço e o ExitAll do atexit.
 //
 // A rede (InitConnections, InitCommunication, ReceiveData) é a R8: aqui um
-// duplo que só registra. O AdvanceGame é a R5: o relógio bate, mas o
-// avanço do jogo fica desligado.
+// duplo que só registra. O avanço do jogo fica desligado: com o NPC e os
+// ratos do mundo, a vez das criaturas é a R6 (o laço sem elas está em
+// gameloop_test.go).
 
 type fakeNet struct {
 	mu  sync.Mutex
 	log []string
+	// as conexões (todas no estado 4, no jogo) e as contagens da batida
+	sinks                            []*fakeSink
+	process, check, summary, sendAll int
 }
 
 func (n *fakeNet) Init(m string) error {
@@ -33,8 +38,35 @@ func (n *fakeNet) Init(m string) error {
 	n.mu.Unlock()
 	return nil
 }
-func (n *fakeNet) Exit(m string) { n.mu.Lock(); n.log = append(n.log, m); n.mu.Unlock() }
-func (n *fakeNet) ReceiveData()  {}
+func (n *fakeNet) Exit(m string)       { n.mu.Lock(); n.log = append(n.log, m); n.mu.Unlock() }
+func (n *fakeNet) ReceiveData()        {}
+func (n *fakeNet) ProcessConnections() { n.process++ }
+func (n *fakeNet) NetLoadCheck()       { n.check++ }
+func (n *fakeNet) NetLoadSummary()     { n.summary++ }
+func (n *fakeNet) SendAll()            { n.sendAll++ }
+func (n *fakeNet) Connections() []encode.Sink {
+	ss := make([]encode.Sink, len(n.sinks))
+	for i, s := range n.sinks {
+		ss[i] = s
+	}
+	return ss
+}
+func (n *fakeNet) State(encode.Sink) int32 { return 4 }
+
+// fakeSink guarda os pacotes que o sending.c escreve na conexão.
+type fakeSink struct {
+	cur     []byte
+	packets [][]byte
+}
+
+func (s *fakeSink) Begin() bool   { s.cur = nil; return true }
+func (s *fakeSink) Byte(v byte)   { s.cur = append(s.cur, v) }
+func (s *fakeSink) Word(v uint16) { s.cur = append(s.cur, byte(v), byte(v>>8)) }
+func (s *fakeSink) Quad(v uint32) {
+	s.cur = append(s.cur, byte(v), byte(v>>8), byte(v>>16), byte(v>>24))
+}
+func (s *fakeSink) Text(t string) { s.cur = append(s.cur, t...) }
+func (s *fakeSink) Finish()       { s.packets = append(s.packets, s.cur); s.cur = nil }
 
 type syncBuffer struct {
 	mu sync.Mutex

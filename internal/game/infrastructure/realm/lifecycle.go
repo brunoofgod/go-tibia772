@@ -11,6 +11,7 @@ import (
 
 	"github.com/brunoofgod/go-tibia772/internal/game/application/gameloop"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
+	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/protocol/encode"
 	"github.com/brunoofgod/go-tibia772/internal/platform/glibcrand"
 	"github.com/brunoofgod/go-tibia772/internal/platform/logging"
 	"github.com/brunoofgod/go-tibia772/internal/platform/posix"
@@ -32,6 +33,15 @@ type Network interface {
 	Exit(module string)
 	// ReceiveData é o ReceiveData: os comandos que chegaram.
 	ReceiveData()
+	// o que a batida pede à rede (R5)
+	ProcessConnections() // connections.c
+	NetLoadCheck()       // communication.c
+	NetLoadSummary()     // communication.c
+	SendAll()            // sending.c
+	// Connections são as conexões para o sending.c (o GetFirstConnection
+	// e o GetNextConnection) e State, o estado de cada uma.
+	Connections() []encode.Sink
+	State(s encode.Sink) int32
 }
 
 // netModules são os módulos que vão para Net.
@@ -267,7 +277,7 @@ func (e signalEnv) Error(text string)                 { e.r.Log.Error(text) }
 func (e signalEnv) EndGame()                          { e.r.SHM.EndGame() }
 func (e signalEnv) CloseGame()                        { e.r.SHM.CloseGame() } // origin: CloseGame (shm.c)
 func (e signalEnv) LogoutAllPlayers()                 { e.r.logoutAllPlayers() }
-func (e signalEnv) GetRealTime() (hour, minute int32) { return realTime() }
+func (e signalEnv) GetRealTime() (hour, minute int32) { return e.r.realTime() }
 func (e signalEnv) Exit(code int32)                   { e.r.Exit(code) }
 
 // AbortWriter é o AbortWriter (writer.c).
@@ -311,7 +321,3 @@ func (f pidFiles) Write(path string, pid int32) bool {
 func (f pidFiles) Remove(path string) { _ = os.Remove(path) }
 func (f pidFiles) Getpid() int32      { return f.r.Kernel.Getpid() }
 func (f pidFiles) AtExit(fn func())   { lifecycleEnv(f).AtExit(fn) }
-
-// gameloopEnv é o laço do jogo (gameloop.Env): o AdvanceGame e o que ele
-// chama. Os métodos vêm de stubs_gen.go até a R5.
-type gameloopEnv struct{ r *Realm }

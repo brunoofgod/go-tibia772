@@ -2,8 +2,6 @@ package realm
 
 import (
 	"github.com/brunoofgod/go-tibia772/internal/game/application/housing"
-	"github.com/brunoofgod/go-tibia772/internal/game/application/itemaction"
-	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/house"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
@@ -62,16 +60,6 @@ func (r *Realm) initHouses() error {
 func (r *Realm) exitHouses() {
 	if r.Houses != nil {
 		housefile.ExitHouses(r.houseFiles(), r.Path(r.Config.DataPath), r.Houses, r.now32())
-	}
-}
-
-// refresher é o refresh e os patches do mapa (operate.c).
-func (r *Realm) refresher() *itemaction.Refresher {
-	return &itemaction.Refresher{Op: r.operator(), Config: r.MapConfig,
-		DeleteMonster:   func(*creature.Creature) { panic(notWired("TMonster::~TMonster (refresh)")) }, // R6
-		LoadSectorOrder: func(x, y, z int32) { r.Reader.Queues.LoadSectorOrder(x, y, z) },              // origin: LoadSectorOrder (reader.c)
-		Houses:          r.Rents.Cleanup,
-		StartLogout:     func(*creature.Creature, bool, bool) { panic(notWired("TCreature::StartLogout")) }, // R7
 	}
 }
 

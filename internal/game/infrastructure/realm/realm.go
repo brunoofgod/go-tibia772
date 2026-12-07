@@ -78,6 +78,7 @@ type Realm struct {
 
 	creatureState
 	runtimeState
+	loopState
 }
 
 // New cria o estado vazio sobre o diretório do mundo.

@@ -15,9 +15,12 @@ import (
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/skill"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
+	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/filestore"
 	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/persistence/monsterscript"
 	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/persistence/npcscript"
+	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/protocol/encode"
 	"github.com/brunoofgod/go-tibia772/internal/kernel"
+	"github.com/brunoofgod/go-tibia772/internal/kernel/stream"
 )
 
 var _ port.BedUser = bedUser{}
@@ -42,6 +45,32 @@ func (combatEnv) SendClearTarget(_ *creature.Creature) {
 	panic(notWired("creature.CombatEnv.SendClearTarget"))
 }
 
+var _ creature.Env = crEnv{}
+
+func (crEnv) CheckRight(_ uint32, _ int32) bool { panic(notWired("creature.Env.CheckRight")) }
+
+func (crEnv) ConnectionLogout(_ *creature.Creature, _ int32) {
+	panic(notWired("creature.Env.ConnectionLogout"))
+}
+
+func (crEnv) LagDetected() bool { panic(notWired("creature.Env.LagDetected")) }
+
+func (crEnv) SendPlayerData(_ *creature.Creature) { panic(notWired("creature.Env.SendPlayerData")) }
+
+func (crEnv) StopAttack(_ *creature.Creature, _ int32) { panic(notWired("creature.Env.StopAttack")) }
+
+var _ creature.Virtuals = crVirtuals{}
+
+func (crVirtuals) CheckState() { panic(notWired("creature.Virtuals.CheckState")) }
+
+func (crVirtuals) ClearPlayerkillingMarks() {
+	panic(notWired("creature.Virtuals.ClearPlayerkillingMarks"))
+}
+
+func (crVirtuals) Death() { panic(notWired("creature.Virtuals.Death")) }
+
+func (crVirtuals) Delete() { panic(notWired("creature.Virtuals.Delete")) }
+
 var _ creature.DeathEnv = deathEnv{}
 
 func (deathEnv) ConnectionLogout(_ *creature.Creature, _ int32) {
@@ -60,87 +89,217 @@ func (deathEnv) SaveInventory(_ *creature.Creature) {
 	panic(notWired("creature.DeathEnv.SaveInventory"))
 }
 
+var _ creature.ExecEnv = execEnv{}
+
+func (execEnv) ActivePromotion(_ *creature.Creature) bool {
+	panic(notWired("creature.ExecEnv.ActivePromotion"))
+}
+
+func (execEnv) AnnounceChangedObject(_ world.Object, _ int32) {
+	panic(notWired("creature.ExecEnv.AnnounceChangedObject"))
+}
+
+func (execEnv) AttackStimulus(_ *creature.Creature, _ uint32) {
+	panic(notWired("creature.ExecEnv.AttackStimulus"))
+}
+
+func (execEnv) BlockLogout(_ *creature.Creature, _ int32, _ bool) {
+	panic(notWired("creature.ExecEnv.BlockLogout"))
+}
+
+func (execEnv) BodyContainer(_ uint32, _ int32) world.Object {
+	panic(notWired("creature.ExecEnv.BodyContainer"))
+}
+
+func (execEnv) BodyObject(_ uint32, _ int32) world.Object {
+	panic(notWired("creature.ExecEnv.BodyObject"))
+}
+
+func (execEnv) Change(_ world.Object, _ item.InstanceAttribute, _ uint32) result.Result {
+	panic(notWired("creature.ExecEnv.Change"))
+}
+
+func (execEnv) ChangeType(_ world.Object, _ item.ObjectType, _ uint32) result.Result {
+	panic(notWired("creature.ExecEnv.ChangeType"))
+}
+
+func (execEnv) CheckContainerDestination(_ world.Object, _ world.Object) result.Result {
+	panic(notWired("creature.ExecEnv.CheckContainerDestination"))
+}
+
+func (execEnv) CheckInventoryDestination(_ world.Object, _ world.Object, _ bool) result.Result {
+	panic(notWired("creature.ExecEnv.CheckInventoryDestination"))
+}
+
+func (execEnv) CheckMana(_ *creature.Creature, _ int32, _ int32, _ int32) result.Result {
+	panic(notWired("creature.ExecEnv.CheckMana"))
+}
+
+func (execEnv) CheckRight(_ uint32, _ int32) bool { panic(notWired("creature.ExecEnv.CheckRight")) }
+
+func (execEnv) CircleShapeSpell(_ *creature.Creature, _ int32, _ int32, _ int32, _ int32, _ int32, _ int32, _ creature.DamageImpact, _ int32) {
+	panic(notWired("creature.ExecEnv.CircleShapeSpell"))
+}
+
+func (execEnv) ComputeDamage(_ *creature.Creature, _ int32, _ int32, _ int32) int32 {
+	panic(notWired("creature.ExecEnv.ComputeDamage"))
+}
+
+func (execEnv) CoordinateFlag(_ int32, _ int32, _ int32, _ item.Flag) bool {
+	panic(notWired("creature.ExecEnv.CoordinateFlag"))
+}
+
+func (execEnv) CountObjects(_ world.Object) int32 { panic(notWired("creature.ExecEnv.CountObjects")) }
+
+func (execEnv) Damage(_ *creature.Creature, _ *creature.Creature, _ int32, _ int32) (int32, result.Result) {
+	panic(notWired("creature.ExecEnv.Damage"))
+}
+
+func (execEnv) Delete(_ world.Object, _ int32) result.Result {
+	panic(notWired("creature.ExecEnv.Delete"))
+}
+
+func (execEnv) DynamicString(_ uint32) (string, bool) {
+	panic(notWired("creature.ExecEnv.DynamicString"))
+}
+
+func (execEnv) EffectiveProfession(_ *creature.Creature) uint8 {
+	panic(notWired("creature.ExecEnv.EffectiveProfession"))
+}
+
+func (execEnv) GetObject(_ uint32, _ int32, _ int32, _ int32, _ int32, _ item.ObjectType) world.Object {
+	panic(notWired("creature.ExecEnv.GetObject"))
+}
+
+func (execEnv) GetPlayer(_ uint32) *creature.Creature { panic(notWired("creature.ExecEnv.GetPlayer")) }
+
+func (execEnv) GraphicalEffect(_ int32, _ int32, _ int32, _ int32) {
+	panic(notWired("creature.ExecEnv.GraphicalEffect"))
+}
+
+func (execEnv) Height(_ int32, _ int32, _ int32) int32 { panic(notWired("creature.ExecEnv.Height")) }
+
+func (execEnv) IdleStimulus(_ *creature.Creature) { panic(notWired("creature.ExecEnv.IdleStimulus")) }
+
+func (execEnv) IsAttackJustified(_ *creature.Creature, _ uint32) bool {
+	panic(notWired("creature.ExecEnv.IsAttackJustified"))
+}
+
+func (execEnv) IsPeaceful(_ *creature.Creature) bool { panic(notWired("creature.ExecEnv.IsPeaceful")) }
+
+func (execEnv) IsProtectionZone(_ int32, _ int32, _ int32) bool {
+	panic(notWired("creature.ExecEnv.IsProtectionZone"))
+}
+
+func (execEnv) MapContainer(_ world.Object) world.Object {
+	panic(notWired("creature.ExecEnv.MapContainer"))
+}
+
+func (execEnv) MapContainerAt(_ int32, _ int32, _ int32) world.Object {
+	panic(notWired("creature.ExecEnv.MapContainerAt"))
+}
+
+func (execEnv) Merge(_ uint32, _ world.Object, _ world.Object, _ int32, _ world.Object) result.Result {
+	panic(notWired("creature.ExecEnv.Merge"))
+}
+
+func (execEnv) Missile(_ world.Object, _ world.Object, _ int32) {
+	panic(notWired("creature.ExecEnv.Missile"))
+}
+
+func (execEnv) Move(_ uint32, _ world.Object, _ world.Object, _ int32, _ bool, _ world.Object) result.Result {
+	panic(notWired("creature.ExecEnv.Move"))
+}
+
+func (execEnv) MovePossible(_ *creature.Creature, _ int32, _ int32, _ int32, _ bool, _ bool) bool {
+	panic(notWired("creature.ExecEnv.MovePossible"))
+}
+
+func (execEnv) ObjectAccessible(_ uint32, _ world.Object, _ int32) bool {
+	panic(notWired("creature.ExecEnv.ObjectAccessible"))
+}
+
+func (execEnv) ObjectCoordinates(_ world.Object) (int32, int32, int32) {
+	panic(notWired("creature.ExecEnv.ObjectCoordinates"))
+}
+
+func (execEnv) ObjectCreatureID(_ world.Object) uint32 {
+	panic(notWired("creature.ExecEnv.ObjectCreatureID"))
+}
+
+func (execEnv) ObjectDistance(_ world.Object, _ world.Object) int32 {
+	panic(notWired("creature.ExecEnv.ObjectDistance"))
+}
+
+func (execEnv) ObjectInRange(_ uint32, _ world.Object, _ int32) bool {
+	panic(notWired("creature.ExecEnv.ObjectInRange"))
+}
+
+func (execEnv) PartyLeader(_ *creature.Creature, _ bool) uint32 {
+	panic(notWired("creature.ExecEnv.PartyLeader"))
+}
+
+func (execEnv) PlayerTrade(_ *creature.Creature) (world.Object, uint32) {
+	panic(notWired("creature.ExecEnv.PlayerTrade"))
+}
+
+func (execEnv) RealProfession(_ *creature.Creature) uint8 {
+	panic(notWired("creature.ExecEnv.RealProfession"))
+}
+
+func (execEnv) RecordAttack(_ *creature.Creature, _ uint32) {
+	panic(notWired("creature.ExecEnv.RecordAttack"))
+}
+
+func (execEnv) SearchFlightField(_ uint32, _ uint32) (int32, int32, int32, bool) {
+	panic(notWired("creature.ExecEnv.SearchFlightField"))
+}
+
+func (execEnv) SendClearTarget(_ *creature.Creature) {
+	panic(notWired("creature.ExecEnv.SendClearTarget"))
+}
+
+func (execEnv) SendMessage(_ *creature.Creature, _ int32, _ string) {
+	panic(notWired("creature.ExecEnv.SendMessage"))
+}
+
+func (execEnv) SendResult(_ *creature.Creature, _ result.Result) {
+	panic(notWired("creature.ExecEnv.SendResult"))
+}
+
+func (execEnv) SendSnapback(_ *creature.Creature) { panic(notWired("creature.ExecEnv.SendSnapback")) }
+
+func (execEnv) SendTradeOffer(_ *creature.Creature, _ string, _ bool, _ world.Object) {
+	panic(notWired("creature.ExecEnv.SendTradeOffer"))
+}
+
+func (execEnv) SetPlayerTrade(_ *creature.Creature, _ world.Object, _ uint32) {
+	panic(notWired("creature.ExecEnv.SetPlayerTrade"))
+}
+
+func (execEnv) Talk(_ uint32, _ int32, _ *string, _ *string, _ bool) result.Result {
+	panic(notWired("creature.ExecEnv.Talk"))
+}
+
+func (execEnv) TextualEffect(_ world.Object, _ int32, _ string) {
+	panic(notWired("creature.ExecEnv.TextualEffect"))
+}
+
+func (execEnv) ThrowPossible(_ int32, _ int32, _ int32, _ int32, _ int32, _ int32, _ int32) bool {
+	panic(notWired("creature.ExecEnv.ThrowPossible"))
+}
+
+func (execEnv) ToDoGo(_ *creature.Creature, _ int32, _ int32, _ int32, _ bool, _ int32) result.Result {
+	panic(notWired("creature.ExecEnv.ToDoGo"))
+}
+
+func (execEnv) Turn(_ uint32, _ world.Object) result.Result { panic(notWired("creature.ExecEnv.Turn")) }
+
+func (execEnv) Use(_ uint32, _ world.Object, _ world.Object, _ uint8) result.Result {
+	panic(notWired("creature.ExecEnv.Use"))
+}
+
 var _ gameloop.Env = gameloopEnv{}
-
-func (gameloopEnv) BroadcastMessage(_ int32, _ string, _ ...any) {
-	panic(notWired("gameloop.Env.BroadcastMessage"))
-}
-
-func (gameloopEnv) CleanupDynamicStrings() { panic(notWired("gameloop.Env.CleanupDynamicStrings")) }
-
-func (gameloopEnv) CloseGame() { panic(notWired("gameloop.Env.CloseGame")) }
-
-func (gameloopEnv) Connections() []gameloop.Connection { panic(notWired("gameloop.Env.Connections")) }
-
-func (gameloopEnv) CreatePlayerList(_ bool) { panic(notWired("gameloop.Env.CreatePlayerList")) }
-
-func (gameloopEnv) EndGame() { panic(notWired("gameloop.Env.EndGame")) }
-
-func (gameloopEnv) Error(_ string) { panic(notWired("gameloop.Env.Error")) }
-
-func (gameloopEnv) GetAmbiente() (int32, int32) { panic(notWired("gameloop.Env.GetAmbiente")) }
-
-func (gameloopEnv) GetCommand() int32 { panic(notWired("gameloop.Env.GetCommand")) }
-
-func (gameloopEnv) GetCommandBuffer() *string { panic(notWired("gameloop.Env.GetCommandBuffer")) }
-
-func (gameloopEnv) GetRealTime() (int32, int32) { panic(notWired("gameloop.Env.GetRealTime")) }
-
-func (gameloopEnv) GetRoundForNextMinute() uint32 {
-	panic(notWired("gameloop.Env.GetRoundForNextMinute"))
-}
-
-func (gameloopEnv) Log(_ string, _ string) { panic(notWired("gameloop.Env.Log")) }
-
-func (gameloopEnv) LogoutAllPlayers() { panic(notWired("gameloop.Env.LogoutAllPlayers")) }
-
-func (gameloopEnv) MoveCreatures(_ int32) { panic(notWired("gameloop.Env.MoveCreatures")) }
-
-func (gameloopEnv) NetLoadCheck() { panic(notWired("gameloop.Env.NetLoadCheck")) }
-
-func (gameloopEnv) NetLoadSummary() { panic(notWired("gameloop.Env.NetLoadSummary")) }
-
-func (gameloopEnv) ProcessCommunicationControl() {
-	panic(notWired("gameloop.Env.ProcessCommunicationControl"))
-}
-
-func (gameloopEnv) ProcessConnections() { panic(notWired("gameloop.Env.ProcessConnections")) }
-
-func (gameloopEnv) ProcessCreatures() { panic(notWired("gameloop.Env.ProcessCreatures")) }
-
-func (gameloopEnv) ProcessCronSystem() { panic(notWired("gameloop.Env.ProcessCronSystem")) }
-
-func (gameloopEnv) ProcessMonsterRaids() { panic(notWired("gameloop.Env.ProcessMonsterRaids")) }
-
-func (gameloopEnv) ProcessMonsterhomes() { panic(notWired("gameloop.Env.ProcessMonsterhomes")) }
-
-func (gameloopEnv) ProcessReaderThreadReplies() {
-	panic(notWired("gameloop.Env.ProcessReaderThreadReplies"))
-}
-
-func (gameloopEnv) ProcessSkills() { panic(notWired("gameloop.Env.ProcessSkills")) }
-
-func (gameloopEnv) ProcessWriterThreadReplies() {
-	panic(notWired("gameloop.Env.ProcessWriterThreadReplies"))
-}
-
-func (gameloopEnv) RefreshCylinders() { panic(notWired("gameloop.Env.RefreshCylinders")) }
-
-func (gameloopEnv) RefreshMap() { panic(notWired("gameloop.Env.RefreshMap")) }
-
-func (gameloopEnv) SaveMap() { panic(notWired("gameloop.Env.SaveMap")) }
-
-func (gameloopEnv) SavePlayerDataOrder() { panic(notWired("gameloop.Env.SavePlayerDataOrder")) }
-
-func (gameloopEnv) SendAll() { panic(notWired("gameloop.Env.SendAll")) }
-
-func (gameloopEnv) SendAmbiente(_ gameloop.Connection) { panic(notWired("gameloop.Env.SendAmbiente")) }
-
-func (gameloopEnv) SetCommand(_ int32, _ *string) { panic(notWired("gameloop.Env.SetCommand")) }
-
-func (gameloopEnv) SetRoundNr(_ uint32) { panic(notWired("gameloop.Env.SetRoundNr")) }
-
-func (gameloopEnv) WriteKillStatistics() { panic(notWired("gameloop.Env.WriteKillStatistics")) }
 
 var _ monsterscript.HomeEnv = homeEnv{}
 
@@ -153,6 +312,134 @@ func (homeEnv) RotateTo(_ *creature.Creature, _ *creature.Creature) {
 }
 
 var _ gameloop.LifecycleEnv = lifecycleEnv{}
+
+var _ moveuse.MailEnv = mailEnv{}
+
+func (mailEnv) Attribute(_ world.Object, _ item.InstanceAttribute) uint32 {
+	panic(notWired("moveuse.MailEnv.Attribute"))
+}
+
+func (mailEnv) Catalog() *item.Catalog { panic(notWired("moveuse.MailEnv.Catalog")) }
+
+func (mailEnv) Change(_ world.Object, _ item.ObjectType, _ uint32) result.Result {
+	panic(notWired("moveuse.MailEnv.Change"))
+}
+
+func (mailEnv) CharacterID(_ string) uint32 { panic(notWired("moveuse.MailEnv.CharacterID")) }
+
+func (mailEnv) CheckRight(_ uint32, _ int32) bool { panic(notWired("moveuse.MailEnv.CheckRight")) }
+
+func (mailEnv) ConnectionPosition(_ any) (int32, int32, int32) {
+	panic(notWired("moveuse.MailEnv.ConnectionPosition"))
+}
+
+func (mailEnv) Container(_ world.Object) world.Object { panic(notWired("moveuse.MailEnv.Container")) }
+
+func (mailEnv) CoordinateFlag(_ int32, _ int32, _ int32, _ item.Flag) bool {
+	panic(notWired("moveuse.MailEnv.CoordinateFlag"))
+}
+
+func (mailEnv) Coordinates(_ world.Object) (int32, int32, int32) {
+	panic(notWired("moveuse.MailEnv.Coordinates"))
+}
+
+func (mailEnv) CountObjects(_ world.Object) int32 { panic(notWired("moveuse.MailEnv.CountObjects")) }
+
+func (mailEnv) Create(_ world.Object, _ item.ObjectType, _ uint32) (world.Object, result.Result) {
+	panic(notWired("moveuse.MailEnv.Create"))
+}
+
+func (mailEnv) CreateAtCreature(_ uint32, _ item.ObjectType, _ uint32) (world.Object, result.Result) {
+	panic(notWired("moveuse.MailEnv.CreateAtCreature"))
+}
+
+func (mailEnv) CreatureByID(_ uint32) *creature.Creature {
+	panic(notWired("moveuse.MailEnv.CreatureByID"))
+}
+
+func (mailEnv) Delete(_ world.Object, _ int32) result.Result {
+	panic(notWired("moveuse.MailEnv.Delete"))
+}
+
+func (mailEnv) DepotNumber(_ string) int32 { panic(notWired("moveuse.MailEnv.DepotNumber")) }
+
+func (mailEnv) DepotSize(_ int32, _ bool) int32 { panic(notWired("moveuse.MailEnv.DepotSize")) }
+
+func (mailEnv) Error(_ string) { panic(notWired("moveuse.MailEnv.Error")) }
+
+func (mailEnv) Exists(_ world.Object) bool { panic(notWired("moveuse.MailEnv.Exists")) }
+
+func (mailEnv) FindPlayers(_ int32, _ int32, _ int32, _ int32) []uint32 {
+	panic(notWired("moveuse.MailEnv.FindPlayers"))
+}
+
+func (mailEnv) FirstContainerObject(_ world.Object) world.Object {
+	panic(notWired("moveuse.MailEnv.FirstContainerObject"))
+}
+
+func (mailEnv) IdentifyPlayer(_ string, _ bool, _ bool) (*creature.Creature, int) {
+	panic(notWired("moveuse.MailEnv.IdentifyPlayer"))
+}
+
+func (mailEnv) JumpPossible(_ int32, _ int32, _ int32, _ bool) bool {
+	panic(notWired("moveuse.MailEnv.JumpPossible"))
+}
+
+func (mailEnv) LoadCharacterOrder(_ uint32) { panic(notWired("moveuse.MailEnv.LoadCharacterOrder")) }
+
+func (mailEnv) LoadDepot(_ *player.Data, _ int32, _ world.Object) error {
+	panic(notWired("moveuse.MailEnv.LoadDepot"))
+}
+
+func (mailEnv) Log(_ string, _ string) { panic(notWired("moveuse.MailEnv.Log")) }
+
+func (mailEnv) MapContainer(_ int32, _ int32, _ int32) world.Object {
+	panic(notWired("moveuse.MailEnv.MapContainer"))
+}
+
+func (mailEnv) MapContainerOf(_ world.Object) world.Object {
+	panic(notWired("moveuse.MailEnv.MapContainerOf"))
+}
+
+func (mailEnv) Move(_ uint32, _ world.Object, _ world.Object, _ int32, _ bool, _ world.Object) result.Result {
+	panic(notWired("moveuse.MailEnv.Move"))
+}
+
+func (mailEnv) Next(_ world.Object) world.Object { panic(notWired("moveuse.MailEnv.Next")) }
+
+func (mailEnv) ObjectCreatureID(_ world.Object) uint32 {
+	panic(notWired("moveuse.MailEnv.ObjectCreatureID"))
+}
+
+func (mailEnv) Player(_ *creature.Creature) *player.Player { panic(notWired("moveuse.MailEnv.Player")) }
+
+func (mailEnv) PlayerConnection(_ uint32) (any, bool) {
+	panic(notWired("moveuse.MailEnv.PlayerConnection"))
+}
+
+func (mailEnv) Print(_ int32, _ string) { panic(notWired("moveuse.MailEnv.Print")) }
+
+func (mailEnv) SaveDepot(_ *player.Data, _ int32, _ world.Object) error {
+	panic(notWired("moveuse.MailEnv.SaveDepot"))
+}
+
+func (mailEnv) SaveObjects(_ world.Object, _ stream.Writer, _ bool) error {
+	panic(notWired("moveuse.MailEnv.SaveObjects"))
+}
+
+func (mailEnv) SendMessage(_ *creature.Creature, _ int32, _ string) {
+	panic(notWired("moveuse.MailEnv.SendMessage"))
+}
+
+func (mailEnv) SendTalk(_ any, _ uint32, _ string, _ int32, _ int32, _ int32, _ int32, _ string) {
+	panic(notWired("moveuse.MailEnv.SendTalk"))
+}
+
+func (mailEnv) Text(_ uint32) *string { panic(notWired("moveuse.MailEnv.Text")) }
+
+func (mailEnv) Thread() int32 { panic(notWired("moveuse.MailEnv.Thread")) }
+
+func (mailEnv) Type(_ world.Object) item.ObjectType { panic(notWired("moveuse.MailEnv.Type")) }
 
 var _ moveuse.MoveEnv = moveEnv{}
 
@@ -782,6 +1069,74 @@ var _ player.Rights = playerRights{}
 
 func (playerRights) CheckRight(_ uint32, _ player.Right) bool {
 	panic(notWired("player.Rights.CheckRight"))
+}
+
+var _ creature.RaidEnv = raidEnv{}
+
+func (raidEnv) BodyContainer(_ uint32, _ int32) world.Object {
+	panic(notWired("creature.RaidEnv.BodyContainer"))
+}
+
+func (raidEnv) BodyObject(_ uint32, _ int32) world.Object {
+	panic(notWired("creature.RaidEnv.BodyObject"))
+}
+
+func (raidEnv) Catalog() *item.Catalog { panic(notWired("creature.RaidEnv.Catalog")) }
+
+func (raidEnv) Create(_ world.Object, _ item.ObjectType, _ uint32) (world.Object, result.Result) {
+	panic(notWired("creature.RaidEnv.Create"))
+}
+
+func (raidEnv) CreateAtCreature(_ uint32, _ item.ObjectType, _ uint32) (world.Object, result.Result) {
+	panic(notWired("creature.RaidEnv.CreateAtCreature"))
+}
+
+func (raidEnv) CreateMonster(_ int32, _ int32, _ int32, _ int32, _ int32, _ uint32, _ bool) *creature.Creature {
+	panic(notWired("creature.RaidEnv.CreateMonster"))
+}
+
+func (raidEnv) Delete(_ world.Object, _ int32) result.Result {
+	panic(notWired("creature.RaidEnv.Delete"))
+}
+
+func (raidEnv) SearchFreeField(_ *int32, _ *int32, _ *int32, _ int32, _ uint16, _ bool) bool {
+	panic(notWired("creature.RaidEnv.SearchFreeField"))
+}
+
+var _ filestore.ReplyEnv = replyEnv{}
+
+func (replyEnv) GraphicalEffect(_ any, _ int32) {
+	panic(notWired("filestore.ReplyEnv.GraphicalEffect"))
+}
+
+func (replyEnv) PlayerByName(_ string) (any, bool) {
+	panic(notWired("filestore.ReplyEnv.PlayerByName"))
+}
+
+func (replyEnv) PlayerConnection(_ uint32) (any, bool) {
+	panic(notWired("filestore.ReplyEnv.PlayerConnection"))
+}
+
+func (replyEnv) SendMessage(_ any, _ int32, _ string) {
+	panic(notWired("filestore.ReplyEnv.SendMessage"))
+}
+
+func (replyEnv) StartLogout(_ any, _ bool, _ bool) { panic(notWired("filestore.ReplyEnv.StartLogout")) }
+
+var _ encode.SessionEnv = sessionEnv{}
+
+func (sessionEnv) ChannelSubscribed(_ int32, _ uint32) bool {
+	panic(notWired("encode.SessionEnv.ChannelSubscribed"))
+}
+
+func (sessionEnv) CheckBanishmentRight(_ uint32, _ int32, _ int32) bool {
+	panic(notWired("encode.SessionEnv.CheckBanishmentRight"))
+}
+
+func (sessionEnv) CheckRight(_ uint32, _ int32) bool { panic(notWired("encode.SessionEnv.CheckRight")) }
+
+func (sessionEnv) Player(_ encode.Sink) *creature.Creature {
+	panic(notWired("encode.SessionEnv.Player"))
 }
 
 var _ gameloop.SignalEnv = signalEnv{}

@@ -56,20 +56,14 @@ type creatureState struct {
 // random é o random(min, max) do original (utils.c) sobre o rand da glibc.
 func (r *Realm) random(min, max int32) int32 { return kernel.RandomBetween(r.Random, min, max) }
 
-func (r *Realm) now32() int32 { return int32(time.Now().Unix()) }
-
-// realTime é a hora e o minuto de agora (GetRealTime).
-func realTime() (hour, minute int32) {
-	t := time.Now()
-	return int32(t.Hour()), int32(t.Minute())
-}
+func (r *Realm) now32() int32 { return int32(r.now().Unix()) }
 
 // initCr é o InitCr.
 //
 // origin: InitCr @0x080a50f0 (crmain.c)
 func (r *Realm) initCr() error {
 	if r.Random == nil {
-		r.Random = glibcrand.New(uint32(time.Now().Unix()))
+		r.Random = glibcrand.New(uint32(r.now().Unix()))
 	}
 	r.Races = creature.NewRaces(r.Catalog, r.Log)
 	r.Players = &players.Module{
@@ -88,7 +82,7 @@ func (r *Realm) initCr() error {
 		Dir:    sessionbridge.Players{B: r.QM},
 		Rights: playerRights{r},
 		Order:  r.playerlistOrder,
-		Now:    func() int64 { return time.Now().Unix() },
+		Now:    func() int64 { return r.now().Unix() },
 		Log:    gameLog{r},
 	}
 	r.PlayerPool = r.Players.Pool
@@ -97,7 +91,7 @@ func (r *Realm) initCr() error {
 		LoadRaces: (&monsterscript.Races{Path: r.Path(r.Config.MonsterPath), Env: r.Script, List: listDir,
 			Types: r.Catalog, Strings: r.Strings, Races: r.Races, Log: r.Log}).LoadAll,
 		LoadRaids: (&monsterscript.Raids{Path: r.Path(r.Config.MonsterPath), Env: r.Script, List: listDir,
-			Types: r.Catalog, Strings: r.Strings, Queue: &r.RaidQueue, Log: r.Log, Now: r.now32, RealTime: realTime,
+			Types: r.Catalog, Strings: r.Strings, Queue: &r.RaidQueue, Log: r.Log, Now: r.now32, RealTime: r.realTime,
 			RebootTime: r.RebootTime, Round: func() uint32 { return r.Round }, Random: r.random}).LoadAll,
 		InitPlayer: r.Players.Init,
 		ExitPlayer: r.Players.Exit,
