@@ -58,10 +58,90 @@ func broadcasts(s *fakeSink) (texts []string, lights [][2]byte) {
 	return texts, lights
 }
 
+// loopRun é o main sobre um mundo, com a hora falsa e cada batida do
+// relógio andando beatsPerTick batidas do jogo; each roda depois de cada
+// batida do jogo (na thread do jogo).
+type loopRun struct {
+	r     *realm.Realm
+	c     *capture
+	qenv  *qmEnv
+	out   *syncBuffer
+	sink  *fakeSink
+	net   *fakeNet
+	clock *fakeTime
+	each  func()
+}
+
+func newLoop(t *testing.T, root string, start time.Time) *loopRun {
+	t.Helper()
+	b, _, qenv := newBridge(t)
+	l := &loopRun{c: &capture{}, qenv: qenv, out: &syncBuffer{}, sink: &fakeSink{}, clock: &fakeTime{t: start}}
+	l.net = &fakeNet{sinks: []*fakeSink{l.sink}}
+	l.r = realm.New(root, l.c.logger())
+	l.r.QM, l.r.Net, l.r.Stdout, l.r.Now = b, l.net, l.out, l.clock.now
+	return l
+}
+
+// hhmm é a hora falsa como "15:04".
+func (l *loopRun) hhmm() string { return l.clock.now().Format("15:04") }
+
+// run roda o main até ele terminar sozinho (o reinício) e o atexit.
+func (l *loopRun) run(t *testing.T) {
+	t.Helper()
+	r := l.r
+	exits := make(chan int32, 4)
+	r.Exit = func(code int32) { exits <- code }
+	lc := r.NewLifecycle()
+	var crash string
+	lc.Advance = func(int32) {
+		if crash != "" {
+			return
+		}
+		defer func() {
+			if p := recover(); p != nil {
+				crash = fmt.Sprintf("%v\n%s", p, debug.Stack())
+				r.SHM.EndGame()
+			}
+		}()
+		for i := 0; i < beatsPerTick && r.SHM.GameRunning(); i++ {
+			l.clock.add(time.Duration(r.Beat) * time.Millisecond)
+			r.Clock.AdvanceGame(r.Beat)
+			if l.each != nil {
+				l.each()
+			}
+		}
+	}
+	done := make(chan int32, 1)
+	go func() { done <- lc.Main([]string{"game"}) }()
+	select {
+	case code := <-done:
+		if crash != "" {
+			t.Fatalf("pânico no laço: %s", crash)
+		}
+		if code != 0 {
+			t.Fatalf("Main devolveu %d", code)
+		}
+	case code := <-exits:
+		t.Fatalf("exit(%d):\n%s\n%v", code, l.out.String(), l.c.errors())
+	case <-time.After(60 * time.Second):
+		t.Fatalf("o jogo não chegou ao reinício (rodada %d, %s):\n%s\n%v %v", r.Round, l.clock.now(), l.out.String(),
+			l.c.errors(), l.qenv.errs)
+	}
+	r.RunAtExit()
+}
+
+// has diz se o campo (no andar 7) tem um objeto do tipo.
+func (l *loopRun) has(x, y, typ int32) bool {
+	for o := l.r.Store.FirstObject(x, y, 7); o != 0; o = l.r.Store.Next(o) {
+		if l.r.Store.Type(o).ID() == typ {
+			return true
+		}
+	}
+	return false
+}
+
 func TestGameLoopUntilReboot(t *testing.T) {
 	t.Parallel()
-	b, _, qenv := newBridge(t)
-	c := &capture{}
 	root := copyWorld(t)
 	if err := os.Remove(filepath.Join(root, "npc", "guide.npc")); err != nil {
 		t.Fatal(err)
@@ -74,74 +154,27 @@ func TestGameLoopUntilReboot(t *testing.T) {
 	editSector(t, filepath.Join(root, "map", "1001-1000-07.sec"), "8-20: Refresh, Content={100, 133 Amount=3}",
 		"8-20: Refresh, Content={100}")
 	editSector(t, filepath.Join(root, "map", "1000-1000-07.sec"), "10-10: Content={100}", "10-10: Content={100, 119}")
-	r := realm.New(root, c.logger())
-	out := &syncBuffer{}
-	sink := &fakeSink{}
-	net := &fakeNet{sinks: []*fakeSink{sink}}
-	clock := &fakeTime{t: time.Date(2026, 12, 7, 8, 53, 30, 0, time.Local)}
-	r.QM, r.Net, r.Stdout, r.Now = b, net, out, clock.now
-	exits := make(chan int32, 4)
-	r.Exit = func(code int32) { exits <- code }
-	lc := r.NewLifecycle()
-	var crash string
-	// as maçãs às 8:54 (antes do refresh) e às 8:58 (depois do cilindro do, que o RefreshCylinders das 8:55:30 pede ao leitor)
+	l := newLoop(t, root, time.Date(2026, 12, 7, 8, 53, 30, 0, time.Local))
+	r, c, out, sink, net, qenv := l.r, l.c, l.out, l.sink, l.net, l.qenv
+	// as maçãs às 8:54 (antes do refresh) e às 8:58 (depois do cilindro do
 	// setor 1001/1000, que o RefreshCylinders das 8:55:30 pede ao leitor);
 	// o sangue às 8:54 e às 8:58 (o cron o apagou)
-	has := func(x, y, typ int32) bool {
-		for o := r.Store.FirstObject(x, y, 7); o != 0; o = r.Store.Next(o) {
-			if r.Store.Type(o).ID() == typ {
-				return true
-			}
-		}
-		return false
-	}
 	apples, blood := map[string]bool{}, map[string]bool{}
 	// às 8:56 o monitor manda um aviso pela SHM e o jogo já está fechado
 	// (o CloseGame do aviso de 5 minutos)
 	closed, shmRound := false, false
 	notice := "Synthetica 100%"
-	lc.Advance = func(int32) {
-		if crash != "" {
-			return
+	l.each = func() {
+		hm := l.hhmm()
+		if _, ok := apples[hm]; !ok && (hm == "08:54" || hm == "08:58") {
+			apples[hm], blood[hm] = l.has(32040, 32020, 133), l.has(32010, 32010, 119)
 		}
-		defer func() {
-			if p := recover(); p != nil {
-				crash = fmt.Sprintf("%v\n%s", p, debug.Stack())
-				r.SHM.EndGame()
-			}
-		}()
-		for i := 0; i < beatsPerTick && r.SHM.GameRunning(); i++ {
-			clock.add(time.Duration(r.Beat) * time.Millisecond)
-			r.Clock.AdvanceGame(r.Beat)
-			for _, hm := range []string{"08:54", "08:58"} {
-				if _, ok := apples[hm]; !ok && clock.now().Format("15:04") == hm {
-					apples[hm], blood[hm] = has(32040, 32020, 133), has(32010, 32010, 119)
-				}
-			}
-			if !closed && clock.now().Format("15:04") == "08:56" {
-				closed, shmRound = r.SHM.GameEnding(), r.SHM.GetRoundNr() == r.Round && r.Round != 0
-				r.SHM.SetCommand(1, &notice)
-			}
+		if !closed && hm == "08:56" {
+			closed, shmRound = r.SHM.GameEnding(), r.SHM.GetRoundNr() == r.Round && r.Round != 0
+			r.SHM.SetCommand(1, &notice)
 		}
 	}
-
-	done := make(chan int32, 1)
-	go func() { done <- lc.Main([]string{"game"}) }()
-	select {
-	case code := <-done:
-		if crash != "" {
-			t.Fatalf("pânico no laço: %s", crash)
-		}
-		if code != 0 {
-			t.Fatalf("Main devolveu %d", code)
-		}
-	case code := <-exits:
-		t.Fatalf("exit(%d):\n%s\n%v", code, out.String(), c.errors())
-	case <-time.After(60 * time.Second):
-		t.Fatalf("o jogo não chegou ao reinício (rodada %d, %s):\n%s\n%v %v", r.Round, clock.now(), out.String(),
-			c.errors(), qenv.errs)
-	}
-	r.RunAtExit()
+	l.run(t)
 	s := out.String()
 	for _, want := range []string{"LaunchGame: Game-Server ist bereit", "Reboot-Skript existiert nicht."} {
 		if !strings.Contains(s, want) {
@@ -196,8 +229,8 @@ func TestGameLoopUntilReboot(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(r.Path(r.Config.SavePath), "game.pid")); !os.IsNotExist(err) {
 		t.Fatal("o arquivo do PID ficou")
 	}
-	if e := c.errors(); len(e) != 0 || len(qenv.errs) != 0 {
-		t.Fatalf("erros: %v %v", e, qenv.errs)
+	if e := l.errorLog(t); len(e) != 0 || len(c.errors()) != 0 || len(qenv.errs) != 0 {
+		t.Fatalf("erros: %q %v %v", e, c.errors(), qenv.errs)
 	}
 }
 
@@ -214,4 +247,22 @@ func editSector(t *testing.T, path, old, repl string) {
 	if err := os.WriteFile(path, []byte(s), 0o644); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// errorLog são as linhas do LOGPATH/error.log (sem a data), onde o error()
+// cai depois do InitSHM.
+func (l *loopRun) errorLog(t *testing.T) []string {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(l.r.Path(l.r.Config.LogPath), "error.log"))
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lines []string
+	for _, ln := range strings.Split(strings.TrimRight(string(b), "\n"), "\n") {
+		lines = append(lines, ln)
+	}
+	return lines
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/brunoofgod/go-tibia772/internal/game/application/port"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/monster"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/moveuse"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/npc"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
@@ -67,22 +68,10 @@ func (crVirtuals) ClearPlayerkillingMarks() {
 	panic(notWired("creature.Virtuals.ClearPlayerkillingMarks"))
 }
 
-func (crVirtuals) Death() { panic(notWired("creature.Virtuals.Death")) }
-
-func (crVirtuals) Delete() { panic(notWired("creature.Virtuals.Delete")) }
-
 var _ creature.DeathEnv = deathEnv{}
 
 func (deathEnv) ConnectionLogout(_ *creature.Creature, _ int32) {
 	panic(notWired("creature.DeathEnv.ConnectionLogout"))
-}
-
-func (deathEnv) CreatePool(_ world.Object, _ item.ObjectType, _ uint32) result.Result {
-	panic(notWired("creature.DeathEnv.CreatePool"))
-}
-
-func (deathEnv) Move(_ uint32, _ world.Object, _ world.Object, _ int32, _ bool, _ world.Object) result.Result {
-	panic(notWired("creature.DeathEnv.Move"))
 }
 
 func (deathEnv) SaveInventory(_ *creature.Creature) {
@@ -178,8 +167,6 @@ func (execEnv) GraphicalEffect(_ int32, _ int32, _ int32, _ int32) {
 }
 
 func (execEnv) Height(_ int32, _ int32, _ int32) int32 { panic(notWired("creature.ExecEnv.Height")) }
-
-func (execEnv) IdleStimulus(_ *creature.Creature) { panic(notWired("creature.ExecEnv.IdleStimulus")) }
 
 func (execEnv) IsAttackJustified(_ *creature.Creature, _ uint32) bool {
 	panic(notWired("creature.ExecEnv.IsAttackJustified"))
@@ -301,15 +288,77 @@ func (execEnv) Use(_ uint32, _ world.Object, _ world.Object, _ uint8) result.Res
 
 var _ gameloop.Env = gameloopEnv{}
 
+var _ monster.IdleEnv = homeEnv{}
+
+func (homeEnv) ActorShapeSpell(_ *creature.Creature, _ monster.Impact, _ int32) result.Result {
+	panic(notWired("monster.IdleEnv.ActorShapeSpell"))
+}
+
+func (homeEnv) AddDamageToCombatList(_ *creature.Creature, _ uint32, _ uint16) {
+	panic(notWired("monster.IdleEnv.AddDamageToCombatList"))
+}
+
+func (homeEnv) AngleShapeSpell(_ *creature.Creature, _ int32, _ int32, _ monster.Impact, _ int32) result.Result {
+	panic(notWired("monster.IdleEnv.AngleShapeSpell"))
+}
+
+func (homeEnv) CheckRight(_ uint32, _ int32) bool { panic(notWired("monster.IdleEnv.CheckRight")) }
+
+func (homeEnv) ComputeDamage(_ *creature.Creature, _ int32, _ int32, _ int32) int32 {
+	panic(notWired("monster.IdleEnv.ComputeDamage"))
+}
+
+func (homeEnv) Death(_ *creature.Creature) result.Result { panic(notWired("monster.IdleEnv.Death")) }
+
+func (homeEnv) DestinationShapeSpell(_ *creature.Creature, _ *creature.Creature, _ int32, _ int32, _ int32, _ monster.Impact, _ int32) result.Result {
+	panic(notWired("monster.IdleEnv.DestinationShapeSpell"))
+}
+
+func (homeEnv) NewDamageImpact(_ *creature.Creature, _ int32, _ int32, _ bool) monster.Impact {
+	panic(notWired("monster.IdleEnv.NewDamageImpact"))
+}
+
+func (homeEnv) NewDrunkenImpact(_ *creature.Creature, _ int32, _ int32) monster.Impact {
+	panic(notWired("monster.IdleEnv.NewDrunkenImpact"))
+}
+
+func (homeEnv) NewFieldImpact(_ *creature.Creature, _ int32) monster.Impact {
+	panic(notWired("monster.IdleEnv.NewFieldImpact"))
+}
+
+func (homeEnv) NewHealingImpact(_ *creature.Creature, _ int32) monster.Impact {
+	panic(notWired("monster.IdleEnv.NewHealingImpact"))
+}
+
+func (homeEnv) NewOutfitImpact(_ *creature.Creature, _ creature.Outfit, _ int32) monster.Impact {
+	panic(notWired("monster.IdleEnv.NewOutfitImpact"))
+}
+
+func (homeEnv) NewSpeedImpact(_ *creature.Creature, _ int32, _ int32) monster.Impact {
+	panic(notWired("monster.IdleEnv.NewSpeedImpact"))
+}
+
+func (homeEnv) NewStrengthImpact(_ *creature.Creature, _ int32, _ int32, _ int32) monster.Impact {
+	panic(notWired("monster.IdleEnv.NewStrengthImpact"))
+}
+
+func (homeEnv) NewSummonImpact(_ *creature.Creature, _ int32, _ int32) monster.Impact {
+	panic(notWired("monster.IdleEnv.NewSummonImpact"))
+}
+
+func (homeEnv) OriginShapeSpell(_ *creature.Creature, _ int32, _ monster.Impact, _ int32) result.Result {
+	panic(notWired("monster.IdleEnv.OriginShapeSpell"))
+}
+
+func (homeEnv) Talk(_ uint32, _ int32, _ string) result.Result {
+	panic(notWired("monster.IdleEnv.Talk"))
+}
+
+func (homeEnv) VictimShapeSpell(_ *creature.Creature, _ *creature.Creature, _ int32, _ int32, _ monster.Impact, _ int32) result.Result {
+	panic(notWired("monster.IdleEnv.VictimShapeSpell"))
+}
+
 var _ monsterscript.HomeEnv = homeEnv{}
-
-func (homeEnv) DistributeExperiencePoints(_ *creature.Creature, _ uint32) {
-	panic(notWired("monsterscript.HomeEnv.DistributeExperiencePoints"))
-}
-
-func (homeEnv) RotateTo(_ *creature.Creature, _ *creature.Creature) {
-	panic(notWired("monsterscript.HomeEnv.RotateTo"))
-}
 
 var _ gameloop.LifecycleEnv = lifecycleEnv{}
 
@@ -753,13 +802,7 @@ func (npcVirtEnv) CalculateChange(_ int32, _ *int32, _ *int32, _ *int32) {
 	panic(notWired("npc.NPCEnv.CalculateChange"))
 }
 
-func (npcVirtEnv) Catalog() *item.Catalog { panic(notWired("npc.NPCEnv.Catalog")) }
-
 func (npcVirtEnv) CheckRight(_ uint32, _ int32) bool { panic(notWired("npc.NPCEnv.CheckRight")) }
-
-func (npcVirtEnv) CoordinateFlag(_ int32, _ int32, _ int32, _ item.Flag) bool {
-	panic(notWired("npc.NPCEnv.CoordinateFlag"))
-}
 
 func (npcVirtEnv) CountInventoryMoney(_ uint32) int32 {
 	panic(notWired("npc.NPCEnv.CountInventoryMoney"))
@@ -785,12 +828,6 @@ func (npcVirtEnv) EffectiveProfession(_ *creature.Creature) uint8 {
 
 func (npcVirtEnv) Enqueue(_ *npc.NPC, _ uint32, _ string) { panic(notWired("npc.NPCEnv.Enqueue")) }
 
-func (npcVirtEnv) Error(_ string) { panic(notWired("npc.NPCEnv.Error")) }
-
-func (npcVirtEnv) GameTime() (int32, int32) { panic(notWired("npc.NPCEnv.GameTime")) }
-
-func (npcVirtEnv) GetCreature(_ uint32) *creature.Creature { panic(notWired("npc.NPCEnv.GetCreature")) }
-
 func (npcVirtEnv) GetMoney(_ *npc.NPC, _ int32) { panic(notWired("npc.NPCEnv.GetMoney")) }
 
 func (npcVirtEnv) GetPlayer(_ uint32) *creature.Creature { panic(notWired("npc.NPCEnv.GetPlayer")) }
@@ -799,35 +836,11 @@ func (npcVirtEnv) GiveTo(_ *npc.NPC, _ item.ObjectType, _ int32) {
 	panic(notWired("npc.NPCEnv.GiveTo"))
 }
 
-func (npcVirtEnv) GraphicalEffect(_ world.Object, _ int32) {
-	panic(notWired("npc.NPCEnv.GraphicalEffect"))
-}
-
-func (npcVirtEnv) GraphicalEffectAt(_ int32, _ int32, _ int32, _ int32) {
-	panic(notWired("npc.NPCEnv.GraphicalEffectAt"))
-}
-
-func (npcVirtEnv) IsHouse(_ int32, _ int32, _ int32) bool { panic(notWired("npc.NPCEnv.IsHouse")) }
-
 func (npcVirtEnv) LearnSpell(_ *creature.Creature, _ int32) { panic(notWired("npc.NPCEnv.LearnSpell")) }
-
-func (npcVirtEnv) Log(_ string, _ string) { panic(notWired("npc.NPCEnv.Log")) }
-
-func (npcVirtEnv) MapContainer(_ int32, _ int32, _ int32) world.Object {
-	panic(notWired("npc.NPCEnv.MapContainer"))
-}
-
-func (npcVirtEnv) Move(_ uint32, _ world.Object, _ world.Object, _ int32, _ bool, _ world.Object) result.Result {
-	panic(notWired("npc.NPCEnv.Move"))
-}
 
 func (npcVirtEnv) NewMonster(_ int32, _ int32, _ int32, _ int32, _ int32, _ uint32) {
 	panic(notWired("npc.NPCEnv.NewMonster"))
 }
-
-func (npcVirtEnv) PlayersNear(_ *npc.NPC) bool { panic(notWired("npc.NPCEnv.PlayersNear")) }
-
-func (npcVirtEnv) Print(_ int32, _ string) { panic(notWired("npc.NPCEnv.Print")) }
 
 func (npcVirtEnv) QuestValue(_ *creature.Creature, _ int32) int32 {
 	panic(notWired("npc.NPCEnv.QuestValue"))
@@ -835,23 +848,11 @@ func (npcVirtEnv) QuestValue(_ *creature.Creature, _ int32) int32 {
 
 func (npcVirtEnv) RaceDefined(_ int32) bool { panic(notWired("npc.NPCEnv.RaceDefined")) }
 
-func (npcVirtEnv) Rand() int32 { panic(notWired("npc.NPCEnv.Rand")) }
-
-func (npcVirtEnv) Random(_ int32, _ int32) int32 { panic(notWired("npc.NPCEnv.Random")) }
-
 func (npcVirtEnv) RealProfession(_ *creature.Creature) uint8 {
 	panic(notWired("npc.NPCEnv.RealProfession"))
 }
 
-func (npcVirtEnv) Rotate(_ *creature.Creature, _ int32) { panic(notWired("npc.NPCEnv.Rotate")) }
-
-func (npcVirtEnv) RoundNr() uint32 { panic(notWired("npc.NPCEnv.RoundNr")) }
-
 func (npcVirtEnv) SaveData(_ *creature.Creature) { panic(notWired("npc.NPCEnv.SaveData")) }
-
-func (npcVirtEnv) SearchFreeField(_ *int32, _ *int32, _ *int32, _ int32, _ uint16, _ bool) bool {
-	panic(notWired("npc.NPCEnv.SearchFreeField"))
-}
 
 func (npcVirtEnv) SetProfession(_ *creature.Creature, _ uint8) {
 	panic(notWired("npc.NPCEnv.SetProfession"))
@@ -866,28 +867,6 @@ func (npcVirtEnv) SpellKnown(_ *creature.Creature, _ int32) bool {
 }
 
 func (npcVirtEnv) SpellLevel(_ int32) int32 { panic(notWired("npc.NPCEnv.SpellLevel")) }
-
-func (npcVirtEnv) ToDoChangeState(_ *creature.Creature, _ int32) {
-	panic(notWired("npc.NPCEnv.ToDoChangeState"))
-}
-
-func (npcVirtEnv) ToDoClear(_ *creature.Creature) { panic(notWired("npc.NPCEnv.ToDoClear")) }
-
-func (npcVirtEnv) ToDoGo(_ *creature.Creature, _ int32, _ int32, _ int32, _ bool, _ int32) result.Result {
-	panic(notWired("npc.NPCEnv.ToDoGo"))
-}
-
-func (npcVirtEnv) ToDoStart(_ *creature.Creature) { panic(notWired("npc.NPCEnv.ToDoStart")) }
-
-func (npcVirtEnv) ToDoTalk(_ *creature.Creature, _ int32, _ string) {
-	panic(notWired("npc.NPCEnv.ToDoTalk"))
-}
-
-func (npcVirtEnv) ToDoWait(_ *creature.Creature, _ int32) { panic(notWired("npc.NPCEnv.ToDoWait")) }
-
-func (npcVirtEnv) ToDoYield(_ *creature.Creature) { panic(notWired("npc.NPCEnv.ToDoYield")) }
-
-func (npcVirtEnv) WorldType() int32 { panic(notWired("npc.NPCEnv.WorldType")) }
 
 var _ itemaction.Conns = opConns{}
 
@@ -1143,23 +1122,13 @@ var _ gameloop.SignalEnv = signalEnv{}
 
 var _ skill.Owner = skillOwner{}
 
-func (skillOwner) AnnounceChanged(_ int) { panic(notWired("skill.Owner.AnnounceChanged")) }
-
-func (skillOwner) CheckCombatValues() { panic(notWired("skill.Owner.CheckCombatValues")) }
-
 func (skillOwner) CheckState() { panic(notWired("skill.Owner.CheckState")) }
 
 func (skillOwner) Damage(_ int32, _ int32) { panic(notWired("skill.Owner.Damage")) }
 
-func (skillOwner) InProtectionZone() bool { panic(notWired("skill.Owner.InProtectionZone")) }
-
-func (skillOwner) NotifyAllCreatures(_ int) { panic(notWired("skill.Owner.NotifyAllCreatures")) }
-
 func (skillOwner) OnAvoidField(_ int32) bool { panic(notWired("skill.Owner.OnAvoidField")) }
 
 func (skillOwner) Profession() uint8 { panic(notWired("skill.Owner.Profession")) }
-
-func (skillOwner) ResetOutfit() { panic(notWired("skill.Owner.ResetOutfit")) }
 
 func (skillOwner) SendMessage(_ int, _ string) { panic(notWired("skill.Owner.SendMessage")) }
 

@@ -51,8 +51,9 @@ func (k *KillStatistics) Add(races *Races, attacker, victim int32) {
 //
 // origin: WriteKillStatistics @0x0809ece0 (crmain.c)
 func (k *KillStatistics) Write(races *Races, order KillOrder) {
-	var names []string
-	var players, creatures []int32
+	// os três vetores vêm do new[] do começo: nunca NULL, mesmo sem mortes
+	// (o KillStatisticsOrder recusa o NULL)
+	names, players, creatures := []string{}, []int32{}, []int32{}
 	for i := range k.Creatures {
 		if k.Creatures[i] == 0 && k.Players[i] == 0 {
 			continue

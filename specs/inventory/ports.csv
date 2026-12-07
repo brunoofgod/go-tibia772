@@ -257,17 +257,17 @@ game,internal/game/domain/creature,DeathEnv,Catalog,() *item.Catalog,game/infras
 game,internal/game/domain/creature,DeathEnv,Change,"(obj world.Object, attr item.InstanceAttribute, value uint32) result.Result",game/infrastructure/realm.deathEnv,verified,R4d: Lifecycle.Main
 game,internal/game/domain/creature,DeathEnv,ConnectionLogout,"(c *Creature, delay int32)",game/infrastructure/realm.deathEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,DeathEnv,Create,"(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result)",game/infrastructure/realm.deathEnv,verified,R4d: Lifecycle.Main
-game,internal/game/domain/creature,DeathEnv,CreatePool,"(con world.Object, t item.ObjectType, liquid uint32) result.Result",game/infrastructure/realm.deathEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/creature,DeathEnv,CreatePool,"(con world.Object, t item.ObjectType, liquid uint32) result.Result",game/infrastructure/realm.deathEnv,verified,R6: laço do jogo
 game,internal/game/domain/creature,DeathEnv,DelOnMap,(c *Creature),game/infrastructure/realm.deathEnv,verified,R4d: Lifecycle.Main
 game,internal/game/domain/creature,DeathEnv,Delete,"(obj world.Object, count int32) result.Result",game/infrastructure/realm.deathEnv,verified,R4d: Lifecycle.Main
 game,internal/game/domain/creature,DeathEnv,Log,"(file, text string)",game/infrastructure/realm.deathEnv,verified,R4d: Lifecycle.Main
-game,internal/game/domain/creature,DeathEnv,Move,"(cr uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result",game/infrastructure/realm.deathEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/creature,DeathEnv,Move,"(cr uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result",game/infrastructure/realm.deathEnv,wired,R6
 game,internal/game/domain/creature,DeathEnv,Random,"(min, max int32) int32",game/infrastructure/realm.deathEnv,verified,R4d: Lifecycle.Main
 game,internal/game/domain/creature,DeathEnv,SaveInventory,(c *Creature),game/infrastructure/realm.deathEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,DeathEnv,ToDoClear,(c *Creature),game/infrastructure/realm.deathEnv,verified,R4d: Lifecycle.Main
 game,internal/game/domain/creature,Env,CheckRight,"(id uint32, right int32) bool",game/infrastructure/realm.crEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,Env,ConnectionLogout,"(c *Creature, delay int32)",game/infrastructure/realm.crEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/creature,Env,Execute,(c *Creature),game/infrastructure/realm.crEnv,wired,R5
+game,internal/game/domain/creature,Env,Execute,(c *Creature),game/infrastructure/realm.crEnv,verified,R6: laço do jogo
 game,internal/game/domain/creature,Env,GameEnding,() bool,game/infrastructure/realm.crEnv,wired,R5
 game,internal/game/domain/creature,Env,LagDetected,() bool,game/infrastructure/realm.crEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,Env,Milliseconds,() uint32,game/infrastructure/realm.crEnv,verified,R5: laço do jogo
@@ -287,7 +287,7 @@ game,internal/game/domain/creature,ExecEnv,CountObjects,(obj world.Object) int32
 game,internal/game/domain/creature,ExecEnv,DynamicString,"(n uint32) (string, bool)",game/infrastructure/realm.execEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,ExecEnv,GetPlayer,(id uint32) *Creature,game/infrastructure/realm.execEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,ExecEnv,Height,"(x, y, z int32) int32",game/infrastructure/realm.execEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/creature,ExecEnv,IdleStimulus,(c *Creature),game/infrastructure/realm.execEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/creature,ExecEnv,IdleStimulus,(c *Creature),game/infrastructure/realm.execEnv,verified,R6: laço do jogo
 game,internal/game/domain/creature,ExecEnv,Merge,"(cr uint32, obj, dest world.Object, count int32, ignore world.Object) result.Result",game/infrastructure/realm.execEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,ExecEnv,ObjectAccessible,"(id uint32, obj world.Object, rng int32) bool",game/infrastructure/realm.execEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,ExecEnv,ObjectCreatureID,(obj world.Object) uint32,game/infrastructure/realm.execEnv,todo,stub (tools/gen/stubs)
@@ -301,7 +301,7 @@ game,internal/game/domain/creature,ExecEnv,Use,"(cr uint32, obj, obj2 world.Obje
 game,internal/game/domain/creature,GoEnv,(embed) ToDoEnv,,,n/a,
 game,internal/game/domain/creature,GoEnv,MovePossible,"(c *Creature, x, y, z int32, execute, jump bool) bool",,todo,
 game,internal/game/domain/creature,Log,Error,(text string),,todo,
-game,internal/game/domain/creature,NotifyEnv,(embed) ExecEnv,,,n/a,
+game,internal/game/domain/creature,NotifyEnv,(embed) ExecEnv,,game/infrastructure/realm.notifyEnv,n/a,
 game,internal/game/domain/creature,NotifyEnv,AnnounceChangedCreature,"(id uint32, kind int32)",game/infrastructure/realm.notifyEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,NotifyEnv,Beat,() int32,game/infrastructure/realm.notifyEnv,verified,R4c: boot do InitCr
 game,internal/game/domain/creature,NotifyEnv,ConnectionLogout,"(c *Creature, delay int32)",game/infrastructure/realm.notifyEnv,todo,stub (tools/gen/stubs)
@@ -345,8 +345,8 @@ game,internal/game/domain/creature,ToDoEnv,Milliseconds,() uint32,game/infrastru
 game,internal/game/domain/creature,ToDoEnv,SendSnapback,(c *Creature),game/infrastructure/realm.todoEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,Virtuals,CheckState,(),game/infrastructure/realm.crVirtuals,todo,stub (tools/gen/stubs)
 game,internal/game/domain/creature,Virtuals,ClearPlayerkillingMarks,(),game/infrastructure/realm.crVirtuals,todo,stub (tools/gen/stubs)
-game,internal/game/domain/creature,Virtuals,Death,(),game/infrastructure/realm.crVirtuals,todo,stub (tools/gen/stubs)
-game,internal/game/domain/creature,Virtuals,Delete,(),game/infrastructure/realm.crVirtuals,todo,stub (tools/gen/stubs)
+game,internal/game/domain/creature,Virtuals,Death,(),game/infrastructure/realm.crVirtuals,verified,R6: laço do jogo
+game,internal/game/domain/creature,Virtuals,Delete,(),game/infrastructure/realm.crVirtuals,verified,R6: laço do jogo
 game,internal/game/domain/house,ErrorLog,Error,(text string),,todo,
 game,internal/game/domain/house,Log,Error,(text string),,todo,
 game,internal/game/domain/house,Log,Log,"(file, text string)",,todo,
@@ -386,36 +386,36 @@ game,internal/game/domain/monster,HomeEnv,FindPlayers,"(rx, ry, x, y int32) []ui
 game,internal/game/domain/monster,HomeEnv,NumberOfPlayers,() int32,,todo,
 game,internal/game/domain/monster,HomeEnv,Print,"(level int32, text string)",,todo,
 game,internal/game/domain/monster,HomeEnv,SearchSpawnField,"(x, y, z *int32, distance int32, player bool) bool",,todo,
-game,internal/game/domain/monster,IdleEnv,(embed) MoveEnv,,,n/a,
-game,internal/game/domain/monster,IdleEnv,ActorShapeSpell,"(c *creature.Creature, impact Impact, effect int32) result.Result",,todo,
-game,internal/game/domain/monster,IdleEnv,AngleShapeSpell,"(c *creature.Creature, angle, rng int32, impact Impact, effect int32) result.Result",,todo,
-game,internal/game/domain/monster,IdleEnv,ComputeDamage,"(c *creature.Creature, spell, power, variation int32) int32",,todo,
-game,internal/game/domain/monster,IdleEnv,DestinationShapeSpell,"(c, victim *creature.Creature, rng, missile, radius int32, impact Impact, effect int32) result.Result",,todo,
-game,internal/game/domain/monster,IdleEnv,DynamicString,(handle uint32) string,,todo,
-game,internal/game/domain/monster,IdleEnv,FindCreatures,(c *creature.Creature) []uint32,,todo,
-game,internal/game/domain/monster,IdleEnv,GetDamageByCreature,"(c *creature.Creature, id uint32) int32",,todo,
-game,internal/game/domain/monster,IdleEnv,MonsterhomePosition,"(home int32) (x, y, z int32)",,todo,
-game,internal/game/domain/monster,IdleEnv,NewDamageImpact,"(c *creature.Creature, kind, power int32, allowDefense bool) Impact",,todo,
-game,internal/game/domain/monster,IdleEnv,NewDrunkenImpact,"(c *creature.Creature, power, duration int32) Impact",,todo,
-game,internal/game/domain/monster,IdleEnv,NewFieldImpact,"(c *creature.Creature, field int32) Impact",,todo,
-game,internal/game/domain/monster,IdleEnv,NewHealingImpact,"(c *creature.Creature, power int32) Impact",,todo,
-game,internal/game/domain/monster,IdleEnv,NewOutfitImpact,"(c *creature.Creature, outfit creature.Outfit, duration int32) Impact",,todo,
-game,internal/game/domain/monster,IdleEnv,NewSpeedImpact,"(c *creature.Creature, percent, duration int32) Impact",,todo,
-game,internal/game/domain/monster,IdleEnv,NewStrengthImpact,"(c *creature.Creature, skills, percent, duration int32) Impact",,todo,
-game,internal/game/domain/monster,IdleEnv,NewSummonImpact,"(c *creature.Creature, race, maxSummons int32) Impact",,todo,
-game,internal/game/domain/monster,IdleEnv,ObjectDistance,"(a, b world.Object) int32",,todo,
-game,internal/game/domain/monster,IdleEnv,OriginShapeSpell,"(c *creature.Creature, radius int32, impact Impact, effect int32) result.Result",,todo,
-game,internal/game/domain/monster,IdleEnv,Rand,() int32,,todo,
-game,internal/game/domain/monster,IdleEnv,RoundNr,() uint32,,todo,
-game,internal/game/domain/monster,IdleEnv,SearchFlightField,"(fleeing, pursuer uint32) (x, y, z int32, ok bool)",,todo,
-game,internal/game/domain/monster,IdleEnv,SetAttackDest,"(c *creature.Creature, id uint32)",,todo,
-game,internal/game/domain/monster,IdleEnv,SetChaseMode,"(c *creature.Creature, mode uint8)",,todo,
-game,internal/game/domain/monster,IdleEnv,StartLogout,(c *creature.Creature),,todo,
-game,internal/game/domain/monster,IdleEnv,Talk,"(id uint32, mode int32, text string) result.Result",,todo,
-game,internal/game/domain/monster,IdleEnv,ThrowPossible,"(x, y, z, x2, y2, z2, power int32) bool",,todo,
-game,internal/game/domain/monster,IdleEnv,ToDoAttack,(c *creature.Creature) result.Result,,todo,
-game,internal/game/domain/monster,IdleEnv,ToDoGo,"(c *creature.Creature, x, y, z int32, dest bool, maxSteps int32) result.Result",,todo,
-game,internal/game/domain/monster,IdleEnv,VictimShapeSpell,"(c, victim *creature.Creature, rng, missile int32, impact Impact, effect int32) result.Result",,todo,
+game,internal/game/domain/monster,IdleEnv,(embed) MoveEnv,,game/infrastructure/realm.homeEnv,n/a,
+game,internal/game/domain/monster,IdleEnv,ActorShapeSpell,"(c *creature.Creature, impact Impact, effect int32) result.Result",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,AngleShapeSpell,"(c *creature.Creature, angle, rng int32, impact Impact, effect int32) result.Result",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,ComputeDamage,"(c *creature.Creature, spell, power, variation int32) int32",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,DestinationShapeSpell,"(c, victim *creature.Creature, rng, missile, radius int32, impact Impact, effect int32) result.Result",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,DynamicString,(handle uint32) string,game/infrastructure/realm.homeEnv,verified,R6: laço do jogo
+game,internal/game/domain/monster,IdleEnv,FindCreatures,(c *creature.Creature) []uint32,game/infrastructure/realm.homeEnv,verified,R6: laço do jogo
+game,internal/game/domain/monster,IdleEnv,GetDamageByCreature,"(c *creature.Creature, id uint32) int32",game/infrastructure/realm.homeEnv,wired,R6
+game,internal/game/domain/monster,IdleEnv,MonsterhomePosition,"(home int32) (x, y, z int32)",game/infrastructure/realm.homeEnv,wired,R6
+game,internal/game/domain/monster,IdleEnv,NewDamageImpact,"(c *creature.Creature, kind, power int32, allowDefense bool) Impact",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,NewDrunkenImpact,"(c *creature.Creature, power, duration int32) Impact",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,NewFieldImpact,"(c *creature.Creature, field int32) Impact",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,NewHealingImpact,"(c *creature.Creature, power int32) Impact",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,NewOutfitImpact,"(c *creature.Creature, outfit creature.Outfit, duration int32) Impact",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,NewSpeedImpact,"(c *creature.Creature, percent, duration int32) Impact",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,NewStrengthImpact,"(c *creature.Creature, skills, percent, duration int32) Impact",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,NewSummonImpact,"(c *creature.Creature, race, maxSummons int32) Impact",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,ObjectDistance,"(a, b world.Object) int32",game/infrastructure/realm.homeEnv,wired,R6
+game,internal/game/domain/monster,IdleEnv,OriginShapeSpell,"(c *creature.Creature, radius int32, impact Impact, effect int32) result.Result",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,Rand,() int32,game/infrastructure/realm.homeEnv,verified,R6: laço do jogo
+game,internal/game/domain/monster,IdleEnv,RoundNr,() uint32,game/infrastructure/realm.homeEnv,verified,R6: laço do jogo
+game,internal/game/domain/monster,IdleEnv,SearchFlightField,"(fleeing, pursuer uint32) (x, y, z int32, ok bool)",game/infrastructure/realm.homeEnv,wired,R6
+game,internal/game/domain/monster,IdleEnv,SetAttackDest,"(c *creature.Creature, id uint32)",game/infrastructure/realm.homeEnv,wired,R6
+game,internal/game/domain/monster,IdleEnv,SetChaseMode,"(c *creature.Creature, mode uint8)",game/infrastructure/realm.homeEnv,wired,R6
+game,internal/game/domain/monster,IdleEnv,StartLogout,(c *creature.Creature),game/infrastructure/realm.homeEnv,wired,R6
+game,internal/game/domain/monster,IdleEnv,Talk,"(id uint32, mode int32, text string) result.Result",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/monster,IdleEnv,ThrowPossible,"(x, y, z, x2, y2, z2, power int32) bool",game/infrastructure/realm.homeEnv,wired,R6
+game,internal/game/domain/monster,IdleEnv,ToDoAttack,(c *creature.Creature) result.Result,game/infrastructure/realm.homeEnv,wired,R6
+game,internal/game/domain/monster,IdleEnv,ToDoGo,"(c *creature.Creature, x, y, z int32, dest bool, maxSteps int32) result.Result",game/infrastructure/realm.homeEnv,wired,R6
+game,internal/game/domain/monster,IdleEnv,VictimShapeSpell,"(c, victim *creature.Creature, rng, missile int32, impact Impact, effect int32) result.Result",game/infrastructure/realm.homeEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/monster,Impact,IsAggressive,() bool,,todo,
 game,internal/game/domain/monster,MoveEnv,(embed) Env,,,n/a,
 game,internal/game/domain/monster,MoveEnv,AddDamageToCombatList,"(c *creature.Creature, attacker uint32, damage uint16)",,todo,
@@ -508,7 +508,7 @@ game,internal/game/domain/moveuse,MailEnv,SaveObjects,"(obj world.Object, w stre
 game,internal/game/domain/moveuse,MailEnv,SendMessage,"(p *creature.Creature, mode int32, text string)",game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/moveuse,MailEnv,Text,(handle uint32) *string,game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
 game,internal/game/domain/moveuse,MailEnv,Thread,() int32,game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/moveuse,MoveEnv,(embed) ObjectEnv,,,n/a,
+game,internal/game/domain/moveuse,MoveEnv,(embed) ObjectEnv,,game/infrastructure/realm.moveEnv,n/a,
 game,internal/game/domain/moveuse,MoveEnv,Catalog,() *item.Catalog,game/infrastructure/realm.moveEnv,verified,R4c: boot do InitCr
 game,internal/game/domain/moveuse,MoveEnv,FirstContainerObject,(con world.Object) world.Object,game/infrastructure/realm.moveEnv,verified,R4c: boot do InitCr
 game,internal/game/domain/moveuse,MoveEnv,GraphicalEffectAt,"(x, y, z, effect int32)",game/infrastructure/realm.moveEnv,todo,stub (tools/gen/stubs)
@@ -579,18 +579,18 @@ game,internal/game/domain/moveuse,UseEnv,TimerValue,"(p *creature.Creature, nr i
 game,internal/game/domain/npc,ListEnv,DestroyCreature,(c *creature.Creature),game/infrastructure/realm.nonplayerListEnv,verified,R4d: Lifecycle.Main
 game,internal/game/domain/npc,ListEnv,Error,(text string),game/infrastructure/realm.nonplayerListEnv,verified,R4c: boot do InitCr
 game,internal/game/domain/npc,ListEnv,SetInCrList,(c *creature.Creature),game/infrastructure/realm.nonplayerListEnv,verified,R4c: boot do InitCr
-game,internal/game/domain/npc,NPCEnv,(embed) ReactEnv,,,n/a,
+game,internal/game/domain/npc,NPCEnv,(embed) ReactEnv,,game/infrastructure/realm.npcVirtEnv,n/a,
 game,internal/game/domain/npc,NPCEnv,CalculateChange,"(amount int32, one, hundred, tenThousand *int32)",game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/npc,NPCEnv,CoordinateFlag,"(x, y, z int32, f item.Flag) bool",game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/npc,NPCEnv,CoordinateFlag,"(x, y, z int32, f item.Flag) bool",game/infrastructure/realm.npcVirtEnv,wired,R6
 game,internal/game/domain/npc,NPCEnv,CreateAtCreature,"(id uint32, t item.ObjectType, value uint32) result.Result",game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/npc,NPCEnv,GetCreature,(id uint32) *creature.Creature,game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/npc,NPCEnv,IsHouse,"(x, y, z int32) bool",game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/npc,NPCEnv,PlayersNear,(n *NPC) bool,game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/npc,NPCEnv,Rand,() int32,game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/npc,NPCEnv,Rotate,"(c *creature.Creature, dir int32)",game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/npc,NPCEnv,ToDoClear,(c *creature.Creature),game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/npc,NPCEnv,ToDoGo,"(c *creature.Creature, x, y, z int32, dest bool, maxSteps int32) result.Result",game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/npc,NPCEnv,ToDoYield,(c *creature.Creature),game/infrastructure/realm.npcVirtEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/npc,NPCEnv,GetCreature,(id uint32) *creature.Creature,game/infrastructure/realm.npcVirtEnv,wired,R6
+game,internal/game/domain/npc,NPCEnv,IsHouse,"(x, y, z int32) bool",game/infrastructure/realm.npcVirtEnv,wired,R6
+game,internal/game/domain/npc,NPCEnv,PlayersNear,(n *NPC) bool,game/infrastructure/realm.npcVirtEnv,wired,R6
+game,internal/game/domain/npc,NPCEnv,Rand,() int32,game/infrastructure/realm.npcVirtEnv,wired,R6
+game,internal/game/domain/npc,NPCEnv,Rotate,"(c *creature.Creature, dir int32)",game/infrastructure/realm.npcVirtEnv,wired,R6
+game,internal/game/domain/npc,NPCEnv,ToDoClear,(c *creature.Creature),game/infrastructure/realm.npcVirtEnv,wired,R6
+game,internal/game/domain/npc,NPCEnv,ToDoGo,"(c *creature.Creature, x, y, z int32, dest bool, maxSteps int32) result.Result",game/infrastructure/realm.npcVirtEnv,wired,R6
+game,internal/game/domain/npc,NPCEnv,ToDoYield,(c *creature.Creature),game/infrastructure/realm.npcVirtEnv,wired,R6
 game,internal/game/domain/npc,ReactEnv,Catalog,() *item.Catalog,,todo,
 game,internal/game/domain/npc,ReactEnv,CheckRight,"(id uint32, right int32) bool",,todo,
 game,internal/game/domain/npc,ReactEnv,CountInventoryMoney,(id uint32) int32,,todo,
@@ -726,19 +726,19 @@ game,internal/game/domain/player,Storage,Exists,(id uint32) bool,,todo,
 game,internal/game/domain/player,Storage,Load,(d *Data) bool,,todo,
 game,internal/game/domain/player,Storage,Save,(d *Data),,todo,
 game,internal/game/domain/skill,Log,Error,(text string),,todo,
-game,internal/game/domain/skill,Owner,AnnounceChanged,(kind int),game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
-game,internal/game/domain/skill,Owner,CheckCombatValues,(),game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
+game,internal/game/domain/skill,Owner,AnnounceChanged,(kind int),game/infrastructure/realm.skillOwner,verified,R6: laço do jogo
+game,internal/game/domain/skill,Owner,CheckCombatValues,(),game/infrastructure/realm.skillOwner,wired,R6
 game,internal/game/domain/skill,Owner,CheckState,(),game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
 game,internal/game/domain/skill,Owner,Damage,"(damageType, amount int32)",game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
 game,internal/game/domain/skill,Owner,Dead,() bool,game/infrastructure/realm.skillOwner,verified,R4d: Lifecycle.Main
-game,internal/game/domain/skill,Owner,InProtectionZone,() bool,game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
+game,internal/game/domain/skill,Owner,InProtectionZone,() bool,game/infrastructure/realm.skillOwner,wired,R6
 game,internal/game/domain/skill,Owner,InWorld,() bool,game/infrastructure/realm.skillOwner,verified,R4d: Lifecycle.Main
 game,internal/game/domain/skill,Owner,IsPlayer,() bool,game/infrastructure/realm.skillOwner,verified,R4d: Lifecycle.Main
 game,internal/game/domain/skill,Owner,Name,() string,game/infrastructure/realm.skillOwner,verified,R4d: Lifecycle.Main
-game,internal/game/domain/skill,Owner,NotifyAllCreatures,(kind int),game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
+game,internal/game/domain/skill,Owner,NotifyAllCreatures,(kind int),game/infrastructure/realm.skillOwner,wired,R6
 game,internal/game/domain/skill,Owner,OnAvoidField,(damageType int32) bool,game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
 game,internal/game/domain/skill,Owner,Profession,() uint8,game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
-game,internal/game/domain/skill,Owner,ResetOutfit,(),game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
+game,internal/game/domain/skill,Owner,ResetOutfit,(),game/infrastructure/realm.skillOwner,wired,R6
 game,internal/game/domain/skill,Owner,SendMessage,"(mode int, text string)",game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
 game,internal/game/domain/skill,Owner,SendPlayerData,(),game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
 game,internal/game/domain/skill,Owner,SendPlayerSkills,(),game/infrastructure/realm.skillOwner,todo,stub (tools/gen/stubs)
@@ -872,7 +872,7 @@ game,internal/game/infrastructure/realm,Network,ProcessConnections,(),,todo,
 game,internal/game/infrastructure/realm,Network,ReceiveData,(),,todo,
 game,internal/game/infrastructure/realm,Network,SendAll,(),,todo,
 game,internal/game/infrastructure/realm,Network,State,(s encode.Sink) int32,,todo,
-game,internal/game/interfaces/persistence/monsterscript,HomeEnv,(embed) monster.HomeEnv,,,n/a,
+game,internal/game/interfaces/persistence/monsterscript,HomeEnv,(embed) monster.HomeEnv,,game/infrastructure/realm.homeEnv,n/a,
 game,internal/game/interfaces/persistence/monsterscript,HomeEnv,IsOnMap,"(x, y, z int32) bool",game/infrastructure/realm.homeEnv,verified,R4c: boot do InitCr
 game,internal/game/interfaces/persistence/monsterscript,HomeEnv,Script,() script.Env,game/infrastructure/realm.homeEnv,verified,R4c: boot do InitCr
 game,internal/game/interfaces/persistence/monsterscript,Log,Error,(text string),,todo,
@@ -882,7 +882,7 @@ game,internal/game/interfaces/persistence/moveusefile,Env,Catalog,() *item.Catal
 game,internal/game/interfaces/persistence/moveusefile,Env,Error,(text string),game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
 game,internal/game/interfaces/persistence/moveusefile,Env,Print,"(level int32, text string)",game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
 game,internal/game/interfaces/persistence/moveusefile,Env,Script,() script.Env,game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
-game,internal/game/interfaces/persistence/npcscript,Env,(embed) npc.ListEnv,,,n/a,
+game,internal/game/interfaces/persistence/npcscript,Env,(embed) npc.ListEnv,,game/infrastructure/realm.npcEnv,n/a,
 game,internal/game/interfaces/persistence/npcscript,Env,IsOnMap,"(x, y, z int32) bool",game/infrastructure/realm.npcEnv,verified,R4c: boot do InitCr
 game,internal/game/interfaces/persistence/npcscript,Env,List,"(dir string) ([]string, bool)",game/infrastructure/realm.npcEnv,verified,R4c: boot do InitCr
 game,internal/game/interfaces/persistence/npcscript,Env,Owner,(c *creature.Creature) skill.Owner,game/infrastructure/realm.npcEnv,verified,R4c: boot do InitCr

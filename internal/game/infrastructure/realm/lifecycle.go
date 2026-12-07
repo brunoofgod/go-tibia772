@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"time"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/application/gameloop"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
@@ -162,7 +161,7 @@ func (e lifecycleEnv) UnlockGame()     { e.pidLock().UnlockGame() }      // orig
 func (e lifecycleEnv) InitLog(name string) { e.r.protocol().InitLog(&name) }
 
 // SeedRandom é o srand(time(NULL)) do InitAll.
-func (e lifecycleEnv) SeedRandom() { e.r.Random = glibcrand.New(uint32(time.Now().Unix())) }
+func (e lifecycleEnv) SeedRandom() { e.r.Random = glibcrand.New(uint32(e.r.now().Unix())) }
 
 func (e lifecycleEnv) InitSignalHandler() { e.r.Signals.InitSignalHandler() }
 

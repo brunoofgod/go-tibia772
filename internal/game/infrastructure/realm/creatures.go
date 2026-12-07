@@ -103,7 +103,7 @@ func (r *Realm) initCr() error {
 				r.Log.Error(fmt.Sprintf("InitNonplayer: %s\n", err))
 			}
 		},
-		ExitNonplayer: func() { r.Nonplayers.Exit(func(np *npc.Nonplayer) { np.Destroy(&r.Nonplayers, nonplayerListEnv{r}) }) },
+		ExitNonplayer: func() { r.Nonplayers.Exit(func(np *npc.Nonplayer) { r.deleteCreature(np.Creature) }) }, // o delete virtual
 		WriteKills:    func() { r.Kills.Write(r.Races, r.killOrder) },
 	}
 	if err := r.Cr.Init(); err != nil {
