@@ -30,6 +30,9 @@ type fakeNet struct {
 	// as conexões (todas no estado 4, no jogo) e as contagens da batida
 	sinks                            []*fakeSink
 	process, check, summary, sendAll int
+	// as conexões dos jogadores que o teste põe na lista (as falas e os
+	// anúncios chegam a elas pelo GetFirstConnection)
+	players []encode.Sink
 }
 
 func (n *fakeNet) Init(m string) error {
@@ -45,11 +48,11 @@ func (n *fakeNet) NetLoadCheck()       { n.check++ }
 func (n *fakeNet) NetLoadSummary()     { n.summary++ }
 func (n *fakeNet) SendAll()            { n.sendAll++ }
 func (n *fakeNet) Connections() []encode.Sink {
-	ss := make([]encode.Sink, len(n.sinks))
-	for i, s := range n.sinks {
-		ss[i] = s
+	ss := make([]encode.Sink, 0, len(n.sinks)+len(n.players))
+	for _, s := range n.sinks {
+		ss = append(ss, s)
 	}
-	return ss
+	return append(ss, n.players...)
 }
 
 // State é o estado da conexão: a do jogador segue o TConnection (LOGIN até
@@ -166,6 +169,15 @@ func (n *fakeNet) IPAddress(encode.Sink) string          { return "127.0.0.1" }
 func (n *fakeNet) EnterGame(s encode.Sink)               { s.(*fakeConn).state = 4 }
 func (n *fakeNet) Logout(s encode.Sink, _ int32, _ bool) { s.(*fakeConn).state = 6 }
 func (n *fakeNet) LagDetected() bool                     { return false }
+func (n *fakeNet) Name(s encode.Sink) string {
+	if c, ok := s.(*fakeConn); ok {
+		if p := c.r.Registry.Get(c.id); p != nil {
+			return p.Name
+		}
+	}
+	return ""
+}
+func (n *fakeNet) Terminal(encode.Sink) (typ, version int32) { return 2, 772 }
 func (n *fakeNet) Die(s encode.Sink) {
 	if c := s.(*fakeConn); c.state == 4 {
 		c.state = 5

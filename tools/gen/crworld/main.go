@@ -1,5 +1,5 @@
 // Command crworld gera os encaminhadores dos adaptadores de criatura do
-// realm para as funções cw* (crworld.go): para cada método ainda em
+// realm para as funções cw* (crworld.go e os outros arquivos do pacote): para cada método ainda em
 // stubs_gen.go cujo nome e assinatura batem com uma função cwNome do
 // Realm, um método que chama e.r.cwNome com os mesmos argumentos.
 //
@@ -57,17 +57,28 @@ func parse(fs *token.FileSet, path string) (*ast.File, error) {
 
 func run(dir string) error {
 	fs := token.NewFileSet()
-	cw, err := parse(fs, filepath.Join(dir, "crworld.go"))
+	// as funções cw* de todos os arquivos escritos à mão do pacote
+	srcs, err := filepath.Glob(filepath.Join(dir, "*.go"))
 	if err != nil {
 		return err
 	}
 	have := map[string]sig{}
-	for _, d := range cw.Decls {
-		fd, ok := d.(*ast.FuncDecl)
-		if !ok || fd.Recv == nil || !strings.HasPrefix(fd.Name.Name, "cw") {
+	for _, src := range srcs {
+		base := filepath.Base(src)
+		if strings.HasSuffix(base, "_test.go") || strings.HasSuffix(base, "_gen.go") || base == "crworld_fwd.go" {
 			continue
 		}
-		have[fd.Name.Name[2:]] = sig{types(fs, fd.Type.Params), types(fs, fd.Type.Results)}
+		cw, err := parse(fs, src)
+		if err != nil {
+			return err
+		}
+		for _, d := range cw.Decls {
+			fd, ok := d.(*ast.FuncDecl)
+			if !ok || fd.Recv == nil || !strings.HasPrefix(fd.Name.Name, "cw") {
+				continue
+			}
+			have[fd.Name.Name[2:]] = sig{types(fs, fd.Type.Params), types(fs, fd.Type.Results)}
+		}
 	}
 	stubs, err := parse(fs, filepath.Join(dir, "stubs_gen.go"))
 	if err != nil {

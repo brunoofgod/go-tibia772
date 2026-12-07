@@ -110,6 +110,9 @@ func (r *Realm) initCr() error {
 		return err
 	}
 	r.Registry = r.Cr.Registry
+	if r.Magic != nil {
+		r.Magic.Registry = r.Registry // o magic.c usa a lista de criaturas global
+	}
 	return nil
 }
 

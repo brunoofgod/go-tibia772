@@ -47,9 +47,19 @@ func (r *Realm) infoCreature(id uint32) *objectinfo.Creature {
 	}
 	v := &objectinfo.Creature{Object: c.Object, Player: c.Type == creature.TypePlayer, Name: c.Name,
 		X: c.Position.X, Y: c.Position.Y, Z: c.Position.Z, Shining: c.Skills.Skills[skill.NrShining],
-		MovePossible: func(x, y, z int32) bool { panic(notWired("TCreature::MovePossible (virtual)")) }}
+		MovePossible: func(x, y, z int32) bool { // o virtual; o RESULT que ele lança (sem execute, nenhum) se perde
+			ok, _ := r.cwMovePossible(c, x, y, z, false, false)
+			return ok
+		}}
+	if p := r.playerOf(c); p != nil {
+		v.OpenContainers = p.OpenContainers
+		v.Illuminate = r.checkRight(c.ID, rightIlluminate)
+	}
 	return v
 }
+
+// rightIlluminate é o direito ILLUMINATE (o jogador brilha no nível 7).
+const rightIlluminate = 72
 
 // getCreature é o GetCreature(id).
 //
@@ -259,32 +269,26 @@ type moveEnv struct{ r *Realm }
 
 func (e moveEnv) Catalog() *item.Catalog { return e.r.Catalog }
 
-// as consultas do mapa da moveEnv (moveuse.ObjectEnv): o map.c e o info.c
+// as consultas do mapa (moveuse.ObjectEnv): o map.c e o info.c
 
-func (e moveEnv) Error(text string)                            { e.r.Log.Error(text) }
-func (e moveEnv) Exists(obj world.Object) bool                 { return e.r.Store.Exists(obj) }
-func (e moveEnv) Type(obj world.Object) item.ObjectType        { return e.r.Store.Type(obj) }
-func (e moveEnv) Container(obj world.Object) world.Object      { return e.r.Store.Container(obj) }
-func (e moveEnv) Next(obj world.Object) world.Object           { return e.r.Store.Next(obj) }
-func (e moveEnv) Coordinates(obj world.Object) (x, y, z int32) { return e.r.Store.Coordinates(obj) }
-func (e moveEnv) Attribute(obj world.Object, a item.InstanceAttribute) uint32 {
-	return e.r.Store.Attribute(obj, a)
+func (r *Realm) cwError(text string)                            { r.Log.Error(text) }
+func (r *Realm) cwExists(obj world.Object) bool                 { return r.Store.Exists(obj) }
+func (r *Realm) cwType(obj world.Object) item.ObjectType        { return r.Store.Type(obj) }
+func (r *Realm) cwContainer(obj world.Object) world.Object      { return r.Store.Container(obj) }
+func (r *Realm) cwNext(obj world.Object) world.Object           { return r.Store.Next(obj) }
+func (r *Realm) cwCoordinates(obj world.Object) (x, y, z int32) { return r.Store.Coordinates(obj) }
+func (r *Realm) cwAttribute(obj world.Object, a item.InstanceAttribute) uint32 {
+	return r.Store.Attribute(obj, a)
 }
-func (e moveEnv) MapContainer(x, y, z int32) world.Object      { return e.r.Store.MapContainer(x, y, z) }
-func (e moveEnv) MapContainerOf(obj world.Object) world.Object { return e.r.Store.MapContainerOf(obj) }
-func (e moveEnv) CoordinateFlag(x, y, z int32, f item.Flag) bool {
-	return e.r.Store.CoordinateFlag(x, y, z, f)
+func (r *Realm) cwMapContainerOf(obj world.Object) world.Object { return r.Store.MapContainerOf(obj) }
+func (e moveEnv) MapContainer(x, y, z int32) world.Object       { return e.r.Store.MapContainer(x, y, z) }
+func (r *Realm) cwJumpPossible(x, y, z int32, avoidPlayers bool) bool { // origin: JumpPossible (info.c)
+	return r.info().JumpPossible(x, y, z, avoidPlayers)
 }
-func (e moveEnv) JumpPossible(x, y, z int32, avoidPlayers bool) bool { // origin: JumpPossible (info.c)
-	return e.r.info().JumpPossible(x, y, z, avoidPlayers)
+func (r *Realm) cwFirstContainerObject(con world.Object) world.Object {
+	return r.Store.FirstInContainer(con)
 }
-func (e moveEnv) FirstContainerObject(con world.Object) world.Object {
-	return e.r.Store.FirstInContainer(con)
-}
-func (e moveEnv) FindPlayers(rx, ry, x, y int32) []uint32 { return e.r.findPlayers(rx, ry, x, y) }
-func (e moveEnv) Create(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result) {
-	return e.r.operator().Create(con, t, value)
-}
+func (r *Realm) cwFindPlayers(rx, ry, x, y int32) []uint32 { return r.findPlayers(rx, ry, x, y) }
 
 func (e opCreatures) CreatureMoveStimulus(c *creature.Creature, id uint32, kind int32) {
 	e.r.creatureMoveStimulus(c, id, kind)

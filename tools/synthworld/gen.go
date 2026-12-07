@@ -109,7 +109,7 @@ func objectTypes() []objectType {
 		{id: tStartLeft, name: "wooden board", flags: []string{"Take"}, attrs: [][2]any{{"Weight", 4000}, {"Meaning", 11}}},
 		{id: tStartBodyM, name: "plain tunic", flags: []string{"Take", "Clothes"}, attrs: [][2]any{{"Weight", 1000}, {"BodyPosition", 4}, {"Meaning", 12}}},
 		{id: tStartBodyF, name: "plain dress", flags: []string{"Take", "Clothes"}, attrs: [][2]any{{"Weight", 1000}, {"BodyPosition", 4}, {"Meaning", 13}}},
-		{id: tStartFood, name: "ration", flags: []string{"Take", "Cumulative"}, attrs: [][2]any{{"Weight", 50}, {"Meaning", 15}}},
+		{id: tStartFood, name: "ration", flags: []string{"Food", "Take", "Cumulative"}, attrs: [][2]any{{"Nutrition", 15}, {"Weight", 50}, {"Meaning", 15}}},
 		{id: tSlotBag, name: "bag", flags: []string{"Container", "Take", "Clothes"}, attrs: [][2]any{{"Capacity", 8}, {"Weight", 800}, {"BodyPosition", 3}, {"Meaning", 14}}},
 		{id: tAmuletLoss, name: "amulet of loss", flags: []string{"Take", "Clothes"}, attrs: [][2]any{{"Weight", 420}, {"BodyPosition", 2}}},
 		{id: tDepotLocker, name: "locker", flags: []string{"Container", "Unmove", "Unpass"}, attrs: [][2]any{{"Capacity", 30}, {"Meaning", 20}}},

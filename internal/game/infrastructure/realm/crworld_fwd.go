@@ -18,6 +18,38 @@ var (
 	_ kernel.RandomSource
 )
 
+func (e cmdEnv) AddDynamicString(a0 string) uint32           { return e.r.cwAddDynamicString(a0) }
+func (e cmdEnv) AnnounceChangedCreature(a0 uint32, a1 int32) { e.r.cwAnnounceChangedCreature(a0, a1) }
+func (e cmdEnv) Attribute(a0 world.Object, a1 item.InstanceAttribute) uint32 {
+	return e.r.cwAttribute(a0, a1)
+}
+func (e cmdEnv) ChannelSubscribed(a0 int32, a1 uint32) bool { return e.r.cwChannelSubscribed(a0, a1) }
+func (e cmdEnv) CharacterID(a0 string) uint32               { return e.r.cwCharacterID(a0) }
+func (e cmdEnv) CheckBanishmentRight(a0 uint32, a1 int32, a2 int32) bool {
+	return e.r.cwCheckBanishmentRight(a0, a1, a2)
+}
+func (e cmdEnv) CheckRight(a0 uint32, a1 int32) bool       { return e.r.cwCheckRight(a0, a1) }
+func (e cmdEnv) Container(a0 world.Object) world.Object    { return e.r.cwContainer(a0) }
+func (e cmdEnv) CreatureByID(a0 uint32) *creature.Creature { return e.r.cwCreatureByID(a0) }
+func (e cmdEnv) Error(a0 string)                           { e.r.cwError(a0) }
+func (e cmdEnv) GetObject(a0 uint32, a1 int32, a2 int32, a3 int32, a4 int32, a5 item.ObjectType) world.Object {
+	return e.r.cwGetObject(a0, a1, a2, a3, a4, a5)
+}
+func (e cmdEnv) IdentifyPlayer(a0 string, a1 bool, a2 bool) (int32, *creature.Creature) {
+	return e.r.cwIdentifyPlayer(a0, a1, a2)
+}
+func (e cmdEnv) Log(a0 string, a1 string)                   { e.r.cwLog(a0, a1) }
+func (e cmdEnv) LogoutPossible(a0 *creature.Creature) int32 { return e.r.cwLogoutPossible(a0) }
+func (e cmdEnv) OpenContainer(a0 *creature.Creature, a1 int32) world.Object {
+	return e.r.cwOpenContainer(a0, a1)
+}
+func (e cmdEnv) Print(a0 int32, a1 string)         { e.r.cwPrint(a0, a1) }
+func (e cmdEnv) RejectTrade(a0 *creature.Creature) { e.r.cwRejectTrade(a0) }
+func (e cmdEnv) Round() uint32                     { return e.r.cwRound() }
+func (e cmdEnv) SetOpenContainer(a0 *creature.Creature, a1 int32, a2 world.Object) {
+	e.r.cwSetOpenContainer(a0, a1, a2)
+}
+func (e cmdEnv) StopAttack(a0 *creature.Creature, a1 int32)    { e.r.cwStopAttack(a0, a1) }
 func (e combatEnv) ActivePromotion(a0 *creature.Creature) bool { return e.r.cwActivePromotion(a0) }
 func (e combatEnv) EffectiveProfession(a0 *creature.Creature) uint8 {
 	return e.r.cwEffectiveProfession(a0)
@@ -100,7 +132,104 @@ func (e damageEnv) ToDoClear(a0 *creature.Creature)                 { e.r.cwToDo
 func (e damageEnv) WorldType() int32                                { return e.r.cwWorldType() }
 func (e deathEnv) ConnectionLogout(a0 *creature.Creature, a1 int32) { e.r.cwConnectionLogout(a0, a1) }
 func (e deathEnv) SaveInventory(a0 *creature.Creature)              { e.r.cwSaveInventory(a0) }
-func (e execEnv) ActivePromotion(a0 *creature.Creature) bool        { return e.r.cwActivePromotion(a0) }
+func (e eventEnv) AddText(a0 string) uint32                         { return e.r.cwAddText(a0) }
+func (e eventEnv) Attribute(a0 world.Object, a1 item.InstanceAttribute) uint32 {
+	return e.r.cwAttribute(a0, a1)
+}
+func (e eventEnv) BodyPosition(a0 world.Object) int32 { return e.r.cwBodyPosition(a0) }
+func (e eventEnv) Catalog() *item.Catalog             { return e.r.cwCatalog() }
+func (e eventEnv) ChangeAttribute(a0 world.Object, a1 item.InstanceAttribute, a2 uint32) result.Result {
+	return e.r.cwChangeAttribute(a0, a1, a2)
+}
+func (e eventEnv) CheckRight(a0 uint32, a1 int32) bool { return e.r.cwCheckRight(a0, a1) }
+func (e eventEnv) ConnectionPosition(a0 any) (int32, int32, int32) {
+	return e.r.cwConnectionPosition(a0)
+}
+func (e eventEnv) Container(a0 world.Object) world.Object { return e.r.cwContainer(a0) }
+func (e eventEnv) CoordinateFlag(a0 int32, a1 int32, a2 int32, a3 item.Flag) bool {
+	return e.r.cwCoordinateFlag(a0, a1, a2, a3)
+}
+func (e eventEnv) Coordinates(a0 world.Object) (int32, int32, int32) { return e.r.cwCoordinates(a0) }
+func (e eventEnv) CountInContainer(a0 world.Object) int32            { return e.r.cwCountInContainer(a0) }
+func (e eventEnv) Create(a0 world.Object, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
+	return e.r.cwCreate(a0, a1, a2)
+}
+func (e eventEnv) CreateAtCreature(a0 uint32, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
+	return e.r.cwCreateAtCreature(a0, a1, a2)
+}
+func (e eventEnv) CreatureByID(a0 uint32) *creature.Creature { return e.r.cwCreatureByID(a0) }
+func (e eventEnv) CreatureByObject(a0 world.Object) *creature.Creature {
+	return e.r.cwCreatureByObject(a0)
+}
+func (e eventEnv) CreatureID(a0 world.Object) uint32              { return e.r.cwCreatureID(a0) }
+func (e eventEnv) CronInfo(a0 world.Object, a1 bool) int32        { return e.r.cwCronInfo(a0, a1) }
+func (e eventEnv) Delete(a0 world.Object, a1 int32) result.Result { return e.r.cwDelete(a0, a1) }
+func (e eventEnv) DeleteAtCreature(a0 uint32, a1 item.ObjectType, a2 int32, a3 uint32) result.Result {
+	return e.r.cwDeleteAtCreature(a0, a1, a2, a3)
+}
+func (e eventEnv) DeleteText(a0 uint32) { e.r.cwDeleteText(a0) }
+func (e eventEnv) EffectiveProfession(a0 *creature.Creature) uint8 {
+	return e.r.cwEffectiveProfession(a0)
+}
+func (e eventEnv) Error(a0 string)             { e.r.cwError(a0) }
+func (e eventEnv) Exists(a0 world.Object) bool { return e.r.cwExists(a0) }
+func (e eventEnv) FindPlayers(a0 int32, a1 int32, a2 int32, a3 int32) []uint32 {
+	return e.r.cwFindPlayers(a0, a1, a2, a3)
+}
+func (e eventEnv) FirstContainerObject(a0 world.Object) world.Object {
+	return e.r.cwFirstContainerObject(a0)
+}
+func (e eventEnv) FirstObject(a0 int32, a1 int32, a2 int32) world.Object {
+	return e.r.cwFirstObject(a0, a1, a2)
+}
+func (e eventEnv) FirstObjectOfType(a0 int32, a1 int32, a2 int32, a3 item.ObjectType) world.Object {
+	return e.r.cwFirstObjectOfType(a0, a1, a2, a3)
+}
+func (e eventEnv) HouseID(a0 int32, a1 int32, a2 int32) uint16 { return e.r.cwHouseID(a0, a1, a2) }
+func (e eventEnv) Info(a0 world.Object) (string, bool)         { return e.r.cwInfo(a0) }
+func (e eventEnv) InventoryObject(a0 uint32, a1 item.ObjectType, a2 uint32) world.Object {
+	return e.r.cwInventoryObject(a0, a1, a2)
+}
+func (e eventEnv) IsHouse(a0 int32, a1 int32, a2 int32) bool     { return e.r.cwIsHouse(a0, a1, a2) }
+func (e eventEnv) IsOwner(a0 uint16, a1 *creature.Creature) bool { return e.r.cwIsOwner(a0, a1) }
+func (e eventEnv) IsPeaceful(a0 *creature.Creature) bool         { return e.r.cwIsPeaceful(a0) }
+func (e eventEnv) IsProtectionZone(a0 int32, a1 int32, a2 int32) bool {
+	return e.r.cwIsProtectionZone(a0, a1, a2)
+}
+func (e eventEnv) JumpPossible(a0 int32, a1 int32, a2 int32, a3 bool) bool {
+	return e.r.cwJumpPossible(a0, a1, a2, a3)
+}
+func (e eventEnv) Log(a0 string, a1 string)                    { e.r.cwLog(a0, a1) }
+func (e eventEnv) LogoutPossible(a0 *creature.Creature) int32  { return e.r.cwLogoutPossible(a0) }
+func (e eventEnv) MapContainerOf(a0 world.Object) world.Object { return e.r.cwMapContainerOf(a0) }
+func (e eventEnv) Move(a0 uint32, a1 world.Object, a2 world.Object, a3 int32, a4 bool, a5 world.Object) result.Result {
+	return e.r.cwMove(a0, a1, a2, a3, a4, a5)
+}
+func (e eventEnv) Next(a0 world.Object) world.Object       { return e.r.cwNext(a0) }
+func (e eventEnv) ObjectCreatureID(a0 world.Object) uint32 { return e.r.cwObjectCreatureID(a0) }
+func (e eventEnv) PlayerConnection(a0 uint32) (any, bool)  { return e.r.cwPlayerConnection(a0) }
+func (e eventEnv) Probe(a0 *creature.Creature, a1 int32, a2 int32, a3 int32) bool {
+	return e.r.cwProbe(a0, a1, a2, a3)
+}
+func (e eventEnv) QuestValue(a0 *creature.Creature, a1 int32) int32 { return e.r.cwQuestValue(a0, a1) }
+func (e eventEnv) Random(a0 int32, a1 int32) int32                  { return e.r.cwRandom(a0, a1) }
+func (e eventEnv) SaveData(a0 *creature.Creature)                   { e.r.cwSaveData(a0) }
+func (e eventEnv) SendMessage(a0 *creature.Creature, a1 int32, a2 string) {
+	e.r.cwSendMessage(a0, a1, a2)
+}
+func (e eventEnv) SendTalk(a0 any, a1 uint32, a2 string, a3 int32, a4 int32, a5 int32, a6 int32, a7 string) {
+	e.r.cwSendTalk(a0, a1, a2, a3, a4, a5, a6, a7)
+}
+func (e eventEnv) SetQuestValue(a0 *creature.Creature, a1 int32, a2 int32) {
+	e.r.cwSetQuestValue(a0, a1, a2)
+}
+func (e eventEnv) StartLogout(a0 *creature.Creature, a1 bool, a2 bool) { e.r.cwStartLogout(a0, a1, a2) }
+func (e eventEnv) Text(a0 uint32) *string                              { return e.r.cwText(a0) }
+func (e eventEnv) TopObject(a0 int32, a1 int32, a2 int32, a3 bool) world.Object {
+	return e.r.cwTopObject(a0, a1, a2, a3)
+}
+func (e eventEnv) Type(a0 world.Object) item.ObjectType      { return e.r.cwType(a0) }
+func (e execEnv) ActivePromotion(a0 *creature.Creature) bool { return e.r.cwActivePromotion(a0) }
 func (e execEnv) AnnounceChangedObject(a0 world.Object, a1 int32) {
 	e.r.cwAnnounceChangedObject(a0, a1)
 }
@@ -120,7 +249,16 @@ func (e execEnv) CheckContainerDestination(a0 world.Object, a1 world.Object) res
 func (e execEnv) CheckInventoryDestination(a0 world.Object, a1 world.Object, a2 bool) result.Result {
 	return e.r.cwCheckInventoryDestination(a0, a1, a2)
 }
+func (e execEnv) CheckMana(a0 *creature.Creature, a1 int32, a2 int32, a3 int32) result.Result {
+	return e.r.cwCheckMana(a0, a1, a2, a3)
+}
 func (e execEnv) CheckRight(a0 uint32, a1 int32) bool { return e.r.cwCheckRight(a0, a1) }
+func (e execEnv) CircleShapeSpell(a0 *creature.Creature, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 creature.DamageImpact, a8 int32) {
+	e.r.cwCircleShapeSpell(a0, a1, a2, a3, a4, a5, a6, a7, a8)
+}
+func (e execEnv) ComputeDamage(a0 *creature.Creature, a1 int32, a2 int32, a3 int32) int32 {
+	return e.r.cwComputeDamage(a0, a1, a2, a3)
+}
 func (e execEnv) CoordinateFlag(a0 int32, a1 int32, a2 int32, a3 item.Flag) bool {
 	return e.r.cwCoordinateFlag(a0, a1, a2, a3)
 }
@@ -190,8 +328,14 @@ func (e execEnv) SendMessage(a0 *creature.Creature, a1 int32, a2 string) {
 }
 func (e execEnv) SendResult(a0 *creature.Creature, a1 result.Result) { e.r.cwSendResult(a0, a1) }
 func (e execEnv) SendSnapback(a0 *creature.Creature)                 { e.r.cwSendSnapback(a0) }
+func (e execEnv) SendTradeOffer(a0 *creature.Creature, a1 string, a2 bool, a3 world.Object) {
+	e.r.cwSendTradeOffer(a0, a1, a2, a3)
+}
 func (e execEnv) SetPlayerTrade(a0 *creature.Creature, a1 world.Object, a2 uint32) {
 	e.r.cwSetPlayerTrade(a0, a1, a2)
+}
+func (e execEnv) Talk(a0 uint32, a1 int32, a2 *string, a3 *string, a4 bool) result.Result {
+	return e.r.cwTalk(a0, a1, a2, a3, a4)
 }
 func (e execEnv) TextualEffect(a0 world.Object, a1 int32, a2 string) { e.r.cwTextualEffect(a0, a1, a2) }
 func (e execEnv) ThrowPossible(a0 int32, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) bool {
@@ -208,32 +352,215 @@ func (e homeEnv) AddDamageToCombatList(a0 *creature.Creature, a1 uint32, a2 uint
 	e.r.cwAddDamageToCombatList(a0, a1, a2)
 }
 func (e homeEnv) CheckRight(a0 uint32, a1 int32) bool { return e.r.cwCheckRight(a0, a1) }
+func (e homeEnv) ComputeDamage(a0 *creature.Creature, a1 int32, a2 int32, a3 int32) int32 {
+	return e.r.cwComputeDamage(a0, a1, a2, a3)
+}
+func (e magicEnv) ActivePromotion(a0 *creature.Creature) bool  { return e.r.cwActivePromotion(a0) }
+func (e magicEnv) AnnounceChangedCreature(a0 uint32, a1 int32) { e.r.cwAnnounceChangedCreature(a0, a1) }
+func (e magicEnv) BlockLogout(a0 *creature.Creature, a1 int32, a2 bool) {
+	e.r.cwBlockLogout(a0, a1, a2)
+}
+func (e magicEnv) BodyObject(a0 uint32, a1 int32) world.Object { return e.r.cwBodyObject(a0, a1) }
+func (e magicEnv) Catalog() *item.Catalog                      { return e.r.cwCatalog() }
+func (e magicEnv) ChallengeMonster(a0 *creature.Creature, a1 *creature.Creature) result.Result {
+	return e.r.cwChallengeMonster(a0, a1)
+}
+func (e magicEnv) Change(a0 world.Object, a1 item.InstanceAttribute, a2 uint32) result.Result {
+	return e.r.cwChange(a0, a1, a2)
+}
+func (e magicEnv) ChangeType(a0 world.Object, a1 item.ObjectType, a2 uint32) result.Result {
+	return e.r.cwChangeType(a0, a1, a2)
+}
+func (e magicEnv) CheckRight(a0 uint32, a1 int32) bool   { return e.r.cwCheckRight(a0, a1) }
+func (e magicEnv) ClearProfession(a0 *creature.Creature) { e.r.cwClearProfession(a0) }
+func (e magicEnv) ConvinceMonster(a0 *creature.Creature, a1 *creature.Creature) result.Result {
+	return e.r.cwConvinceMonster(a0, a1)
+}
+func (e magicEnv) CountInventoryObjects(a0 uint32, a1 item.ObjectType, a2 uint32) int32 {
+	return e.r.cwCountInventoryObjects(a0, a1, a2)
+}
+func (e magicEnv) Create(a0 world.Object, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
+	return e.r.cwCreate(a0, a1, a2)
+}
+func (e magicEnv) CreateAtCreature(a0 uint32, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
+	return e.r.cwCreateAtCreature(a0, a1, a2)
+}
+func (e magicEnv) CreateField(a0 int32, a1 int32, a2 int32, a3 int32, a4 uint32, a5 bool) result.Result {
+	return e.r.cwCreateField(a0, a1, a2, a3, a4, a5)
+}
+func (e magicEnv) Damage(a0 *creature.Creature, a1 *creature.Creature, a2 int32, a3 int32) (int32, result.Result) {
+	return e.r.cwDamage(a0, a1, a2, a3)
+}
+func (e magicEnv) Death(a0 *creature.Creature)                    { e.r.cwDeath(a0) }
+func (e magicEnv) Delete(a0 world.Object, a1 int32) result.Result { return e.r.cwDelete(a0, a1) }
+func (e magicEnv) EffectiveProfession(a0 *creature.Creature) uint8 {
+	return e.r.cwEffectiveProfession(a0)
+}
+func (e magicEnv) FieldPossible(a0 int32, a1 int32, a2 int32, a3 int32) bool {
+	return e.r.cwFieldPossible(a0, a1, a2, a3)
+}
+func (e magicEnv) GetPlayer(a0 uint32) *creature.Creature { return e.r.cwGetPlayer(a0) }
+func (e magicEnv) GraphicalEffect(a0 int32, a1 int32, a2 int32, a3 int32) {
+	e.r.cwGraphicalEffect(a0, a1, a2, a3)
+}
+func (e magicEnv) IdentifyPlayer(a0 string, a1 bool, a2 bool) (int32, *creature.Creature) {
+	return e.r.cwIdentifyPlayer(a0, a1, a2)
+}
+func (e magicEnv) IsAttackJustified(a0 *creature.Creature, a1 uint32) bool {
+	return e.r.cwIsAttackJustified(a0, a1)
+}
+func (e magicEnv) IsPeaceful(a0 *creature.Creature) bool { return e.r.cwIsPeaceful(a0) }
+func (e magicEnv) IsProtectionZone(a0 int32, a1 int32, a2 int32) bool {
+	return e.r.cwIsProtectionZone(a0, a1, a2)
+}
+func (e magicEnv) Log(a0 string, a1 string)                  { e.r.cwLog(a0, a1) }
+func (e magicEnv) MapContainer(a0 world.Object) world.Object { return e.r.cwMapContainer(a0) }
+func (e magicEnv) MapContainerAt(a0 int32, a1 int32, a2 int32) world.Object {
+	return e.r.cwMapContainerAt(a0, a1, a2)
+}
+func (e magicEnv) MarkPosition(a0 string) (int32, int32, int32, bool) { return e.r.cwMarkPosition(a0) }
+func (e magicEnv) Milliseconds() uint32                               { return e.r.cwMilliseconds() }
+func (e magicEnv) Missile(a0 world.Object, a1 world.Object, a2 int32) { e.r.cwMissile(a0, a1, a2) }
+func (e magicEnv) Move(a0 uint32, a1 world.Object, a2 world.Object, a3 int32, a4 bool, a5 world.Object) result.Result {
+	return e.r.cwMove(a0, a1, a2, a3, a4, a5)
+}
+func (e magicEnv) NotifyAllCreatures(a0 world.Object, a1 int32, a2 world.Object) {
+	e.r.cwNotifyAllCreatures(a0, a1, a2)
+}
+func (e magicEnv) ObjectCoordinates(a0 world.Object) (int32, int32, int32) {
+	return e.r.cwObjectCoordinates(a0)
+}
+func (e magicEnv) ObjectEffect(a0 world.Object, a1 int32) { e.r.cwObjectEffect(a0, a1) }
+func (e magicEnv) ObjectName(a0 world.Object) string      { return e.r.cwObjectName(a0) }
+func (e magicEnv) PartyLeader(a0 *creature.Creature, a1 bool) uint32 {
+	return e.r.cwPartyLeader(a0, a1)
+}
+func (e magicEnv) QuestValue(a0 *creature.Creature, a1 int32) int32 { return e.r.cwQuestValue(a0, a1) }
+func (e magicEnv) Rand() kernel.RandomSource                        { return e.r.cwRand() }
+func (e magicEnv) RealProfession(a0 *creature.Creature) uint8       { return e.r.cwRealProfession(a0) }
+func (e magicEnv) Round() uint32                                    { return e.r.cwRound() }
+func (e magicEnv) SearchFreeField(a0 *int32, a1 *int32, a2 *int32, a3 int32, a4 uint16, a5 bool) bool {
+	return e.r.cwSearchFreeField(a0, a1, a2, a3, a4, a5)
+}
+func (e magicEnv) SearchSummonField(a0 *int32, a1 *int32, a2 *int32, a3 int32) bool {
+	return e.r.cwSearchSummonField(a0, a1, a2, a3)
+}
+func (e magicEnv) SendClearTarget(a0 *creature.Creature) { e.r.cwSendClearTarget(a0) }
+func (e magicEnv) SendEditList(a0 *creature.Creature, a1 uint8, a2 uint32, a3 string) {
+	e.r.cwSendEditList(a0, a1, a2, a3)
+}
+func (e magicEnv) SendMessage(a0 *creature.Creature, a1 int32, a2 string) {
+	e.r.cwSendMessage(a0, a1, a2)
+}
+func (e magicEnv) SendResult(a0 *creature.Creature, a1 result.Result) { e.r.cwSendResult(a0, a1) }
+func (e magicEnv) SetProfession(a0 *creature.Creature, a1 uint8)      { e.r.cwSetProfession(a0, a1) }
+func (e magicEnv) SetQuestValue(a0 *creature.Creature, a1 int32, a2 int32) {
+	e.r.cwSetQuestValue(a0, a1, a2)
+}
+func (e magicEnv) SpellKnown(a0 *creature.Creature, a1 int32) bool     { return e.r.cwSpellKnown(a0, a1) }
+func (e magicEnv) StartLogout(a0 *creature.Creature, a1 bool, a2 bool) { e.r.cwStartLogout(a0, a1, a2) }
+func (e magicEnv) TextualEffect(a0 world.Object, a1 int32, a2 string) {
+	e.r.cwTextualEffect(a0, a1, a2)
+}
+func (e magicEnv) ThrowPossible(a0 int32, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) bool {
+	return e.r.cwThrowPossible(a0, a1, a2, a3, a4, a5, a6)
+}
+func (e magicEnv) WorldType() int32 { return e.r.cwWorldType() }
+func (e mailEnv) Attribute(a0 world.Object, a1 item.InstanceAttribute) uint32 {
+	return e.r.cwAttribute(a0, a1)
+}
 func (e mailEnv) Catalog() *item.Catalog              { return e.r.cwCatalog() }
+func (e mailEnv) CharacterID(a0 string) uint32        { return e.r.cwCharacterID(a0) }
 func (e mailEnv) CheckRight(a0 uint32, a1 int32) bool { return e.r.cwCheckRight(a0, a1) }
+func (e mailEnv) ConnectionPosition(a0 any) (int32, int32, int32) {
+	return e.r.cwConnectionPosition(a0)
+}
+func (e mailEnv) Container(a0 world.Object) world.Object { return e.r.cwContainer(a0) }
 func (e mailEnv) CoordinateFlag(a0 int32, a1 int32, a2 int32, a3 item.Flag) bool {
 	return e.r.cwCoordinateFlag(a0, a1, a2, a3)
 }
-func (e mailEnv) CountObjects(a0 world.Object) int32 { return e.r.cwCountObjects(a0) }
+func (e mailEnv) Coordinates(a0 world.Object) (int32, int32, int32) { return e.r.cwCoordinates(a0) }
+func (e mailEnv) CountObjects(a0 world.Object) int32                { return e.r.cwCountObjects(a0) }
 func (e mailEnv) Create(a0 world.Object, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
 	return e.r.cwCreate(a0, a1, a2)
 }
+func (e mailEnv) CreateAtCreature(a0 uint32, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
+	return e.r.cwCreateAtCreature(a0, a1, a2)
+}
+func (e mailEnv) CreatureByID(a0 uint32) *creature.Creature      { return e.r.cwCreatureByID(a0) }
 func (e mailEnv) Delete(a0 world.Object, a1 int32) result.Result { return e.r.cwDelete(a0, a1) }
-func (e mailEnv) Log(a0 string, a1 string)                       { e.r.cwLog(a0, a1) }
+func (e mailEnv) Exists(a0 world.Object) bool                    { return e.r.cwExists(a0) }
+func (e mailEnv) FindPlayers(a0 int32, a1 int32, a2 int32, a3 int32) []uint32 {
+	return e.r.cwFindPlayers(a0, a1, a2, a3)
+}
+func (e mailEnv) FirstContainerObject(a0 world.Object) world.Object {
+	return e.r.cwFirstContainerObject(a0)
+}
+func (e mailEnv) JumpPossible(a0 int32, a1 int32, a2 int32, a3 bool) bool {
+	return e.r.cwJumpPossible(a0, a1, a2, a3)
+}
+func (e mailEnv) Log(a0 string, a1 string)                    { e.r.cwLog(a0, a1) }
+func (e mailEnv) MapContainerOf(a0 world.Object) world.Object { return e.r.cwMapContainerOf(a0) }
 func (e mailEnv) Move(a0 uint32, a1 world.Object, a2 world.Object, a3 int32, a4 bool, a5 world.Object) result.Result {
 	return e.r.cwMove(a0, a1, a2, a3, a4, a5)
 }
+func (e mailEnv) Next(a0 world.Object) world.Object       { return e.r.cwNext(a0) }
 func (e mailEnv) ObjectCreatureID(a0 world.Object) uint32 { return e.r.cwObjectCreatureID(a0) }
+func (e mailEnv) PlayerConnection(a0 uint32) (any, bool)  { return e.r.cwPlayerConnection(a0) }
 func (e mailEnv) SendMessage(a0 *creature.Creature, a1 int32, a2 string) {
 	e.r.cwSendMessage(a0, a1, a2)
 }
+func (e mailEnv) SendTalk(a0 any, a1 uint32, a2 string, a3 int32, a4 int32, a5 int32, a6 int32, a7 string) {
+	e.r.cwSendTalk(a0, a1, a2, a3, a4, a5, a6, a7)
+}
+func (e mailEnv) Text(a0 uint32) *string               { return e.r.cwText(a0) }
+func (e mailEnv) Type(a0 world.Object) item.ObjectType { return e.r.cwType(a0) }
 func (e mapEnv) OpenContainer(a0 *creature.Creature, a1 int32) world.Object {
 	return e.r.cwOpenContainer(a0, a1)
 }
+func (e moveEnv) Attribute(a0 world.Object, a1 item.InstanceAttribute) uint32 {
+	return e.r.cwAttribute(a0, a1)
+}
+func (e moveEnv) ConnectionPosition(a0 any) (int32, int32, int32) {
+	return e.r.cwConnectionPosition(a0)
+}
+func (e moveEnv) Container(a0 world.Object) world.Object { return e.r.cwContainer(a0) }
+func (e moveEnv) CoordinateFlag(a0 int32, a1 int32, a2 int32, a3 item.Flag) bool {
+	return e.r.cwCoordinateFlag(a0, a1, a2, a3)
+}
+func (e moveEnv) Coordinates(a0 world.Object) (int32, int32, int32) { return e.r.cwCoordinates(a0) }
+func (e moveEnv) Create(a0 world.Object, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
+	return e.r.cwCreate(a0, a1, a2)
+}
+func (e moveEnv) CreateAtCreature(a0 uint32, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
+	return e.r.cwCreateAtCreature(a0, a1, a2)
+}
 func (e moveEnv) Delete(a0 world.Object, a1 int32) result.Result { return e.r.cwDelete(a0, a1) }
+func (e moveEnv) Error(a0 string)                                { e.r.cwError(a0) }
+func (e moveEnv) Exists(a0 world.Object) bool                    { return e.r.cwExists(a0) }
+func (e moveEnv) FindPlayers(a0 int32, a1 int32, a2 int32, a3 int32) []uint32 {
+	return e.r.cwFindPlayers(a0, a1, a2, a3)
+}
+func (e moveEnv) FirstContainerObject(a0 world.Object) world.Object {
+	return e.r.cwFirstContainerObject(a0)
+}
+func (e moveEnv) HandleEvent(a0 int, a1 world.Object, a2 world.Object, a3 world.Object) bool {
+	return e.r.cwHandleEvent(a0, a1, a2, a3)
+}
+func (e moveEnv) JumpPossible(a0 int32, a1 int32, a2 int32, a3 bool) bool {
+	return e.r.cwJumpPossible(a0, a1, a2, a3)
+}
+func (e moveEnv) MapContainerOf(a0 world.Object) world.Object { return e.r.cwMapContainerOf(a0) }
 func (e moveEnv) Move(a0 uint32, a1 world.Object, a2 world.Object, a3 int32, a4 bool, a5 world.Object) result.Result {
 	return e.r.cwMove(a0, a1, a2, a3, a4, a5)
 }
-func (e moveEnv) ObjectCreatureID(a0 world.Object) uint32      { return e.r.cwObjectCreatureID(a0) }
+func (e moveEnv) Next(a0 world.Object) world.Object       { return e.r.cwNext(a0) }
+func (e moveEnv) ObjectCreatureID(a0 world.Object) uint32 { return e.r.cwObjectCreatureID(a0) }
+func (e moveEnv) PlayerConnection(a0 uint32) (any, bool)  { return e.r.cwPlayerConnection(a0) }
+func (e moveEnv) SendTalk(a0 any, a1 uint32, a2 string, a3 int32, a4 int32, a5 int32, a6 int32, a7 string) {
+	e.r.cwSendTalk(a0, a1, a2, a3, a4, a5, a6, a7)
+}
+func (e moveEnv) Type(a0 world.Object) item.ObjectType         { return e.r.cwType(a0) }
 func (e notifyEnv) ActivePromotion(a0 *creature.Creature) bool { return e.r.cwActivePromotion(a0) }
 func (e notifyEnv) AddDynamicString(a0 string) uint32          { return e.r.cwAddDynamicString(a0) }
 func (e notifyEnv) AnnounceChangedCreature(a0 uint32, a1 int32) {
@@ -249,6 +576,9 @@ func (e notifyEnv) BlockLogout(a0 *creature.Creature, a1 int32, a2 bool) {
 func (e notifyEnv) Change(a0 world.Object, a1 item.InstanceAttribute, a2 uint32) result.Result {
 	return e.r.cwChange(a0, a1, a2)
 }
+func (e notifyEnv) ChangeNPCState(a0 *creature.Creature, a1 int32, a2 bool) {
+	e.r.cwChangeNPCState(a0, a1, a2)
+}
 func (e notifyEnv) ChangeType(a0 world.Object, a1 item.ObjectType, a2 uint32) result.Result {
 	return e.r.cwChangeType(a0, a1, a2)
 }
@@ -258,7 +588,16 @@ func (e notifyEnv) CheckContainerDestination(a0 world.Object, a1 world.Object) r
 func (e notifyEnv) CheckInventoryDestination(a0 world.Object, a1 world.Object, a2 bool) result.Result {
 	return e.r.cwCheckInventoryDestination(a0, a1, a2)
 }
-func (e notifyEnv) CheckRight(a0 uint32, a1 int32) bool              { return e.r.cwCheckRight(a0, a1) }
+func (e notifyEnv) CheckMana(a0 *creature.Creature, a1 int32, a2 int32, a3 int32) result.Result {
+	return e.r.cwCheckMana(a0, a1, a2, a3)
+}
+func (e notifyEnv) CheckRight(a0 uint32, a1 int32) bool { return e.r.cwCheckRight(a0, a1) }
+func (e notifyEnv) CircleShapeSpell(a0 *creature.Creature, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 creature.DamageImpact, a8 int32) {
+	e.r.cwCircleShapeSpell(a0, a1, a2, a3, a4, a5, a6, a7, a8)
+}
+func (e notifyEnv) ComputeDamage(a0 *creature.Creature, a1 int32, a2 int32, a3 int32) int32 {
+	return e.r.cwComputeDamage(a0, a1, a2, a3)
+}
 func (e notifyEnv) ConnectionLogout(a0 *creature.Creature, a1 int32) { e.r.cwConnectionLogout(a0, a1) }
 func (e notifyEnv) CoordinateFlag(a0 int32, a1 int32, a2 int32, a3 item.Flag) bool {
 	return e.r.cwCoordinateFlag(a0, a1, a2, a3)
@@ -339,11 +678,17 @@ func (e notifyEnv) SendPlayerSkills(a0 *creature.Creature)             { e.r.cwS
 func (e notifyEnv) SendResult(a0 *creature.Creature, a1 result.Result) { e.r.cwSendResult(a0, a1) }
 func (e notifyEnv) SendRow(a0 *creature.Creature, a1 int32)            { e.r.cwSendRow(a0, a1) }
 func (e notifyEnv) SendSnapback(a0 *creature.Creature)                 { e.r.cwSendSnapback(a0) }
+func (e notifyEnv) SendTradeOffer(a0 *creature.Creature, a1 string, a2 bool, a3 world.Object) {
+	e.r.cwSendTradeOffer(a0, a1, a2, a3)
+}
 func (e notifyEnv) SetOpenContainer(a0 *creature.Creature, a1 int32, a2 world.Object) {
 	e.r.cwSetOpenContainer(a0, a1, a2)
 }
 func (e notifyEnv) SetPlayerTrade(a0 *creature.Creature, a1 world.Object, a2 uint32) {
 	e.r.cwSetPlayerTrade(a0, a1, a2)
+}
+func (e notifyEnv) Talk(a0 uint32, a1 int32, a2 *string, a3 *string, a4 bool) result.Result {
+	return e.r.cwTalk(a0, a1, a2, a3, a4)
 }
 func (e notifyEnv) TextualEffect(a0 world.Object, a1 int32, a2 string) {
 	e.r.cwTextualEffect(a0, a1, a2)
@@ -359,15 +704,37 @@ func (e notifyEnv) Use(a0 uint32, a1 world.Object, a2 world.Object, a3 uint8) re
 	return e.r.cwUse(a0, a1, a2, a3)
 }
 func (e npcVirtEnv) CheckRight(a0 uint32, a1 int32) bool { return e.r.cwCheckRight(a0, a1) }
-func (e npcVirtEnv) Death(a0 *creature.Creature)         { e.r.cwDeath(a0) }
+func (e npcVirtEnv) CountInventoryObjects(a0 uint32, a1 item.ObjectType, a2 uint32) int32 {
+	return e.r.cwCountInventoryObjects(a0, a1, a2)
+}
+func (e npcVirtEnv) Death(a0 *creature.Creature) { e.r.cwDeath(a0) }
+func (e npcVirtEnv) DeleteAtCreature(a0 uint32, a1 item.ObjectType, a2 int32, a3 uint32) result.Result {
+	return e.r.cwDeleteAtCreature(a0, a1, a2, a3)
+}
 func (e npcVirtEnv) EffectiveProfession(a0 *creature.Creature) uint8 {
 	return e.r.cwEffectiveProfession(a0)
 }
 func (e npcVirtEnv) GetPlayer(a0 uint32) *creature.Creature     { return e.r.cwGetPlayer(a0) }
-func (e npcVirtEnv) RealProfession(a0 *creature.Creature) uint8 { return e.r.cwRealProfession(a0) }
-func (e opCreatures) IsPeaceful(a0 *creature.Creature) bool     { return e.r.cwIsPeaceful(a0) }
+func (e npcVirtEnv) LearnSpell(a0 *creature.Creature, a1 int32) { e.r.cwLearnSpell(a0, a1) }
+func (e npcVirtEnv) QuestValue(a0 *creature.Creature, a1 int32) int32 {
+	return e.r.cwQuestValue(a0, a1)
+}
+func (e npcVirtEnv) RealProfession(a0 *creature.Creature) uint8    { return e.r.cwRealProfession(a0) }
+func (e npcVirtEnv) SaveData(a0 *creature.Creature)                { e.r.cwSaveData(a0) }
+func (e npcVirtEnv) SetProfession(a0 *creature.Creature, a1 uint8) { e.r.cwSetProfession(a0, a1) }
+func (e npcVirtEnv) SetQuestValue(a0 *creature.Creature, a1 int32, a2 int32) {
+	e.r.cwSetQuestValue(a0, a1, a2)
+}
+func (e npcVirtEnv) SpellKnown(a0 *creature.Creature, a1 int32) bool { return e.r.cwSpellKnown(a0, a1) }
+func (e opCreatures) IsPeaceful(a0 *creature.Creature) bool          { return e.r.cwIsPeaceful(a0) }
 func (e opCreatures) MovePossible(a0 *creature.Creature, a1 int32, a2 int32, a3 int32, a4 bool, a5 bool) (bool, result.Result) {
 	return e.r.cwMovePossible(a0, a1, a2, a3, a4, a5)
+}
+func (e opUses) UseObjects(a0 uint32, a1 world.Object, a2 world.Object) result.Result {
+	return e.r.cwUseObjects(a0, a1, a2)
+}
+func (e playerEnv) UseObjects(a0 uint32, a1 world.Object, a2 world.Object) result.Result {
+	return e.r.cwUseObjects(a0, a1, a2)
 }
 func (e raidEnv) BodyContainer(a0 uint32, a1 int32) world.Object { return e.r.cwBodyContainer(a0, a1) }
 func (e raidEnv) BodyObject(a0 uint32, a1 int32) world.Object    { return e.r.cwBodyObject(a0, a1) }
@@ -375,5 +742,111 @@ func (e raidEnv) Catalog() *item.Catalog                         { return e.r.cw
 func (e raidEnv) Create(a0 world.Object, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
 	return e.r.cwCreate(a0, a1, a2)
 }
+func (e raidEnv) CreateAtCreature(a0 uint32, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
+	return e.r.cwCreateAtCreature(a0, a1, a2)
+}
 func (e raidEnv) Delete(a0 world.Object, a1 int32) result.Result { return e.r.cwDelete(a0, a1) }
-func (e todoEnv) SendSnapback(a0 *creature.Creature)             { e.r.cwSendSnapback(a0) }
+func (e raidEnv) SearchFreeField(a0 *int32, a1 *int32, a2 *int32, a3 int32, a4 uint16, a5 bool) bool {
+	return e.r.cwSearchFreeField(a0, a1, a2, a3, a4, a5)
+}
+func (e replyEnv) PlayerConnection(a0 uint32) (any, bool) { return e.r.cwPlayerConnection(a0) }
+func (e sessionEnv) ChannelSubscribed(a0 int32, a1 uint32) bool {
+	return e.r.cwChannelSubscribed(a0, a1)
+}
+func (e sessionEnv) CheckBanishmentRight(a0 uint32, a1 int32, a2 int32) bool {
+	return e.r.cwCheckBanishmentRight(a0, a1, a2)
+}
+func (e todoEnv) ChangeNPCState(a0 *creature.Creature, a1 int32, a2 bool) {
+	e.r.cwChangeNPCState(a0, a1, a2)
+}
+func (e todoEnv) SendSnapback(a0 *creature.Creature) { e.r.cwSendSnapback(a0) }
+func (e useEnv) Attribute(a0 world.Object, a1 item.InstanceAttribute) uint32 {
+	return e.r.cwAttribute(a0, a1)
+}
+func (e useEnv) BodyContainer(a0 uint32, a1 int32) world.Object { return e.r.cwBodyContainer(a0, a1) }
+func (e useEnv) BodyObject(a0 uint32, a1 int32) world.Object    { return e.r.cwBodyObject(a0, a1) }
+func (e useEnv) Catalog() *item.Catalog                         { return e.r.cwCatalog() }
+func (e useEnv) ChangeAttribute(a0 world.Object, a1 item.InstanceAttribute, a2 uint32) result.Result {
+	return e.r.cwChangeAttribute(a0, a1, a2)
+}
+func (e useEnv) CheckRight(a0 uint32, a1 int32) bool             { return e.r.cwCheckRight(a0, a1) }
+func (e useEnv) CompleteWeight(a0 world.Object) int32            { return e.r.cwCompleteWeight(a0) }
+func (e useEnv) ConnectionPosition(a0 any) (int32, int32, int32) { return e.r.cwConnectionPosition(a0) }
+func (e useEnv) Container(a0 world.Object) world.Object          { return e.r.cwContainer(a0) }
+func (e useEnv) CoordinateFlag(a0 int32, a1 int32, a2 int32, a3 item.Flag) bool {
+	return e.r.cwCoordinateFlag(a0, a1, a2, a3)
+}
+func (e useEnv) Coordinates(a0 world.Object) (int32, int32, int32) { return e.r.cwCoordinates(a0) }
+func (e useEnv) Copy(a0 world.Object, a1 world.Object) (world.Object, result.Result) {
+	return e.r.cwCopy(a0, a1)
+}
+func (e useEnv) CountInContainer(a0 world.Object) int32 { return e.r.cwCountInContainer(a0) }
+func (e useEnv) Create(a0 world.Object, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
+	return e.r.cwCreate(a0, a1, a2)
+}
+func (e useEnv) CreateAtCreature(a0 uint32, a1 item.ObjectType, a2 uint32) (world.Object, result.Result) {
+	return e.r.cwCreateAtCreature(a0, a1, a2)
+}
+func (e useEnv) CreatePool(a0 world.Object, a1 item.ObjectType, a2 uint32) result.Result {
+	return e.r.cwCreatePool(a0, a1, a2)
+}
+func (e useEnv) CreatureByID(a0 uint32) *creature.Creature      { return e.r.cwCreatureByID(a0) }
+func (e useEnv) CreatureID(a0 world.Object) uint32              { return e.r.cwCreatureID(a0) }
+func (e useEnv) Delete(a0 world.Object, a1 int32) result.Result { return e.r.cwDelete(a0, a1) }
+func (e useEnv) Empty(a0 world.Object, a1 int32) result.Result  { return e.r.cwEmpty(a0, a1) }
+func (e useEnv) Error(a0 string)                                { e.r.cwError(a0) }
+func (e useEnv) Exists(a0 world.Object) bool                    { return e.r.cwExists(a0) }
+func (e useEnv) FindPlayers(a0 int32, a1 int32, a2 int32, a3 int32) []uint32 {
+	return e.r.cwFindPlayers(a0, a1, a2, a3)
+}
+func (e useEnv) FirstContainerObject(a0 world.Object) world.Object {
+	return e.r.cwFirstContainerObject(a0)
+}
+func (e useEnv) HandleEvent(a0 int, a1 world.Object, a2 world.Object, a3 world.Object) bool {
+	return e.r.cwHandleEvent(a0, a1, a2, a3)
+}
+func (e useEnv) HouseID(a0 int32, a1 int32, a2 int32) uint16   { return e.r.cwHouseID(a0, a1, a2) }
+func (e useEnv) Info(a0 world.Object) (string, bool)           { return e.r.cwInfo(a0) }
+func (e useEnv) InventoryWeight(a0 uint32) int32               { return e.r.cwInventoryWeight(a0) }
+func (e useEnv) IsOwner(a0 uint16, a1 *creature.Creature) bool { return e.r.cwIsOwner(a0, a1) }
+func (e useEnv) JumpPossible(a0 int32, a1 int32, a2 int32, a3 bool) bool {
+	return e.r.cwJumpPossible(a0, a1, a2, a3)
+}
+func (e useEnv) MapContainerOf(a0 world.Object) world.Object { return e.r.cwMapContainerOf(a0) }
+func (e useEnv) MayOpenDoor(a0 world.Object, a1 *creature.Creature) bool {
+	return e.r.cwMayOpenDoor(a0, a1)
+}
+func (e useEnv) Move(a0 uint32, a1 world.Object, a2 world.Object, a3 int32, a4 bool, a5 world.Object) result.Result {
+	return e.r.cwMove(a0, a1, a2, a3, a4, a5)
+}
+func (e useEnv) Next(a0 world.Object) world.Object       { return e.r.cwNext(a0) }
+func (e useEnv) ObjectCreatureID(a0 world.Object) uint32 { return e.r.cwObjectCreatureID(a0) }
+func (e useEnv) OpenContainer(a0 *creature.Creature, a1 int32) world.Object {
+	return e.r.cwOpenContainer(a0, a1)
+}
+func (e useEnv) PlayerConnection(a0 uint32) (any, bool)              { return e.r.cwPlayerConnection(a0) }
+func (e useEnv) Print(a0 int32, a1 string)                           { e.r.cwPrint(a0, a1) }
+func (e useEnv) QuestValue(a0 *creature.Creature, a1 int32) int32    { return e.r.cwQuestValue(a0, a1) }
+func (e useEnv) Random(a0 int32, a1 int32) int32                     { return e.r.cwRandom(a0, a1) }
+func (e useEnv) SendCloseContainer(a0 *creature.Creature, a1 int32)  { e.r.cwSendCloseContainer(a0, a1) }
+func (e useEnv) SendContainer(a0 *creature.Creature, a1 int32)       { e.r.cwSendContainer(a0, a1) }
+func (e useEnv) SendEditText(a0 *creature.Creature, a1 world.Object) { e.r.cwSendEditText(a0, a1) }
+func (e useEnv) SendMessage(a0 *creature.Creature, a1 int32, a2 string) {
+	e.r.cwSendMessage(a0, a1, a2)
+}
+func (e useEnv) SendTalk(a0 any, a1 uint32, a2 string, a3 int32, a4 int32, a5 int32, a6 int32, a7 string) {
+	e.r.cwSendTalk(a0, a1, a2, a3, a4, a5, a6, a7)
+}
+func (e useEnv) SetOpenContainer(a0 *creature.Creature, a1 int32, a2 world.Object) {
+	e.r.cwSetOpenContainer(a0, a1, a2)
+}
+func (e useEnv) SetQuestValue(a0 *creature.Creature, a1 int32, a2 int32) {
+	e.r.cwSetQuestValue(a0, a1, a2)
+}
+func (e useEnv) SetTimer(a0 *creature.Creature, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) {
+	e.r.cwSetTimer(a0, a1, a2, a3, a4, a5)
+}
+func (e useEnv) SkillGet(a0 *creature.Creature, a1 int32) int32   { return e.r.cwSkillGet(a0, a1) }
+func (e useEnv) SkillMax(a0 *creature.Creature, a1 int32) int32   { return e.r.cwSkillMax(a0, a1) }
+func (e useEnv) TimerValue(a0 *creature.Creature, a1 int32) int32 { return e.r.cwTimerValue(a0, a1) }
+func (e useEnv) Type(a0 world.Object) item.ObjectType             { return e.r.cwType(a0) }

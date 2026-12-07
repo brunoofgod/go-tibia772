@@ -50,6 +50,9 @@ type Network interface {
 	LagDetected() bool
 	// Die é o TConnection::Die da conexão (o jogador morreu).
 	Die(s encode.Sink)
+	// o que os comandos do cliente pedem à conexão (R7b)
+	Name(s encode.Sink) string                   // TConnection::GetName
+	Terminal(s encode.Sink) (typ, version int32) // TConnection::TerminalType e TerminalVersion
 }
 
 // netModules são os módulos que vão para Net.

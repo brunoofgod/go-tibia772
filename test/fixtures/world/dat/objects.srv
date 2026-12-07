@@ -104,8 +104,8 @@ Attributes  = {Weight=1000,BodyPosition=4,Meaning=13}
 
 TypeID      = 111
 Name        = "ration"
-Flags       = {Take,Cumulative}
-Attributes  = {Weight=50,Meaning=15}
+Flags       = {Food,Take,Cumulative}
+Attributes  = {Nutrition=15,Weight=50,Meaning=15}
 
 TypeID      = 138
 Name        = "bag"

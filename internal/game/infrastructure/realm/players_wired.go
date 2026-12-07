@@ -155,7 +155,7 @@ func (r *Realm) talker() *chat.Talker {
 	if r.talk == nil {
 		r.talk = &chat.Talker{Channels: r.channels(), Statements: r.communication(), Registry: r.Registry,
 			Coordinates: r.Store.Coordinates, PlayerOf: r.playerOf, Send: chatSender{r},
-			CheckForSpell: func(uint32, string) int32 { panic(notWired("CheckForSpell")) }, // a magia (R7b)
+			CheckForSpell: r.checkForSpell,
 			Round:         func() uint32 { return r.Round },
 			Connections: func() []any {
 				var cs []any
@@ -221,3 +221,10 @@ func (e playerEnv) CreatureDeath(p *player.Player) { p.Creature.Death() } // ori
 func (e playerEnv) DistributeExperience(p *player.Player, exp int32) { // origin: TCombat::DistributeExperiencePoints (crcombat.c)
 	e.r.Registry.DistributeExperiencePoints(&p.Creature, uint32(exp), combatEnv(e))
 }
+
+// cmdEnv é o mundo dos comandos do cliente (receiving.c): os seis Env do
+// decode.
+type cmdEnv struct{ r *Realm }
+
+// magicEnv é o mundo da magia (magic.c).
+type magicEnv struct{ r *Realm }

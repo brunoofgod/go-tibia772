@@ -70,10 +70,10 @@ func (r *Realm) refresher() *itemaction.Refresher {
 	if r.refresh == nil {
 		r.refresh = &itemaction.Refresher{Op: r.operator(), Config: r.MapConfig,
 			RefreshX: math.MaxInt32, RefreshY: math.MaxInt32,
-			DeleteMonster:   func(*creature.Creature) { panic(notWired("TMonster::~TMonster (refresh)")) }, // R6
-			LoadSectorOrder: func(x, y, z int32) { r.Reader.Queues.LoadSectorOrder(x, y, z) },              // origin: LoadSectorOrder (reader.c)
+			DeleteMonster:   r.deleteCreature,                                                 // o delete virtual
+			LoadSectorOrder: func(x, y, z int32) { r.Reader.Queues.LoadSectorOrder(x, y, z) }, // origin: LoadSectorOrder (reader.c)
 			Houses:          r.Rents.Cleanup,
-			StartLogout:     func(*creature.Creature, bool, bool) { panic(notWired("TCreature::StartLogout")) }, // R7
+			StartLogout:     r.cwStartLogout,
 		}
 	}
 	return r.refresh
@@ -84,7 +84,7 @@ func (r *Realm) communication() *chat.Communication {
 	if r.comm == nil {
 		r.comm = &chat.Communication{MaxPlayers: r.MaxPlayers, Now: func() uint32 { return uint32(r.now().Unix()) },
 			Strings: r.Strings, Log: r.Log,
-			CheckRight: func(uint32, int32) bool { panic(notWired("CheckRight (chat)")) }} // R7
+			CheckRight: r.checkRight}
 	}
 	return r.comm
 }
