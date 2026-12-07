@@ -77,6 +77,7 @@ type Realm struct {
 	RebootTime int32
 
 	creatureState
+	runtimeState
 }
 
 // New cria o estado vazio sobre o diretório do mundo.

@@ -378,3 +378,46 @@ func (e notifyEnv) Milliseconds() uint32 { return e.r.Milliseconds }
 func (e notifyEnv) Round() uint32        { return e.r.Round }
 func (e notifyEnv) Beat() int32          { return e.r.Beat } // origin: Beat (main.c)
 func (e notifyEnv) WorldType() int32     { return e.r.WorldType }
+
+// destroyCreature é o destrutor de TCreature (crmain.c).
+func (r *Realm) destroyCreature(c *creature.Creature) { r.Registry.Destroy(c, deathEnv{r}, r.Races) }
+
+func (e nonplayerListEnv) DestroyCreature(c *creature.Creature) { e.r.destroyCreature(c) }
+func (e npcEnv) DestroyCreature(c *creature.Creature)           { e.r.destroyCreature(c) }
+func (e homeEnv) DestroyCreature(c *creature.Creature)          { e.r.destroyCreature(c) }
+
+// deathEnv: a morte e o destrutor das criaturas (creature.DeathEnv)
+type deathEnv struct{ r *Realm }
+
+func (e deathEnv) Catalog() *item.Catalog { return e.r.Catalog }
+func (e deathEnv) Create(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result) {
+	return e.r.operator().Create(con, t, value) // origin: Create (operate.c)
+}
+func (e deathEnv) Delete(obj world.Object, count int32) result.Result { // origin: Delete (operate.c)
+	return e.r.operator().Delete(obj, count)
+}
+func (e deathEnv) Change(obj world.Object, a item.InstanceAttribute, value uint32) result.Result {
+	return e.r.operator().Change(obj, a, value) // origin: Change (operate.c)
+}
+func (e deathEnv) BodyObject(id uint32, pos int32) world.Object {
+	return e.r.info().BodyObject(id, pos)
+}
+func (e deathEnv) Random(min, max int32) int32 { return e.r.random(min, max) }
+func (e deathEnv) Log(file, text string)       { gameLog{e.r}.Log(file, text) }
+func (e deathEnv) DelOnMap(c *creature.Creature) { // origin: TCreature::DelOnMap (cract.c)
+	e.r.Registry.DelOnMap(c, notifyEnv{e.r})
+}
+func (e deathEnv) ToDoClear(c *creature.Creature) { e.r.Registry.ToDoClear(c, todoEnv{e.r}) } // origin: TCreature::ToDoClear (crmove.c)
+
+// Delete é o Delete (operate.c), que o DelOnMap usa.
+func (e notifyEnv) Delete(obj world.Object, count int32) result.Result {
+	return e.r.operator().Delete(obj, count)
+}
+
+// skillOwner: a criatura dona dos skills (skill.Owner)
+
+func (o skillOwner) Skills() *skill.Base { return o.c.Skills }
+func (o skillOwner) IsPlayer() bool      { return o.c.Type == creature.TypePlayer }
+func (o skillOwner) Name() string        { return o.c.Name }
+func (o skillOwner) Dead() bool          { return o.c.IsDead }                      // IsDead
+func (o skillOwner) InWorld() bool       { return o.r.Registry.Get(o.c.ID) != nil } // GetCreature(ID)

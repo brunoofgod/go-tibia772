@@ -4,6 +4,7 @@
 package realm
 
 import (
+	"github.com/brunoofgod/go-tibia772/internal/game/application/gameloop"
 	"github.com/brunoofgod/go-tibia772/internal/game/application/itemaction"
 	"github.com/brunoofgod/go-tibia772/internal/game/application/port"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
@@ -41,11 +42,107 @@ func (combatEnv) SendClearTarget(_ *creature.Creature) {
 	panic(notWired("creature.CombatEnv.SendClearTarget"))
 }
 
-var _ monsterscript.HomeEnv = homeEnv{}
+var _ creature.DeathEnv = deathEnv{}
 
-func (homeEnv) DestroyCreature(_ *creature.Creature) {
-	panic(notWired("monsterscript.HomeEnv.DestroyCreature"))
+func (deathEnv) ConnectionLogout(_ *creature.Creature, _ int32) {
+	panic(notWired("creature.DeathEnv.ConnectionLogout"))
 }
+
+func (deathEnv) CreatePool(_ world.Object, _ item.ObjectType, _ uint32) result.Result {
+	panic(notWired("creature.DeathEnv.CreatePool"))
+}
+
+func (deathEnv) Move(_ uint32, _ world.Object, _ world.Object, _ int32, _ bool, _ world.Object) result.Result {
+	panic(notWired("creature.DeathEnv.Move"))
+}
+
+func (deathEnv) SaveInventory(_ *creature.Creature) {
+	panic(notWired("creature.DeathEnv.SaveInventory"))
+}
+
+var _ gameloop.Env = gameloopEnv{}
+
+func (gameloopEnv) BroadcastMessage(_ int32, _ string, _ ...any) {
+	panic(notWired("gameloop.Env.BroadcastMessage"))
+}
+
+func (gameloopEnv) CleanupDynamicStrings() { panic(notWired("gameloop.Env.CleanupDynamicStrings")) }
+
+func (gameloopEnv) CloseGame() { panic(notWired("gameloop.Env.CloseGame")) }
+
+func (gameloopEnv) Connections() []gameloop.Connection { panic(notWired("gameloop.Env.Connections")) }
+
+func (gameloopEnv) CreatePlayerList(_ bool) { panic(notWired("gameloop.Env.CreatePlayerList")) }
+
+func (gameloopEnv) EndGame() { panic(notWired("gameloop.Env.EndGame")) }
+
+func (gameloopEnv) Error(_ string) { panic(notWired("gameloop.Env.Error")) }
+
+func (gameloopEnv) GetAmbiente() (int32, int32) { panic(notWired("gameloop.Env.GetAmbiente")) }
+
+func (gameloopEnv) GetCommand() int32 { panic(notWired("gameloop.Env.GetCommand")) }
+
+func (gameloopEnv) GetCommandBuffer() *string { panic(notWired("gameloop.Env.GetCommandBuffer")) }
+
+func (gameloopEnv) GetRealTime() (int32, int32) { panic(notWired("gameloop.Env.GetRealTime")) }
+
+func (gameloopEnv) GetRoundForNextMinute() uint32 {
+	panic(notWired("gameloop.Env.GetRoundForNextMinute"))
+}
+
+func (gameloopEnv) Log(_ string, _ string) { panic(notWired("gameloop.Env.Log")) }
+
+func (gameloopEnv) LogoutAllPlayers() { panic(notWired("gameloop.Env.LogoutAllPlayers")) }
+
+func (gameloopEnv) MoveCreatures(_ int32) { panic(notWired("gameloop.Env.MoveCreatures")) }
+
+func (gameloopEnv) NetLoadCheck() { panic(notWired("gameloop.Env.NetLoadCheck")) }
+
+func (gameloopEnv) NetLoadSummary() { panic(notWired("gameloop.Env.NetLoadSummary")) }
+
+func (gameloopEnv) ProcessCommunicationControl() {
+	panic(notWired("gameloop.Env.ProcessCommunicationControl"))
+}
+
+func (gameloopEnv) ProcessConnections() { panic(notWired("gameloop.Env.ProcessConnections")) }
+
+func (gameloopEnv) ProcessCreatures() { panic(notWired("gameloop.Env.ProcessCreatures")) }
+
+func (gameloopEnv) ProcessCronSystem() { panic(notWired("gameloop.Env.ProcessCronSystem")) }
+
+func (gameloopEnv) ProcessMonsterRaids() { panic(notWired("gameloop.Env.ProcessMonsterRaids")) }
+
+func (gameloopEnv) ProcessMonsterhomes() { panic(notWired("gameloop.Env.ProcessMonsterhomes")) }
+
+func (gameloopEnv) ProcessReaderThreadReplies() {
+	panic(notWired("gameloop.Env.ProcessReaderThreadReplies"))
+}
+
+func (gameloopEnv) ProcessSkills() { panic(notWired("gameloop.Env.ProcessSkills")) }
+
+func (gameloopEnv) ProcessWriterThreadReplies() {
+	panic(notWired("gameloop.Env.ProcessWriterThreadReplies"))
+}
+
+func (gameloopEnv) RefreshCylinders() { panic(notWired("gameloop.Env.RefreshCylinders")) }
+
+func (gameloopEnv) RefreshMap() { panic(notWired("gameloop.Env.RefreshMap")) }
+
+func (gameloopEnv) SaveMap() { panic(notWired("gameloop.Env.SaveMap")) }
+
+func (gameloopEnv) SavePlayerDataOrder() { panic(notWired("gameloop.Env.SavePlayerDataOrder")) }
+
+func (gameloopEnv) SendAll() { panic(notWired("gameloop.Env.SendAll")) }
+
+func (gameloopEnv) SendAmbiente(_ gameloop.Connection) { panic(notWired("gameloop.Env.SendAmbiente")) }
+
+func (gameloopEnv) SetCommand(_ int32, _ *string) { panic(notWired("gameloop.Env.SetCommand")) }
+
+func (gameloopEnv) SetRoundNr(_ uint32) { panic(notWired("gameloop.Env.SetRoundNr")) }
+
+func (gameloopEnv) WriteKillStatistics() { panic(notWired("gameloop.Env.WriteKillStatistics")) }
+
+var _ monsterscript.HomeEnv = homeEnv{}
 
 func (homeEnv) DistributeExperiencePoints(_ *creature.Creature, _ uint32) {
 	panic(notWired("monsterscript.HomeEnv.DistributeExperiencePoints"))
@@ -54,6 +151,8 @@ func (homeEnv) DistributeExperiencePoints(_ *creature.Creature, _ uint32) {
 func (homeEnv) RotateTo(_ *creature.Creature, _ *creature.Creature) {
 	panic(notWired("monsterscript.HomeEnv.RotateTo"))
 }
+
+var _ gameloop.LifecycleEnv = lifecycleEnv{}
 
 var _ moveuse.MoveEnv = moveEnv{}
 
@@ -98,10 +197,6 @@ func (moveEnv) SendTalk(_ any, _ uint32, _ string, _ int32, _ int32, _ int32, _ 
 }
 
 var _ npc.ListEnv = nonplayerListEnv{}
-
-func (nonplayerListEnv) DestroyCreature(_ *creature.Creature) {
-	panic(notWired("npc.ListEnv.DestroyCreature"))
-}
 
 var _ creature.NotifyEnv = notifyEnv{}
 
@@ -173,10 +268,6 @@ func (notifyEnv) CoordinateFlag(_ int32, _ int32, _ int32, _ item.Flag) bool {
 
 func (notifyEnv) Damage(_ *creature.Creature, _ *creature.Creature, _ int32, _ int32) (int32, result.Result) {
 	panic(notWired("creature.NotifyEnv.Damage"))
-}
-
-func (notifyEnv) Delete(_ world.Object, _ int32) result.Result {
-	panic(notWired("creature.NotifyEnv.Delete"))
 }
 
 func (notifyEnv) DeleteDynamicString(_ uint32) {
@@ -368,8 +459,6 @@ func (notifyEnv) Use(_ uint32, _ world.Object, _ world.Object, _ uint8) result.R
 }
 
 var _ npcscript.Env = npcEnv{}
-
-func (npcEnv) DestroyCreature(_ *creature.Creature) { panic(notWired("npcscript.Env.DestroyCreature")) }
 
 var _ npc.NPCEnv = npcVirtEnv{}
 
@@ -687,11 +776,15 @@ func (opUses) UseWeapon(_ uint32, _ world.Object, _ world.Object) result.Result 
 	panic(notWired("itemaction.UseHandlers.UseWeapon"))
 }
 
+var _ gameloop.PidFile = pidFiles{}
+
 var _ player.Rights = playerRights{}
 
 func (playerRights) CheckRight(_ uint32, _ player.Right) bool {
 	panic(notWired("player.Rights.CheckRight"))
 }
+
+var _ gameloop.SignalEnv = signalEnv{}
 
 var _ skill.Owner = skillOwner{}
 
@@ -703,15 +796,7 @@ func (skillOwner) CheckState() { panic(notWired("skill.Owner.CheckState")) }
 
 func (skillOwner) Damage(_ int32, _ int32) { panic(notWired("skill.Owner.Damage")) }
 
-func (skillOwner) Dead() bool { panic(notWired("skill.Owner.Dead")) }
-
 func (skillOwner) InProtectionZone() bool { panic(notWired("skill.Owner.InProtectionZone")) }
-
-func (skillOwner) InWorld() bool { panic(notWired("skill.Owner.InWorld")) }
-
-func (skillOwner) IsPlayer() bool { panic(notWired("skill.Owner.IsPlayer")) }
-
-func (skillOwner) Name() string { panic(notWired("skill.Owner.Name")) }
 
 func (skillOwner) NotifyAllCreatures(_ int) { panic(notWired("skill.Owner.NotifyAllCreatures")) }
 
@@ -726,8 +811,6 @@ func (skillOwner) SendMessage(_ int, _ string) { panic(notWired("skill.Owner.Sen
 func (skillOwner) SendPlayerData() { panic(notWired("skill.Owner.SendPlayerData")) }
 
 func (skillOwner) SendPlayerSkills() { panic(notWired("skill.Owner.SendPlayerSkills")) }
-
-func (skillOwner) Skills() *skill.Base { panic(notWired("skill.Owner.Skills")) }
 
 var _ creature.ToDoEnv = todoEnv{}
 

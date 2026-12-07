@@ -176,7 +176,7 @@ func (r *Realm) initWriter() error {
 	if r.QM == nil {
 		return fmt.Errorf("InitWriter: sem QueryManager")
 	}
-	r.Protocol = r.newProtocol()
+	r.protocol()
 	r.Writer = &filestore.Writer{
 		Queues: &filestore.Queues{OrderEmpty: threads.NewSemaphore(filestore.OrderSize),
 			OrderFull: threads.NewSemaphore(0), Error: r.Log.Error},
