@@ -117,11 +117,13 @@ func (protocolFiles) Append(path, text string) (bool, int32) {
 type protocolClock struct{ r *Realm }
 
 func (c protocolClock) Local() (year, mon, mday, hour, min, sec int32) {
-	t := time.Now()
+	t := c.r.now().In(c.r.location())
 	return int32(t.Year() - 1900), int32(t.Month()) - 1, int32(t.Day()), int32(t.Hour()), int32(t.Minute()), int32(t.Second())
 }
 
-func (c protocolClock) CTime() string { return time.Now().Format("Mon Jan _2 15:04:05 2006") + "\n" }
+func (c protocolClock) CTime() string {
+	return c.r.now().In(c.r.location()).Format("Mon Jan _2 15:04:05 2006") + "\n"
+}
 
 func (c protocolClock) Round() uint32 { return c.r.Round }
 

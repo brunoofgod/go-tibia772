@@ -22,10 +22,12 @@ import (
 // loopState são as globais do laço que não são do relógio.
 type loopState struct {
 	// Now é a hora de parede (nil: time.Now; os testes trocam).
-	Now     func() time.Time
-	refresh *itemaction.Refresher
-	comm    *chat.Communication
-	enc     *encode.Encoder
+	Now func() time.Time
+	// Location é o fuso do localtime() (o TZ do processo; nil: time.Local).
+	Location *time.Location
+	refresh  *itemaction.Refresher
+	comm     *chat.Communication
+	enc      *encode.Encoder
 }
 
 // now é o time() do original.
@@ -34,6 +36,14 @@ func (r *Realm) now() time.Time {
 		return r.Now()
 	}
 	return time.Now()
+}
+
+// location é o fuso do localtime().
+func (r *Realm) location() *time.Location {
+	if r.Location != nil {
+		return r.Location
+	}
+	return time.Local
 }
 
 // realTime é a hora e o minuto de agora no fuso do servidor.
@@ -48,7 +58,7 @@ func (s clockSource) Now() time.Time { return s.r.now() }
 
 // gameClock é o time.c sobre a rodada de agora (o localtime do original).
 func (r *Realm) gameClock() *gameclock.Clock {
-	c := gameclock.NewClock(clockSource{r}, time.Local)
+	c := gameclock.NewClock(clockSource{r}, r.location())
 	c.SetRound(r.Round)
 	return c
 }

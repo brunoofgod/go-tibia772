@@ -28,6 +28,10 @@ import (
 
 const beatsPerTick = 200 // batidas do jogo por batida do relógio
 
+// synthZone é o fuso dos testes do laço: fixo, para a hora falsa (e a
+// semente do rand, que vem dela) ser a mesma em qualquer máquina.
+var synthZone = time.FixedZone("BRT", -3*3600)
+
 type fakeTime struct {
 	mu sync.Mutex
 	t  time.Time
@@ -80,7 +84,7 @@ func newLoop(t *testing.T, root string, start time.Time) *loopRun {
 	l := &loopRun{c: &capture{}, qenv: qenv, st: st, out: &syncBuffer{}, sink: &fakeSink{}, clock: &fakeTime{t: start}}
 	l.net = &fakeNet{sinks: []*fakeSink{l.sink}}
 	l.r = realm.New(root, l.c.logger())
-	l.r.QM, l.r.Net, l.r.Stdout, l.r.Now = b, l.net, l.out, l.clock.now
+	l.r.QM, l.r.Net, l.r.Stdout, l.r.Now, l.r.Location = b, l.net, l.out, l.clock.now, synthZone
 	return l
 }
 
@@ -156,7 +160,7 @@ func TestGameLoopUntilReboot(t *testing.T) {
 	editSector(t, filepath.Join(root, "map", "1001-1000-07.sec"), "8-20: Refresh, Content={100, 133 Amount=3}",
 		"8-20: Refresh, Content={100}")
 	editSector(t, filepath.Join(root, "map", "1000-1000-07.sec"), "10-10: Content={100}", "10-10: Content={100, 119}")
-	l := newLoop(t, root, time.Date(2026, 12, 7, 8, 53, 30, 0, time.Local))
+	l := newLoop(t, root, time.Date(2026, 12, 7, 8, 53, 30, 0, synthZone))
 	r, c, out, sink, net, qenv := l.r, l.c, l.out, l.sink, l.net, l.qenv
 	// as maçãs às 8:54 (antes do refresh) e às 8:58 (depois do cilindro do
 	// setor 1001/1000, que o RefreshCylinders das 8:55:30 pede ao leitor);
@@ -206,7 +210,7 @@ func TestGameLoopUntilReboot(t *testing.T) {
 		t.Fatalf("mensagens a todos: %q", texts)
 	}
 	// a luz da primeira rodada (8:53:31) vai a toda conexão no jogo
-	first := gameclock.NewClock(fixedClock(time.Date(2026, 12, 7, 8, 53, 31, 0, time.Local)), time.Local)
+	first := gameclock.NewClock(fixedClock(time.Date(2026, 12, 7, 8, 53, 31, 0, synthZone)), synthZone)
 	if b, c := first.AmbientLight(); len(lights) == 0 || lights[0] != [2]byte{byte(b), byte(c)} {
 		t.Fatalf("luzes %v, a primeira devia ser %d/%d", lights, b, c)
 	}

@@ -47,7 +47,7 @@ func (e playerEnv) Races() skill.Races            { return e.r.Races }
 func (e playerEnv) PlayerList() *[]*player.Player { return &e.r.PlayerList }
 func (e playerEnv) PlayerMutex() player.Locker    { return e.r.Players.List.Mutex }
 func (e playerEnv) Players() []*player.Player     { return e.r.PlayerList }
-func (e playerEnv) LocalTime(t int64) time.Time   { return time.Unix(t, 0).In(time.Local) } // localtime
+func (e playerEnv) LocalTime(t int64) time.Time   { return time.Unix(t, 0).In(e.r.location()) } // localtime
 
 // FindPlayer é o GetPlayer(id) do TPlayer: o jogador, e se há criatura.
 func (e playerEnv) FindPlayer(id uint32) (*player.Player, bool) { // origin: GetPlayer(unsigned long) (crplayer.c)

@@ -49,7 +49,7 @@ func TestGameLoopPlayer(t *testing.T) {
 	}
 	// a Amy nasce fora do templo (a zona de proteção), ao lado do ninho
 	editSector(t, filepath.Join(root, "dat", "map.dat"), "NewbieStart = [32020,32020,7]", "NewbieStart = [32026,32020,7]")
-	l := newLoop(t, root, time.Date(2026, 12, 7, 8, 57, 0, 0, time.Local))
+	l := newLoop(t, root, time.Date(2026, 12, 7, 8, 57, 0, 0, synthZone))
 	r := l.r
 	conn := newConn(r)
 	var (

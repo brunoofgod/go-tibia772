@@ -27,7 +27,7 @@ import (
 // sabendo de cada um.
 func TestGameLoopCreatures(t *testing.T) {
 	t.Parallel()
-	l := newLoop(t, copyWorld(t), time.Date(2026, 12, 7, 8, 57, 0, 0, time.Local))
+	l := newLoop(t, copyWorld(t), time.Date(2026, 12, 7, 8, 57, 0, 0, synthZone))
 	r := l.r
 	var (
 		victim             *creature.Creature
@@ -48,7 +48,7 @@ func TestGameLoopCreatures(t *testing.T) {
 	var before []uint32
 	l.each = func() {
 		switch {
-		case victim == nil && l.clock.now().After(time.Date(2026, 12, 7, 8, 57, 30, 0, time.Local)):
+		case victim == nil && l.clock.now().After(time.Date(2026, 12, 7, 8, 57, 30, 0, synthZone)):
 			// todos dormem depois da primeira vez
 			sleeping = true
 			for _, np := range r.Nonplayers.List {
