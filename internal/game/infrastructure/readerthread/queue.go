@@ -50,6 +50,9 @@ type Reply struct {
 // origin: OrderBuffer[200], OrderPointerWrite, OrderPointerRead,
 // OrderBufferEmpty, OrderBufferFull, ReplyBuffer[200], ReplyPointerWrite,
 // ReplyPointerRead (reader.c)
+// QueueSize é o tamanho das filas (o semáforo das vagas começa nele).
+const QueueSize = queueSize
+
 type Queues struct {
 	Orders                [queueSize]Order
 	OrderWrite, OrderRead int32

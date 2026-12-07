@@ -1,0 +1,203 @@
+package realm
+
+import (
+	"fmt"
+	"os"
+	"sync"
+	"time"
+
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/objectinfo"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
+	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/filestore"
+	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/readerthread"
+	"github.com/brunoofgod/go-tibia772/internal/platform/logging"
+	"github.com/brunoofgod/go-tibia772/internal/platform/threads"
+)
+
+// As threads auxiliares do jogo (writer.c, reader.c): o protocolo dos logs,
+// a escrita (com a conexão própria ao QueryManager) e a leitura. São
+// goroutines; o JoinThread espera a goroutine acabar.
+
+// Threads guarda as goroutines pelo id (o pthread_t do original).
+type Threads struct {
+	mu   sync.Mutex
+	next uint32
+	done map[uint32]chan struct{}
+}
+
+// Start roda fn numa goroutine e devolve o id (nunca 0).
+func (t *Threads) Start(fn func()) uint32 {
+	t.mu.Lock()
+	if t.done == nil {
+		t.done = map[uint32]chan struct{}{}
+	}
+	t.next++
+	id := t.next
+	ch := make(chan struct{})
+	t.done[id] = ch
+	t.mu.Unlock()
+	go func() {
+		defer close(ch)
+		fn()
+	}()
+	return id
+}
+
+// Join espera a goroutine do id acabar (o id desconhecido não espera).
+func (t *Threads) Join(id uint32) {
+	t.mu.Lock()
+	ch := t.done[id]
+	delete(t.done, id)
+	t.mu.Unlock()
+	if ch != nil {
+		<-ch
+	}
+}
+
+// protocolFiles grava as linhas dos logs (o fopen "a" do original).
+type protocolFiles struct{}
+
+func (protocolFiles) Append(path, text string) (bool, int32) {
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return false, 0
+	}
+	_, _ = f.WriteString(text)
+	if err := f.Close(); err != nil {
+		return true, int32(logging.Errno(err))
+	}
+	return true, 0
+}
+
+// protocolClock é a hora local e a rodada.
+type protocolClock struct{ r *Realm }
+
+func (c protocolClock) Local() (year, mon, mday, hour, min, sec int32) {
+	t := time.Now()
+	return int32(t.Year() - 1900), int32(t.Month()) - 1, int32(t.Day()), int32(t.Hour()), int32(t.Minute()), int32(t.Second())
+}
+
+func (c protocolClock) CTime() string { return time.Now().Format("Mon Jan _2 15:04:05 2006") + "\n" }
+
+func (c protocolClock) Round() uint32 { return c.r.Round }
+
+// newProtocol é o protocolo dos logs em LOGPATH, com os semáforos do
+// original (a vaga, as vazias e as cheias).
+func (r *Realm) newProtocol() *logging.Protocol {
+	return &logging.Protocol{
+		Mutex: threads.NewSemaphore(1), Empty: threads.NewSemaphore(logging.ProtocolSize), Full: threads.NewSemaphore(0),
+		Path: r.Path(r.Config.LogPath), Files: protocolFiles{}, Clock: protocolClock{r}, Out: r.Log,
+	}
+}
+
+// writerSystem é o lado de fora do Writer: a conexão ao QueryManager e as
+// threads.
+type writerSystem struct{ r *Realm }
+
+var _ filestore.WriterSystem = writerSystem{}
+
+func (s writerSystem) NewConnection(size int32) filestore.WriterConnection {
+	return s.r.QM.Connect(size)
+}
+
+// StartThread é o StartThread(ProtocolThreadLoop ou WriterThreadLoop).
+func (s writerSystem) StartThread(which int) uint32 {
+	r := s.r
+	switch which {
+	case filestore.ThreadProtocol:
+		return r.Threads.Start(r.Protocol.ProtocolThreadLoop)
+	case filestore.ThreadWriter:
+		return r.Threads.Start(func() { r.Writer.Queues.WriterThreadLoop(writerEnv{r}, r.statements) })
+	}
+	return 0
+}
+
+func (s writerSystem) JoinThread(id uint32) { s.r.Threads.Join(id) }
+
+// CancelThread é o pthread_cancel: o original o chama com o id já zerado
+// (o QUIRK do AbortWriter), o que não cancela nada; uma goroutine não se
+// cancela de fora.
+func (s writerSystem) CancelThread(uint32) {}
+
+// statements são as falas guardadas de uma punição (a lista de chat.c);
+// sem o chat ligado (R7), nenhuma.
+func (r *Realm) statements(any) []filestore.Statement { return nil }
+
+// writerEnv é o lado de fora do laço da escrita.
+type writerEnv struct{ r *Realm }
+
+var _ filestore.ProcessEnv = writerEnv{}
+
+func (e writerEnv) QueryManager() filestore.QueryManager { return e.r.Writer.QM }
+
+// BanishmentReason é o texto do motivo da punição.
+//
+// origin: GetBanishmentReason (info.c)
+func (e writerEnv) BanishmentReason(reason int32) string {
+	return objectinfo.Info{Log: e.r.Log}.BanishmentReason(reason)
+}
+
+// ProfessionName é a vocação sem artigo, com maiúscula.
+//
+// origin: GetProfessionName (crplayer.c)
+func (e writerEnv) ProfessionName(prof int32) string {
+	return player.ProfessionName(prof, false, true, e.r.Log)
+}
+
+// Log grava no log pelo nome.
+//
+// origin: Log (writer.c)
+func (e writerEnv) Log(file, text string) { e.r.Protocol.Log(&file, text) }
+
+func (e writerEnv) Print(level int32, text string) { e.r.Log.Print(level, text) }
+
+// SavePlayerPoolSlots grava os jogadores do pool (sem o pool, R4c, nada).
+//
+// origin: SavePlayerPoolSlots (crplayer.c)
+func (e writerEnv) SavePlayerPoolSlots() {
+	if e.r.PlayerPool != nil {
+		e.r.PlayerPool.SaveSlots()
+	}
+}
+
+// readerSystem é o lado de fora do Reader.
+type readerSystem struct{ r *Realm }
+
+var _ readerthread.ThreadSystem = readerSystem{}
+
+func (s readerSystem) StartThread() uint32  { return s.r.Threads.Start(s.r.Reader.ReaderThreadLoop) }
+func (s readerSystem) JoinThread(id uint32) { s.r.Threads.Join(id) }
+
+// initWriter é o InitWriter: a conexão, o protocolo dos logs e as duas
+// threads.
+//
+// origin: InitWriter @0x0806b8d0 (writer.c)
+func (r *Realm) initWriter() error {
+	if r.QM == nil {
+		return fmt.Errorf("InitWriter: sem QueryManager")
+	}
+	r.Protocol = r.newProtocol()
+	r.Writer = &filestore.Writer{
+		Queues: &filestore.Queues{OrderEmpty: threads.NewSemaphore(filestore.OrderSize),
+			OrderFull: threads.NewSemaphore(0), Error: r.Log.Error},
+		Protocol: r.Protocol, System: writerSystem{r},
+	}
+	return r.Writer.InitWriter(r.MaxPlayers)
+}
+
+// initReader é o InitReader: as filas e a thread.
+//
+// origin: InitReader @0x080e0030 (reader.c)
+func (r *Realm) initReader() error {
+	r.Reader = &readerthread.Reader{
+		Queues: &readerthread.Queues{OrderEmpty: threads.NewSemaphore(readerthread.QueueSize),
+			OrderFull: threads.NewSemaphore(0), Error: r.Log.Error,
+			Delay: func(s, us int32) {
+				time.Sleep(time.Duration(s)*time.Second + time.Duration(us)*time.Microsecond)
+			}},
+		OrigPath: r.Path(r.Config.OrigMapPath), FileExists: fileExists, Script: r.Script, Types: r.Catalog,
+		Help: readerthread.NewHelpBuffer(), Pool: r.PlayerPool, GameThread: func() int32 { return r.GamePid },
+		System: readerSystem{r},
+	}
+	return r.Reader.InitReader()
+}

@@ -1,0 +1,105 @@
+package integration
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/realm"
+	"github.com/brunoofgod/go-tibia772/internal/platform/logging"
+)
+
+// O boot do jogo até onde o runtime está ligado (R4a e R4b): os módulos de
+// dados sobre o mundo sintético, o writer e o reader com a ponte até o
+// QueryManager embutido, as ordens do writer chegando ao banco e o log em
+// LOGPATH; depois o fim das threads.
+
+type capture struct {
+	mu           sync.Mutex
+	prints, errs []string
+}
+
+func (c *capture) logger() *logging.Logger {
+	return &logging.Logger{
+		PrintFunc: func(_ int32, s string) { c.mu.Lock(); c.prints = append(c.prints, s); c.mu.Unlock() },
+		ErrorFunc: func(s string) { c.mu.Lock(); c.errs = append(c.errs, s); c.mu.Unlock() },
+	}
+}
+
+func (c *capture) errors() []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return append([]string(nil), c.errs...)
+}
+
+func copyWorld(t *testing.T) string {
+	t.Helper()
+	src := filepath.Join("..", "fixtures", "world")
+	dst := t.TempDir()
+	err := filepath.WalkDir(src, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(src, p)
+		if d.IsDir() {
+			return os.MkdirAll(filepath.Join(dst, rel), 0o755)
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(filepath.Join(dst, rel), b, 0o644)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return dst
+}
+
+func TestBootWriterReader(t *testing.T) {
+	t.Parallel()
+	b, st, qenv := newBridge(t)
+	c := &capture{}
+	r := realm.New(copyWorld(t), c.logger())
+	r.QM, r.MaxPlayers = b, 900
+	if err := r.ReadConfig(); err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range []string{"InitStrings", "InitWriter", "InitReader", "InitObjects", "InitMap", "InitInfo",
+		"InitMoveUse", "InitMagic"} {
+		if err := r.InitModule(m); err != nil {
+			t.Fatalf("%s: %v (%v %v)", m, err, c.errors(), qenv.errs)
+		}
+	}
+	game := "game"
+	r.Protocol.InitLog(&game)
+	r.Writer.Queues.KillStatisticsOrder(1, []string{"rat"}, []int32{2}, []int32{0})
+	amy, _ := st.CharacterByName("Amy Synth")
+	amy.Online = true
+	st.SaveCharacter(amy)
+	r.Writer.Queues.DecrementIsOnlineOrder(amy.ID)
+	r.Protocol.Log(&game, "Synthetica sobe.\n")
+	r.ExitModule("ExitReader")
+	r.ExitModule("ExitWriter") // processa as ordens que faltam e espera as threads
+	if a, _ := st.CharacterByID(amy.ID); a.Online {
+		t.Fatal("a ordem DecrementIsOnline não chegou ao banco")
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	var log []byte
+	for time.Now().Before(deadline) {
+		log, _ = os.ReadFile(filepath.Join(r.Path(r.Config.LogPath), "game.log"))
+		if strings.Contains(string(log), "Synthetica sobe.") {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !strings.Contains(string(log), "game.log - gestartet") || !strings.Contains(string(log), "Synthetica sobe.") {
+		t.Fatalf("game.log: %q", log)
+	}
+	if e := c.errors(); len(e) != 0 || len(qenv.errs) != 0 {
+		t.Fatalf("erros: %v %v", e, qenv.errs)
+	}
+}

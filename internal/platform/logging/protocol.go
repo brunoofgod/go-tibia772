@@ -59,6 +59,10 @@ type Protocol struct {
 	Out         *Logger // os prints e os erros
 }
 
+// ProtocolSize é o tamanho do anel das linhas (o semáforo das vagas começa
+// nele).
+const ProtocolSize = protocolSize
+
 func (p *Protocol) errorf(format string, args ...any) { p.Out.Error(fmt.Sprintf(format, args...)) }
 
 func (p *Protocol) file(name string) string { return fmt.Sprintf("%s/%s.log", p.Path, name) }

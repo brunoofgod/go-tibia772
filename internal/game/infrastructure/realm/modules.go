@@ -32,6 +32,10 @@ func (r *Realm) InitModule(name string) error {
 		return moveusefile.InitMoveUse(r.Path(r.Config.DataPath), r.MoveUse, moveuseEnv{r})
 	case "InitMagic":
 		return r.initMagic()
+	case "InitWriter":
+		return r.initWriter()
+	case "InitReader":
+		return r.initReader()
 	}
 	return ErrNotWired
 }
@@ -44,6 +48,14 @@ func (r *Realm) ExitModule(name string) {
 	case "ExitMagic":
 		if r.Magic != nil {
 			r.Magic.ExitMagic()
+		}
+	case "ExitWriter":
+		if r.Writer != nil {
+			r.Writer.ExitWriter()
+		}
+	case "ExitReader":
+		if r.Reader != nil {
+			r.Reader.ExitReader()
 		}
 	}
 }

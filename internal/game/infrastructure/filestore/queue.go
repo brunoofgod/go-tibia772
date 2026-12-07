@@ -55,6 +55,10 @@ type Queues struct {
 	Error                 func(text string)
 }
 
+// OrderSize é o tamanho da fila das ordens (o semáforo das vagas começa
+// nele).
+const OrderSize = orderSize
+
 func (q *Queues) errorf(format string, args ...any) { q.Error(fmt.Sprintf(format, args...)) }
 
 // InitWriterBuffers esvazia as filas.

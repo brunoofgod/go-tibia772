@@ -18,9 +18,13 @@ import (
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/moveuse"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/spell"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/stringtable"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
+	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/filestore"
+	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/readerthread"
+	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/sessionbridge"
 	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/persistence/sectorfile"
 	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/persistence/swapfile"
 	"github.com/brunoofgod/go-tibia772/internal/kernel/script"
@@ -57,6 +61,18 @@ type Realm struct {
 	// InitLog abre um arquivo de log pelo nome (o InitLog do writer.c);
 	// nil não abre nada.
 	InitLog func(name string)
+
+	// o QueryManager (a ponte até ele) e as threads auxiliares
+	QM         *sessionbridge.Bridge
+	Protocol   *logging.Protocol
+	Writer     *filestore.Writer
+	Reader     *readerthread.Reader
+	Threads    Threads
+	PlayerPool *player.Pool
+	// MaxPlayers é o MaxPlayers da configuração do mundo (o buffer do
+	// writer); GamePid é o pid da thread do jogo.
+	MaxPlayers int32
+	GamePid    int32
 }
 
 // New cria o estado vazio sobre o diretório do mundo.
