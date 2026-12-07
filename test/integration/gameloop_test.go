@@ -12,6 +12,7 @@ import (
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/gameclock"
 	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/realm"
+	"github.com/brunoofgod/go-tibia772/internal/session/infrastructure/accountdb"
 )
 
 // O laço do jogo (R5) sobre o mundo sintético: o main sobe, e cada batida
@@ -65,6 +66,7 @@ type loopRun struct {
 	r     *realm.Realm
 	c     *capture
 	qenv  *qmEnv
+	st    *accountdb.Store
 	out   *syncBuffer
 	sink  *fakeSink
 	net   *fakeNet
@@ -74,8 +76,8 @@ type loopRun struct {
 
 func newLoop(t *testing.T, root string, start time.Time) *loopRun {
 	t.Helper()
-	b, _, qenv := newBridge(t)
-	l := &loopRun{c: &capture{}, qenv: qenv, out: &syncBuffer{}, sink: &fakeSink{}, clock: &fakeTime{t: start}}
+	b, st, qenv := newBridge(t)
+	l := &loopRun{c: &capture{}, qenv: qenv, st: st, out: &syncBuffer{}, sink: &fakeSink{}, clock: &fakeTime{t: start}}
 	l.net = &fakeNet{sinks: []*fakeSink{l.sink}}
 	l.r = realm.New(root, l.c.logger())
 	l.r.QM, l.r.Net, l.r.Stdout, l.r.Now = b, l.net, l.out, l.clock.now

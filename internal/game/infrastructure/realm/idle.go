@@ -26,8 +26,12 @@ func (r *Realm) idleStimulus(c *creature.Creature) {
 	case *npc.NPC:
 		o.IdleStimulus(npcVirtEnv{r}) // origin: TNPC::IdleStimulus (crnonpl.c)
 	default:
-		if c.Type == creature.TypePlayer {
-			panic(notWired("TPlayer::IdleStimulus")) // R7
+		if p := r.playerOf(c); p != nil {
+			// o RESULT do ToDoStart depois da espera sobe, como o do monstro
+			if res := p.IdleStimulus(); res != result.NoError { // origin: TPlayer::IdleStimulus (crplayer.c)
+				panic(&gameloop.Exception{Kind: 4, Value: int32(res)})
+			}
+			return
 		}
 		c.IdleStimulus() // origin: TCreature::IdleStimulus (crmain.c)
 	}
@@ -140,22 +144,26 @@ func (r *Realm) deleteCreature(c *creature.Creature) {
 	case *npc.NPC:
 		o.Destroy(&r.Nonplayers, nonplayerListEnv{r}) // origin: TNPC::~TNPC (crnonpl.c)
 	default:
-		if c.Type == creature.TypePlayer {
-			panic(notWired("TPlayer::~TPlayer")) // R7
+		if p := r.playerOf(c); p != nil {
+			r.deletePlayer(p) // origin: TPlayer::~TPlayer (crplayer.c)
+			return
 		}
 		r.destroyCreature(c)
 	}
 }
 
 // crVirtuals: os virtuais que o ProcessCreatures chama (creature.Virtuals).
-// O monstro e o NPC não redefinem o Death; o do jogador é a R7.
+// O monstro e o NPC não redefinem o Death; o jogador sim.
 func (v crVirtuals) Death() {
-	if v.c.Type == creature.TypePlayer {
-		panic(notWired("TPlayer::Death")) // R7
+	if p := v.r.playerOf(v.c); p != nil {
+		p.Death() // origin: TPlayer::Death (crplayer.c)
+		return
 	}
 	v.c.Death() // origin: TCreature::Death (crmain.c)
 }
-func (v crVirtuals) Delete() { v.r.deleteCreature(v.c) }
+func (v crVirtuals) CheckState()              { v.r.playerOf(v.c).CheckState() }              // origin: TPlayer::CheckState (crplayer.c)
+func (v crVirtuals) ClearPlayerkillingMarks() { v.r.playerOf(v.c).ClearPlayerkillingMarks() } // origin: TPlayer::ClearPlayerkillingMarks (crplayer.c)
+func (v crVirtuals) Delete()                  { v.r.deleteCreature(v.c) }
 
 func (e homeEnv) DistributeExperiencePoints(c *creature.Creature, exp uint32) { // origin: TCombat::DistributeExperiencePoints (crcombat.c)
 	e.r.Registry.DistributeExperiencePoints(c, exp, combatEnv(e))

@@ -200,21 +200,43 @@ func (r *Registry) Go(c *Creature, x, y, z int32, env ExecEnv) result.Result {
 		r.ToDoTalk(c, mode, nil, &hicks, false, env)
 		r.ToDoStart(c, env)
 	}
-	if !env.MovePossible(c, x, y, z, true, false) {
+	// o RESULT que o virtual MovePossible lança sai do Go (o catch do
+	// Execute o pega)
+	thrown := result.NoError
+	mp := func(x, y, z int32, jump bool) bool {
+		ok, res := env.MovePossible(c, x, y, z, true, jump)
+		if res != result.NoError {
+			thrown = res
+			return false
+		}
+		return ok
+	}
+	if ok := mp(x, y, z, false); thrown != result.NoError {
+		return thrown
+	} else if !ok {
 		straight := p.X == x || p.Y == y
 		if c.Type == TypePlayer {
 			if z > 0 && env.Height(p.X, p.Y, p.Z) > climbHeight && straight &&
 				!env.CoordinateFlag(p.X, p.Y, z-1, item.FlagBank) && !env.CoordinateFlag(p.X, p.Y, z-1, item.FlagUnpass) &&
-				env.MovePossible(c, x, y, z-1, true, true) {
+				mp(x, y, z-1, true) {
 				z--
+			}
+			if thrown != result.NoError {
+				return thrown
 			}
 			if z <= maxClimbFloor && env.Height(x, y, z+1) > climbHeight && straight &&
 				!env.CoordinateFlag(x, y, z, item.FlagBank) && !env.CoordinateFlag(x, y, z, item.FlagUnpass) &&
-				env.MovePossible(c, x, y, z+1, true, true) {
+				mp(x, y, z+1, true) {
 				z++
 			}
+			if thrown != result.NoError {
+				return thrown
+			}
 		}
-		if z == p.Z || !env.MovePossible(c, x, y, z, true, true) {
+		if z == p.Z || !mp(x, y, z, true) {
+			if thrown != result.NoError {
+				return thrown
+			}
 			return result.MoveNotPossible
 		}
 	}

@@ -41,6 +41,15 @@ type Network interface {
 	// e o GetNextConnection) e State, o estado de cada uma.
 	Connections() []encode.Sink
 	State(s encode.Sink) int32
+	// o que o TPlayer pede à conexão dele (R7)
+	IPAddress(s encode.Sink) string // TConnection::GetIPAddress
+	EnterGame(s encode.Sink)        // TConnection::EnterGame
+	// Logout é o TConnection::Logout(delay, flag) da conexão.
+	Logout(s encode.Sink, delay int32, flag bool)
+	// LagDetected é o LagDetected (communication.c).
+	LagDetected() bool
+	// Die é o TConnection::Die da conexão (o jogador morreu).
+	Die(s encode.Sink)
 }
 
 // netModules são os módulos que vão para Net.
@@ -242,13 +251,18 @@ func (e lifecycleEnv) Execv(path string, args []string) {
 	}
 }
 
-// logoutAllPlayers é o LogoutAllPlayers: sem jogadores, não há o que
-// fazer; com eles, o logout de cada um (R7).
+// logoutAllPlayers é o LogoutAllPlayers: o delete de cada TPlayer, cujo
+// destrutor o tira da lista (e a vista da lista é refeita).
 func (r *Realm) logoutAllPlayers() {
 	if r.Players == nil {
 		return
 	}
-	r.Players.List.LogoutAll(func(*player.Online) { panic(notWired("TPlayer logout (LogoutAllPlayers)")) })
+	r.syncOnline().LogoutAll(func(o *player.Online) { // origin: LogoutAllPlayers (crplayer.c)
+		if p := r.playerByID(o.ID); p != nil {
+			r.deletePlayer(p)
+		}
+		r.syncOnline()
+	})
 }
 
 // signalEnv são os sinais (gameloop.SignalEnv).

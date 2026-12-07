@@ -79,6 +79,7 @@ type Realm struct {
 	creatureState
 	runtimeState
 	loopState
+	playerState
 }
 
 // New cria o estado vazio sobre o diretório do mundo.
@@ -88,6 +89,8 @@ func New(root string, log *logging.Logger) *Realm {
 	r.Strings = &stringtable.Dynamic{}
 	r.Catalog = item.NewCatalog(log)
 	r.MoveUse = &moveuse.Database{}
+	r.GamePid = int32(os.Getpid()) // a thread do jogo é a principal
+	r.Threads.Base = r.GamePid
 	return r
 }
 

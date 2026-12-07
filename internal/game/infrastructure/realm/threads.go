@@ -3,6 +3,9 @@ package realm
 import (
 	"fmt"
 	"os"
+	"runtime"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -18,11 +21,40 @@ import (
 // a escrita (com a conexão própria ao QueryManager) e a leitura. São
 // goroutines; o JoinThread espera a goroutine acabar.
 
-// Threads guarda as goroutines pelo id (o pthread_t do original).
+// Threads guarda as goroutines pelo id (o pthread_t do original) e o pid
+// de cada uma: no LinuxThreads cada thread tem o seu getpid(), e o pool
+// dos jogadores trava os slots por ele.
 type Threads struct {
 	mu   sync.Mutex
 	next uint32
 	done map[uint32]chan struct{}
+	pids map[uint64]int32 // goroutine -> pid
+	// Base é o pid do processo (o da thread principal); a thread id tem o
+	// pid Base+id.
+	Base int32
+}
+
+// goid é o número da goroutine que chama (do cabeçalho do runtime.Stack).
+func goid() uint64 {
+	var b [64]byte
+	n := runtime.Stack(b[:], false)
+	f := strings.Fields(string(b[:n]))
+	if len(f) < 2 {
+		return 0
+	}
+	id, _ := strconv.ParseUint(f[1], 10, 64)
+	return id
+}
+
+// Pid é o getpid() da thread que chama: o da goroutine de uma thread
+// começada por Start, senão o do processo.
+func (t *Threads) Pid() int32 {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if pid, ok := t.pids[goid()]; ok {
+		return pid
+	}
+	return t.Base
 }
 
 // Start roda fn numa goroutine e devolve o id (nunca 0).
@@ -37,7 +69,19 @@ func (t *Threads) Start(fn func()) uint32 {
 	t.done[id] = ch
 	t.mu.Unlock()
 	go func() {
-		defer close(ch)
+		g := goid()
+		t.mu.Lock()
+		if t.pids == nil {
+			t.pids = map[uint64]int32{}
+		}
+		t.pids[g] = t.Base + int32(id)
+		t.mu.Unlock()
+		defer func() {
+			t.mu.Lock()
+			delete(t.pids, g)
+			t.mu.Unlock()
+			close(ch)
+		}()
 		fn()
 	}()
 	return id

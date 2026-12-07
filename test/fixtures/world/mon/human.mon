@@ -14,5 +14,16 @@ Armor         = 0
 Poison        = 0
 LoseTarget    = 0
 Strategy      = (100, 0, 0, 0)
-Skills        = {(HitPoints, 150, 0, -1, 0, 0, 0),
-                 (GoStrength, 220, 0, -1, 0, 0, 0)}
+Skills        = {(Level, 1, 1, 0, 120, 0, 1),
+                 (MagicLevel, 0, 0, 0, 1500, 2500, 0),
+                 (HitPoints, 150, 0, 150, 0, 0, 5),
+                 (Mana, 0, 0, 0, 0, 0, 5),
+                 (GoStrength, 220, 0, 220, 0, 0, 1),
+                 (CarryStrength, 450, 0, 450, 0, 0, 10),
+                 (Shielding, 10, 10, 0, 90, 1400, 0),
+                 (DistanceFighting, 10, 10, 0, 40, 1800, 0),
+                 (SwordFighting, 10, 10, 0, 45, 1900, 0),
+                 (ClubFighting, 10, 10, 0, 45, 1900, 0),
+                 (AxeFighting, 10, 10, 0, 45, 1900, 0),
+                 (FistFighting, 10, 10, 0, 45, 1400, 0),
+                 (Fishing, 10, 10, 0, 25, 1100, 0)}

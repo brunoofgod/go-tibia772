@@ -179,7 +179,7 @@ func (e gameloopEnv) RefreshCylinders()                 { e.r.refresher().Refres
 
 func (e gameloopEnv) CreatePlayerList(changed bool) { // origin: CreatePlayerList (crplayer.c)
 	m := e.r.Players
-	m.List.CreateList(changed, m.Rights, m.Order, m.Now)
+	e.r.syncOnline().CreateList(changed, m.Rights, m.Order, m.Now)
 }
 
 func (e gameloopEnv) SavePlayerDataOrder() { e.r.Writer.Queues.SavePlayerDataOrder() }   // origin: SavePlayerDataOrder (writer.c)
@@ -219,7 +219,9 @@ type (
 		r *Realm
 		c *creature.Creature
 	}
-	raidEnv    struct{ r *Realm }
+	raidEnv struct{ r *Realm }
+	// damageEnv é o mundo do TCreature::Damage (creature.DamageEnv).
+	damageEnv  struct{ r *Realm }
 	replyEnv   struct{ r *Realm }
 	mailEnv    struct{ r *Realm }
 	sessionEnv struct{ r *Realm }

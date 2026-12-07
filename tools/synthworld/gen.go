@@ -41,18 +41,19 @@ var (
 // Os tipos de objeto sintéticos (a partir de 100, depois do container de
 // criatura 99).
 const (
-	tGrass        = 100
-	tFloor        = 101
-	tWall         = 102
-	tCoin         = 103
-	tCoinHundred  = 104
-	tCoinTenK     = 105
-	tBackpack     = 106
-	tSlotRight    = 107
-	tSlotLeft     = 108
-	tSlotBodyM    = 109
-	tSlotBodyF    = 110
-	tSlotFood     = 111
+	tGrass       = 100
+	tFloor       = 101
+	tWall        = 102
+	tCoin        = 103
+	tCoinHundred = 104
+	tCoinTenK    = 105
+	tBackpack    = 106
+	// o inventário inicial do personagem novo (os significados 10 a 13 e 15)
+	tStartRight   = 107
+	tStartLeft    = 108
+	tStartBodyM   = 109
+	tStartBodyF   = 110
+	tStartFood    = 111
 	tDepotLocker  = 112
 	tDepotChest   = 113
 	tParcel       = 114
@@ -73,6 +74,7 @@ const (
 	tDoorOpen     = 136
 	tBed          = 137
 	tSlotBag      = 138 // o espaço da mochila (INVENTORY_CONTAINER)
+	tAmuletLoss   = 139 // o amuleto que o TCreature::Damage procura pelo tipo antigo 77/12
 	lastFieldType = tFieldFireD + 7
 )
 
@@ -103,12 +105,13 @@ func objectTypes() []objectType {
 		{id: tCoinHundred, name: "platinum coin", flags: []string{"Cumulative", "Take"}, attrs: [][2]any{{"Weight", 10}, {"Meaning", 2}}},
 		{id: tCoinTenK, name: "crystal coin", flags: []string{"Cumulative", "Take"}, attrs: [][2]any{{"Weight", 10}, {"Meaning", 3}}},
 		{id: tBackpack, name: "backpack", flags: []string{"Container", "Take", "Clothes"}, attrs: [][2]any{{"Capacity", 20}, {"Weight", 1800}, {"BodyPosition", 3}}},
-		{id: tSlotRight, name: "", flags: []string{"Container", "Unmove"}, attrs: [][2]any{{"Capacity", 1}, {"Meaning", 10}}},
-		{id: tSlotLeft, name: "", flags: []string{"Container", "Unmove"}, attrs: [][2]any{{"Capacity", 1}, {"Meaning", 11}}},
-		{id: tSlotBodyM, name: "", flags: []string{"Container", "Unmove"}, attrs: [][2]any{{"Capacity", 1}, {"Meaning", 12}}},
-		{id: tSlotBodyF, name: "", flags: []string{"Container", "Unmove"}, attrs: [][2]any{{"Capacity", 1}, {"Meaning", 13}}},
-		{id: tSlotFood, name: "", flags: []string{"Container", "Unmove"}, attrs: [][2]any{{"Capacity", 1}, {"Meaning", 15}}},
+		{id: tStartRight, name: "training club", flags: []string{"Take"}, attrs: [][2]any{{"Weight", 2500}, {"Meaning", 10}}},
+		{id: tStartLeft, name: "wooden board", flags: []string{"Take"}, attrs: [][2]any{{"Weight", 4000}, {"Meaning", 11}}},
+		{id: tStartBodyM, name: "plain tunic", flags: []string{"Take", "Clothes"}, attrs: [][2]any{{"Weight", 1000}, {"BodyPosition", 4}, {"Meaning", 12}}},
+		{id: tStartBodyF, name: "plain dress", flags: []string{"Take", "Clothes"}, attrs: [][2]any{{"Weight", 1000}, {"BodyPosition", 4}, {"Meaning", 13}}},
+		{id: tStartFood, name: "ration", flags: []string{"Take", "Cumulative"}, attrs: [][2]any{{"Weight", 50}, {"Meaning", 15}}},
 		{id: tSlotBag, name: "bag", flags: []string{"Container", "Take", "Clothes"}, attrs: [][2]any{{"Capacity", 8}, {"Weight", 800}, {"BodyPosition", 3}, {"Meaning", 14}}},
+		{id: tAmuletLoss, name: "amulet of loss", flags: []string{"Take", "Clothes"}, attrs: [][2]any{{"Weight", 420}, {"BodyPosition", 2}}},
 		{id: tDepotLocker, name: "locker", flags: []string{"Container", "Unmove", "Unpass"}, attrs: [][2]any{{"Capacity", 30}, {"Meaning", 20}}},
 		{id: tDepotChest, name: "depot chest", flags: []string{"Container", "Take"}, attrs: [][2]any{{"Capacity", 30}, {"Weight", 1000}, {"Meaning", 21}}},
 		{id: tParcel, name: "parcel", flags: []string{"Container", "Take"}, attrs: [][2]any{{"Capacity", 10}, {"Weight", 1800}, {"Meaning", 22}}},
@@ -119,7 +122,7 @@ func objectTypes() []objectType {
 		{id: tBloodSplash, name: "blood", flags: []string{"LiquidPool", "Unmove", "Expire"}, attrs: [][2]any{{"TotalExpireTime", 60}, {"Meaning", 30}}},
 		{id: tBloodPool, name: "pool", flags: []string{"LiquidPool", "Unmove", "Expire"}, attrs: [][2]any{{"TotalExpireTime", 120}, {"Meaning", 31}}},
 		{id: tRuneBlank, name: "blank rune", flags: []string{"Take"}, attrs: [][2]any{{"Weight", 120}, {"Meaning", 40}}},
-		{id: tCorpseHuman, name: "dead human", flags: []string{"Container", "Corpse", "Unmove", "Expire"}, attrs: [][2]any{{"Capacity", 10}, {"TotalExpireTime", 600}}},
+		{id: tCorpseHuman, name: "dead human", flags: []string{"Container", "Corpse", "Unmove", "Expire", "Text"}, attrs: [][2]any{{"Capacity", 10}, {"TotalExpireTime", 600}}},
 		{id: tCorpseRat, name: "dead rat", flags: []string{"Container", "Corpse", "Take", "Expire"}, attrs: [][2]any{{"Capacity", 5}, {"Weight", 1000}, {"TotalExpireTime", 300}}},
 		{id: tSword, name: "training sword", flags: []string{"Weapon", "Take"}, attrs: [][2]any{{"WeaponType", 1}, {"WeaponAttackValue", 10}, {"WeaponDefendValue", 8}, {"Weight", 2500}, {"BodyPosition", 6}}},
 		{id: tApple, name: "apple", flags: []string{"Food", "Cumulative", "Take"}, attrs: [][2]any{{"Nutrition", 6}, {"Weight", 150}}},
@@ -270,8 +273,19 @@ Armor         = 0
 Poison        = 0
 LoseTarget    = 0
 Strategy      = (100, 0, 0, 0)
-Skills        = {(HitPoints, 150, 0, -1, 0, 0, 0),
-                 (GoStrength, 220, 0, -1, 0, 0, 0)}
+Skills        = {(Level, 1, 1, 0, 120, 0, 1),
+                 (MagicLevel, 0, 0, 0, 1500, 2500, 0),
+                 (HitPoints, 150, 0, 150, 0, 0, 5),
+                 (Mana, 0, 0, 0, 0, 0, 5),
+                 (GoStrength, 220, 0, 220, 0, 0, 1),
+                 (CarryStrength, 450, 0, 450, 0, 0, 10),
+                 (Shielding, 10, 10, 0, 90, 1400, 0),
+                 (DistanceFighting, 10, 10, 0, 40, 1800, 0),
+                 (SwordFighting, 10, 10, 0, 45, 1900, 0),
+                 (ClubFighting, 10, 10, 0, 45, 1900, 0),
+                 (AxeFighting, 10, 10, 0, 45, 1900, 0),
+                 (FistFighting, 10, 10, 0, 45, 1400, 0),
+                 (Fishing, 10, 10, 0, 25, 1100, 0)}
 `
 
 const ratMon = `# raça sintética de monstro
@@ -394,7 +408,7 @@ func Generate(dir string) error {
 	files := map[string]string{
 		".tibia":             dotTibia(),
 		"dat/objects.srv":    objectsSrv(),
-		"dat/conversion.lst": "",
+		"dat/conversion.lst": conversionLst(),
 		"dat/map.dat":        mapDat(),
 		"dat/moveuse.dat":    moveuseDat,
 		"dat/circles.dat":    circlesDat(),
@@ -418,6 +432,11 @@ func Generate(dir string) error {
 	for _, d := range []string{"bin", "usr", "log", "save"} {
 		files[d+"/.keep"] = ""
 	}
+	// os .usr ficam em USERPATH/NN/ (NN = id % 100); o servidor não cria
+	// os diretórios (o original não tem mkdir), eles vêm com o mundo
+	for n := 0; n < 100; n++ {
+		files[fmt.Sprintf("usr/%02d/.keep", n)] = ""
+	}
 	for name, data := range files {
 		p := filepath.Join(dir, filepath.FromSlash(name))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
@@ -429,3 +448,7 @@ func Generate(dir string) error {
 	}
 	return nil
 }
+
+// conversionLst é a conversão dos tipos antigos (grupo, número) que o
+// código procura: o amuleto da perda (77/12) do TCreature::Damage.
+func conversionLst() string { return fmt.Sprintf("77 12 %d\n", tAmuletLoss) }

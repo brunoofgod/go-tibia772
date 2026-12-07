@@ -71,7 +71,7 @@ func (r *Realm) initCr() error {
 		Pool: &player.Pool{Log: gameLog{r}, Mutex: &sync.Mutex{},
 			Storage: characterfile.Storage{Files: characterfile.Files{Env: r.Script, Exists: fileExists,
 				Remove: removeFile, Log: r.Log.Error, Now: r.now32}, UserPath: r.Path(r.Config.UserPath), Catalog: r.Catalog},
-			Thread: func() int32 { return r.GamePid },
+			Thread: r.Threads.Pid, // o getpid() de quem chama
 			Delay: func(s, ms int32) {
 				time.Sleep(time.Duration(s)*time.Second + time.Duration(ms)*time.Millisecond)
 			},
@@ -94,7 +94,7 @@ func (r *Realm) initCr() error {
 			Types: r.Catalog, Strings: r.Strings, Queue: &r.RaidQueue, Log: r.Log, Now: r.now32, RealTime: r.realTime,
 			RebootTime: r.RebootTime, Round: func() uint32 { return r.Round }, Random: r.random}).LoadAll,
 		InitPlayer: r.Players.Init,
-		ExitPlayer: r.Players.Exit,
+		ExitPlayer: func() { r.syncOnline(); r.Players.Exit() }, // a vista da lista em dia
 		InitNonplayer: func() {
 			r.Registry = r.Cr.Registry // criado no começo do InitCr
 			err := monsterscript.InitNonplayer(r.Path(r.Config.NPCPath), r.Path(r.Config.DataPath), &r.Homes,

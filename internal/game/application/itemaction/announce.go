@@ -54,7 +54,8 @@ type Creatures interface {
 	RejectTrade(p *player.Player)
 	// MovePossible é o virtual TCreature::MovePossible(x, y, z, execute,
 	// jump) de c (crmove.c).
-	MovePossible(c *creature.Creature, x, y, z int32, execute, jump bool) bool
+	// O RESULT que o virtual lança volta junto (NOERROR: nenhum).
+	MovePossible(c *creature.Creature, x, y, z int32, execute, jump bool) (bool, result.Result)
 	IsPeaceful(c *creature.Creature) bool // o virtual TCreature::IsPeaceful
 	// Os avisos da criatura (cract.c): posta no mapa, apagada, depois e
 	// antes de andar (para o objeto dest).

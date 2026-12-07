@@ -225,7 +225,11 @@ func (o *Operator) creatureDestination(cr uint32, obj world.Object, ox, oy, oz, 
 	if c.Type == creature.TypeMonster && dz != p.Z {
 		return result.OutOfRange
 	}
-	if !o.Creatures.MovePossible(c, dx, dy, dz, true, dz != p.Z) {
+	ok, res := o.Creatures.MovePossible(c, dx, dy, dz, true, dz != p.Z)
+	if res != result.NoError {
+		return res // o RESULT que o virtual lança sai do Move
+	}
+	if !ok {
 		if cr == c.ID {
 			return result.MoveNotPossible
 		}

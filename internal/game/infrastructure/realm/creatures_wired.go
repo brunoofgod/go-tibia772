@@ -8,7 +8,6 @@ import (
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/moveuse"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/npc"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/objectinfo"
-	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/skill"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
@@ -36,7 +35,7 @@ func (r *Realm) info() objectinfo.Info {
 			c := r.Registry.GetByObject(obj)
 			return c != nil && c.Type == creature.TypePlayer
 		},
-		PlayerRights: func(uint32) *[objectinfo.NumRightBytes]byte { return nil }, // os jogadores (R7)
+		PlayerRights: r.playerRightsOf,
 	}
 }
 
@@ -156,7 +155,7 @@ func (e homeEnv) SetAttackMode(c *creature.Creature, mode uint8) {
 // NumberOfPlayers é o GetNumberOfPlayers.
 //
 // origin: GetNumberOfPlayers (crplayer.c)
-func (e homeEnv) NumberOfPlayers() int32 { return int32(e.r.Players.List.Count()) }
+func (e homeEnv) NumberOfPlayers() int32 { return int32(e.r.syncOnline().Count()) } // origin: GetNumberOfPlayers (crplayer.c)
 
 func (e homeEnv) FindPlayers(rx, ry, x, y int32) []uint32 { return e.r.findPlayers(rx, ry, x, y) }
 
@@ -197,9 +196,14 @@ func (r *Realm) operator() *itemaction.Operator {
 		info := r.info()
 		r.op = &itemaction.Operator{Store: r.Store, Catalog: r.Catalog, Registry: r.Registry, Races: r.Races,
 			WorldType: func() int32 { return r.WorldType }, Info: &info,
-			Player: func(*creature.Creature) *player.Player { return nil }, // os jogadores (R7)
-			Conn:   func(*creature.Creature) any { return nil },            // as conexões (R8)
-			Send:   opSender{r}, Conns: opConns{r}, Creatures: opCreatures{r}, Events: opEvents{r}, Log: r.Log,
+			Player: r.playerOf,
+			Conn: func(c *creature.Creature) any { // TCreature::Connection (nil: nenhuma)
+				if s := r.conn(c); s != nil {
+					return s
+				}
+				return nil
+			},
+			Send: opSender{r}, Conns: opConns{r}, Creatures: opCreatures{r}, Events: opEvents{r}, Log: r.Log,
 			Uses: opUses{r}}
 	}
 	return r.op

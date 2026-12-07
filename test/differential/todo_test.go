@@ -610,7 +610,11 @@ func (w *tqWorld) randomOps(r *rand.Rand) {
 func (w *tqWorld) ToDoGo(c *creature.Creature, x, y, z int32, dest bool, maxSteps int32) result.Result {
 	return w.reg.ToDoGo(c, x, y, z, dest, maxSteps, w)
 }
-func (w *tqWorld) MovePossible(c *creature.Creature, x, y, z int32, execute, jump bool) bool {
+func (w *tqWorld) MovePossible(c *creature.Creature, x, y, z int32, execute, jump bool) (bool, result.Result) {
+	return w.movePossibleBool(c, x, y, z, execute, jump), result.NoError
+}
+
+func (w *tqWorld) movePossibleBool(c *creature.Creature, x, y, z int32, execute, jump bool) bool {
 	return c.MovePossible(w.st, w.info.JumpPossible, x, y, z, execute, jump)
 }
 

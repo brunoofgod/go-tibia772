@@ -383,6 +383,27 @@ func (s *Store) LogDeath(d port.Death) error {
 	return err
 }
 
+// Deaths são as mortes do personagem, na ordem em que aconteceram.
+func (s *Store) Deaths(character uint32) ([]port.Death, error) {
+	rows, err := s.db.Query(`SELECT character, level, killer, killer_name, unjustified, time FROM deaths
+		WHERE character = ? ORDER BY id`, character)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ds []port.Death
+	for rows.Next() {
+		var d port.Death
+		var u int
+		if err := rows.Scan(&d.Character, &d.Level, &d.Killer, &d.KillerName, &u, &d.Time); err != nil {
+			return nil, err
+		}
+		d.Unjustified = u != 0
+		ds = append(ds, d)
+	}
+	return ds, rows.Err()
+}
+
 // AddPunishment guarda a punição e devolve o número dela.
 func (s *Store) AddPunishment(p punishment.Punishment) (uint32, error) {
 	r, err := s.db.Exec(`INSERT INTO punishments (kind, account, character, ip, gamemaster, gamemaster_id, reason,

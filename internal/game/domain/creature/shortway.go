@@ -13,7 +13,9 @@ import (
 // GoEnv é o que o caminho pede, além da fila: o virtual MovePossible.
 type GoEnv interface {
 	ToDoEnv
-	MovePossible(c *Creature, x, y, z int32, execute, jump bool) bool
+	// MovePossible devolve também o RESULT que o virtual lança
+	// (ENTERPROTECTIONZONE, NOTINVITED, EXHAUSTED), ou NOERROR.
+	MovePossible(c *Creature, x, y, z int32, execute, jump bool) (bool, result.Result)
 }
 
 const (
@@ -103,7 +105,10 @@ func (s *Shortway) fillMap() {
 					s.r.errorf("TShortway::FillMap: Ung\xfcltiger Wegpunkte-Wert %d f\xfcr Bank %d.\n", 0, st.Type(obj).ID())
 					wp = -1
 				}
-				if !s.env.MovePossible(s.cr, fx, fy, s.startZ, false, false) {
+				// Não reproduzido: um RESULT lançado aqui (sem execute, só o
+				// EXHAUSTED do monstro preso em laço) sairia do FillMap; aqui
+				// o campo só fica fechado.
+				if ok, _ := s.env.MovePossible(s.cr, fx, fy, s.startZ, false, false); !ok {
 					wp = -1
 				}
 				if wp > 0 && wp < s.minWaypoints {

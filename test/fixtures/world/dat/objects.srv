@@ -83,34 +83,39 @@ Flags       = {Container,Take,Clothes}
 Attributes  = {Capacity=20,Weight=1800,BodyPosition=3}
 
 TypeID      = 107
-Name        = ""
-Flags       = {Container,Unmove}
-Attributes  = {Capacity=1,Meaning=10}
+Name        = "training club"
+Flags       = {Take}
+Attributes  = {Weight=2500,Meaning=10}
 
 TypeID      = 108
-Name        = ""
-Flags       = {Container,Unmove}
-Attributes  = {Capacity=1,Meaning=11}
+Name        = "wooden board"
+Flags       = {Take}
+Attributes  = {Weight=4000,Meaning=11}
 
 TypeID      = 109
-Name        = ""
-Flags       = {Container,Unmove}
-Attributes  = {Capacity=1,Meaning=12}
+Name        = "plain tunic"
+Flags       = {Take,Clothes}
+Attributes  = {Weight=1000,BodyPosition=4,Meaning=12}
 
 TypeID      = 110
-Name        = ""
-Flags       = {Container,Unmove}
-Attributes  = {Capacity=1,Meaning=13}
+Name        = "plain dress"
+Flags       = {Take,Clothes}
+Attributes  = {Weight=1000,BodyPosition=4,Meaning=13}
 
 TypeID      = 111
-Name        = ""
-Flags       = {Container,Unmove}
-Attributes  = {Capacity=1,Meaning=15}
+Name        = "ration"
+Flags       = {Take,Cumulative}
+Attributes  = {Weight=50,Meaning=15}
 
 TypeID      = 138
 Name        = "bag"
 Flags       = {Container,Take,Clothes}
 Attributes  = {Capacity=8,Weight=800,BodyPosition=3,Meaning=14}
+
+TypeID      = 139
+Name        = "amulet of loss"
+Flags       = {Take,Clothes}
+Attributes  = {Weight=420,BodyPosition=2}
 
 TypeID      = 112
 Name        = "locker"
@@ -164,7 +169,7 @@ Attributes  = {Weight=120,Meaning=40}
 
 TypeID      = 130
 Name        = "dead human"
-Flags       = {Container,Corpse,Unmove,Expire}
+Flags       = {Container,Corpse,Unmove,Expire,Text}
 Attributes  = {Capacity=10,TotalExpireTime=600}
 
 TypeID      = 131

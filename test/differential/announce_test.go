@@ -196,7 +196,11 @@ func (w *opWorld) InspectTrade(p *player.Player, own bool, pos int32) world.Obje
 func (w *opWorld) RejectTrade(p *player.Player) {
 	w.rec(map[string]any{"fn": "RejectTrade", "cr": w.addr[&p.Creature]})
 }
-func (w *opWorld) MovePossible(c *creature.Creature, x, y, z int32, execute, jump bool) bool {
+func (w *opWorld) MovePossible(c *creature.Creature, x, y, z int32, execute, jump bool) (bool, result.Result) {
+	return w.movePossibleBool(c, x, y, z, execute, jump), result.NoError
+}
+
+func (w *opWorld) movePossibleBool(c *creature.Creature, x, y, z int32, execute, jump bool) bool {
 	w.rec(map[string]any{"fn": "MovePossible", "cr": w.addr[c], "x": x, "y": y, "z": z, "execute": b01(execute),
 		"jump": b01(jump)})
 	if len(w.moveSeq) == 0 {

@@ -51,7 +51,15 @@ func (n *fakeNet) Connections() []encode.Sink {
 	}
 	return ss
 }
-func (n *fakeNet) State(encode.Sink) int32 { return 4 }
+
+// State é o estado da conexão: a do jogador segue o TConnection (LOGIN até
+// o EnterGame, GAME, DEAD, LOGOUT); as outras estão no jogo.
+func (n *fakeNet) State(s encode.Sink) int32 {
+	if c, ok := s.(*fakeConn); ok {
+		return c.state
+	}
+	return 4
+}
 
 // fakeSink guarda os pacotes que o sending.c escreve na conexão.
 type fakeSink struct {
@@ -152,4 +160,17 @@ func TestMainBootAndShutdown(t *testing.T) {
 	if len(exits) != 0 {
 		t.Fatalf("exit inesperado: %d", <-exits)
 	}
+}
+
+func (n *fakeNet) IPAddress(encode.Sink) string          { return "127.0.0.1" }
+func (n *fakeNet) EnterGame(s encode.Sink)               { s.(*fakeConn).state = 4 }
+func (n *fakeNet) Logout(s encode.Sink, _ int32, _ bool) { s.(*fakeConn).state = 6 }
+func (n *fakeNet) LagDetected() bool                     { return false }
+func (n *fakeNet) Die(s encode.Sink) {
+	if c := s.(*fakeConn); c.state == 4 {
+		c.state = 5
+	}
+	n.mu.Lock()
+	n.log = append(n.log, "Die")
+	n.mu.Unlock()
 }
