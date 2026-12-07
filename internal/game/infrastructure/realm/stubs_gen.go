@@ -5,6 +5,7 @@ package realm
 
 import (
 	"github.com/brunoofgod/go-tibia772/internal/game/application/itemaction"
+	"github.com/brunoofgod/go-tibia772/internal/game/application/port"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/moveuse"
@@ -17,6 +18,10 @@ import (
 	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/persistence/npcscript"
 	"github.com/brunoofgod/go-tibia772/internal/kernel"
 )
+
+var _ port.BedUser = bedUser{}
+
+func (bedUser) UseBed(_ world.Object) error { panic(notWired("port.BedUser.UseBed")) }
 
 var _ creature.CombatEnv = combatEnv{}
 

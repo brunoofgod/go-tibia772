@@ -63,13 +63,19 @@ func TestBootWriterReader(t *testing.T) {
 	t.Parallel()
 	b, st, qenv := newBridge(t)
 	c := &capture{}
-	r := realm.New(copyWorld(t), c.logger())
+	root := copyWorld(t)
+	// um patch de setor inteiro em SAVEPATH: um campo de chão de pedra
+	patch := filepath.Join(root, "save", "1000-1001-07.sec")
+	if err := os.WriteFile(patch, []byte("5-5: Content={101}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := realm.New(root, c.logger())
 	r.QM, r.MaxPlayers = b, 900
 	if err := r.ReadConfig(); err != nil {
 		t.Fatal(err)
 	}
 	for _, m := range []string{"InitStrings", "InitWriter", "InitReader", "InitObjects", "InitMap", "InitInfo",
-		"InitMoveUse", "InitMagic", "InitCr"} {
+		"InitMoveUse", "InitMagic", "InitCr", "InitHouses", "ApplyPatches"} {
 		if err := r.InitModule(m); err != nil {
 			t.Fatalf("%s: %v (%v %v)", m, err, c.errors(), qenv.errs)
 		}
@@ -91,6 +97,20 @@ func TestBootWriterReader(t *testing.T) {
 	}
 	if len(r.Homes.Homes) != 1 || r.Homes.Homes[0].ActMonsters != 2 {
 		t.Fatalf("ninhos %+v", r.Homes.Homes)
+	}
+	// a casa no registro e no QueryManager
+	if len(r.Houses.Houses) != 1 || r.Houses.Houses[0].Name != "Synthetic Cottage" {
+		t.Fatalf("casas %+v", r.Houses.Houses)
+	}
+	if hs, _ := st.Houses("Synthetica"); len(hs) != 1 || hs[0].Town != "Synthtown" {
+		t.Fatalf("casas no banco %+v", hs)
+	}
+	// o patch foi aplicado e apagado
+	if top := r.Store.FirstObject(32005, 32037, 7); top == 0 || r.Store.Type(top).ID() != 101 {
+		t.Fatal("o patch não foi aplicado")
+	}
+	if _, err := os.Stat(patch); !os.IsNotExist(err) {
+		t.Fatal("o patch não foi apagado")
 	}
 	if r.Races.Data[2].Name != "rat" {
 		t.Fatal("raças")

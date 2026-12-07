@@ -6,9 +6,11 @@ import (
 	"time"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/application/creatures"
+	"github.com/brunoofgod/go-tibia772/internal/game/application/housing"
 	"github.com/brunoofgod/go-tibia772/internal/game/application/itemaction"
 	"github.com/brunoofgod/go-tibia772/internal/game/application/players"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/creature"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/house"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/monster"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/npc"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
@@ -46,6 +48,9 @@ type creatureState struct {
 	Milliseconds uint32
 	// Beat é a batida do relógio em milissegundos (o .tibia).
 	Beat int32
+	// as casas
+	Houses *house.Registry
+	Rents  *housing.Rents
 }
 
 // random é o random(min, max) do original (utils.c) sobre o rand da glibc.

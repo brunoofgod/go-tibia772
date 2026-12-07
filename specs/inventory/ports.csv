@@ -167,19 +167,19 @@ game,internal/game/application/party,Sender,SendMessage,"(conn any, mode int32, 
 game,internal/game/application/party,Sender,SendResult,"(conn any, res result.Result)",,todo,
 game,internal/game/application/players,Log,Error,(text string),,todo,
 game,internal/game/application/players,Log,Print,"(level int32, text string)",,todo,
-game,internal/game/application/port,BedUser,UseBed,(bed world.Object) error,,todo,
-game,internal/game/application/port,HouseAuctions,CancelHouseTransfer,(house uint16) error,,todo,
-game,internal/game/application/port,HouseAuctions,DeleteHouseOwner,(house uint16) error,,todo,
-game,internal/game/application/port,HouseAuctions,EvictDeletedCharacters,"(capacity int) ([]uint16, error)",,todo,
-game,internal/game/application/port,HouseAuctions,EvictExGuildleaders,"(houses []HouseEviction, capacity int) ([]uint16, error)",,todo,
-game,internal/game/application/port,HouseAuctions,EvictFreeAccounts,"(capacity int) ([]HouseEviction, error)",,todo,
-game,internal/game/application/port,HouseAuctions,ExcludeFromAuctions,"(character uint32, banish bool) error",,todo,
-game,internal/game/application/port,HouseAuctions,FinishAuctions,"(capacity int) ([]AuctionResult, error)",,todo,
-game,internal/game/application/port,HouseAuctions,GetAuctions,"(capacity int) ([]uint16, error)",,todo,
-game,internal/game/application/port,HouseAuctions,InsertHouseOwner,"(house uint16, owner uint32, paidUntil int32) error",,todo,
-game,internal/game/application/port,HouseAuctions,StartAuction,(house uint16) error,,todo,
-game,internal/game/application/port,HouseAuctions,TransferHouses,"(capacity int) ([]HouseTransfer, error)",,todo,
-game,internal/game/application/port,HouseAuctions,UpdateHouseOwner,"(house uint16, owner uint32, paidUntil int32) error",,todo,
+game,internal/game/application/port,BedUser,UseBed,(bed world.Object) error,game/infrastructure/realm.bedUser,todo,stub (tools/gen/stubs)
+game,internal/game/application/port,HouseAuctions,CancelHouseTransfer,(house uint16) error,game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,DeleteHouseOwner,(house uint16) error,game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,EvictDeletedCharacters,"(capacity int) ([]uint16, error)",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,EvictExGuildleaders,"(houses []HouseEviction, capacity int) ([]uint16, error)",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,EvictFreeAccounts,"(capacity int) ([]HouseEviction, error)",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,ExcludeFromAuctions,"(character uint32, banish bool) error",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,FinishAuctions,"(capacity int) ([]AuctionResult, error)",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,GetAuctions,"(capacity int) ([]uint16, error)",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,InsertHouseOwner,"(house uint16, owner uint32, paidUntil int32) error",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,StartAuction,(house uint16) error,game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,TransferHouses,"(capacity int) ([]HouseTransfer, error)",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
+game,internal/game/application/port,HouseAuctions,UpdateHouseOwner,"(house uint16, owner uint32, paidUntil int32) error",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
 game,internal/game/application/port,HouseDirectory,GetHouseOwners,"(capacity int) ([]HouseOwner, error)",game/infrastructure/sessionbridge.Houses,verified,R4b: test/integration
 game,internal/game/application/port,HouseDirectory,InsertHouses,(houses []HouseRecord) error,game/infrastructure/sessionbridge.Houses,verified,R4b: test/integration
 game,internal/game/application/port,HousePlayers,EnterHouses,(id uint32) bool,,todo,

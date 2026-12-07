@@ -38,6 +38,10 @@ func (r *Realm) InitModule(name string) error {
 		return r.initReader()
 	case "InitCr":
 		return r.initCr()
+	case "InitHouses":
+		return r.initHouses()
+	case "ApplyPatches":
+		return r.applyPatches()
 	}
 	return ErrNotWired
 }
@@ -55,6 +59,8 @@ func (r *Realm) ExitModule(name string) {
 		if r.Writer != nil {
 			r.Writer.ExitWriter()
 		}
+	case "ExitHouses":
+		r.exitHouses()
 	case "ExitCr":
 		if r.Cr != nil {
 			r.Cr.Exit()

@@ -407,11 +407,15 @@ func Generate(dir string) error {
 	}
 	for sx := sectorX0; sx <= sectorX1; sx++ {
 		for sy := sectorY0; sy <= sectorY1; sy++ {
-			files[fmt.Sprintf("map/%04d-%04d-%02d.sec", sx, sy, sectorZ)] = sector(sx, sy)
+			// o mapa e o mapa original (ORIGMAPPATH), que os patches também
+			// atualizam
+			name := fmt.Sprintf("%04d-%04d-%02d.sec", sx, sy, sectorZ)
+			files["map/"+name] = sector(sx, sy)
+			files["origmap/"+name] = sector(sx, sy)
 		}
 	}
 	// os diretórios que o servidor escreve começam vazios
-	for _, d := range []string{"bin", "origmap", "usr", "log", "save"} {
+	for _, d := range []string{"bin", "usr", "log", "save"} {
 		files[d+"/.keep"] = ""
 	}
 	for name, data := range files {

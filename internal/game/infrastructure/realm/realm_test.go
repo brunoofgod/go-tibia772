@@ -66,8 +66,8 @@ func TestBootDataModules(t *testing.T) {
 			t.Fatalf("%s: %v (%v)", m, err, c.errs)
 		}
 	}
-	if err := r.InitModule("InitHouses"); err != ErrNotWired {
-		t.Fatalf("InitHouses: %v", err)
+	if err := r.InitModule("InitConnections"); err != ErrNotWired {
+		t.Fatalf("InitConnections: %v", err)
 	}
 	if !r.Store.IsOnMap(32020, 32020, 7) || r.Store.IsOnMap(31000, 31000, 7) {
 		t.Fatal("o mapa não carregou")

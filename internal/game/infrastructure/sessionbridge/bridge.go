@@ -218,3 +218,129 @@ func (q playerQuery) LoadPlayers(minID uint32) ([]player.IndexEntry, error) {
 }
 
 func (q playerQuery) Close() { q.c.Close() }
+
+var _ port.HouseAuctions = Houses{}
+
+// with abre uma conexão para uma consulta das casas (houses.c abre uma
+// por função) e a fecha no fim; sem conexão, ErrQuery.
+func (h Houses) with(size int32, f func(c *querymanager.Connection) int32) error {
+	c := h.B.Connect(max(minBuffer, size))
+	defer c.Close()
+	if !c.Connected() || f(c.c) != 0 {
+		return ErrQuery
+	}
+	return nil
+}
+
+func dealSize(capacity int) int32 { return int32(capacity) * houseBytes }
+
+// FinishAuctions é o finishAuctions.
+func (h Houses) FinishAuctions(capacity int) ([]port.AuctionResult, error) {
+	deals, n := make([]querymanager.HouseDeal, capacity), int32(capacity)
+	err := h.with(dealSize(capacity), func(c *querymanager.Connection) int32 { return c.FinishAuctions(&n, deals) })
+	if err != nil {
+		return nil, err
+	}
+	out := make([]port.AuctionResult, n)
+	for i := range out {
+		out[i] = port.AuctionResult{HouseID: deals[i].House, CharacterID: deals[i].CharacterID, Name: deals[i].Name,
+			Price: deals[i].Price}
+	}
+	return out, nil
+}
+
+// ExcludeFromAuctions é o excludeFromAuctions.
+func (h Houses) ExcludeFromAuctions(character uint32, banish bool) error {
+	return h.with(0, func(c *querymanager.Connection) int32 { return c.ExcludeFromAuctions(character, banish) })
+}
+
+// TransferHouses é o transferHouses.
+func (h Houses) TransferHouses(capacity int) ([]port.HouseTransfer, error) {
+	deals, n := make([]querymanager.HouseDeal, capacity), int32(capacity)
+	err := h.with(dealSize(capacity), func(c *querymanager.Connection) int32 { return c.TransferHouses(&n, deals) })
+	if err != nil {
+		return nil, err
+	}
+	out := make([]port.HouseTransfer, n)
+	for i := range out {
+		out[i] = port.HouseTransfer{HouseID: deals[i].House, NewOwner: deals[i].CharacterID, Name: deals[i].Name,
+			Price: deals[i].Price}
+	}
+	return out, nil
+}
+
+// CancelHouseTransfer é o cancelHouseTransfer.
+func (h Houses) CancelHouseTransfer(house uint16) error {
+	return h.with(0, func(c *querymanager.Connection) int32 { return c.CancelHouseTransfer(house) })
+}
+
+// EvictFreeAccounts é o evictFreeAccounts.
+func (h Houses) EvictFreeAccounts(capacity int) ([]port.HouseEviction, error) {
+	ev, n := make([]querymanager.HouseEviction, capacity), int32(capacity)
+	err := h.with(dealSize(capacity), func(c *querymanager.Connection) int32 { return c.EvictFreeAccounts(&n, ev) })
+	if err != nil {
+		return nil, err
+	}
+	out := make([]port.HouseEviction, n)
+	for i := range out {
+		out[i] = port.HouseEviction{HouseID: ev[i].House, OwnerID: ev[i].Owner}
+	}
+	return out, nil
+}
+
+// EvictDeletedCharacters é o evictDeletedCharacters.
+func (h Houses) EvictDeletedCharacters(capacity int) ([]uint16, error) {
+	ids, n := make([]uint16, capacity), int32(capacity)
+	err := h.with(dealSize(capacity), func(c *querymanager.Connection) int32 { return c.EvictDeletedCharacters(&n, ids) })
+	if err != nil {
+		return nil, err
+	}
+	return ids[:n], nil
+}
+
+// EvictExGuildleaders é o evictExGuildleaders.
+func (h Houses) EvictExGuildleaders(houses []port.HouseEviction, capacity int) ([]uint16, error) {
+	ids := make([]uint16, max(len(houses), capacity))
+	leaders := make([]uint32, len(houses))
+	for i, x := range houses {
+		ids[i], leaders[i] = x.HouseID, x.OwnerID
+	}
+	var count int32
+	err := h.with(dealSize(len(houses)), func(c *querymanager.Connection) int32 {
+		return c.EvictExGuildleaders(int32(len(houses)), &count, ids, leaders)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ids[:count], nil
+}
+
+// GetAuctions é o getAuctions.
+func (h Houses) GetAuctions(capacity int) ([]uint16, error) {
+	ids, n := make([]uint16, capacity), int32(capacity)
+	err := h.with(dealSize(capacity), func(c *querymanager.Connection) int32 { return c.GetAuctions(&n, ids) })
+	if err != nil {
+		return nil, err
+	}
+	return ids[:n], nil
+}
+
+// StartAuction é o startAuction.
+func (h Houses) StartAuction(house uint16) error {
+	return h.with(0, func(c *querymanager.Connection) int32 { return c.StartAuction(house) })
+}
+
+// InsertHouseOwner é o insertHouseOwner.
+func (h Houses) InsertHouseOwner(house uint16, owner uint32, paidUntil int32) error {
+	return h.with(0, func(c *querymanager.Connection) int32 { return c.InsertHouseOwner(house, owner, paidUntil) })
+}
+
+// UpdateHouseOwner é o updateHouseOwner.
+func (h Houses) UpdateHouseOwner(house uint16, owner uint32, paidUntil int32) error {
+	return h.with(0, func(c *querymanager.Connection) int32 { return c.UpdateHouseOwner(house, owner, paidUntil) })
+}
+
+// DeleteHouseOwner é o deleteHouseOwner.
+func (h Houses) DeleteHouseOwner(house uint16) error {
+	return h.with(0, func(c *querymanager.Connection) int32 { return c.DeleteHouseOwner(house) })
+}
