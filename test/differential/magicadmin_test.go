@@ -77,14 +77,14 @@ func (w *adWorld) showList(name, key string, first uint32, p *creature.Creature)
 	w.rec(map[string]any{"fn": name, key: first, "cr": w.addr[p]})
 	return w.lists[name]
 }
-func (w *adWorld) ShowGuestList(house uint16, p *creature.Creature) string {
-	return w.showList("ShowGuestList", "house", uint32(house), p)
+func (w *adWorld) ShowGuestList(house uint16, p *creature.Creature) (string, result.Result) {
+	return w.showList("ShowGuestList", "house", uint32(house), p), result.NoError
 }
-func (w *adWorld) ShowSubownerList(house uint16, p *creature.Creature) string {
-	return w.showList("ShowSubownerList", "house", uint32(house), p)
+func (w *adWorld) ShowSubownerList(house uint16, p *creature.Creature) (string, result.Result) {
+	return w.showList("ShowSubownerList", "house", uint32(house), p), result.NoError
 }
-func (w *adWorld) ShowNameDoor(door world.Object, p *creature.Creature) string {
-	return w.showList("ShowNameDoor", "obj", uint32(door), p)
+func (w *adWorld) ShowNameDoor(door world.Object, p *creature.Creature) (string, result.Result) {
+	return w.showList("ShowNameDoor", "obj", uint32(door), p), result.NoError
 }
 func (w *adWorld) SendEditList(p *creature.Creature, kind uint8, id uint32, text string) {
 	w.rec(map[string]any{"fn": "SendEditList", "conn": w.conn[p], "kind": kind, "id": id, "text": text})

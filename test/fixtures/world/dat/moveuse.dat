@@ -2,4 +2,7 @@
 BEGIN "Synthetic"
 Use, IsType (Obj1, 134) -> Text (Obj1, "Welcome to Synthtown.", 0)
 Use, IsType (Obj1, 133), IsPlayer (User) -> Delete (Obj1)
+Collision, IsType (Obj1, 140), IsPlayer (Obj2) -> LoadDepot ([32024,32018,7], 112, Obj2, 0)
+Separation, IsType (Obj1, 140), IsPlayer (Obj2) -> SaveDepot ([32024,32018,7], 112, Obj2, 0)
+Collision, IsType (Obj1, 141), IsType (Obj2, 117) -> SendMail (Obj2)
 END

@@ -167,7 +167,7 @@ game,internal/game/application/party,Sender,SendMessage,"(conn any, mode int32, 
 game,internal/game/application/party,Sender,SendResult,"(conn any, res result.Result)",game/infrastructure/realm.partySender,wired,R7b
 game,internal/game/application/players,Log,Error,(text string),,todo,
 game,internal/game/application/players,Log,Print,"(level int32, text string)",,todo,
-game,internal/game/application/port,BedUser,UseBed,(bed world.Object) error,game/infrastructure/realm.bedUser,todo,stub (tools/gen/stubs)
+game,internal/game/application/port,BedUser,UseBed,(bed world.Object) error,game/infrastructure/realm.bedUser,wired,R7c
 game,internal/game/application/port,HouseAuctions,CancelHouseTransfer,(house uint16) error,game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
 game,internal/game/application/port,HouseAuctions,DeleteHouseOwner,(house uint16) error,game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
 game,internal/game/application/port,HouseAuctions,EvictDeletedCharacters,"(capacity int) ([]uint16, error)",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
@@ -494,17 +494,17 @@ game,internal/game/domain/moveuse,MailEnv,CharacterID,(name string) uint32,game/
 game,internal/game/domain/moveuse,MailEnv,CheckRight,"(id uint32, right int32) bool",game/infrastructure/realm.mailEnv,wired,R7a
 game,internal/game/domain/moveuse,MailEnv,CountObjects,(obj world.Object) int32,game/infrastructure/realm.mailEnv,wired,R7a
 game,internal/game/domain/moveuse,MailEnv,CreatureByID,(id uint32) *creature.Creature,game/infrastructure/realm.mailEnv,wired,R7b
-game,internal/game/domain/moveuse,MailEnv,DepotNumber,(town string) int32,game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/moveuse,MailEnv,DepotSize,"(nr int32, premium bool) int32",game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/moveuse,MailEnv,DepotNumber,(town string) int32,game/infrastructure/realm.mailEnv,verified,R7c: laço do jogo
+game,internal/game/domain/moveuse,MailEnv,DepotSize,"(nr int32, premium bool) int32",game/infrastructure/realm.mailEnv,wired,R7c
 game,internal/game/domain/moveuse,MailEnv,FirstContainerObject,(con world.Object) world.Object,game/infrastructure/realm.mailEnv,wired,R7b
-game,internal/game/domain/moveuse,MailEnv,IdentifyPlayer,"(name string, exact, ignoreGM bool) (*creature.Creature, int)",game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/moveuse,MailEnv,LoadCharacterOrder,(id uint32),game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/moveuse,MailEnv,LoadDepot,"(d *pl.Data, nr int32, con world.Object) error",game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/moveuse,MailEnv,IdentifyPlayer,"(name string, exact, ignoreGM bool) (*creature.Creature, int)",game/infrastructure/realm.mailEnv,verified,R7c: laço do jogo
+game,internal/game/domain/moveuse,MailEnv,LoadCharacterOrder,(id uint32),game/infrastructure/realm.mailEnv,wired,R7c
+game,internal/game/domain/moveuse,MailEnv,LoadDepot,"(d *pl.Data, nr int32, con world.Object) error",game/infrastructure/realm.mailEnv,verified,R7c: laço do jogo
 game,internal/game/domain/moveuse,MailEnv,Log,"(file, text string)",game/infrastructure/realm.mailEnv,wired,R7a
-game,internal/game/domain/moveuse,MailEnv,Player,(c *creature.Creature) *pl.Player,game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/moveuse,MailEnv,Player,(c *creature.Creature) *pl.Player,game/infrastructure/realm.mailEnv,verified,R7c: laço do jogo
 game,internal/game/domain/moveuse,MailEnv,Print,"(level int32, text string)",game/infrastructure/realm.mailEnv,wired,R7a
-game,internal/game/domain/moveuse,MailEnv,SaveDepot,"(d *pl.Data, nr int32, con world.Object) error",game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
-game,internal/game/domain/moveuse,MailEnv,SaveObjects,"(obj world.Object, w stream.Writer, single bool) error",game/infrastructure/realm.mailEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/moveuse,MailEnv,SaveDepot,"(d *pl.Data, nr int32, con world.Object) error",game/infrastructure/realm.mailEnv,verified,R7c: laço do jogo
+game,internal/game/domain/moveuse,MailEnv,SaveObjects,"(obj world.Object, w stream.Writer, single bool) error",game/infrastructure/realm.mailEnv,wired,R7c
 game,internal/game/domain/moveuse,MailEnv,SendMessage,"(p *creature.Creature, mode int32, text string)",game/infrastructure/realm.mailEnv,wired,R7a
 game,internal/game/domain/moveuse,MailEnv,Text,(handle uint32) *string,game/infrastructure/realm.mailEnv,wired,R7b
 game,internal/game/domain/moveuse,MailEnv,Thread,() int32,game/infrastructure/realm.mailEnv,verified,R7a: laço do jogo
@@ -677,7 +677,7 @@ game,internal/game/domain/player,Env,PlayerList,() *[]*Player,game/infrastructur
 game,internal/game/domain/player,Env,PlayerMutex,() Locker,game/infrastructure/realm.playerEnv,verified,R7a: laço do jogo
 game,internal/game/domain/player,Env,Players,() []*Player,game/infrastructure/realm.playerEnv,wired,R7a
 game,internal/game/domain/player,Env,Pool,() *Pool,game/infrastructure/realm.playerEnv,verified,R7a: laço do jogo
-game,internal/game/domain/player,Env,PunishmentOrder,"(name, ip string, reason, action int32, comment string)",game/infrastructure/realm.playerEnv,todo,stub (tools/gen/stubs)
+game,internal/game/domain/player,Env,PunishmentOrder,"(name, ip string, reason, action int32, comment string)",game/infrastructure/realm.playerEnv,wired,R7c
 game,internal/game/domain/player,Env,Races,() skill.Races,game/infrastructure/realm.playerEnv,verified,R7a: laço do jogo
 game,internal/game/domain/player,Env,RemoveBuddyOrder,"(p *Player, id uint32)",game/infrastructure/realm.playerEnv,wired,R7b
 game,internal/game/domain/player,Env,Round,() uint32,game/infrastructure/realm.playerEnv,wired,R7a
@@ -752,9 +752,9 @@ game,internal/game/domain/spell,AdminEnv,RealProfession,(p *creature.Creature) u
 game,internal/game/domain/spell,AdminEnv,SendEditList,"(p *creature.Creature, kind uint8, id uint32, text string)",,todo,
 game,internal/game/domain/spell,AdminEnv,SetProfession,"(p *creature.Creature, prof uint8)",,todo,
 game,internal/game/domain/spell,AdminEnv,SetQuestValue,"(p *creature.Creature, nr, value int32)",,todo,
-game,internal/game/domain/spell,AdminEnv,ShowGuestList,"(house uint16, p *creature.Creature) string",,todo,
-game,internal/game/domain/spell,AdminEnv,ShowNameDoor,"(door world.Object, p *creature.Creature) string",,todo,
-game,internal/game/domain/spell,AdminEnv,ShowSubownerList,"(house uint16, p *creature.Creature) string",,todo,
+game,internal/game/domain/spell,AdminEnv,ShowGuestList,"(house uint16, p *creature.Creature) (string, result.Result)",,todo,
+game,internal/game/domain/spell,AdminEnv,ShowNameDoor,"(door world.Object, p *creature.Creature) (string, result.Result)",,todo,
+game,internal/game/domain/spell,AdminEnv,ShowSubownerList,"(house uint16, p *creature.Creature) (string, result.Result)",,todo,
 game,internal/game/domain/spell,AdminEnv,StartLogout,"(c *creature.Creature, force, stopNow bool)",,todo,
 game,internal/game/domain/spell,CastEnv,(embed) AdminEnv,,,n/a,
 game,internal/game/domain/spell,CastEnv,GetPlayer,(id uint32) *creature.Creature,,todo,
@@ -1034,9 +1034,9 @@ game,internal/game/interfaces/protocol/decode,ObjectEnv,TypeID,(obj world.Object
 game,internal/game/interfaces/protocol/decode,PlayerEnv,AddBuddy,"(p *creature.Creature, name string)",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,PlayerEnv,AnnounceChangedCreature,"(id uint32, kind int32)",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,PlayerEnv,Attribute,"(obj world.Object, a item.InstanceAttribute) uint32",game/infrastructure/realm.cmdEnv,wired,R7b
-game,internal/game/interfaces/protocol/decode,PlayerEnv,ChangeGuests,"(house uint16, p *creature.Creature, text string) error",game/infrastructure/realm.cmdEnv,todo,stub (tools/gen/stubs)
-game,internal/game/interfaces/protocol/decode,PlayerEnv,ChangeNameDoor,"(obj world.Object, p *creature.Creature, text string) error",game/infrastructure/realm.cmdEnv,todo,stub (tools/gen/stubs)
-game,internal/game/interfaces/protocol/decode,PlayerEnv,ChangeSubowners,"(house uint16, p *creature.Creature, text string) error",game/infrastructure/realm.cmdEnv,todo,stub (tools/gen/stubs)
+game,internal/game/interfaces/protocol/decode,PlayerEnv,ChangeGuests,"(house uint16, p *creature.Creature, text string) error",game/infrastructure/realm.cmdEnv,wired,R7c
+game,internal/game/interfaces/protocol/decode,PlayerEnv,ChangeNameDoor,"(obj world.Object, p *creature.Creature, text string) error",game/infrastructure/realm.cmdEnv,wired,R7c
+game,internal/game/interfaces/protocol/decode,PlayerEnv,ChangeSubowners,"(house uint16, p *creature.Creature, text string) error",game/infrastructure/realm.cmdEnv,verified,R7c: laço do jogo
 game,internal/game/interfaces/protocol/decode,PlayerEnv,CheckRight,"(id uint32, right int32) bool",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,PlayerEnv,EditText,"(id uint32, obj world.Object, text string) error",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,PlayerEnv,InviteToParty,"(id, guest uint32)",game/infrastructure/realm.cmdEnv,verified,R7b: laço do jogo
@@ -1067,12 +1067,12 @@ game,internal/game/interfaces/protocol/decode,ReportEnv,CharacterID,(name string
 game,internal/game/interfaces/protocol/decode,ReportEnv,CharacterName,(name string) string,game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,ReportEnv,CheckBanishmentRight,"(id uint32, reason, action int32) bool",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,ReportEnv,CheckRight,"(id uint32, right int32) bool",game/infrastructure/realm.cmdEnv,wired,R7b
-game,internal/game/interfaces/protocol/decode,ReportEnv,CommunicationContext,"(id, statement uint32) (code, count int32, ctx uint32)",game/infrastructure/realm.cmdEnv,todo,stub (tools/gen/stubs)
+game,internal/game/interfaces/protocol/decode,ReportEnv,CommunicationContext,"(id, statement uint32) (code, count int32, ctx uint32)",game/infrastructure/realm.cmdEnv,wired,R7c
 game,internal/game/interfaces/protocol/decode,ReportEnv,ConnName,(c Conn) string,game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,ReportEnv,IdentifyPlayer,"(name string, exact, ignoreGamemaster bool) (code int32, p *creature.Creature)",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,ReportEnv,Log,"(file, text string)",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,ReportEnv,PlayerIP,(p *creature.Creature) string,game/infrastructure/realm.cmdEnv,wired,R7b
-game,internal/game/interfaces/protocol/decode,ReportEnv,PunishmentOrder,"(gm *creature.Creature, name string, ip *string, reason, action int32, comment string,",game/infrastructure/realm.cmdEnv,todo,stub (tools/gen/stubs)
+game,internal/game/interfaces/protocol/decode,ReportEnv,PunishmentOrder,"(gm *creature.Creature, name string, ip *string, reason, action int32, comment string,",game/infrastructure/realm.cmdEnv,wired,R7c
 game,internal/game/interfaces/protocol/decode,ReportEnv,SendMessage,"(c Conn, mode int32, text string)",game/infrastructure/realm.cmdEnv,verified,R7b: laço do jogo
 game,internal/game/interfaces/protocol/decode,ReportEnv,Terminal,"(c Conn) (typ, version int32)",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,UseEnv,CreatureByID,(id uint32) *creature.Creature,game/infrastructure/realm.cmdEnv,wired,R7b

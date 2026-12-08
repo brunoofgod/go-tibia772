@@ -40,7 +40,7 @@ func (r *Realm) depots() player.Depots {
 // origin: InitHouses @0x08066f30 (houses.c)
 func (r *Realm) initHouses() error {
 	r.Houses = &house.Registry{Log: gameLog{r},
-		KickGuests: func(uint16) { panic(notWired("housing.Kicker.KickGuests")) }, // as criaturas na casa (R7)
+		KickGuests: r.kickGuests,
 		// o Change de operate.c; o RESULT que o original lançaria não tem
 		// para onde ir nesta assinatura
 		Change: func(obj world.Object, a item.InstanceAttribute, v uint32) { r.operator().Change(obj, a, v) },

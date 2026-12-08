@@ -204,6 +204,15 @@ TypeID      = 137
 Name        = "bed"
 Flags       = {Bed,Unmove}
 
+TypeID      = 140
+Name        = "stone floor"
+Flags       = {Bank,CollisionEvent,SeparationEvent}
+Attributes  = {Waypoints=100}
+
+TypeID      = 141
+Name        = "mailbox"
+Flags       = {CollisionEvent,Unpass,Unmove}
+
 TypeID      = 122
 Name        = "fire field"
 Flags       = {MagicField,Unmove,Avoid,Expire}

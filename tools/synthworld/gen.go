@@ -31,8 +31,11 @@ var (
 	templePos = [3]int{32020, 32020, 7}
 	veteran   = [3]int{32022, 32020, 7}
 	depotPos  = [3]int{32024, 32018, 7}
-	npcPos    = [3]int{32018, 32024, 7}
-	nestPos   = [3]int{32045, 32045, 7}
+	// a caixa de correio e, ao lado, uma carta em branco no chão
+	mailboxPos = [3]int{32018, 32018, 7}
+	letterPos  = [3]int{32018, 32019, 7}
+	npcPos     = [3]int{32018, 32024, 7}
+	nestPos    = [3]int{32045, 32045, 7}
 	// a casa: os campos de 32030–32032 × 32030–32032, a porta ao sul
 	houseX0, houseY0 = 32030, 32030
 	houseExit        = [3]int{32031, 32034, 7}
@@ -75,6 +78,8 @@ const (
 	tBed          = 137
 	tSlotBag      = 138 // o espaço da mochila (INVENTORY_CONTAINER)
 	tAmuletLoss   = 139 // o amuleto que o TCreature::Damage procura pelo tipo antigo 77/12
+	tDepotFloor   = 140 // o campo em frente ao depot: abre e grava o depot (moveuse.dat)
+	tMailbox      = 141 // a caixa de correio: manda a carta que chega (moveuse.dat)
 	lastFieldType = tFieldFireD + 7
 )
 
@@ -130,6 +135,8 @@ func objectTypes() []objectType {
 		{id: tDoor, name: "door", flags: []string{"Unpass", "Unmove", "Unthrow", "Unlay", "NameDoor"}, attrs: [][2]any{{"NameDoorTarget", tDoorOpen}}},
 		{id: tDoorOpen, name: "open door", flags: []string{"Unmove", "Unlay"}},
 		{id: tBed, name: "bed", flags: []string{"Bed", "Unmove"}},
+		{id: tDepotFloor, name: "stone floor", flags: []string{"Bank", "CollisionEvent", "SeparationEvent"}, attrs: [][2]any{{"Waypoints", 100}}},
+		{id: tMailbox, name: "mailbox", flags: []string{"CollisionEvent", "Unpass", "Unmove"}},
 	}
 	fields := []string{"fire field", "fire field", "poison field", "poison field", "energy field", "energy field", "magic wall", "rush wood"}
 	for i, n := range fields {
@@ -196,8 +203,14 @@ func fieldContent(x, y int) (flags []string, content []string) {
 		return []string{"ProtectionZone", "NoLogout"}, c
 	case x == houseExit[0] && y == houseY0+3:
 		return nil, []string{fmt.Sprint(tFloor), fmt.Sprint(tDoor)}
+	case x == depotPos[0] && y == depotPos[1]+1:
+		return []string{"ProtectionZone"}, []string{fmt.Sprint(tDepotFloor)}
+	case x == mailboxPos[0] && y == mailboxPos[1]:
+		return []string{"ProtectionZone"}, []string{fmt.Sprint(tFloor), fmt.Sprint(tMailbox)}
+	case x == letterPos[0] && y == letterPos[1]:
+		return []string{"ProtectionZone"}, []string{fmt.Sprint(tFloor), fmt.Sprint(tLetter)}
 	case x == depotPos[0] && y == depotPos[1]:
-		return []string{"ProtectionZone"}, []string{fmt.Sprint(tFloor), fmt.Sprintf("%d Content={%d}", tDepotLocker, tDepotChest)}
+		return []string{"ProtectionZone"}, []string{fmt.Sprint(tFloor), fmt.Sprint(tDepotLocker)}
 	case x == templePos[0] && y == templePos[1]-2:
 		return []string{"ProtectionZone"}, []string{fmt.Sprint(tFloor), fmt.Sprintf(`%d String="Synthtown"`, tSign)}
 	case x >= templePos[0]-3 && x <= templePos[0]+5 && y >= templePos[1]-3 && y <= templePos[1]+3:
@@ -254,6 +267,9 @@ const moveuseDat = `# moveuse.dat sintético
 BEGIN "Synthetic"
 Use, IsType (Obj1, 134) -> Text (Obj1, "Welcome to Synthtown.", 0)
 Use, IsType (Obj1, 133), IsPlayer (User) -> Delete (Obj1)
+Collision, IsType (Obj1, 140), IsPlayer (Obj2) -> LoadDepot ([32024,32018,7], 112, Obj2, 0)
+Separation, IsType (Obj1, 140), IsPlayer (Obj2) -> SaveDepot ([32024,32018,7], 112, Obj2, 0)
+Collision, IsType (Obj1, 141), IsType (Obj2, 117) -> SendMail (Obj2)
 END
 `
 

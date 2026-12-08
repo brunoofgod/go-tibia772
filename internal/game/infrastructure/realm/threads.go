@@ -2,6 +2,7 @@ package realm
 
 import (
 	"fmt"
+	"github.com/brunoofgod/go-tibia772/internal/game/application/chat"
 	"os"
 	"runtime"
 	"strconv"
@@ -165,9 +166,17 @@ func (s writerSystem) JoinThread(id uint32) { s.r.Threads.Join(id) }
 // cancela de fora.
 func (s writerSystem) CancelThread(uint32) {}
 
-// statements são as falas guardadas de uma punição (a lista de chat.c);
-// sem o chat ligado (R7), nenhuma.
-func (r *Realm) statements(any) []filestore.Statement { return nil }
+// statements são as falas do contexto de uma punição (o vector que o
+// GetCommunicationContext montou), como o escritor as manda.
+func (r *Realm) statements(v any) []filestore.Statement {
+	rs, _ := v.([]chat.ReportedStatement)
+	var out []filestore.Statement
+	for _, s := range rs {
+		out = append(out, filestore.Statement{ID: s.ID, Time: s.Time, Character: s.Character, Mode: s.Mode,
+			Channel: s.Channel, Text: s.Text})
+	}
+	return out
+}
 
 // writerEnv é o lado de fora do laço da escrita.
 type writerEnv struct{ r *Realm }

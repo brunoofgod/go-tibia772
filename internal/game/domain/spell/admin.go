@@ -25,9 +25,11 @@ type AdminEnv interface {
 	SetQuestValue(p *creature.Creature, nr, value int32)
 	ClearProfession(p *creature.Creature)
 	SetProfession(p *creature.Creature, prof uint8)
-	ShowGuestList(house uint16, p *creature.Creature) string
-	ShowSubownerList(house uint16, p *creature.Creature) string
-	ShowNameDoor(door world.Object, p *creature.Creature) string
+	// os textos para editar (houses.c), com o RESULT que eles lançam
+	// (NOTACCESSIBLE para quem não pode editar)
+	ShowGuestList(house uint16, p *creature.Creature) (string, result.Result)
+	ShowSubownerList(house uint16, p *creature.Creature) (string, result.Result)
+	ShowNameDoor(door world.Object, p *creature.Creature) (string, result.Result)
 	SendEditList(p *creature.Creature, kind uint8, id uint32, text string)
 	KickGuest(house uint16, host, guest *creature.Creature) result.Result
 	StartLogout(c *creature.Creature, force, stopNow bool)
@@ -327,7 +329,7 @@ func (m *Magic) ChangeProfession(actor *creature.Creature, param *string, env Ad
 
 // editHouseList manda ao jogador numa casa a lista kind para editar (fora
 // de uma casa, NOTACCESSIBLE).
-func (m *Magic) editHouseList(fn string, actor *creature.Creature, kind uint8, show func(uint16, *creature.Creature) string,
+func (m *Magic) editHouseList(fn string, actor *creature.Creature, kind uint8, show func(uint16, *creature.Creature) (string, result.Result),
 	env AdminEnv) result.Result {
 	if res := m.playerOnly(fn, actor); res != result.NoError {
 		return res
@@ -337,7 +339,11 @@ func (m *Magic) editHouseList(fn string, actor *creature.Creature, kind uint8, s
 	if house == 0 {
 		return result.NotAccessible
 	}
-	env.SendEditList(actor, kind, uint32(house), show(house, actor))
+	text, res := show(house, actor)
+	if res != result.NoError {
+		return res
+	}
+	env.SendEditList(actor, kind, uint32(house), text)
 	return result.NoError
 }
 
@@ -407,7 +413,11 @@ func (m *Magic) EditNameDoor(actor *creature.Creature, env AdminEnv) result.Resu
 		env.Print(printKill, "Keine NameDoor gefunden.\n")
 		return result.NotAccessible
 	}
-	env.SendEditList(actor, editNameDoor, uint32(door), env.ShowNameDoor(door, actor))
+	text, res := env.ShowNameDoor(door, actor)
+	if res != result.NoError {
+		return res
+	}
+	env.SendEditList(actor, editNameDoor, uint32(door), text)
 	return result.NoError
 }
 

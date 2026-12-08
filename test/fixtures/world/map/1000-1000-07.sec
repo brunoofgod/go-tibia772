@@ -594,8 +594,8 @@
 18-15: Content={100}
 18-16: Content={100}
 18-17: ProtectionZone, Content={101}
-18-18: ProtectionZone, Content={101}
-18-19: ProtectionZone, Content={101}
+18-18: ProtectionZone, Content={101, 141}
+18-19: ProtectionZone, Content={101, 117}
 18-20: ProtectionZone, Content={101}
 18-21: ProtectionZone, Content={101}
 18-22: ProtectionZone, Content={101}
@@ -786,8 +786,8 @@
 24-15: Content={100}
 24-16: Content={100}
 24-17: ProtectionZone, Content={101}
-24-18: ProtectionZone, Content={101, 112 Content={113}}
-24-19: ProtectionZone, Content={101}
+24-18: ProtectionZone, Content={101, 112}
+24-19: ProtectionZone, Content={140}
 24-20: ProtectionZone, Content={101}
 24-21: ProtectionZone, Content={101}
 24-22: ProtectionZone, Content={101}

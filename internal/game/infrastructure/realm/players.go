@@ -30,6 +30,10 @@ type playerState struct {
 	chans   *chat.Channels
 	talk    *chat.Talker
 	party   *party.Manager
+	// os contextos das denúncias (o vector<TReportedStatement> do
+	// GetCommunicationContext) até o PunishmentOrder levá-los ao escritor
+	reports    map[uint32][]chat.ReportedStatement
+	nextReport uint32
 }
 
 // playerOf é o TPlayer de uma criatura do tipo jogador (o cast do

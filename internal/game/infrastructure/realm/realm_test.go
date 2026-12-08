@@ -76,7 +76,7 @@ func TestBootDataModules(t *testing.T) {
 		t.Fatalf("moveuse %d, anéis %d, logs %v", len(r.MoveUse.Rules[0]), r.Magic.Circles[1].Count, logs)
 	}
 	all := strings.Join(c.prints, "")
-	for _, want := range []string{"Lade Sektor 1000/1000/7", "Move/Use-Datenbank mit 2/0/0/0/0 Regeln gelesen"} {
+	for _, want := range []string{"Lade Sektor 1000/1000/7", "Move/Use-Datenbank mit 2/0/0/2/1 Regeln gelesen"} {
 		if !strings.Contains(all, want) {
 			t.Fatalf("o log não tem %q:\n%s", want, all)
 		}

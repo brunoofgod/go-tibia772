@@ -58,6 +58,13 @@ func (r *Realm) random(min, max int32) int32 { return kernel.RandomBetween(r.Ran
 
 func (r *Realm) now32() int32 { return int32(r.now().Unix()) }
 
+// raids é o leitor das invasões (crmain.c).
+func (r *Realm) raids() *monsterscript.Raids {
+	return &monsterscript.Raids{Path: r.Path(r.Config.MonsterPath), Env: r.Script, List: listDir,
+		Types: r.Catalog, Strings: r.Strings, Queue: &r.RaidQueue, Log: r.Log, Now: r.now32, RealTime: r.realTime,
+		RebootTime: r.RebootTime, Round: func() uint32 { return r.Round }, Random: r.random}
+}
+
 // initCr é o InitCr.
 //
 // origin: InitCr @0x080a50f0 (crmain.c)
@@ -90,9 +97,7 @@ func (r *Realm) initCr() error {
 		Config: r.MapConfig, Store: r.Store, Log: r.Log, Kills: &r.Kills,
 		LoadRaces: (&monsterscript.Races{Path: r.Path(r.Config.MonsterPath), Env: r.Script, List: listDir,
 			Types: r.Catalog, Strings: r.Strings, Races: r.Races, Log: r.Log}).LoadAll,
-		LoadRaids: (&monsterscript.Raids{Path: r.Path(r.Config.MonsterPath), Env: r.Script, List: listDir,
-			Types: r.Catalog, Strings: r.Strings, Queue: &r.RaidQueue, Log: r.Log, Now: r.now32, RealTime: r.realTime,
-			RebootTime: r.RebootTime, Round: func() uint32 { return r.Round }, Random: r.random}).LoadAll,
+		LoadRaids:  r.raids().LoadAll,
 		InitPlayer: r.Players.Init,
 		ExitPlayer: func() { r.syncOnline(); r.Players.Exit() }, // a vista da lista em dia
 		InitNonplayer: func() {
