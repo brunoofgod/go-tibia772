@@ -1,12 +1,12 @@
 module,package,interface,method,signature,adapter,status,notes
-game,internal/game/application/chat,ChannelLog,Error,(text string),,todo,
-game,internal/game/application/chat,ChannelLog,Print,"(level int32, text string)",,todo,
+game,internal/game/application/chat,ChannelLog,Error,(text string),platform/logging.Logger,wired,R9: inventário
+game,internal/game/application/chat,ChannelLog,Print,"(level int32, text string)",platform/logging.Logger,wired,R9: inventário
 game,internal/game/application/chat,ChannelSender,SendCloseChannel,"(conn any, ch int32)",game/infrastructure/realm.chatSender,wired,R7a
 game,internal/game/application/chat,ChannelSender,SendMessage,"(conn any, mode int32, text string)",game/infrastructure/realm.chatSender,wired,R7a
 game,internal/game/application/chat,ChannelSender,SendOpenOwnChannel,"(conn any, ch int32)",game/infrastructure/realm.chatSender,wired,R7b
-game,internal/game/application/chat,DynamicStrings,Add,"(s string) (uint32, error)",,todo,
-game,internal/game/application/chat,DynamicStrings,Delete,(number uint32) error,,todo,
-game,internal/game/application/chat,DynamicStrings,Get,"(number uint32) (string, error)",,todo,
+game,internal/game/application/chat,DynamicStrings,Add,"(s string) (uint32, error)",game/domain/stringtable.Dynamic,wired,R9: inventário
+game,internal/game/application/chat,DynamicStrings,Delete,(number uint32) error,game/domain/stringtable.Dynamic,wired,R9: inventário
+game,internal/game/application/chat,DynamicStrings,Get,"(number uint32) (string, error)",game/domain/stringtable.Dynamic,wired,R9: inventário
 game,internal/game/application/chat,TalkSender,SendMessage,"(conn any, mode int32, text string)",game/infrastructure/realm.chatSender,wired,R7a
 game,internal/game/application/chat,TalkSender,SendTalk,"(conn any, statement uint32, name string, mode int32, text string, data int32)",game/infrastructure/realm.chatSender,wired,R7a
 game,internal/game/application/chat,TalkSender,SendTalkAt,"(conn any, statement uint32, name string, mode, x, y, z int32, text string)",game/infrastructure/realm.chatSender,verified,R7a: laço do jogo
@@ -116,13 +116,13 @@ game,internal/game/application/itemaction,Creatures,RejectTrade,(p *player.Playe
 game,internal/game/application/itemaction,Events,CollisionEvent,"(obj, dest world.Object) result.Result",game/infrastructure/realm.opEvents,verified,R4c: boot do InitCr
 game,internal/game/application/itemaction,Events,MovementEvent,"(obj, start, dest world.Object) result.Result",game/infrastructure/realm.opEvents,verified,R4c: boot do InitCr
 game,internal/game/application/itemaction,Events,SeparationEvent,"(obj, start world.Object) result.Result",game/infrastructure/realm.opEvents,verified,R4c: boot do InitCr
-game,internal/game/application/itemaction,HouseCleanup,FinishCleanup,() error,,todo,
-game,internal/game/application/itemaction,HouseCleanup,PrepareCleanup,(),,todo,
-game,internal/game/application/itemaction,HouseNames,HouseID,"(x, y, z int32) uint16",,todo,
-game,internal/game/application/itemaction,HouseNames,Name,"(id uint16) (string, bool)",,todo,
-game,internal/game/application/itemaction,HouseNames,OwnerName,"(id uint16) (string, bool)",,todo,
-game,internal/game/application/itemaction,Log,Error,(text string),,todo,
-game,internal/game/application/itemaction,Log,Print,"(level int32, text string)",,todo,
+game,internal/game/application/itemaction,HouseCleanup,FinishCleanup,() error,game/application/housing.Cleanup,wired,R9: inventário
+game,internal/game/application/itemaction,HouseCleanup,PrepareCleanup,(),game/application/housing.Cleanup,wired,R9: inventário
+game,internal/game/application/itemaction,HouseNames,HouseID,"(x, y, z int32) uint16",game/infrastructure/realm.houseNames,wired,R9: inventário
+game,internal/game/application/itemaction,HouseNames,Name,"(id uint16) (string, bool)",game/infrastructure/realm.houseNames,wired,R9: inventário
+game,internal/game/application/itemaction,HouseNames,OwnerName,"(id uint16) (string, bool)",game/infrastructure/realm.houseNames,wired,R9: inventário
+game,internal/game/application/itemaction,Log,Error,(text string),platform/logging.Logger,wired,R9: inventário
+game,internal/game/application/itemaction,Log,Print,"(level int32, text string)",platform/logging.Logger,wired,R9: inventário
 game,internal/game/application/itemaction,Sender,SendAddField,"(conn any, x, y, z int32, obj world.Object)",game/infrastructure/realm.opSender,wired,R7a
 game,internal/game/application/itemaction,Sender,SendChangeField,"(conn any, x, y, z int32, obj world.Object)",game/infrastructure/realm.opSender,wired,R7a
 game,internal/game/application/itemaction,Sender,SendChangeInContainer,"(conn any, window int32, obj world.Object)",game/infrastructure/realm.opSender,wired,R7a
@@ -160,13 +160,13 @@ game,internal/game/application/itemaction,UseHandlers,UseObjects,"(cr uint32, ob
 game,internal/game/application/itemaction,UseHandlers,UseQuestDoor,"(cr uint32, obj world.Object) result.Result",game/infrastructure/realm.opUses,wired,R7b
 game,internal/game/application/itemaction,UseHandlers,UseTextObject,"(cr uint32, obj world.Object) result.Result",game/infrastructure/realm.opUses,wired,R7b
 game,internal/game/application/itemaction,UseHandlers,UseWeapon,"(cr uint32, obj, dest world.Object) result.Result",game/infrastructure/realm.opUses,wired,R7b
-game,internal/game/application/party,Log,Error,(text string),,todo,
+game,internal/game/application/party,Log,Error,(text string),platform/logging.Logger,wired,R9: inventário
 game,internal/game/application/party,Sender,SendCreatureParty,"(conn any, id uint32)",game/infrastructure/realm.partySender,wired,R7b
 game,internal/game/application/party,Sender,SendCreatureSkull,"(conn any, id uint32)",game/infrastructure/realm.partySender,wired,R7b
 game,internal/game/application/party,Sender,SendMessage,"(conn any, mode int32, text string)",game/infrastructure/realm.partySender,verified,R7b: laço do jogo
 game,internal/game/application/party,Sender,SendResult,"(conn any, res result.Result)",game/infrastructure/realm.partySender,wired,R7b
-game,internal/game/application/players,Log,Error,(text string),,todo,
-game,internal/game/application/players,Log,Print,"(level int32, text string)",,todo,
+game,internal/game/application/players,Log,Error,(text string),platform/logging.Logger,wired,R9: inventário
+game,internal/game/application/players,Log,Print,"(level int32, text string)",platform/logging.Logger,wired,R9: inventário
 game,internal/game/application/port,BedUser,UseBed,(bed world.Object) error,game/infrastructure/realm.bedUser,wired,R7c
 game,internal/game/application/port,HouseAuctions,CancelHouseTransfer,(house uint16) error,game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
 game,internal/game/application/port,HouseAuctions,DeleteHouseOwner,(house uint16) error,game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
@@ -182,44 +182,44 @@ game,internal/game/application/port,HouseAuctions,TransferHouses,"(capacity int)
 game,internal/game/application/port,HouseAuctions,UpdateHouseOwner,"(house uint16, owner uint32, paidUntil int32) error",game/infrastructure/sessionbridge.Houses,verified,R4c: InitHouses no boot
 game,internal/game/application/port,HouseDirectory,GetHouseOwners,"(capacity int) ([]HouseOwner, error)",game/infrastructure/sessionbridge.Houses,verified,R4b: test/integration
 game,internal/game/application/port,HouseDirectory,InsertHouses,(houses []HouseRecord) error,game/infrastructure/sessionbridge.Houses,verified,R4b: test/integration
-game,internal/game/application/port,HousePlayers,EnterHouses,(id uint32) bool,,todo,
-game,internal/game/application/port,HousePlayers,GraphicalEffect,"(obj world.Object, effect int32)",,todo,
-game,internal/game/application/port,HousePlayers,Move,"(creature, dest world.Object) error",,todo,
-game,internal/game/application/port,HousePlayers,PlayersAround,"(rx, ry, cx, cy int32) []*HouseGuest",,todo,
+game,internal/game/application/port,HousePlayers,EnterHouses,(id uint32) bool,game/infrastructure/realm.housePlayers,wired,R9: inventário
+game,internal/game/application/port,HousePlayers,GraphicalEffect,"(obj world.Object, effect int32)",game/infrastructure/realm.housePlayers,wired,R9: inventário
+game,internal/game/application/port,HousePlayers,Move,"(creature, dest world.Object) error",game/infrastructure/realm.housePlayers,wired,R9: inventário
+game,internal/game/application/port,HousePlayers,PlayersAround,"(rx, ry, cx, cy int32) []*HouseGuest",game/infrastructure/realm.housePlayers,wired,R9: inventário
 game,internal/game/application/port,PlayerDirectory,Connect,"() (PlayerQuery, bool)",game/infrastructure/sessionbridge.Players,verified,R4b: test/integration
 game,internal/game/application/port,PlayerQuery,Close,(),game/infrastructure/sessionbridge.playerQuery,verified,R4b: test/integration
 game,internal/game/application/port,PlayerQuery,LoadPlayers,"(minID uint32) ([]player.IndexEntry, error)",game/infrastructure/sessionbridge.playerQuery,verified,R4b: test/integration
 game,internal/game/domain/creature,ActionEnv,(embed) GoEnv,,,n/a,
-game,internal/game/domain/creature,ActionEnv,GetObject,"(id uint32, x, y, z, rnum int32, t item.ObjectType) world.Object",,todo,
-game,internal/game/domain/creature,ActionEnv,ObjectCoordinates,"(obj world.Object) (x, y, z int32)",,todo,
-game,internal/game/domain/creature,ActionEnv,ObjectInRange,"(id uint32, obj world.Object, rng int32) bool",,todo,
+game,internal/game/domain/creature,ActionEnv,GetObject,"(id uint32, x, y, z, rnum int32, t item.ObjectType) world.Object",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,ActionEnv,ObjectCoordinates,"(obj world.Object) (x, y, z int32)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,ActionEnv,ObjectInRange,"(id uint32, obj world.Object, rng int32) bool",,n/a,embutida em creature.ExecEnv
 game,internal/game/domain/creature,AttackEnv,(embed) CombatEnv,,,n/a,
-game,internal/game/domain/creature,AttackEnv,AttackStimulus,"(c *Creature, attacker uint32)",,todo,
-game,internal/game/domain/creature,AttackEnv,BlockLogout,"(c *Creature, delay int32, pz bool)",,todo,
-game,internal/game/domain/creature,AttackEnv,CheckMana,"(c *Creature, mana, soul, delay int32) result.Result",,todo,
-game,internal/game/domain/creature,AttackEnv,CheckRight,"(id uint32, right int32) bool",,todo,
-game,internal/game/domain/creature,AttackEnv,CircleShapeSpell,"(c *Creature, x, y, z, rng, animation, radius int32, impact DamageImpact, effect int32)",,todo,
-game,internal/game/domain/creature,AttackEnv,ComputeDamage,"(c *Creature, spell, a, b int32) int32",,todo,
-game,internal/game/domain/creature,AttackEnv,CoordinateFlag,"(x, y, z int32, f item.Flag) bool",,todo,
-game,internal/game/domain/creature,AttackEnv,Damage,"(c, attacker *Creature, damage, kind int32) (int32, result.Result)",,todo,
-game,internal/game/domain/creature,AttackEnv,Delete,"(obj world.Object, count int32) result.Result",,todo,
-game,internal/game/domain/creature,AttackEnv,GraphicalEffect,"(x, y, z, effect int32)",,todo,
-game,internal/game/domain/creature,AttackEnv,IsAttackJustified,"(p *Creature, victim uint32) bool",,todo,
-game,internal/game/domain/creature,AttackEnv,IsPeaceful,(c *Creature) bool,,todo,
-game,internal/game/domain/creature,AttackEnv,IsProtectionZone,"(x, y, z int32) bool",,todo,
-game,internal/game/domain/creature,AttackEnv,MapContainer,(obj world.Object) world.Object,,todo,
-game,internal/game/domain/creature,AttackEnv,MapContainerAt,"(x, y, z int32) world.Object",,todo,
-game,internal/game/domain/creature,AttackEnv,Missile,"(from, to world.Object, missile int32)",,todo,
-game,internal/game/domain/creature,AttackEnv,Move,"(cr uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result",,todo,
-game,internal/game/domain/creature,AttackEnv,ObjectCoordinates,"(obj world.Object) (x, y, z int32)",,todo,
-game,internal/game/domain/creature,AttackEnv,ObjectDistance,"(a, b world.Object) int32",,todo,
-game,internal/game/domain/creature,AttackEnv,RealProfession,(p *Creature) uint8,,todo,
-game,internal/game/domain/creature,AttackEnv,RecordAttack,"(p *Creature, victim uint32)",,todo,
-game,internal/game/domain/creature,AttackEnv,SearchFlightField,"(fleeing, pursuer uint32) (x, y, z int32, ok bool)",,todo,
-game,internal/game/domain/creature,AttackEnv,SendMessage,"(c *Creature, mode int32, text string)",,todo,
-game,internal/game/domain/creature,AttackEnv,ThrowPossible,"(fx, fy, fz, tx, ty, tz, power int32) bool",,todo,
-game,internal/game/domain/creature,AttackEnv,ToDoGo,"(c *Creature, x, y, z int32, dest bool, max int32) result.Result",,todo,
-game,internal/game/domain/creature,AttackEnv,WorldType,() int32,,todo,
+game,internal/game/domain/creature,AttackEnv,AttackStimulus,"(c *Creature, attacker uint32)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,BlockLogout,"(c *Creature, delay int32, pz bool)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,CheckMana,"(c *Creature, mana, soul, delay int32) result.Result",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,CheckRight,"(id uint32, right int32) bool",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,CircleShapeSpell,"(c *Creature, x, y, z, rng, animation, radius int32, impact DamageImpact, effect int32)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,ComputeDamage,"(c *Creature, spell, a, b int32) int32",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,CoordinateFlag,"(x, y, z int32, f item.Flag) bool",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,Damage,"(c, attacker *Creature, damage, kind int32) (int32, result.Result)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,Delete,"(obj world.Object, count int32) result.Result",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,GraphicalEffect,"(x, y, z, effect int32)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,IsAttackJustified,"(p *Creature, victim uint32) bool",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,IsPeaceful,(c *Creature) bool,,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,IsProtectionZone,"(x, y, z int32) bool",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,MapContainer,(obj world.Object) world.Object,,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,MapContainerAt,"(x, y, z int32) world.Object",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,Missile,"(from, to world.Object, missile int32)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,Move,"(cr uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,ObjectCoordinates,"(obj world.Object) (x, y, z int32)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,ObjectDistance,"(a, b world.Object) int32",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,RealProfession,(p *Creature) uint8,,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,RecordAttack,"(p *Creature, victim uint32)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,SearchFlightField,"(fleeing, pursuer uint32) (x, y, z int32, ok bool)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,SendMessage,"(c *Creature, mode int32, text string)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,ThrowPossible,"(fx, fy, fz, tx, ty, tz, power int32) bool",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,ToDoGo,"(c *Creature, x, y, z int32, dest bool, max int32) result.Result",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,AttackEnv,WorldType,() int32,,n/a,embutida em creature.ExecEnv
 game,internal/game/domain/creature,CombatEnv,ActivePromotion,(p *Creature) bool,game/infrastructure/realm.combatEnv,wired,R7a
 game,internal/game/domain/creature,CombatEnv,BodyObject,"(id uint32, pos int32) world.Object",game/infrastructure/realm.combatEnv,verified,R4c: boot do InitCr
 game,internal/game/domain/creature,CombatEnv,Catalog,() *item.Catalog,game/infrastructure/realm.combatEnv,verified,R4c: boot do InitCr
@@ -299,8 +299,8 @@ game,internal/game/domain/creature,ExecEnv,Talk,"(cr uint32, mode int32, address
 game,internal/game/domain/creature,ExecEnv,Turn,"(cr uint32, obj world.Object) result.Result",game/infrastructure/realm.execEnv,wired,R7a
 game,internal/game/domain/creature,ExecEnv,Use,"(cr uint32, obj, obj2 world.Object, extra uint8) result.Result",game/infrastructure/realm.execEnv,wired,R7a
 game,internal/game/domain/creature,GoEnv,(embed) ToDoEnv,,,n/a,
-game,internal/game/domain/creature,GoEnv,MovePossible,"(c *Creature, x, y, z int32, execute, jump bool) (bool, result.Result)",,todo,
-game,internal/game/domain/creature,Log,Error,(text string),,todo,
+game,internal/game/domain/creature,GoEnv,MovePossible,"(c *Creature, x, y, z int32, execute, jump bool) (bool, result.Result)",,n/a,embutida em creature.ExecEnv
+game,internal/game/domain/creature,Log,Error,(text string),platform/logging.Logger,wired,R9: inventário
 game,internal/game/domain/creature,NotifyEnv,(embed) ExecEnv,,game/infrastructure/realm.notifyEnv,n/a,
 game,internal/game/domain/creature,NotifyEnv,AnnounceChangedCreature,"(id uint32, kind int32)",game/infrastructure/realm.notifyEnv,wired,R7a
 game,internal/game/domain/creature,NotifyEnv,Beat,() int32,game/infrastructure/realm.notifyEnv,verified,R4c: boot do InitCr
@@ -333,9 +333,9 @@ game,internal/game/domain/creature,RaidEnv,Print,"(level int32, text string)",ga
 game,internal/game/domain/creature,RaidEnv,Random,"(min, max int32) int32",game/infrastructure/realm.raidEnv,wired,R5
 game,internal/game/domain/creature,RaidEnv,Round,() uint32,game/infrastructure/realm.raidEnv,wired,R5
 game,internal/game/domain/creature,RaidEnv,SearchFreeField,"(x, y, z *int32, maxDist int32, house uint16, jump bool) bool",game/infrastructure/realm.raidEnv,wired,R7b
-game,internal/game/domain/creature,Store,CoordinateFlag,"(x, y, z int32, f item.Flag) bool",,todo,
-game,internal/game/domain/creature,Store,IsNoLogoutField,"(x, y, z int32) bool",,todo,
-game,internal/game/domain/creature,Store,IsProtectionZone,"(x, y, z int32) bool",,todo,
+game,internal/game/domain/creature,Store,CoordinateFlag,"(x, y, z int32, f item.Flag) bool",game/domain/world.Store,wired,R9: inventário
+game,internal/game/domain/creature,Store,IsNoLogoutField,"(x, y, z int32) bool",game/domain/world.Store,wired,R9: inventário
+game,internal/game/domain/creature,Store,IsProtectionZone,"(x, y, z int32) bool",game/domain/world.Store,wired,R9: inventário
 game,internal/game/domain/creature,ToDoAttackEnv,(embed) AttackEnv,,,n/a,
 game,internal/game/domain/creature,ToDoAttackEnv,(embed) ToDoEnv,,,n/a,
 game,internal/game/domain/creature,ToDoEnv,AddDynamicString,(s string) uint32,game/infrastructure/realm.todoEnv,verified,R4c: boot do InitCr
@@ -347,45 +347,45 @@ game,internal/game/domain/creature,Virtuals,CheckState,(),game/infrastructure/re
 game,internal/game/domain/creature,Virtuals,ClearPlayerkillingMarks,(),game/infrastructure/realm.crVirtuals,wired,R7a
 game,internal/game/domain/creature,Virtuals,Death,(),game/infrastructure/realm.crVirtuals,verified,R6: laço do jogo
 game,internal/game/domain/creature,Virtuals,Delete,(),game/infrastructure/realm.crVirtuals,verified,R6: laço do jogo
-game,internal/game/domain/house,ErrorLog,Error,(text string),,todo,
-game,internal/game/domain/house,Log,Error,(text string),,todo,
-game,internal/game/domain/house,Log,Log,"(file, text string)",,todo,
-game,internal/game/domain/house,Log,Print,"(level int32, text string)",,todo,
-game,internal/game/domain/item,ErrorLog,Error,(text string),,todo,
+game,internal/game/domain/house,ErrorLog,Error,(text string),platform/logging.Logger,wired,R9: inventário
+game,internal/game/domain/house,Log,Error,(text string),game/infrastructure/realm.gameLog,wired,R9: inventário
+game,internal/game/domain/house,Log,Log,"(file, text string)",game/infrastructure/realm.gameLog,wired,R9: inventário
+game,internal/game/domain/house,Log,Print,"(level int32, text string)",game/infrastructure/realm.gameLog,wired,R9: inventário
+game,internal/game/domain/item,ErrorLog,Error,(text string),platform/logging.Logger,wired,R9: inventário
 game,internal/game/domain/monster,Env,(embed) npc.ListEnv,,,n/a,
-game,internal/game/domain/monster,Env,BodyContainer,"(id uint32, pos int32) world.Object",,todo,
-game,internal/game/domain/monster,Env,Catalog,() *item.Catalog,,todo,
-game,internal/game/domain/monster,Env,CheckCombatValues,(c *creature.Creature),,todo,
-game,internal/game/domain/monster,Env,Container,(obj world.Object) world.Object,,todo,
-game,internal/game/domain/monster,Env,Create,"(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result)",,todo,
-game,internal/game/domain/monster,Env,CreateAtCreature,"(id uint32, t item.ObjectType, value uint32) (world.Object, result.Result)",,todo,
-game,internal/game/domain/monster,Env,CreatureMoveStimulus,"(c *creature.Creature, id uint32, kind int32)",,todo,
-game,internal/game/domain/monster,Env,Delete,"(obj world.Object, count int32) result.Result",,todo,
-game,internal/game/domain/monster,Env,DistributeExperiencePoints,"(c *creature.Creature, exp uint32)",,todo,
-game,internal/game/domain/monster,Env,FirstInContainer,(con world.Object) world.Object,,todo,
-game,internal/game/domain/monster,Env,GetCreature,(id uint32) *creature.Creature,,todo,
-game,internal/game/domain/monster,Env,GraphicalEffect,"(x, y, z, effect int32)",,todo,
-game,internal/game/domain/monster,Env,MonsterOf,(c *creature.Creature) *Monster,,todo,
-game,internal/game/domain/monster,Env,NotifyMonsterhomeOfDeath,(home int32),,todo,
-game,internal/game/domain/monster,Env,ObjectType,(obj world.Object) item.ObjectType,,todo,
-game,internal/game/domain/monster,Env,Owner,(c *creature.Creature) skill.Owner,,todo,
-game,internal/game/domain/monster,Env,Races,() *creature.Races,,todo,
-game,internal/game/domain/monster,Env,Random,"(min, max int32) int32",,todo,
-game,internal/game/domain/monster,Env,RotateTo,"(c, target *creature.Creature)",,todo,
-game,internal/game/domain/monster,Env,SearchFreeField,"(x, y, z *int32, distance int32, house uint16, jump bool) bool",,todo,
-game,internal/game/domain/monster,Env,SetAttackMode,"(c *creature.Creature, mode uint8)",,todo,
-game,internal/game/domain/monster,Env,SetID,"(c *creature.Creature, id uint32)",,todo,
-game,internal/game/domain/monster,Env,SetOnMap,(c *creature.Creature) bool,,todo,
-game,internal/game/domain/monster,Env,SkillLog,() skill.Log,,todo,
-game,internal/game/domain/monster,Env,ToDoClear,(c *creature.Creature),,todo,
-game,internal/game/domain/monster,Env,ToDoStart,(c *creature.Creature),,todo,
-game,internal/game/domain/monster,Env,ToDoWait,"(c *creature.Creature, ms int32)",,todo,
-game,internal/game/domain/monster,Env,ToDoYield,(c *creature.Creature),,todo,
+game,internal/game/domain/monster,Env,BodyContainer,"(id uint32, pos int32) world.Object",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,Catalog,() *item.Catalog,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,CheckCombatValues,(c *creature.Creature),,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,Container,(obj world.Object) world.Object,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,Create,"(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result)",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,CreateAtCreature,"(id uint32, t item.ObjectType, value uint32) (world.Object, result.Result)",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,CreatureMoveStimulus,"(c *creature.Creature, id uint32, kind int32)",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,Delete,"(obj world.Object, count int32) result.Result",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,DistributeExperiencePoints,"(c *creature.Creature, exp uint32)",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,FirstInContainer,(con world.Object) world.Object,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,GetCreature,(id uint32) *creature.Creature,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,GraphicalEffect,"(x, y, z, effect int32)",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,MonsterOf,(c *creature.Creature) *Monster,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,NotifyMonsterhomeOfDeath,(home int32),,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,ObjectType,(obj world.Object) item.ObjectType,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,Owner,(c *creature.Creature) skill.Owner,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,Races,() *creature.Races,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,Random,"(min, max int32) int32",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,RotateTo,"(c, target *creature.Creature)",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,SearchFreeField,"(x, y, z *int32, distance int32, house uint16, jump bool) bool",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,SetAttackMode,"(c *creature.Creature, mode uint8)",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,SetID,"(c *creature.Creature, id uint32)",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,SetOnMap,(c *creature.Creature) bool,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,SkillLog,() skill.Log,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,ToDoClear,(c *creature.Creature),,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,ToDoStart,(c *creature.Creature),,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,ToDoWait,"(c *creature.Creature, ms int32)",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,Env,ToDoYield,(c *creature.Creature),,n/a,embutida em monsterscript.HomeEnv
 game,internal/game/domain/monster,HomeEnv,(embed) Env,,,n/a,
-game,internal/game/domain/monster,HomeEnv,FindPlayers,"(rx, ry, x, y int32) []uint32",,todo,
-game,internal/game/domain/monster,HomeEnv,NumberOfPlayers,() int32,,todo,
-game,internal/game/domain/monster,HomeEnv,Print,"(level int32, text string)",,todo,
-game,internal/game/domain/monster,HomeEnv,SearchSpawnField,"(x, y, z *int32, distance int32, player bool) bool",,todo,
+game,internal/game/domain/monster,HomeEnv,FindPlayers,"(rx, ry, x, y int32) []uint32",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,HomeEnv,NumberOfPlayers,() int32,,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,HomeEnv,Print,"(level int32, text string)",,n/a,embutida em monsterscript.HomeEnv
+game,internal/game/domain/monster,HomeEnv,SearchSpawnField,"(x, y, z *int32, distance int32, player bool) bool",,n/a,embutida em monsterscript.HomeEnv
 game,internal/game/domain/monster,IdleEnv,(embed) MoveEnv,,game/infrastructure/realm.homeEnv,n/a,
 game,internal/game/domain/monster,IdleEnv,ActorShapeSpell,"(c *creature.Creature, impact Impact, effect int32) result.Result",game/infrastructure/realm.homeEnv,wired,R7b
 game,internal/game/domain/monster,IdleEnv,AngleShapeSpell,"(c *creature.Creature, angle, rng int32, impact Impact, effect int32) result.Result",game/infrastructure/realm.homeEnv,wired,R7b
@@ -416,76 +416,76 @@ game,internal/game/domain/monster,IdleEnv,ThrowPossible,"(x, y, z, x2, y2, z2, p
 game,internal/game/domain/monster,IdleEnv,ToDoAttack,(c *creature.Creature) result.Result,game/infrastructure/realm.homeEnv,verified,R7a: laço do jogo
 game,internal/game/domain/monster,IdleEnv,ToDoGo,"(c *creature.Creature, x, y, z int32, dest bool, maxSteps int32) result.Result",game/infrastructure/realm.homeEnv,wired,R6
 game,internal/game/domain/monster,IdleEnv,VictimShapeSpell,"(c, victim *creature.Creature, rng, missile int32, impact Impact, effect int32) result.Result",game/infrastructure/realm.homeEnv,wired,R7b
-game,internal/game/domain/monster,Impact,IsAggressive,() bool,,todo,
+game,internal/game/domain/monster,Impact,IsAggressive,() bool,game/domain/spell (os impactos),wired,R9: inventário
 game,internal/game/domain/monster,MoveEnv,(embed) Env,,,n/a,
-game,internal/game/domain/monster,MoveEnv,AddDamageToCombatList,"(c *creature.Creature, attacker uint32, damage uint16)",,todo,
-game,internal/game/domain/monster,MoveEnv,CheckRight,"(id uint32, right int32) bool",,todo,
-game,internal/game/domain/monster,MoveEnv,CoordinateFlag,"(x, y, z int32, f item.Flag) bool",,todo,
-game,internal/game/domain/monster,MoveEnv,CreatureByObject,(obj world.Object) *creature.Creature,,todo,
-game,internal/game/domain/monster,MoveEnv,Death,(c *creature.Creature) result.Result,,todo,
-game,internal/game/domain/monster,MoveEnv,Exists,(obj world.Object) bool,,todo,
-game,internal/game/domain/monster,MoveEnv,FirstObject,"(x, y, z int32) world.Object",,todo,
-game,internal/game/domain/monster,MoveEnv,IsHouse,"(x, y, z int32) bool",,todo,
-game,internal/game/domain/monster,MoveEnv,IsProtectionZone,"(x, y, z int32) bool",,todo,
-game,internal/game/domain/monster,MoveEnv,MapContainer,"(x, y, z int32) world.Object",,todo,
-game,internal/game/domain/monster,MoveEnv,MonsterhomeInRange,"(home, x, y, z int32) bool",,todo,
-game,internal/game/domain/monster,MoveEnv,Move,"(id uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result",,todo,
-game,internal/game/domain/monster,MoveEnv,Next,(obj world.Object) world.Object,,todo,
-game,internal/game/domain/monster,MoveEnv,ObjectCoordinates,"(obj world.Object) (x, y, z int32)",,todo,
-game,internal/game/domain/monster,MoveEnv,ObjectEffect,"(obj world.Object, effect int32)",,todo,
-game,internal/game/domain/monster,MoveEnv,Print,"(level int32, text string)",,todo,
+game,internal/game/domain/monster,MoveEnv,AddDamageToCombatList,"(c *creature.Creature, attacker uint32, damage uint16)",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,CheckRight,"(id uint32, right int32) bool",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,CoordinateFlag,"(x, y, z int32, f item.Flag) bool",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,CreatureByObject,(obj world.Object) *creature.Creature,,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,Death,(c *creature.Creature) result.Result,,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,Exists,(obj world.Object) bool,,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,FirstObject,"(x, y, z int32) world.Object",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,IsHouse,"(x, y, z int32) bool",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,IsProtectionZone,"(x, y, z int32) bool",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,MapContainer,"(x, y, z int32) world.Object",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,MonsterhomeInRange,"(home, x, y, z int32) bool",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,Move,"(id uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,Next,(obj world.Object) world.Object,,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,ObjectCoordinates,"(obj world.Object) (x, y, z int32)",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,ObjectEffect,"(obj world.Object, effect int32)",,n/a,embutida em monster.IdleEnv
+game,internal/game/domain/monster,MoveEnv,Print,"(level int32, text string)",,n/a,embutida em monster.IdleEnv
 game,internal/game/domain/moveuse,ActionEnv,(embed) ObjectEnv,,,n/a,
-game,internal/game/domain/moveuse,ActionEnv,AddText,(text string) uint32,,todo,
-game,internal/game/domain/moveuse,ActionEnv,Catalog,() *item.Catalog,,todo,
-game,internal/game/domain/moveuse,ActionEnv,ChangeAttribute,"(obj world.Object, a item.InstanceAttribute, value uint32) result.Result",,todo,
-game,internal/game/domain/moveuse,ActionEnv,CreateMonster,"(race, x, y, z, home int32, master uint32, effect bool)",,todo,
-game,internal/game/domain/moveuse,ActionEnv,CreatureByID,(id uint32) *creature.Creature,,todo,
-game,internal/game/domain/moveuse,ActionEnv,CreatureByObject,(obj world.Object) *creature.Creature,,todo,
-game,internal/game/domain/moveuse,ActionEnv,CreatureID,(obj world.Object) uint32,,todo,
-game,internal/game/domain/moveuse,ActionEnv,CronInfo,"(obj world.Object, remove bool) int32",,todo,
-game,internal/game/domain/moveuse,ActionEnv,Damage,"(target, attacker *creature.Creature, damage, kind int32) result.Result",,todo,
-game,internal/game/domain/moveuse,ActionEnv,DeleteAtCreature,"(id uint32, t item.ObjectType, count int32, value uint32) result.Result",,todo,
-game,internal/game/domain/moveuse,ActionEnv,DeleteText,(handle uint32),,todo,
-game,internal/game/domain/moveuse,ActionEnv,FirstContainerObject,(con world.Object) world.Object,,todo,
-game,internal/game/domain/moveuse,ActionEnv,FirstObject,"(x, y, z int32) world.Object",,todo,
-game,internal/game/domain/moveuse,ActionEnv,FirstObjectOfType,"(x, y, z int32, t item.ObjectType) world.Object",,todo,
-game,internal/game/domain/moveuse,ActionEnv,GraphicalEffect,"(obj world.Object, effect int32)",,todo,
-game,internal/game/domain/moveuse,ActionEnv,Info,"(obj world.Object) (string, bool)",,todo,
-game,internal/game/domain/moveuse,ActionEnv,LoadDepotBox,"(id uint32, nr int32, con world.Object) result.Result",,todo,
-game,internal/game/domain/moveuse,ActionEnv,Log,"(file, text string)",,todo,
-game,internal/game/domain/moveuse,ActionEnv,SaveData,(p *creature.Creature),,todo,
-game,internal/game/domain/moveuse,ActionEnv,SaveDepotBox,"(id uint32, nr int32, con world.Object) result.Result",,todo,
-game,internal/game/domain/moveuse,ActionEnv,SendMail,(obj world.Object) result.Result,,todo,
-game,internal/game/domain/moveuse,ActionEnv,SendMessage,"(p *creature.Creature, mode int32, text string)",,todo,
-game,internal/game/domain/moveuse,ActionEnv,SetQuestValue,"(p *creature.Creature, nr, value int32)",,todo,
-game,internal/game/domain/moveuse,ActionEnv,StartLogout,"(c *creature.Creature, force, stopNow bool)",,todo,
-game,internal/game/domain/moveuse,ActionEnv,Text,(handle uint32) *string,,todo,
-game,internal/game/domain/moveuse,ActionEnv,TopObject,"(x, y, z int32, move bool) world.Object",,todo,
-game,internal/game/domain/moveuse,CondEnv,Attribute,"(obj world.Object, a item.InstanceAttribute) uint32",,todo,
-game,internal/game/domain/moveuse,CondEnv,BodyPosition,(obj world.Object) int32,,todo,
-game,internal/game/domain/moveuse,CondEnv,Catalog,() *item.Catalog,,todo,
-game,internal/game/domain/moveuse,CondEnv,CheckRight,"(id uint32, right int32) bool",,todo,
-game,internal/game/domain/moveuse,CondEnv,Coordinates,"(obj world.Object) (x, y, z int32)",,todo,
-game,internal/game/domain/moveuse,CondEnv,CountInContainer,(con world.Object) int32,,todo,
-game,internal/game/domain/moveuse,CondEnv,CreatureByObject,(obj world.Object) *creature.Creature,,todo,
-game,internal/game/domain/moveuse,CondEnv,CreatureID,(obj world.Object) uint32,,todo,
-game,internal/game/domain/moveuse,CondEnv,DynamicString,(handle uint32) string,,todo,
-game,internal/game/domain/moveuse,CondEnv,EffectiveProfession,(c *creature.Creature) uint8,,todo,
-game,internal/game/domain/moveuse,CondEnv,Error,(text string),,todo,
-game,internal/game/domain/moveuse,CondEnv,FirstObjectOfType,"(x, y, z int32, t item.ObjectType) world.Object",,todo,
-game,internal/game/domain/moveuse,CondEnv,HouseID,"(x, y, z int32) uint16",,todo,
-game,internal/game/domain/moveuse,CondEnv,InventoryObject,"(id uint32, t item.ObjectType, value uint32) world.Object",,todo,
-game,internal/game/domain/moveuse,CondEnv,IsHouse,"(x, y, z int32) bool",,todo,
-game,internal/game/domain/moveuse,CondEnv,IsOwner,"(house uint16, c *creature.Creature) bool",,todo,
-game,internal/game/domain/moveuse,CondEnv,IsPeaceful,(c *creature.Creature) bool,,todo,
-game,internal/game/domain/moveuse,CondEnv,IsProtectionZone,"(x, y, z int32) bool",,todo,
-game,internal/game/domain/moveuse,CondEnv,LogoutPossible,(c *creature.Creature) int32,,todo,
-game,internal/game/domain/moveuse,CondEnv,MapContainer,"(x, y, z int32) world.Object",,todo,
-game,internal/game/domain/moveuse,CondEnv,MapContainerOf,(obj world.Object) world.Object,,todo,
-game,internal/game/domain/moveuse,CondEnv,Probe,"(c *creature.Creature, skill, value, chance int32) bool",,todo,
-game,internal/game/domain/moveuse,CondEnv,QuestValue,"(c *creature.Creature, nr int32) int32",,todo,
-game,internal/game/domain/moveuse,CondEnv,Random,"(min, max int32) int32",,todo,
-game,internal/game/domain/moveuse,CondEnv,Type,(obj world.Object) item.ObjectType,,todo,
+game,internal/game/domain/moveuse,ActionEnv,AddText,(text string) uint32,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,Catalog,() *item.Catalog,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,ChangeAttribute,"(obj world.Object, a item.InstanceAttribute, value uint32) result.Result",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,CreateMonster,"(race, x, y, z, home int32, master uint32, effect bool)",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,CreatureByID,(id uint32) *creature.Creature,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,CreatureByObject,(obj world.Object) *creature.Creature,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,CreatureID,(obj world.Object) uint32,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,CronInfo,"(obj world.Object, remove bool) int32",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,Damage,"(target, attacker *creature.Creature, damage, kind int32) result.Result",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,DeleteAtCreature,"(id uint32, t item.ObjectType, count int32, value uint32) result.Result",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,DeleteText,(handle uint32),,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,FirstContainerObject,(con world.Object) world.Object,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,FirstObject,"(x, y, z int32) world.Object",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,FirstObjectOfType,"(x, y, z int32, t item.ObjectType) world.Object",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,GraphicalEffect,"(obj world.Object, effect int32)",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,Info,"(obj world.Object) (string, bool)",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,LoadDepotBox,"(id uint32, nr int32, con world.Object) result.Result",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,Log,"(file, text string)",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,SaveData,(p *creature.Creature),,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,SaveDepotBox,"(id uint32, nr int32, con world.Object) result.Result",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,SendMail,(obj world.Object) result.Result,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,SendMessage,"(p *creature.Creature, mode int32, text string)",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,SetQuestValue,"(p *creature.Creature, nr, value int32)",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,StartLogout,"(c *creature.Creature, force, stopNow bool)",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,Text,(handle uint32) *string,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,ActionEnv,TopObject,"(x, y, z int32, move bool) world.Object",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,Attribute,"(obj world.Object, a item.InstanceAttribute) uint32",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,BodyPosition,(obj world.Object) int32,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,Catalog,() *item.Catalog,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,CheckRight,"(id uint32, right int32) bool",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,Coordinates,"(obj world.Object) (x, y, z int32)",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,CountInContainer,(con world.Object) int32,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,CreatureByObject,(obj world.Object) *creature.Creature,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,CreatureID,(obj world.Object) uint32,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,DynamicString,(handle uint32) string,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,EffectiveProfession,(c *creature.Creature) uint8,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,Error,(text string),,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,FirstObjectOfType,"(x, y, z int32, t item.ObjectType) world.Object",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,HouseID,"(x, y, z int32) uint16",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,InventoryObject,"(id uint32, t item.ObjectType, value uint32) world.Object",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,IsHouse,"(x, y, z int32) bool",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,IsOwner,"(house uint16, c *creature.Creature) bool",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,IsPeaceful,(c *creature.Creature) bool,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,IsProtectionZone,"(x, y, z int32) bool",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,LogoutPossible,(c *creature.Creature) int32,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,MapContainer,"(x, y, z int32) world.Object",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,MapContainerOf,(obj world.Object) world.Object,,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,Probe,"(c *creature.Creature, skill, value, chance int32) bool",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,QuestValue,"(c *creature.Creature, nr int32) int32",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,Random,"(min, max int32) int32",,n/a,embutida em moveuse.EventEnv
+game,internal/game/domain/moveuse,CondEnv,Type,(obj world.Object) item.ObjectType,,n/a,embutida em moveuse.EventEnv
 game,internal/game/domain/moveuse,EventEnv,(embed) ActionEnv,,game/infrastructure/realm.eventEnv,n/a,
 game,internal/game/domain/moveuse,EventEnv,(embed) CondEnv,,game/infrastructure/realm.eventEnv,n/a,
 game,internal/game/domain/moveuse,MailEnv,(embed) ObjectEnv,,game/infrastructure/realm.mailEnv,wired,R5
@@ -513,27 +513,27 @@ game,internal/game/domain/moveuse,MoveEnv,Catalog,() *item.Catalog,game/infrastr
 game,internal/game/domain/moveuse,MoveEnv,FirstContainerObject,(con world.Object) world.Object,game/infrastructure/realm.moveEnv,verified,R4c: boot do InitCr
 game,internal/game/domain/moveuse,MoveEnv,GraphicalEffectAt,"(x, y, z, effect int32)",game/infrastructure/realm.moveEnv,wired,R7b
 game,internal/game/domain/moveuse,MoveEnv,HandleEvent,"(event int, user, obj1, obj2 world.Object) bool",game/infrastructure/realm.moveEnv,wired,R7b
-game,internal/game/domain/moveuse,ObjectEnv,Attribute,"(obj world.Object, a item.InstanceAttribute) uint32",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,Change,"(obj world.Object, t item.ObjectType, value uint32) result.Result",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,ConnectionPosition,"(conn any) (x, y, z int32)",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,Container,(obj world.Object) world.Object,,todo,
-game,internal/game/domain/moveuse,ObjectEnv,CoordinateFlag,"(x, y, z int32, f item.Flag) bool",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,Coordinates,"(obj world.Object) (x, y, z int32)",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,Create,"(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result)",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,CreateAtCreature,"(id uint32, t item.ObjectType, value uint32) (world.Object, result.Result)",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,Delete,"(obj world.Object, count int32) result.Result",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,Error,(text string),,todo,
-game,internal/game/domain/moveuse,ObjectEnv,Exists,(obj world.Object) bool,,todo,
-game,internal/game/domain/moveuse,ObjectEnv,FindPlayers,"(rx, ry, x, y int32) []uint32",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,JumpPossible,"(x, y, z int32, avoidPlayers bool) bool",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,MapContainer,"(x, y, z int32) world.Object",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,MapContainerOf,(obj world.Object) world.Object,,todo,
-game,internal/game/domain/moveuse,ObjectEnv,Move,"(cr uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,Next,(obj world.Object) world.Object,,todo,
-game,internal/game/domain/moveuse,ObjectEnv,ObjectCreatureID,(obj world.Object) uint32,,todo,
-game,internal/game/domain/moveuse,ObjectEnv,PlayerConnection,"(id uint32) (conn any, ok bool)",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,SendTalk,"(conn any, id uint32, name string, mode, x, y, z int32, text string)",,todo,
-game,internal/game/domain/moveuse,ObjectEnv,Type,(obj world.Object) item.ObjectType,,todo,
+game,internal/game/domain/moveuse,ObjectEnv,Attribute,"(obj world.Object, a item.InstanceAttribute) uint32",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,Change,"(obj world.Object, t item.ObjectType, value uint32) result.Result",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,ConnectionPosition,"(conn any) (x, y, z int32)",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,Container,(obj world.Object) world.Object,,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,CoordinateFlag,"(x, y, z int32, f item.Flag) bool",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,Coordinates,"(obj world.Object) (x, y, z int32)",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,Create,"(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result)",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,CreateAtCreature,"(id uint32, t item.ObjectType, value uint32) (world.Object, result.Result)",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,Delete,"(obj world.Object, count int32) result.Result",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,Error,(text string),,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,Exists,(obj world.Object) bool,,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,FindPlayers,"(rx, ry, x, y int32) []uint32",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,JumpPossible,"(x, y, z int32, avoidPlayers bool) bool",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,MapContainer,"(x, y, z int32) world.Object",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,MapContainerOf,(obj world.Object) world.Object,,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,Move,"(cr uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,Next,(obj world.Object) world.Object,,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,ObjectCreatureID,(obj world.Object) uint32,,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,PlayerConnection,"(id uint32) (conn any, ok bool)",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,SendTalk,"(conn any, id uint32, name string, mode, x, y, z int32, text string)",,n/a,embutida em moveuse.MailEnv
+game,internal/game/domain/moveuse,ObjectEnv,Type,(obj world.Object) item.ObjectType,,n/a,embutida em moveuse.MailEnv
 game,internal/game/domain/moveuse,UseEnv,(embed) ObjectEnv,,game/infrastructure/realm.useEnv,n/a,
 game,internal/game/domain/moveuse,UseEnv,BodyContainer,"(id uint32, pos int32) world.Object",game/infrastructure/realm.useEnv,wired,R7b
 game,internal/game/domain/moveuse,UseEnv,BodyObject,"(id uint32, pos int32) world.Object",game/infrastructure/realm.useEnv,wired,R7b
@@ -591,47 +591,47 @@ game,internal/game/domain/npc,NPCEnv,Rotate,"(c *creature.Creature, dir int32)",
 game,internal/game/domain/npc,NPCEnv,ToDoClear,(c *creature.Creature),game/infrastructure/realm.npcVirtEnv,wired,R6
 game,internal/game/domain/npc,NPCEnv,ToDoGo,"(c *creature.Creature, x, y, z int32, dest bool, maxSteps int32) result.Result",game/infrastructure/realm.npcVirtEnv,wired,R6
 game,internal/game/domain/npc,NPCEnv,ToDoYield,(c *creature.Creature),game/infrastructure/realm.npcVirtEnv,wired,R6
-game,internal/game/domain/npc,ReactEnv,Catalog,() *item.Catalog,,todo,
-game,internal/game/domain/npc,ReactEnv,CheckRight,"(id uint32, right int32) bool",,todo,
-game,internal/game/domain/npc,ReactEnv,CountInventoryMoney,(id uint32) int32,,todo,
-game,internal/game/domain/npc,ReactEnv,CountInventoryObjects,"(id uint32, t item.ObjectType, value uint32) int32",,todo,
-game,internal/game/domain/npc,ReactEnv,Death,(p *creature.Creature),,todo,
-game,internal/game/domain/npc,ReactEnv,DeleteAtCreature,"(id uint32, t item.ObjectType, amount int32, value uint32) result.Result",,todo,
-game,internal/game/domain/npc,ReactEnv,EffectiveProfession,(p *creature.Creature) uint8,,todo,
-game,internal/game/domain/npc,ReactEnv,Enqueue,"(n *NPC, id uint32, text string)",,todo,
-game,internal/game/domain/npc,ReactEnv,Error,(text string),,todo,
-game,internal/game/domain/npc,ReactEnv,GameTime,"() (hour, minute int32)",,todo,
-game,internal/game/domain/npc,ReactEnv,GetMoney,"(n *NPC, amount int32)",,todo,
-game,internal/game/domain/npc,ReactEnv,GetPlayer,(id uint32) *creature.Creature,,todo,
-game,internal/game/domain/npc,ReactEnv,GiveTo,"(n *NPC, t item.ObjectType, amount int32)",,todo,
-game,internal/game/domain/npc,ReactEnv,GraphicalEffect,"(obj world.Object, effect int32)",,todo,
-game,internal/game/domain/npc,ReactEnv,GraphicalEffectAt,"(x, y, z, effect int32)",,todo,
-game,internal/game/domain/npc,ReactEnv,LearnSpell,"(p *creature.Creature, nr int32)",,todo,
-game,internal/game/domain/npc,ReactEnv,Log,"(file, text string)",,todo,
-game,internal/game/domain/npc,ReactEnv,MapContainer,"(x, y, z int32) world.Object",,todo,
-game,internal/game/domain/npc,ReactEnv,Move,"(id uint32, obj, dest world.Object, count int32, flag bool, ignore world.Object) result.Result",,todo,
-game,internal/game/domain/npc,ReactEnv,NewMonster,"(race, x, y, z, home int32, master uint32)",,todo,
-game,internal/game/domain/npc,ReactEnv,Print,"(level int32, text string)",,todo,
-game,internal/game/domain/npc,ReactEnv,QuestValue,"(p *creature.Creature, nr int32) int32",,todo,
-game,internal/game/domain/npc,ReactEnv,RaceDefined,(race int32) bool,,todo,
-game,internal/game/domain/npc,ReactEnv,Random,"(min, max int32) int32",,todo,
-game,internal/game/domain/npc,ReactEnv,RealProfession,(p *creature.Creature) uint8,,todo,
-game,internal/game/domain/npc,ReactEnv,RoundNr,() uint32,,todo,
-game,internal/game/domain/npc,ReactEnv,SaveData,(p *creature.Creature),,todo,
-game,internal/game/domain/npc,ReactEnv,SearchFreeField,"(x, y, z *int32, maxDist int32, house uint16, jump bool) bool",,todo,
-game,internal/game/domain/npc,ReactEnv,SetProfession,"(p *creature.Creature, prof uint8)",,todo,
-game,internal/game/domain/npc,ReactEnv,SetQuestValue,"(p *creature.Creature, nr, value int32)",,todo,
-game,internal/game/domain/npc,ReactEnv,SpellKnown,"(p *creature.Creature, nr int32) bool",,todo,
-game,internal/game/domain/npc,ReactEnv,SpellLevel,(nr int32) int32,,todo,
-game,internal/game/domain/npc,ReactEnv,ToDoChangeState,"(c *creature.Creature, state int32)",,todo,
-game,internal/game/domain/npc,ReactEnv,ToDoStart,(c *creature.Creature),,todo,
-game,internal/game/domain/npc,ReactEnv,ToDoTalk,"(c *creature.Creature, mode int32, text string)",,todo,
-game,internal/game/domain/npc,ReactEnv,ToDoWait,"(c *creature.Creature, ms int32)",,todo,
-game,internal/game/domain/npc,ReactEnv,WorldType,() int32,,todo,
-game,internal/game/domain/objectinfo,Log,Error,(text string),,todo,
-game,internal/game/domain/objectinfo,Log,Print,"(level int32, text string)",,todo,
-game,internal/game/domain/player,Creatures,FindCreature,"(id uint32) (p *Online, found bool)",,todo,
-game,internal/game/domain/player,DynamicStrings,GetDynamicString,(id uint32) string,,todo,
+game,internal/game/domain/npc,ReactEnv,Catalog,() *item.Catalog,,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,CheckRight,"(id uint32, right int32) bool",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,CountInventoryMoney,(id uint32) int32,,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,CountInventoryObjects,"(id uint32, t item.ObjectType, value uint32) int32",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,Death,(p *creature.Creature),,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,DeleteAtCreature,"(id uint32, t item.ObjectType, amount int32, value uint32) result.Result",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,EffectiveProfession,(p *creature.Creature) uint8,,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,Enqueue,"(n *NPC, id uint32, text string)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,Error,(text string),,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,GameTime,"() (hour, minute int32)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,GetMoney,"(n *NPC, amount int32)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,GetPlayer,(id uint32) *creature.Creature,,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,GiveTo,"(n *NPC, t item.ObjectType, amount int32)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,GraphicalEffect,"(obj world.Object, effect int32)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,GraphicalEffectAt,"(x, y, z, effect int32)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,LearnSpell,"(p *creature.Creature, nr int32)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,Log,"(file, text string)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,MapContainer,"(x, y, z int32) world.Object",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,Move,"(id uint32, obj, dest world.Object, count int32, flag bool, ignore world.Object) result.Result",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,NewMonster,"(race, x, y, z, home int32, master uint32)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,Print,"(level int32, text string)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,QuestValue,"(p *creature.Creature, nr int32) int32",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,RaceDefined,(race int32) bool,,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,Random,"(min, max int32) int32",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,RealProfession,(p *creature.Creature) uint8,,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,RoundNr,() uint32,,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,SaveData,(p *creature.Creature),,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,SearchFreeField,"(x, y, z *int32, maxDist int32, house uint16, jump bool) bool",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,SetProfession,"(p *creature.Creature, prof uint8)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,SetQuestValue,"(p *creature.Creature, nr, value int32)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,SpellKnown,"(p *creature.Creature, nr int32) bool",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,SpellLevel,(nr int32) int32,,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,ToDoChangeState,"(c *creature.Creature, state int32)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,ToDoStart,(c *creature.Creature),,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,ToDoTalk,"(c *creature.Creature, mode int32, text string)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,ToDoWait,"(c *creature.Creature, ms int32)",,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/npc,ReactEnv,WorldType,() int32,,n/a,embutida em npc.NPCEnv
+game,internal/game/domain/objectinfo,Log,Error,(text string),platform/logging.Logger,wired,R9: inventário
+game,internal/game/domain/objectinfo,Log,Print,"(level int32, text string)",platform/logging.Logger,wired,R9: inventário
+game,internal/game/domain/player,Creatures,FindCreature,"(id uint32) (p *Online, found bool)",,n/a,sem uso no runtime (o List.ByID não é chamado)
+game,internal/game/domain/player,DynamicStrings,GetDynamicString,(id uint32) string,game/infrastructure/realm.dynStrings,wired,R9: inventário
 game,internal/game/domain/player,Env,AddBuddyOrder,"(p *Player, id uint32)",game/infrastructure/realm.playerEnv,wired,R7b
 game,internal/game/domain/player,Env,AnnounceChanged,"(id uint32, kind int)",game/infrastructure/realm.playerEnv,wired,R7a
 game,internal/game/domain/player,Env,BlockLogout,"(p *Player, delay int32, pz bool)",game/infrastructure/realm.playerEnv,wired,R7a
@@ -711,21 +711,21 @@ game,internal/game/domain/player,Env,ToDoStart,(p *Player) result.Result,game/in
 game,internal/game/domain/player,Env,ToDoWait,"(p *Player, ms int32)",game/infrastructure/realm.playerEnv,wired,R7a
 game,internal/game/domain/player,Env,UseObjects,"(cr uint32, a, b world.Object) result.Result",game/infrastructure/realm.playerEnv,wired,R7b
 game,internal/game/domain/player,Env,WorldType,() int32,game/infrastructure/realm.playerEnv,wired,R7a
-game,internal/game/domain/player,ErrorLog,Error,(text string),,todo,
-game,internal/game/domain/player,Locker,Lock,(),,todo,
-game,internal/game/domain/player,Locker,Unlock,(),,todo,
-game,internal/game/domain/player,Log,Error,(text string),,todo,
-game,internal/game/domain/player,Log,Log,"(file, text string)",,todo,
-game,internal/game/domain/player,Log,Print,"(level int32, text string)",,todo,
+game,internal/game/domain/player,ErrorLog,Error,(text string),platform/logging.Logger,wired,R9: inventário
+game,internal/game/domain/player,Locker,Lock,(),sync.Mutex,wired,R9: inventário
+game,internal/game/domain/player,Locker,Unlock,(),sync.Mutex,wired,R9: inventário
+game,internal/game/domain/player,Log,Error,(text string),game/infrastructure/realm.gameLog,wired,R9: inventário
+game,internal/game/domain/player,Log,Log,"(file, text string)",game/infrastructure/realm.gameLog,wired,R9: inventário
+game,internal/game/domain/player,Log,Print,"(level int32, text string)",game/infrastructure/realm.gameLog,wired,R9: inventário
 game,internal/game/domain/player,Rights,CheckRight,"(id uint32, r Right) bool",game/infrastructure/realm.playerRights,wired,R7a
 game,internal/game/domain/player,Sender,SendBuddyData,"(conn any, id uint32, name string, online bool)",game/infrastructure/realm.listSender,wired,R7b
 game,internal/game/domain/player,Sender,SendBuddyStatus,"(conn any, id uint32, online bool)",game/infrastructure/realm.listSender,wired,R7b
 game,internal/game/domain/player,Sender,SendCloseRequest,(conn any),game/infrastructure/realm.listSender,wired,R7b
 game,internal/game/domain/player,Sender,SendTalk,"(conn any, id uint32, name string, mode int32, text string, data int32)",game/infrastructure/realm.listSender,wired,R7b
-game,internal/game/domain/player,Storage,Exists,(id uint32) bool,,todo,
-game,internal/game/domain/player,Storage,Load,(d *Data) bool,,todo,
-game,internal/game/domain/player,Storage,Save,(d *Data),,todo,
-game,internal/game/domain/skill,Log,Error,(text string),,todo,
+game,internal/game/domain/player,Storage,Exists,(id uint32) bool,game/interfaces/persistence/characterfile.Storage,wired,R9: inventário
+game,internal/game/domain/player,Storage,Load,(d *Data) bool,game/interfaces/persistence/characterfile.Storage,wired,R9: inventário
+game,internal/game/domain/player,Storage,Save,(d *Data),game/interfaces/persistence/characterfile.Storage,wired,R9: inventário
+game,internal/game/domain/skill,Log,Error,(text string),platform/logging.Logger,wired,R9: inventário
 game,internal/game/domain/skill,Owner,AnnounceChanged,(kind int),game/infrastructure/realm.skillOwner,verified,R6: laço do jogo
 game,internal/game/domain/skill,Owner,CheckCombatValues,(),game/infrastructure/realm.skillOwner,wired,R6
 game,internal/game/domain/skill,Owner,CheckState,(),game/infrastructure/realm.skillOwner,wired,R7b
@@ -743,87 +743,87 @@ game,internal/game/domain/skill,Owner,SendMessage,"(mode int, text string)",game
 game,internal/game/domain/skill,Owner,SendPlayerData,(),game/infrastructure/realm.skillOwner,wired,R7b
 game,internal/game/domain/skill,Owner,SendPlayerSkills,(),game/infrastructure/realm.skillOwner,wired,R7b
 game,internal/game/domain/skill,Owner,Skills,() *Base,game/infrastructure/realm.skillOwner,verified,R4d: Lifecycle.Main
-game,internal/game/domain/skill,Races,SkillData,(race int32) []SkillData,,todo,
+game,internal/game/domain/skill,Races,SkillData,(race int32) []SkillData,game/domain/creature.Races,wired,R9: inventário
 game,internal/game/domain/spell,AdminEnv,(embed) ChangeEnv,,,n/a,
-game,internal/game/domain/spell,AdminEnv,ClearProfession,(p *creature.Creature),,todo,
-game,internal/game/domain/spell,AdminEnv,KickGuest,"(house uint16, host, guest *creature.Creature) result.Result",,todo,
-game,internal/game/domain/spell,AdminEnv,QuestValue,"(p *creature.Creature, nr int32) int32",,todo,
-game,internal/game/domain/spell,AdminEnv,RealProfession,(p *creature.Creature) uint8,,todo,
-game,internal/game/domain/spell,AdminEnv,SendEditList,"(p *creature.Creature, kind uint8, id uint32, text string)",,todo,
-game,internal/game/domain/spell,AdminEnv,SetProfession,"(p *creature.Creature, prof uint8)",,todo,
-game,internal/game/domain/spell,AdminEnv,SetQuestValue,"(p *creature.Creature, nr, value int32)",,todo,
-game,internal/game/domain/spell,AdminEnv,ShowGuestList,"(house uint16, p *creature.Creature) (string, result.Result)",,todo,
-game,internal/game/domain/spell,AdminEnv,ShowNameDoor,"(door world.Object, p *creature.Creature) (string, result.Result)",,todo,
-game,internal/game/domain/spell,AdminEnv,ShowSubownerList,"(house uint16, p *creature.Creature) (string, result.Result)",,todo,
-game,internal/game/domain/spell,AdminEnv,StartLogout,"(c *creature.Creature, force, stopNow bool)",,todo,
+game,internal/game/domain/spell,AdminEnv,ClearProfession,(p *creature.Creature),,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,AdminEnv,KickGuest,"(house uint16, host, guest *creature.Creature) result.Result",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,AdminEnv,QuestValue,"(p *creature.Creature, nr int32) int32",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,AdminEnv,RealProfession,(p *creature.Creature) uint8,,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,AdminEnv,SendEditList,"(p *creature.Creature, kind uint8, id uint32, text string)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,AdminEnv,SetProfession,"(p *creature.Creature, prof uint8)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,AdminEnv,SetQuestValue,"(p *creature.Creature, nr, value int32)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,AdminEnv,ShowGuestList,"(house uint16, p *creature.Creature) (string, result.Result)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,AdminEnv,ShowNameDoor,"(door world.Object, p *creature.Creature) (string, result.Result)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,AdminEnv,ShowSubownerList,"(house uint16, p *creature.Creature) (string, result.Result)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,AdminEnv,StartLogout,"(c *creature.Creature, force, stopNow bool)",,n/a,embutida em spell.SendEnv
 game,internal/game/domain/spell,CastEnv,(embed) AdminEnv,,,n/a,
-game,internal/game/domain/spell,CastEnv,GetPlayer,(id uint32) *creature.Creature,,todo,
+game,internal/game/domain/spell,CastEnv,GetPlayer,(id uint32) *creature.Creature,,n/a,embutida em spell.SendEnv
 game,internal/game/domain/spell,ChangeEnv,(embed) HealEnv,,,n/a,
-game,internal/game/domain/spell,ChangeEnv,ChallengeMonster,"(actor, target *creature.Creature) result.Result",,todo,
-game,internal/game/domain/spell,ChangeEnv,ConvinceMonster,"(actor, target *creature.Creature) result.Result",,todo,
-game,internal/game/domain/spell,ChangeEnv,ObjectName,(obj world.Object) string,,todo,
+game,internal/game/domain/spell,ChangeEnv,ChallengeMonster,"(actor, target *creature.Creature) result.Result",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ChangeEnv,ConvinceMonster,"(actor, target *creature.Creature) result.Result",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ChangeEnv,ObjectName,(obj world.Object) string,,n/a,embutida em spell.SendEnv
 game,internal/game/domain/spell,CreateEnv,(embed) MoveEnv,,,n/a,
-game,internal/game/domain/spell,CreateEnv,CreateAtCreature,"(id uint32, t item.ObjectType, value uint32) (world.Object, result.Result)",,todo,
-game,internal/game/domain/spell,CreateEnv,Death,(c *creature.Creature),,todo,
-game,internal/game/domain/spell,CreateEnv,FileExists,(path string) bool,,todo,
-game,internal/game/domain/spell,CreateEnv,LoadMonsterRaid,"(path string, start uint32) (res result.Result, failed bool)",,todo,
-game,internal/game/domain/spell,CreateEnv,MapContainer,(obj world.Object) world.Object,,todo,
-game,internal/game/domain/spell,CreateEnv,MonsterPath,() string,,todo,
-game,internal/game/domain/spell,Env,CheckRight,"(id uint32, right int32) bool",,todo,
-game,internal/game/domain/spell,Env,CountInventoryObjects,"(id uint32, t item.ObjectType, value uint32) int32",,todo,
-game,internal/game/domain/spell,Env,IsAttackJustified,"(p *creature.Creature, victim uint32) bool",,todo,
-game,internal/game/domain/spell,Env,Milliseconds,() uint32,,todo,
-game,internal/game/domain/spell,Env,Rand,() kernel.RandomSource,,todo,
-game,internal/game/domain/spell,Env,SpellKnown,"(p *creature.Creature, nr int32) bool",,todo,
-game,internal/game/domain/spell,Env,WorldType,() int32,,todo,
+game,internal/game/domain/spell,CreateEnv,CreateAtCreature,"(id uint32, t item.ObjectType, value uint32) (world.Object, result.Result)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,CreateEnv,Death,(c *creature.Creature),,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,CreateEnv,FileExists,(path string) bool,,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,CreateEnv,LoadMonsterRaid,"(path string, start uint32) (res result.Result, failed bool)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,CreateEnv,MapContainer,(obj world.Object) world.Object,,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,CreateEnv,MonsterPath,() string,,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,Env,CheckRight,"(id uint32, right int32) bool",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,Env,CountInventoryObjects,"(id uint32, t item.ObjectType, value uint32) int32",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,Env,IsAttackJustified,"(p *creature.Creature, victim uint32) bool",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,Env,Milliseconds,() uint32,,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,Env,Rand,() kernel.RandomSource,,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,Env,SpellKnown,"(p *creature.Creature, nr int32) bool",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,Env,WorldType,() int32,,n/a,embutida em spell.SendEnv
 game,internal/game/domain/spell,FieldEnv,(embed) ShapeEnv,,,n/a,
-game,internal/game/domain/spell,FieldEnv,BlockLogout,"(c *creature.Creature, delay int32, pz bool)",,todo,
-game,internal/game/domain/spell,FieldEnv,Create,"(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result)",,todo,
-game,internal/game/domain/spell,FieldEnv,Delete,"(obj world.Object, count int32) result.Result",,todo,
-game,internal/game/domain/spell,FieldEnv,FieldPossible,"(x, y, z, fieldType int32) bool",,todo,
+game,internal/game/domain/spell,FieldEnv,BlockLogout,"(c *creature.Creature, delay int32, pz bool)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,FieldEnv,Create,"(con world.Object, t item.ObjectType, value uint32) (world.Object, result.Result)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,FieldEnv,Delete,"(obj world.Object, count int32) result.Result",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,FieldEnv,FieldPossible,"(x, y, z, fieldType int32) bool",,n/a,embutida em spell.SendEnv
 game,internal/game/domain/spell,HealEnv,(embed) CreateEnv,,,n/a,
-game,internal/game/domain/spell,HealEnv,NotifyAllCreatures,"(obj world.Object, kind int32, ignore world.Object)",,todo,
-game,internal/game/domain/spell,Impact,HandleCreature,(c *creature.Creature) result.Result,,todo,
-game,internal/game/domain/spell,Impact,HandleField,"(x, y, z int32) result.Result",,todo,
-game,internal/game/domain/spell,Impact,IsAggressive,() bool,,todo,
+game,internal/game/domain/spell,HealEnv,NotifyAllCreatures,"(obj world.Object, kind int32, ignore world.Object)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,Impact,HandleCreature,(c *creature.Creature) result.Result,game/domain/spell (os impactos),wired,R9: inventário
+game,internal/game/domain/spell,Impact,HandleField,"(x, y, z int32) result.Result",game/domain/spell (os impactos),wired,R9: inventário
+game,internal/game/domain/spell,Impact,IsAggressive,() bool,game/domain/spell (os impactos),wired,R9: inventário
 game,internal/game/domain/spell,ImpactEnv,(embed) creature.CombatEnv,,,n/a,
-game,internal/game/domain/spell,ImpactEnv,CheckRight,"(id uint32, right int32) bool",,todo,
-game,internal/game/domain/spell,ImpactEnv,CreateField,"(x, y, z, fieldType int32, owner uint32, peaceful bool) result.Result",,todo,
-game,internal/game/domain/spell,ImpactEnv,CreateMonster,"(race, x, y, z, home int32, master uint32, showEffect bool) result.Result",,todo,
-game,internal/game/domain/spell,ImpactEnv,Damage,"(c, attacker *creature.Creature, damage, kind int32) (int32, result.Result)",,todo,
-game,internal/game/domain/spell,ImpactEnv,IsPeaceful,(c *creature.Creature) bool,,todo,
-game,internal/game/domain/spell,ImpactEnv,SearchSummonField,"(x, y, z *int32, maxDist int32) bool",,todo,
-game,internal/game/domain/spell,ImpactEnv,WorldType,() int32,,todo,
-game,internal/game/domain/spell,Log,Error,(text string),,todo,
+game,internal/game/domain/spell,ImpactEnv,CheckRight,"(id uint32, right int32) bool",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ImpactEnv,CreateField,"(x, y, z, fieldType int32, owner uint32, peaceful bool) result.Result",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ImpactEnv,CreateMonster,"(race, x, y, z, home int32, master uint32, showEffect bool) result.Result",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ImpactEnv,Damage,"(c, attacker *creature.Creature, damage, kind int32) (int32, result.Result)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ImpactEnv,IsPeaceful,(c *creature.Creature) bool,,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ImpactEnv,SearchSummonField,"(x, y, z *int32, maxDist int32) bool",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ImpactEnv,WorldType,() int32,,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,Log,Error,(text string),platform/logging.Logger,wired,R9: inventário
 game,internal/game/domain/spell,MoveEnv,(embed) FieldEnv,,,n/a,
-game,internal/game/domain/spell,MoveEnv,AnnounceChangedCreature,"(id uint32, kind int32)",,todo,
-game,internal/game/domain/spell,MoveEnv,IdentifyPlayer,"(name string, exact, ignoreGM bool) (int32, *creature.Creature)",,todo,
-game,internal/game/domain/spell,MoveEnv,Log,"(name, text string)",,todo,
-game,internal/game/domain/spell,MoveEnv,MarkPosition,"(name string) (x, y, z int32, ok bool)",,todo,
-game,internal/game/domain/spell,MoveEnv,Move,"(cr uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result",,todo,
-game,internal/game/domain/spell,MoveEnv,MovePossible,"(c *creature.Creature, x, y, z int32, execute, jump bool) bool",,todo,
-game,internal/game/domain/spell,MoveEnv,ObjectEffect,"(obj world.Object, effect int32)",,todo,
-game,internal/game/domain/spell,MoveEnv,SearchFreeField,"(x, y, z *int32, maxDist int32, houseID uint16, jump bool) bool",,todo,
-game,internal/game/domain/spell,MoveEnv,SendMessage,"(c *creature.Creature, mode int32, text string)",,todo,
+game,internal/game/domain/spell,MoveEnv,AnnounceChangedCreature,"(id uint32, kind int32)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,MoveEnv,IdentifyPlayer,"(name string, exact, ignoreGM bool) (int32, *creature.Creature)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,MoveEnv,Log,"(name, text string)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,MoveEnv,MarkPosition,"(name string) (x, y, z int32, ok bool)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,MoveEnv,Move,"(cr uint32, obj, dest world.Object, count int32, noMerge bool, ignore world.Object) result.Result",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,MoveEnv,MovePossible,"(c *creature.Creature, x, y, z int32, execute, jump bool) bool",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,MoveEnv,ObjectEffect,"(obj world.Object, effect int32)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,MoveEnv,SearchFreeField,"(x, y, z *int32, maxDist int32, houseID uint16, jump bool) bool",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,MoveEnv,SendMessage,"(c *creature.Creature, mode int32, text string)",,n/a,embutida em spell.SendEnv
 game,internal/game/domain/spell,SendEnv,(embed) CastEnv,,game/infrastructure/realm.magicEnv,n/a,
 game,internal/game/domain/spell,SendEnv,SendResult,"(p *creature.Creature, res result.Result)",game/infrastructure/realm.magicEnv,wired,R7b
 game,internal/game/domain/spell,ShapeEnv,(embed) Env,,,n/a,
 game,internal/game/domain/spell,ShapeEnv,(embed) ImpactEnv,,,n/a,
-game,internal/game/domain/spell,ShapeEnv,GraphicalEffect,"(x, y, z, effect int32)",,todo,
-game,internal/game/domain/spell,ShapeEnv,IsProtectionZone,"(x, y, z int32) bool",,todo,
-game,internal/game/domain/spell,ShapeEnv,MapContainerAt,"(x, y, z int32) world.Object",,todo,
-game,internal/game/domain/spell,ShapeEnv,Missile,"(from, to world.Object, missile int32)",,todo,
-game,internal/game/domain/spell,ShapeEnv,ObjectCoordinates,"(obj world.Object) (x, y, z int32)",,todo,
-game,internal/game/domain/spell,ShapeEnv,ThrowPossible,"(fx, fy, fz, tx, ty, tz, power int32) bool",,todo,
-game,internal/game/domain/world,Log,Error,(text string),,todo,
-game,internal/game/domain/world,Log,Print,"(level int32, text string)",,todo,
-game,internal/game/domain/world,ObjectCounter,Decrement,(),,todo,
-game,internal/game/domain/world,ObjectCounter,Increment,(),,todo,
-game,internal/game/domain/world,SwapStorage,Clear,(),,todo,
-game,internal/game/domain/world,SwapStorage,Delete,(number uint32),,todo,
-game,internal/game/domain/world,SwapStorage,Exists,(number uint32) bool,,todo,
-game,internal/game/domain/world,SwapStorage,Load,"(number uint32) (x, y, z int32, objects []Record, err error)",,todo,
-game,internal/game/domain/world,SwapStorage,Save,"(number uint32, x, y, z int32, objects []Record) error",,todo,
+game,internal/game/domain/spell,ShapeEnv,GraphicalEffect,"(x, y, z, effect int32)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ShapeEnv,IsProtectionZone,"(x, y, z int32) bool",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ShapeEnv,MapContainerAt,"(x, y, z int32) world.Object",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ShapeEnv,Missile,"(from, to world.Object, missile int32)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ShapeEnv,ObjectCoordinates,"(obj world.Object) (x, y, z int32)",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/spell,ShapeEnv,ThrowPossible,"(fx, fy, fz, tx, ty, tz, power int32) bool",,n/a,embutida em spell.SendEnv
+game,internal/game/domain/world,Log,Error,(text string),platform/logging.Logger,wired,R9: inventário
+game,internal/game/domain/world,Log,Print,"(level int32, text string)",platform/logging.Logger,wired,R9: inventário
+game,internal/game/domain/world,ObjectCounter,Decrement,(),game/infrastructure/realm.objectCounter,wired,R9: inventário
+game,internal/game/domain/world,ObjectCounter,Increment,(),game/infrastructure/realm.objectCounter,wired,R9: inventário
+game,internal/game/domain/world,SwapStorage,Clear,(),game/interfaces/persistence/swapfile.Dir,wired,R9: inventário
+game,internal/game/domain/world,SwapStorage,Delete,(number uint32),game/interfaces/persistence/swapfile.Dir,wired,R9: inventário
+game,internal/game/domain/world,SwapStorage,Exists,(number uint32) bool,game/interfaces/persistence/swapfile.Dir,wired,R9: inventário
+game,internal/game/domain/world,SwapStorage,Load,"(number uint32) (x, y, z int32, objects []Record, err error)",game/interfaces/persistence/swapfile.Dir,wired,R9: inventário
+game,internal/game/domain/world,SwapStorage,Save,"(number uint32, x, y, z int32, objects []Record) error",game/interfaces/persistence/swapfile.Dir,wired,R9: inventário
 game,internal/game/infrastructure/filestore,ProcessEnv,BanishmentReason,(reason int32) string,game/infrastructure/realm.writerEnv,wired,R4b; SavePlayerPoolSlots com o pool na R4c
 game,internal/game/infrastructure/filestore,ProcessEnv,Log,"(file, text string)",game/infrastructure/realm.writerEnv,wired,R4b; SavePlayerPoolSlots com o pool na R4c
 game,internal/game/infrastructure/filestore,ProcessEnv,Print,"(level int32, text string)",game/infrastructure/realm.writerEnv,wired,R4b; SavePlayerPoolSlots com o pool na R4c
@@ -882,8 +882,8 @@ game,internal/game/infrastructure/realm,Network,Terminal,"(s encode.Sink) (typ, 
 game,internal/game/interfaces/persistence/monsterscript,HomeEnv,(embed) monster.HomeEnv,,game/infrastructure/realm.homeEnv,n/a,
 game,internal/game/interfaces/persistence/monsterscript,HomeEnv,IsOnMap,"(x, y, z int32) bool",game/infrastructure/realm.homeEnv,verified,R4c: boot do InitCr
 game,internal/game/interfaces/persistence/monsterscript,HomeEnv,Script,() script.Env,game/infrastructure/realm.homeEnv,verified,R4c: boot do InitCr
-game,internal/game/interfaces/persistence/monsterscript,Log,Error,(text string),,todo,
-game,internal/game/interfaces/persistence/monsterscript,Log,Print,"(level int32, text string)",,todo,
+game,internal/game/interfaces/persistence/monsterscript,Log,Error,(text string),platform/logging.Logger,wired,R9: inventário
+game,internal/game/interfaces/persistence/monsterscript,Log,Print,"(level int32, text string)",platform/logging.Logger,wired,R9: inventário
 game,internal/game/interfaces/persistence/moveusefile,Env,AddDynamicString,(text string) uint32,game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
 game,internal/game/interfaces/persistence/moveusefile,Env,Catalog,() *item.Catalog,game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
 game,internal/game/interfaces/persistence/moveusefile,Env,Error,(text string),game/infrastructure/realm.moveuseEnv,verified,R4a: boot dos módulos de dados
@@ -1078,12 +1078,12 @@ game,internal/game/interfaces/protocol/decode,ReportEnv,Terminal,"(c Conn) (typ,
 game,internal/game/interfaces/protocol/decode,UseEnv,CreatureByID,(id uint32) *creature.Creature,game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,UseEnv,ToDoUseObjects,"(p *creature.Creature, count uint8, obj, obj2 world.Object) error",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,UseEnv,ViewOrigin,"(c Conn) (dx, dy int32)",game/infrastructure/realm.cmdEnv,wired,R7b
-game,internal/game/interfaces/protocol/encode,EditEnv,Attribute,"(obj world.Object, a item.InstanceAttribute) uint32",,todo,
-game,internal/game/interfaces/protocol/encode,EditEnv,Exists,(obj world.Object) bool,,todo,
-game,internal/game/interfaces/protocol/encode,EditEnv,Player,(s Sink) *creature.Creature,,todo,
-game,internal/game/interfaces/protocol/encode,EditEnv,Spellbook,(id uint32) string,,todo,
-game,internal/game/interfaces/protocol/encode,EditEnv,Text,"(n uint32) (string, bool)",,todo,
-game,internal/game/interfaces/protocol/encode,EditEnv,Type,(obj world.Object) item.ObjectType,,todo,
+game,internal/game/interfaces/protocol/encode,EditEnv,Attribute,"(obj world.Object, a item.InstanceAttribute) uint32",game/infrastructure/realm.editEnv,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,EditEnv,Exists,(obj world.Object) bool,game/infrastructure/realm.editEnv,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,EditEnv,Player,(s Sink) *creature.Creature,game/infrastructure/realm.editEnv,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,EditEnv,Spellbook,(id uint32) string,game/infrastructure/realm.editEnv,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,EditEnv,Text,"(n uint32) (string, bool)",game/infrastructure/realm.editEnv,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,EditEnv,Type,(obj world.Object) item.ObjectType,game/infrastructure/realm.editEnv,wired,R9: inventário
 game,internal/game/interfaces/protocol/encode,ItemEnv,(embed) MapEnv,,game/infrastructure/realm.mapEnv,n/a,
 game,internal/game/interfaces/protocol/encode,ItemEnv,BodyObject,"(id uint32, pos int32) world.Object",game/infrastructure/realm.mapEnv,wired,R7a
 game,internal/game/interfaces/protocol/encode,ItemEnv,ConnPlayer,(v Viewer) *creature.Creature,game/infrastructure/realm.mapEnv,wired,R7a
@@ -1093,22 +1093,22 @@ game,internal/game/interfaces/protocol/encode,ItemEnv,CountInContainer,(con worl
 game,internal/game/interfaces/protocol/encode,ItemEnv,FirstContainerObject,(con world.Object) world.Object,game/infrastructure/realm.mapEnv,wired,R7a
 game,internal/game/interfaces/protocol/encode,ItemEnv,OpenContainer,"(p *creature.Creature, window int32) world.Object",game/infrastructure/realm.mapEnv,wired,R7a
 game,internal/game/interfaces/protocol/encode,ItemEnv,PlayerByID,(id uint32) *creature.Creature,game/infrastructure/realm.mapEnv,wired,R7a
-game,internal/game/interfaces/protocol/encode,Log,Error,(text string),,todo,
+game,internal/game/interfaces/protocol/encode,Log,Error,(text string),,n/a,embutida em encode.ItemEnv
 game,internal/game/interfaces/protocol/encode,MapEnv,(embed) Log,,,n/a,
-game,internal/game/interfaces/protocol/encode,MapEnv,Attribute,"(obj world.Object, a item.InstanceAttribute) uint32",,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,CreatureByID,(id uint32) *creature.Creature,,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,CreatureByObject,(obj world.Object) *creature.Creature,,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,Exists,(obj world.Object) bool,,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,FirstObject,"(x, y, z int32) world.Object",,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,Health,(c *creature.Creature) int32,,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,Light,"(c *creature.Creature) (brightness, color int32)",,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,LiquidColor,(liquid uint32) int32,,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,Next,(obj world.Object) world.Object,,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,PartyMark,"(c *creature.Creature, v Viewer) uint8",,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,PlayerkillingMark,"(c *creature.Creature, v Viewer) uint8",,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,RNum,(obj world.Object) int32,,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,Speed,(c *creature.Creature) int32,,todo,
-game,internal/game/interfaces/protocol/encode,MapEnv,Type,(obj world.Object) item.ObjectType,,todo,
+game,internal/game/interfaces/protocol/encode,MapEnv,Attribute,"(obj world.Object, a item.InstanceAttribute) uint32",,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,CreatureByID,(id uint32) *creature.Creature,,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,CreatureByObject,(obj world.Object) *creature.Creature,,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,Exists,(obj world.Object) bool,,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,FirstObject,"(x, y, z int32) world.Object",,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,Health,(c *creature.Creature) int32,,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,Light,"(c *creature.Creature) (brightness, color int32)",,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,LiquidColor,(liquid uint32) int32,,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,Next,(obj world.Object) world.Object,,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,PartyMark,"(c *creature.Creature, v Viewer) uint8",,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,PlayerkillingMark,"(c *creature.Creature, v Viewer) uint8",,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,RNum,(obj world.Object) int32,,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,Speed,(c *creature.Creature) int32,,n/a,embutida em encode.ItemEnv
+game,internal/game/interfaces/protocol/encode,MapEnv,Type,(obj world.Object) item.ObjectType,,n/a,embutida em encode.ItemEnv
 game,internal/game/interfaces/protocol/encode,PlayerEnv,ChannelAvailable,"(channel int32, id uint32) bool",game/infrastructure/realm.sendEnv,wired,R7a
 game,internal/game/interfaces/protocol/encode,PlayerEnv,ChannelName,"(channel int32, id uint32) (string, bool)",game/infrastructure/realm.sendEnv,wired,R7a
 game,internal/game/interfaces/protocol/encode,PlayerEnv,CheckRight,"(id uint32, right int32) bool",game/infrastructure/realm.sendEnv,verified,R7a: laço do jogo
@@ -1119,7 +1119,7 @@ game,internal/game/interfaces/protocol/encode,PlayerEnv,Player,(s Sink) *creatur
 game,internal/game/interfaces/protocol/encode,PlayerEnv,Skill,"(p *creature.Creature, nr int32) SkillView",game/infrastructure/realm.sendEnv,verified,R7a: laço do jogo
 game,internal/game/interfaces/protocol/encode,RefreshEnv,(embed) MapEnv,,,n/a,
 game,internal/game/interfaces/protocol/encode,RefreshEnv,(embed) PlayerEnv,,,n/a,
-game,internal/game/interfaces/protocol/encode,RefreshEnv,Ambiente,"() (brightness, color int32)",,todo,
+game,internal/game/interfaces/protocol/encode,RefreshEnv,Ambiente,"() (brightness, color int32)",game/infrastructure/realm.sessionEnv,wired,R9: inventário
 game,internal/game/interfaces/protocol/encode,SessionEnv,Ambiente,"() (brightness, color int32)",game/infrastructure/realm.sessionEnv,verified,R5: laço do jogo
 game,internal/game/interfaces/protocol/encode,SessionEnv,Beat,() int32,game/infrastructure/realm.sessionEnv,wired,R5
 game,internal/game/interfaces/protocol/encode,SessionEnv,ChannelSubscribed,"(channel int32, id uint32) bool",game/infrastructure/realm.sessionEnv,wired,R7b
@@ -1134,36 +1134,36 @@ game,internal/game/interfaces/protocol/encode,Sink,Finish,(),network/infrastruct
 game,internal/game/interfaces/protocol/encode,Sink,Quad,(v uint32),network/infrastructure/dispatch.Sink,wired,R8: TestNetworkGameSession
 game,internal/game/interfaces/protocol/encode,Sink,Text,(s string),network/infrastructure/dispatch.Sink,wired,R8: TestNetworkGameSession
 game,internal/game/interfaces/protocol/encode,Sink,Word,(v uint16),network/infrastructure/dispatch.Sink,wired,R8: TestNetworkGameSession
-game,internal/game/interfaces/protocol/encode,SkillView,Exp,() int32,,todo,
-game,internal/game/interfaces/protocol/encode,SkillView,Get,() int32,,todo,
-game,internal/game/interfaces/protocol/encode,SkillView,GetProgress,() int32,,todo,
-game,internal/game/interfaces/protocol/encode,SkillView,Max,() int32,,todo,
+game,internal/game/interfaces/protocol/encode,SkillView,Exp,() int32,game/infrastructure/realm.skillView,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,SkillView,Get,() int32,game/infrastructure/realm.skillView,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,SkillView,GetProgress,() int32,game/infrastructure/realm.skillView,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,SkillView,Max,() int32,game/infrastructure/realm.skillView,wired,R9: inventário
 game,internal/game/interfaces/protocol/encode,Viewer,(embed) Sink,,,n/a,
-game,internal/game/interfaces/protocol/encode,Viewer,IsVisible,"(x, y, z int32) bool",,todo,
-game,internal/game/interfaces/protocol/encode,Viewer,KnownCreature,"(id uint32, update bool) int32",,todo,
-game,internal/game/interfaces/protocol/encode,Viewer,NewKnownCreature,(id uint32) uint32,,todo,
-game,internal/game/interfaces/protocol/encode,Viewer,Position,"() (x, y, z int32)",,todo,
-game,internal/game/interfaces/protocol/encode,Viewer,ViewOrigin,"() (dx, dy int32)",,todo,
-game,internal/game/interfaces/protocol/encode,Viewer,ViewSize,"() (w, h int32)",,todo,
-kernel,internal/kernel,Clock,Now,() time.Time,,todo,
-kernel,internal/kernel,RandomSource,Int31,() int32,,todo,
-kernel,internal/kernel/stream,ByteReader,ReadByte,"() (byte, error)",,todo,
-kernel,internal/kernel/stream,ByteWriter,WriteByte,(b byte) error,,todo,
+game,internal/game/interfaces/protocol/encode,Viewer,IsVisible,"(x, y, z int32) bool",network/infrastructure/dispatch.Sink,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,Viewer,KnownCreature,"(id uint32, update bool) int32",network/infrastructure/dispatch.Sink,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,Viewer,NewKnownCreature,(id uint32) uint32,network/infrastructure/dispatch.Sink,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,Viewer,Position,"() (x, y, z int32)",network/infrastructure/dispatch.Sink,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,Viewer,ViewOrigin,"() (dx, dy int32)",network/infrastructure/dispatch.Sink,wired,R9: inventário
+game,internal/game/interfaces/protocol/encode,Viewer,ViewSize,"() (w, h int32)",network/infrastructure/dispatch.Sink,wired,R9: inventário
+kernel,internal/kernel,Clock,Now,() time.Time,game/infrastructure/realm.clockSource,wired,R9: inventário
+kernel,internal/kernel,RandomSource,Int31,() int32,platform/glibcrand.Source,wired,R9: inventário
+kernel,internal/kernel/stream,ByteReader,ReadByte,"() (byte, error)",kernel/stream.ReadBuffer,wired,R9: inventário
+kernel,internal/kernel/stream,ByteWriter,WriteByte,(b byte) error,kernel/stream.WriteBuffer,wired,R9: inventário
 kernel,internal/kernel/stream,ReadFile,(embed) io.Closer,,,n/a,
 kernel,internal/kernel/stream,ReadFile,(embed) io.Reader,,,n/a,
 kernel,internal/kernel/stream,ReadFile,(embed) io.Seeker,,,n/a,
-kernel,internal/kernel/stream,Reader,EOF,() bool,,todo,
-kernel,internal/kernel/stream,Reader,ReadByte,"() (byte, error)",,todo,
-kernel,internal/kernel/stream,Reader,ReadBytes,(dst []byte) error,,todo,
-kernel,internal/kernel/stream,Reader,ReadQuad,"() (uint32, error)",,todo,
-kernel,internal/kernel/stream,Reader,ReadWord,"() (uint16, error)",,todo,
-kernel,internal/kernel/stream,Reader,Skip,(n int32) error,,todo,
+kernel,internal/kernel/stream,Reader,EOF,() bool,kernel/stream.ReadBuffer,wired,R9: inventário
+kernel,internal/kernel/stream,Reader,ReadByte,"() (byte, error)",kernel/stream.ReadBuffer,wired,R9: inventário
+kernel,internal/kernel/stream,Reader,ReadBytes,(dst []byte) error,kernel/stream.ReadBuffer,wired,R9: inventário
+kernel,internal/kernel/stream,Reader,ReadQuad,"() (uint32, error)",kernel/stream.ReadBuffer,wired,R9: inventário
+kernel,internal/kernel/stream,Reader,ReadWord,"() (uint16, error)",kernel/stream.ReadBuffer,wired,R9: inventário
+kernel,internal/kernel/stream,Reader,Skip,(n int32) error,kernel/stream.ReadBuffer,wired,R9: inventário
 kernel,internal/kernel/stream,WriteFile,(embed) io.Closer,,,n/a,
 kernel,internal/kernel/stream,WriteFile,(embed) io.Writer,,,n/a,
-kernel,internal/kernel/stream,Writer,WriteByte,(b byte) error,,todo,
-kernel,internal/kernel/stream,Writer,WriteBytes,(src []byte) error,,todo,
-kernel,internal/kernel/stream,Writer,WriteQuad,(v uint32) error,,todo,
-kernel,internal/kernel/stream,Writer,WriteWord,(v uint16) error,,todo,
+kernel,internal/kernel/stream,Writer,WriteByte,(b byte) error,kernel/stream.WriteBuffer,wired,R9: inventário
+kernel,internal/kernel/stream,Writer,WriteBytes,(src []byte) error,kernel/stream.WriteBuffer,wired,R9: inventário
+kernel,internal/kernel/stream,Writer,WriteQuad,(v uint32) error,kernel/stream.WriteBuffer,wired,R9: inventário
+kernel,internal/kernel/stream,Writer,WriteWord,(v uint16) error,kernel/stream.WriteBuffer,wired,R9: inventário
 network,internal/network/domain/communication,Env,InitLog,(name string),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
 network,internal/network/domain/communication,Env,Log,"(file, text string)",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
 network,internal/network/domain/communication,Env,NewbiesOnline,() int32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
@@ -1298,29 +1298,29 @@ network,internal/network/infrastructure/dispatch,Game,WorldLimits,"() (maxPlayer
 network,internal/network/infrastructure/tcpserver,Threads,Current,() *posix.Thread,game/infrastructure/realm.Threads,wired,R8: TestNetworkGameSession
 network,internal/network/infrastructure/tcpserver,Threads,Join,(id uint32),game/infrastructure/realm.Threads,wired,R8: TestNetworkGameSession
 network,internal/network/infrastructure/tcpserver,Threads,Start,(fn func()) uint32,game/infrastructure/realm.Threads,wired,R8: TestNetworkGameSession
-platform,internal/platform/fsutil,ErrorLogger,Error,(text string),,todo,
+platform,internal/platform/fsutil,ErrorLogger,Error,(text string),platform/logging.Logger,wired,R9: inventário
 platform,internal/platform/logging,Clock,CTime,() string,game/infrastructure/realm.protocolClock,verified,R4b
 platform,internal/platform/logging,Clock,Local,"() (year, mon, mday, hour, min, sec int32)",game/infrastructure/realm.protocolClock,verified,R4b
 platform,internal/platform/logging,Clock,Round,() uint32,game/infrastructure/realm.protocolClock,verified,R4b
 platform,internal/platform/logging,Files,Append,"(path, text string) (opened bool, closeErrno int32)",game/infrastructure/realm.protocolFiles,verified,R4b: game.log no boot
 platform,internal/platform/logging,Semaphore,Down,(),platform/threads.Semaphore,verified,R4b
 platform,internal/platform/logging,Semaphore,Up,(),platform/threads.Semaphore,verified,R4b
-platform,internal/platform/mail,ErrorLogger,Error,(text string),,todo,
-platform,internal/platform/shm,Semaphore,Down,(),,todo,
-platform,internal/platform/shm,Semaphore,Up,(),,todo,
-platform,internal/platform/shm,SysV,Attach,"(id int32) ([]byte, bool)",,todo,
-platform,internal/platform/shm,SysV,Detach,(mem []byte) bool,,todo,
-platform,internal/platform/shm,SysV,Get,"(key, size, flags int32) (id, errno int32)",,todo,
-platform,internal/platform/shm,SysV,Getpid,() int32,,todo,
-platform,internal/platform/shm,SysV,Remove,(id int32) bool,,todo,
-platform,internal/platform/sigaction,System,Sigaction,"(sig int32, handler uintptr, flags uint32) (old uintptr, ok bool)",,todo,
-platform,internal/platform/threads,Posix,Create,"(start func(), attr *Attr) (id uint32, errno int32)",,todo,
-platform,internal/platform/threads,Posix,Detach,(id uint32),,todo,
-platform,internal/platform/threads,Posix,Exit,(value *int32),,todo,
-platform,internal/platform/threads,Posix,Join,(id uint32) *int32,,todo,
-platform,internal/platform/threads,Posix,Sleep,(s int32),,todo,
-platform,internal/platform/threads,Posix,Usleep,(us int32),,todo,
-platform,internal/platform/threads,Posix,Yield,(),,todo,
+platform,internal/platform/mail,ErrorLogger,Error,(text string),platform/logging.Logger,wired,R9: inventário
+platform,internal/platform/shm,Semaphore,Down,(),platform/threads.Semaphore,wired,R9: inventário
+platform,internal/platform/shm,Semaphore,Up,(),platform/threads.Semaphore,wired,R9: inventário
+platform,internal/platform/shm,SysV,Attach,"(id int32) ([]byte, bool)",platform/shm.LocalSysV,wired,R9: inventário
+platform,internal/platform/shm,SysV,Detach,(mem []byte) bool,platform/shm.LocalSysV,wired,R9: inventário
+platform,internal/platform/shm,SysV,Get,"(key, size, flags int32) (id, errno int32)",platform/shm.LocalSysV,wired,R9: inventário
+platform,internal/platform/shm,SysV,Getpid,() int32,platform/shm.LocalSysV,wired,R9: inventário
+platform,internal/platform/shm,SysV,Remove,(id int32) bool,platform/shm.LocalSysV,wired,R9: inventário
+platform,internal/platform/sigaction,System,Sigaction,"(sig int32, handler uintptr, flags uint32) (old uintptr, ok bool)",,n/a,sem uso no runtime (o realm usa o posix.SetDisposition)
+platform,internal/platform/threads,Posix,Create,"(start func(), attr *Attr) (id uint32, errno int32)",,n/a,sem uso no runtime (as threads do realm são goroutines com posix.Thread)
+platform,internal/platform/threads,Posix,Detach,(id uint32),,n/a,sem uso no runtime (as threads do realm são goroutines com posix.Thread)
+platform,internal/platform/threads,Posix,Exit,(value *int32),,n/a,sem uso no runtime (as threads do realm são goroutines com posix.Thread)
+platform,internal/platform/threads,Posix,Join,(id uint32) *int32,,n/a,sem uso no runtime (as threads do realm são goroutines com posix.Thread)
+platform,internal/platform/threads,Posix,Sleep,(s int32),,n/a,sem uso no runtime (as threads do realm são goroutines com posix.Thread)
+platform,internal/platform/threads,Posix,Usleep,(us int32),,n/a,sem uso no runtime (as threads do realm são goroutines com posix.Thread)
+platform,internal/platform/threads,Posix,Yield,(),,n/a,sem uso no runtime (as threads do realm são goroutines com posix.Thread)
 session,internal/session/application/port,AccountStore,Account,"(number uint32) (account.Account, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
 session,internal/session/application/port,AccountStore,AddBuddy,"(accountNumber, buddy uint32) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
 session,internal/session/application/port,AccountStore,AddKillStatistics,"(world string, stats []KillStatistic) error",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
@@ -1365,8 +1365,8 @@ session,internal/session/application/port,AccountStore,VerifyPassword,"(number u
 session,internal/session/application/port,AccountStore,World,"(name string) (World, error)",session/infrastructure/accountdb.Store,wired,R3a: testes sobre SQLite em memória
 session,internal/session/infrastructure/accountdb,querier,Query,"(query string, args ...any) (*sql.Rows, error)",,n/a,"auxiliar interno do accountdb, não é porta"
 session,internal/session/infrastructure/accountdb,scanner,Scan,(dest ...any) error,,n/a,"auxiliar interno do accountdb, não é porta"
-session,internal/session/interfaces/querymanager,Env,Error,(text string),,todo,
-session,internal/session/interfaces/querymanager,Env,Print,"(level int32, text string)",,todo,
+session,internal/session/interfaces/querymanager,Env,Error,(text string),cmd/gameserver/serve.qmLog,wired,R9: inventário
+session,internal/session/interfaces/querymanager,Env,Print,"(level int32, text string)",cmd/gameserver/serve.qmLog,wired,R9: inventário
 session,internal/session/interfaces/querymanager,OS,Close,"(fd int32) (ret, errno int32)",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
 session,internal/session/interfaces/querymanager,OS,Connect,"(fd int32, addr uint32, port int32) int32",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
 session,internal/session/interfaces/querymanager,OS,DelayThread,"(s, ms int32)",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
@@ -1375,5 +1375,5 @@ session,internal/session/interfaces/querymanager,OS,Poll,"(fd, ms int32) int32",
 session,internal/session/interfaces/querymanager,OS,Read,"(fd int32, p []byte) (n, errno int32)",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
 session,internal/session/interfaces/querymanager,OS,Resolve,"(host string) (addr uint32, resolved bool)",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
 session,internal/session/interfaces/querymanager,OS,Write,"(fd int32, p []byte) (n, errno int32)",session/infrastructure/qmclient.Local; qmclient.TCP,verified,R3b: ida e volta dos 47 comandos (Local); TCP sobre platform/posix
-session,internal/session/interfaces/querymanager,Semaphore,Down,(),,todo,
-session,internal/session/interfaces/querymanager,Semaphore,Up,(),,todo,
+session,internal/session/interfaces/querymanager,Semaphore,Down,(),platform/threads.Semaphore,wired,R9: inventário
+session,internal/session/interfaces/querymanager,Semaphore,Up,(),platform/threads.Semaphore,wired,R9: inventário

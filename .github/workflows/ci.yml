@@ -28,3 +28,35 @@ jobs:
       # (TIBIA_GAME_BIN) são pulados; os de glibc/printf rodam.
       - name: Build, lint e testes
         run: make ci PYTHON=python
+
+  docker-smoke:
+    # O gameserver no Docker (R9): o compose sobe o container com o mundo
+    # sintético e a conta de exemplo; o cliente 7.72 sintético pede a lista
+    # ao login server, entra no jogo, fala e sai.
+    runs-on: ubuntu-latest
+    needs: build-lint-test
+    env:
+      GAMESERVER_EXAMPLE_PASSWORD: smokepw
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Subir o compose
+        run: docker compose up -d --build
+
+      - name: Cliente sintético
+        run: |
+          for i in $(seq 1 60); do
+            docker compose cp gameserver:/data/save/rsa.pem ./rsa.pem && break
+            sleep 2
+          done
+          SMOKE_PASSWORD=smokepw go run ./tools/smoke -key rsa.pem -account 111111 -char "Amy Synth"
+
+      - name: Logs e limpeza
+        if: always()
+        run: |
+          docker compose logs --no-color | tail -200
+          docker compose down -v

@@ -84,6 +84,10 @@ type Network struct {
 	// testes usam a 0, a livre).
 	PortOverride bool
 	Port         int32
+	// Bind, se não vazio, troca o endereço em que o servidor escuta (o do
+	// mundo continua o que o login server anuncia: no Docker o jogo escuta
+	// em 0.0.0.0 e anuncia 127.0.0.1).
+	Bind string
 
 	comm  communication.Comm
 	thr   communication.Threads
@@ -145,6 +149,9 @@ func (n *Network) Init(module string) error {
 		n.thr.BindAddress, n.thr.GamePort = n.Game.GameAddress()
 		if n.PortOverride {
 			n.thr.GamePort = n.Port
+		}
+		if n.Bind != "" {
+			n.thr.BindAddress = n.Bind
 		}
 		n.login = communication.LoginConfig{PrivateWorld: n.Game.PrivateWorld(), TerminalVersion: TerminalVersion}
 		return n.comm.InitCommunication(&n.thr, ioEnv{n}, n.os()) // origin: InitCommunication (communication.c)

@@ -1,0 +1,26 @@
+# Um serviço só: o login server (7171) e o jogo (7172); o QueryManager é
+# interno ao processo e não abre porta. Na primeira subida, com o volume
+# vazio, o mundo sintético da imagem é copiado para ele, e o -example cria
+# o mundo no banco e a conta de exemplo (a senha vem do ambiente).
+services:
+  gameserver:
+    build: .
+    image: tibia-go/gameserver:local
+    command: ["-example", "-public-ip", "${GAMESERVER_PUBLIC_IP:-127.0.0.1}",
+              "-example-account", "111111", "-example-chars", "Amy Synth,Bob Synth"]
+    environment:
+      GAMESERVER_EXAMPLE_PASSWORD: ${GAMESERVER_EXAMPLE_PASSWORD:-}
+    ports:
+      - "7171:7171"
+      - "7172:7172"
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    # o SIGTERM do original é o desligamento planejado (fecha o jogo e
+    # marca o reinício para alguns minutos depois, com avisos); o SIGQUIT
+    # termina na hora e grava o mapa (o DefaultHandler do main.c)
+    stop_signal: SIGQUIT
+    stop_grace_period: 60s
+
+volumes:
+  data:

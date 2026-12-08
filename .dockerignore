@@ -1,0 +1,15 @@
+# Só o que o build precisa entra no contexto; dados reais, chaves e
+# credenciais nunca (specs/07-runtime.md, 5.7).
+*
+!go.mod
+!go.sum
+!cmd/
+!internal/
+!test/fixtures/world/
+**/*.pem
+**/*.key
+**/.ssh
+**/.bash_history
+**/.lftp
+**/accounts.db
+**/*.usr

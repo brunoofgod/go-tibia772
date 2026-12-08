@@ -112,7 +112,7 @@ func (r *Realm) initMap() error {
 		Remove: func(p string) { _ = os.Remove(p) },
 		Log:    r.Log.Error,
 	}
-	r.Store = world.NewStore(r.MapConfig, r.Catalog, r.Strings, r.Swap, func() uint32 { return r.Round }, r.Log, nil)
+	r.Store = world.NewStore(r.MapConfig, r.Catalog, r.Strings, r.Swap, func() uint32 { return r.Round }, r.Log, objectCounter{r})
 	r.Sectors = &sectorfile.Map{
 		Path: r.Path(r.Config.MapPath), Env: r.Script, List: listDir, Log: r.Log, Types: r.Catalog,
 		OrigPath: r.Path(r.Config.OrigMapPath),
@@ -149,4 +149,19 @@ func (e moveuseEnv) AddDynamicString(s string) uint32 { // origin: AddDynamicStr
 		e.r.Log.Error(err.Error())
 	}
 	return n
+}
+
+// objectCounter é a contagem dos objetos na SHM (o monitor a lê); sem a
+// SHM (os testes dos módulos), nada.
+type objectCounter struct{ r *Realm }
+
+func (c objectCounter) Increment() { // origin: IncrementObjectCounter (shm.c)
+	if c.r.SHM != nil {
+		c.r.SHM.IncrementObjectCounter()
+	}
+}
+func (c objectCounter) Decrement() { // origin: DecrementObjectCounter (shm.c)
+	if c.r.SHM != nil {
+		c.r.SHM.DecrementObjectCounter()
+	}
 }

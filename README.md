@@ -50,3 +50,23 @@ go run ./tools/archlint
 O `archlint` também repete a Dependency Rule do go-cleanarch, por isso funciona como checagem local no Windows. O go-cleanarch continua sendo a referência e roda no CI Linux.
 
 > **Não confie no go-cleanarch no Windows.** Testado com v1.2.1: com uma violação proposital, ele sai com código 0. No WSL/Linux ele detecta corretamente.
+
+## Rodar o servidor (Docker)
+
+Um container só, com o mundo sintético e uma conta de exemplo (111111, com os personagens Amy Synth e Bob Synth). A senha da conta vem do ambiente:
+
+```powershell
+$env:GAMESERVER_EXAMPLE_PASSWORD = "escolha-uma-senha"; docker compose up -d --build
+```
+
+O login server fica em `localhost:7171` e o jogo em `localhost:7172`. Na primeira subida, o servidor gera a chave RSA em `/data/save/rsa.pem` (no volume) e imprime o módulo público, que o cliente 7.72 precisa usar. Para conferir o servidor com o cliente sintético:
+
+```powershell
+docker compose cp gameserver:/data/save/rsa.pem ./rsa.pem
+```
+
+```powershell
+$env:SMOKE_PASSWORD = $env:GAMESERVER_EXAMPLE_PASSWORD; go run ./tools/smoke -key rsa.pem -account 111111 -char "Amy Synth"
+```
+
+O `docker compose stop` manda o SIGQUIT, que no original termina na hora e grava o mapa. O mundo real do operador entra montado em `/data`, no lugar do sintético. A imagem não traz nenhum dado do servidor original.
