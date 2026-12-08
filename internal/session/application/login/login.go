@@ -14,12 +14,17 @@ import (
 // e a porta do mundo de cada um. Os textos das recusas são os do login do
 // jogo (communication.c) quando o motivo é o mesmo.
 
-// ClientVersion é a única versão aceita.
-const ClientVersion = 772
+// ClientVersion é a versão do servidor; MinClientVersion é a menor aceita.
+// O protocolo de login do 7.70 é o mesmo do 7.72, e o jogo também aceita a
+// partir de 770 (TerminalVersion em network/infrastructure/dispatch).
+const (
+	ClientVersion    = 772
+	MinClientVersion = 770
+)
 
 // Os textos das recusas.
 const (
-	MsgWrongVersion    = "Only clients with protocol 7.72 allowed!"
+	MsgWrongVersion    = "Only clients with protocol 7.7 allowed!"
 	MsgWrongPassword   = "Accountnumber or password is not correct."
 	MsgAccountBlocked  = "Account disabled for five minutes. Please wait."
 	MsgIPBlocked       = "IP address blocked for 30 minutes. Please wait."
@@ -62,7 +67,7 @@ func fail(msg string) Answer { return Answer{Error: msg} }
 // CharacterList confere a versão, a conta e a senha (com o bloqueio por
 // tentativas, como no QueryManager) e devolve a lista.
 func (s *Service) CharacterList(version uint16, number uint32, password, ip string) Answer {
-	if version != ClientVersion {
+	if version < MinClientVersion || version > ClientVersion {
 		return fail(MsgWrongVersion)
 	}
 	now := s.Now()

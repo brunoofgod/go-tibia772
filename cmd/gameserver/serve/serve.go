@@ -161,7 +161,7 @@ func Start(o Options) (*Server, error) {
 		Log: func(text string) { log.Print(2, text) },
 		Status: func() protocol.StatusInfo {
 			return protocol.StatusInfo{ServerName: r.Config.WorldName, Port: 7171, PlayersOnline: int(r.NetGame().PlayersOnline()),
-				PlayersMax: int(r.MaxPlayers), ClientVersion: "7.72"}
+				PlayersMax: int(r.MaxPlayers), ClientVersion: "7.7"}
 		}}
 	addr, err := s.Login.Listen(o.LoginAddr)
 	if err != nil {
