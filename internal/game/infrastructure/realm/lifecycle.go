@@ -1,7 +1,9 @@
 package realm
 
 import (
+	"errors"
 	"fmt"
+	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
 	"io"
 	"os"
 	"strconv"
@@ -30,8 +32,9 @@ type Network interface {
 	// Exit deles.
 	Init(module string) error
 	Exit(module string)
-	// ReceiveData é o ReceiveData: os comandos que chegaram.
-	ReceiveData()
+	// ReceiveData é o ReceiveData: os comandos que chegaram. O RESULT que
+	// escapa de um comando sobe (no original, até o main).
+	ReceiveData() error
 	// o que a batida pede à rede (R5)
 	ProcessConnections() // connections.c
 	NetLoadCheck()       // communication.c
@@ -214,8 +217,15 @@ func (e lifecycleEnv) LogoutAllPlayers()                         { e.r.logoutAll
 
 // ReceiveData é o ReceiveData (a rede, R8).
 func (e lifecycleEnv) ReceiveData() {
-	if e.r.Net != nil {
-		e.r.Net.ReceiveData()
+	if e.r.Net == nil {
+		return
+	}
+	if err := e.r.Net.ReceiveData(); err != nil {
+		var res result.Result
+		if errors.As(err, &res) {
+			panic(&gameloop.Exception{Kind: 4, Value: int32(res)})
+		}
+		panic(err)
 	}
 }
 

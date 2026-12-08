@@ -117,8 +117,8 @@ func (q *lgQMgr) Close()          { q.w.rec(map[string]any{"fn": "QMClose"}) }
 func (q *lgQMgr) DecrementIsOnline(id uint32) {
 	q.w.rec(map[string]any{"fn": "decrementIsOnline", "this": uint32(lgQM), "id": id})
 }
-func (q *lgQMgr) LoginGame(account uint32, name, password, ip string, private, gm bool) (int32, communication.LoginData) {
-	q.w.rec(map[string]any{"fn": "loginGame", "account": account, "name": fromLatin1(name), "password": fromLatin1(password),
+func (q *lgQMgr) LoginGame(account uint32, name *string, password, ip string, private, gm bool) (int32, communication.LoginData) {
+	q.w.rec(map[string]any{"fn": "loginGame", "account": account, "name": fromLatin1(*name), "password": fromLatin1(password),
 		"ip": ip, "private": b01(private), "zero": 0, "gm": b01(gm)})
 	ret := int32(0)
 	if len(q.w.loginRet) > 0 {

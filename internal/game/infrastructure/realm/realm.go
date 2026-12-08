@@ -13,6 +13,7 @@ package realm
 
 import (
 	"errors"
+	"github.com/brunoofgod/go-tibia772/internal/platform/posix"
 	"os"
 	"path/filepath"
 
@@ -91,6 +92,7 @@ func New(root string, log *logging.Logger) *Realm {
 	r.MoveUse = &moveuse.Database{}
 	r.GamePid = int32(os.Getpid()) // a thread do jogo é a principal
 	r.Threads.Base = r.GamePid
+	r.Threads.Kernel = func() *posix.Kernel { return r.Kernel }
 	return r
 }
 

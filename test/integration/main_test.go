@@ -42,7 +42,7 @@ func (n *fakeNet) Init(m string) error {
 	return nil
 }
 func (n *fakeNet) Exit(m string)       { n.mu.Lock(); n.log = append(n.log, m); n.mu.Unlock() }
-func (n *fakeNet) ReceiveData()        {}
+func (n *fakeNet) ReceiveData() error  { return nil }
 func (n *fakeNet) ProcessConnections() { n.process++ }
 func (n *fakeNet) NetLoadCheck()       { n.check++ }
 func (n *fakeNet) NetLoadSummary()     { n.summary++ }

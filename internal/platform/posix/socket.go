@@ -122,6 +122,24 @@ func (k *Kernel) Addr(fd int32) string {
 	return ""
 }
 
+// PeerAddr é o IP do outro lado da conexão (o getpeername com o
+// inet_ntoa); "" se o descritor não é uma conexão.
+func (k *Kernel) PeerAddr(fd int32) string {
+	f := k.file(fd)
+	if f == nil {
+		return ""
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.conn == nil {
+		return ""
+	}
+	if a, ok := f.conn.RemoteAddr().(*net.TCPAddr); ok {
+		return a.IP.String()
+	}
+	return ""
+}
+
 // Accept espera um cliente e devolve o descritor dele. O socket fechado
 // (o fim da comunicação) devolve EBADF; o novo herda o LINGER, como no
 // Linux.

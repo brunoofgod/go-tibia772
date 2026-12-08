@@ -40,8 +40,9 @@ type LoginData struct {
 type QueryManager interface {
 	Connected() bool // a conexão do pool existe
 	// LoginGame é o loginGame: o código (0 ok; 1 a 15 os motivos; -1 o
-	// erro) e os dados do personagem
-	LoginGame(account uint32, name, password, ip string, privateWorld, gamemaster bool) (int32, LoginData)
+	// erro) e os dados do personagem; no 0, name volta como o QueryManager
+	// o escreve
+	LoginGame(account uint32, name *string, password, ip string, privateWorld, gamemaster bool) (int32, LoginData)
 	DecrementIsOnline(id uint32)
 	Close() // o destrutor (devolve a conexão ao pool)
 }
@@ -133,7 +134,7 @@ func (cm *Comm) PerformRegistration(c *connection.Conn, name *string, account ui
 		return nil
 	}
 	env.Print(printWaitLevel, fmt.Sprintf("Spieler \"%s\" loggt ein.\n", *name))
-	code, d := qm.LoginGame(account, *name, password, c.GetIPAddress(env), cfg.PrivateWorld, gamemaster)
+	code, d := qm.LoginGame(account, name, password, c.GetIPAddress(env), cfg.PrivateWorld, gamemaster)
 	if code == 0 {
 		return cm.registered(c, name, account, d, qm, env, sock)
 	}

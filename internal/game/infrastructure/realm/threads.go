@@ -15,6 +15,7 @@ import (
 	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/filestore"
 	"github.com/brunoofgod/go-tibia772/internal/game/infrastructure/readerthread"
 	"github.com/brunoofgod/go-tibia772/internal/platform/logging"
+	"github.com/brunoofgod/go-tibia772/internal/platform/posix"
 	"github.com/brunoofgod/go-tibia772/internal/platform/threads"
 )
 
@@ -30,9 +31,34 @@ type Threads struct {
 	next uint32
 	done map[uint32]chan struct{}
 	pids map[uint64]int32 // goroutine -> pid
-	// Base é o pid do processo (o da thread principal); a thread id tem o
-	// pid Base+id.
+	// Base é o pid do processo (o da thread principal); sem o Kernel, a
+	// thread id tem o pid Base+id.
 	Base int32
+	// Kernel, quando há, dá a cada thread uma posix.Thread (o pid dela e os
+	// sinais: as threads da comunicação esperam o SIGIO, o SIGUSR1 e o
+	// SIGUSR2 por ele).
+	Kernel func() *posix.Kernel
+}
+
+// kernel é o processo, se há um.
+func (t *Threads) kernel() *posix.Kernel {
+	if t.Kernel == nil {
+		return nil
+	}
+	return t.Kernel()
+}
+
+// Current é a posix.Thread da goroutine que chama (a principal, se ela não
+// é uma thread de Start); nil sem o Kernel.
+func (t *Threads) Current() *posix.Thread {
+	k := t.kernel()
+	if k == nil {
+		return nil
+	}
+	if th := k.Thread(t.Pid()); th != nil {
+		return th
+	}
+	return k.Main()
 }
 
 // goid é o número da goroutine que chama (do cabeçalho do runtime.Stack).
@@ -69,15 +95,26 @@ func (t *Threads) Start(fn func()) uint32 {
 	ch := make(chan struct{})
 	t.done[id] = ch
 	t.mu.Unlock()
+	var th *posix.Thread
+	if k := t.kernel(); k != nil {
+		th = k.NewThread()
+	}
 	go func() {
 		g := goid()
 		t.mu.Lock()
 		if t.pids == nil {
 			t.pids = map[uint64]int32{}
 		}
-		t.pids[g] = t.Base + int32(id)
+		if th != nil {
+			t.pids[g] = th.Pid()
+		} else {
+			t.pids[g] = t.Base + int32(id)
+		}
 		t.mu.Unlock()
 		defer func() {
+			if th != nil {
+				th.Exit()
+			}
 			t.mu.Lock()
 			delete(t.pids, g)
 			t.mu.Unlock()

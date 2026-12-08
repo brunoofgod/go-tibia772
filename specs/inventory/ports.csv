@@ -863,22 +863,22 @@ game,internal/game/infrastructure/readerthread,Semaphore,Down,(),platform/thread
 game,internal/game/infrastructure/readerthread,Semaphore,Up,(),platform/threads.Semaphore,verified,R4b
 game,internal/game/infrastructure/readerthread,ThreadSystem,JoinThread,(id uint32),game/infrastructure/realm.readerSystem,verified,R4b: boot do reader
 game,internal/game/infrastructure/readerthread,ThreadSystem,StartThread,() uint32,game/infrastructure/realm.readerSystem,verified,R4b: boot do reader
-game,internal/game/infrastructure/realm,Network,Connections,() []encode.Sink,,todo,
-game,internal/game/infrastructure/realm,Network,Die,(s encode.Sink),,todo,
-game,internal/game/infrastructure/realm,Network,EnterGame,(s encode.Sink),,todo,
-game,internal/game/infrastructure/realm,Network,Exit,(module string),,todo,
-game,internal/game/infrastructure/realm,Network,IPAddress,(s encode.Sink) string,,todo,
-game,internal/game/infrastructure/realm,Network,Init,(module string) error,,todo,
-game,internal/game/infrastructure/realm,Network,LagDetected,() bool,,todo,
-game,internal/game/infrastructure/realm,Network,Logout,"(s encode.Sink, delay int32, flag bool)",,todo,
-game,internal/game/infrastructure/realm,Network,Name,(s encode.Sink) string,,todo,
-game,internal/game/infrastructure/realm,Network,NetLoadCheck,(),,todo,
-game,internal/game/infrastructure/realm,Network,NetLoadSummary,(),,todo,
-game,internal/game/infrastructure/realm,Network,ProcessConnections,(),,todo,
-game,internal/game/infrastructure/realm,Network,ReceiveData,(),,todo,
-game,internal/game/infrastructure/realm,Network,SendAll,(),,todo,
-game,internal/game/infrastructure/realm,Network,State,(s encode.Sink) int32,,todo,
-game,internal/game/infrastructure/realm,Network,Terminal,"(s encode.Sink) (typ, version int32)",,todo,
+game,internal/game/infrastructure/realm,Network,Connections,() []encode.Sink,network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,Die,(s encode.Sink),network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,EnterGame,(s encode.Sink),network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,Exit,(module string),network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,IPAddress,(s encode.Sink) string,network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,Init,(module string) error,network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,LagDetected,() bool,network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,Logout,"(s encode.Sink, delay int32, flag bool)",network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,Name,(s encode.Sink) string,network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,NetLoadCheck,(),network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,NetLoadSummary,(),network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,ProcessConnections,(),network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,ReceiveData,() error,network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,SendAll,(),network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,State,(s encode.Sink) int32,network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
+game,internal/game/infrastructure/realm,Network,Terminal,"(s encode.Sink) (typ, version int32)",network/infrastructure/dispatch.Network,wired,R8: TestNetworkGameSession
 game,internal/game/interfaces/persistence/monsterscript,HomeEnv,(embed) monster.HomeEnv,,game/infrastructure/realm.homeEnv,n/a,
 game,internal/game/interfaces/persistence/monsterscript,HomeEnv,IsOnMap,"(x, y, z int32) bool",game/infrastructure/realm.homeEnv,verified,R4c: boot do InitCr
 game,internal/game/interfaces/persistence/monsterscript,HomeEnv,Script,() script.Env,game/infrastructure/realm.homeEnv,verified,R4c: boot do InitCr
@@ -936,17 +936,17 @@ game,internal/game/interfaces/protocol/decode,ChatEnv,SendTalk,"(c Conn, stateme
 game,internal/game/interfaces/protocol/decode,ChatEnv,SetRequest,"(p *creature.Creature, text, timestamp, gamemaster uint32)",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,ChatEnv,SetRequestGamemaster,"(p *creature.Creature, gamemaster uint32)",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,ChatEnv,ToDoTalk,"(p *creature.Creature, mode int32, addressee, text string, checkSpamming bool) error",game/infrastructure/realm.cmdEnv,verified,R7b: laço do jogo
-game,internal/game/interfaces/protocol/decode,DispatchEnv,ClearDataPending,(c Conn),,todo,
-game,internal/game/interfaces/protocol/decode,DispatchEnv,Connections,() []Conn,,todo,
-game,internal/game/interfaces/protocol/decode,DispatchEnv,DataPending,(c Conn) bool,,todo,
-game,internal/game/interfaces/protocol/decode,DispatchEnv,DecrementIsOnlineOrder,(id uint32),,todo,
-game,internal/game/interfaces/protocol/decode,DispatchEnv,Disconnect,(c Conn),,todo,
-game,internal/game/interfaces/protocol/decode,DispatchEnv,InData,"(c Conn) (size int32, data []byte)",,todo,
-game,internal/game/interfaces/protocol/decode,DispatchEnv,JoinGame,"(c Conn, rb *stream.ReadBuffer) (bool, error)",,todo,
-game,internal/game/interfaces/protocol/decode,DispatchEnv,Kill,"(pid, signal int32)",,todo,
-game,internal/game/interfaces/protocol/decode,DispatchEnv,Log,"(file, text string)",,todo,
-game,internal/game/interfaces/protocol/decode,DispatchEnv,PID,(c Conn) int32,,todo,
-game,internal/game/interfaces/protocol/decode,DispatchEnv,ResetTimer,"(c Conn, cmd int32)",,todo,
+game,internal/game/interfaces/protocol/decode,DispatchEnv,ClearDataPending,(c Conn),network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,DispatchEnv,Connections,() []Conn,network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,DispatchEnv,DataPending,(c Conn) bool,network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,DispatchEnv,DecrementIsOnlineOrder,(id uint32),network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,DispatchEnv,Disconnect,(c Conn),network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,DispatchEnv,InData,"(c Conn) (size int32, data []byte)",network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,DispatchEnv,JoinGame,"(c Conn, rb *stream.ReadBuffer) (bool, error)",network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,DispatchEnv,Kill,"(pid, signal int32)",network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,DispatchEnv,Log,"(file, text string)",network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,DispatchEnv,PID,(c Conn) int32,network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,DispatchEnv,ResetTimer,"(c Conn, cmd int32)",network/infrastructure/dispatch.dispatchEnv,wired,R8: TestNetworkGameSession
 game,internal/game/interfaces/protocol/decode,Env,Error,(text string),game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,Env,GetObject,"(id uint32, x, y, z, rnum int32, t item.ObjectType) world.Object",game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,Env,IsOnMap,"(x, y, z int32) bool",game/infrastructure/realm.cmdEnv,wired,R7b
@@ -968,53 +968,53 @@ game,internal/game/interfaces/protocol/decode,Env,ToDoRotate,"(p *creature.Creat
 game,internal/game/interfaces/protocol/decode,Env,ToDoStart,(p *creature.Creature) error,game/infrastructure/realm.cmdEnv,verified,R7b: laço do jogo
 game,internal/game/interfaces/protocol/decode,Env,ToDoStop,(p *creature.Creature),game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,Env,ToDoYield,(p *creature.Creature),game/infrastructure/realm.cmdEnv,wired,R7b
-game,internal/game/interfaces/protocol/decode,Handlers,CAcceptTrade,(c Conn),,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CAddBuddy,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CAttack,"(c Conn, rb *stream.ReadBuffer, follow bool) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CBugReport,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CCancel,(c Conn) error,,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CCancelRequest,(c Conn),,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CCloseContainer,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CEditList,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CEditText,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CErrorFileEntry,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CExcludeFromChannel,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CGetChannels,(c Conn),,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CGetOutfit,(c Conn),,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CGoDirection,"(c Conn, dx, dy int32) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CGoPath,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CInspectTrade,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CInviteToChannel,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CInviteToParty,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CJoinChannel,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CJoinParty,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CLeaveChannel,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CLeaveParty,(c Conn),,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CLookAtPoint,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CMoveObject,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,COpenChannel,(c Conn) error,,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CPassLeadership,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CPrivateChannel,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CProcessRequest,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CQuitGame,(c Conn),,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CRefreshContainer,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CRefreshField,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CRejectTrade,(c Conn),,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CRemoveBuddy,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CRemoveRequest,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CRevokeInvitation,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CRotate,"(c Conn, direction int32) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CRuleViolation,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CSetOutfit,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CSetTactics,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CStop,(c Conn),,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CTalk,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CTradeObject,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CTurnObject,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CUpContainer,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CUseObject,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CUseOnCreature,"(c Conn, rb *stream.ReadBuffer) error",,todo,
-game,internal/game/interfaces/protocol/decode,Handlers,CUseTwoObjects,"(c Conn, rb *stream.ReadBuffer) error",,todo,
+game,internal/game/interfaces/protocol/decode,Handlers,CAcceptTrade,(c Conn),game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CAddBuddy,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CAttack,"(c Conn, rb *stream.ReadBuffer, follow bool) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CBugReport,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CCancel,(c Conn) error,game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CCancelRequest,(c Conn),game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CCloseContainer,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CEditList,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CEditText,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CErrorFileEntry,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CExcludeFromChannel,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CGetChannels,(c Conn),game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CGetOutfit,(c Conn),game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CGoDirection,"(c Conn, dx, dy int32) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CGoPath,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CInspectTrade,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CInviteToChannel,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CInviteToParty,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CJoinChannel,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CJoinParty,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CLeaveChannel,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CLeaveParty,(c Conn),game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CLookAtPoint,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CMoveObject,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,COpenChannel,(c Conn) error,game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CPassLeadership,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CPrivateChannel,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CProcessRequest,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CQuitGame,(c Conn),game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CRefreshContainer,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CRefreshField,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CRejectTrade,(c Conn),game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CRemoveBuddy,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CRemoveRequest,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CRevokeInvitation,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CRotate,"(c Conn, direction int32) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CRuleViolation,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CSetOutfit,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CSetTactics,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CStop,(c Conn),game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CTalk,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CTradeObject,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CTurnObject,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CUpContainer,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CUseObject,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CUseOnCreature,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/decode,Handlers,CUseTwoObjects,"(c Conn, rb *stream.ReadBuffer) error",game/interfaces/protocol/decode.Commands,wired,R8: TestNetworkGameSession
 game,internal/game/interfaces/protocol/decode,ObjectEnv,"(embed) x2, y2, z2 int32, t2 item.ObjectType, rnum2 uint8) error",,game/infrastructure/realm.cmdEnv,n/a,
 game,internal/game/interfaces/protocol/decode,ObjectEnv,AcceptTrade,(p *creature.Creature),game/infrastructure/realm.cmdEnv,wired,R7b
 game,internal/game/interfaces/protocol/decode,ObjectEnv,Container,(obj world.Object) world.Object,game/infrastructure/realm.cmdEnv,wired,R7b
@@ -1128,12 +1128,12 @@ game,internal/game/interfaces/protocol/encode,SessionEnv,CheckRight,"(id uint32,
 game,internal/game/interfaces/protocol/encode,SessionEnv,Connections,() []Sink,game/infrastructure/realm.sessionEnv,verified,R5: laço do jogo
 game,internal/game/interfaces/protocol/encode,SessionEnv,Player,(s Sink) *creature.Creature,game/infrastructure/realm.sessionEnv,wired,R7a
 game,internal/game/interfaces/protocol/encode,SessionEnv,State,(s Sink) int32,game/infrastructure/realm.sessionEnv,verified,R5: laço do jogo
-game,internal/game/interfaces/protocol/encode,Sink,Begin,() bool,,todo,
-game,internal/game/interfaces/protocol/encode,Sink,Byte,(v byte),,todo,
-game,internal/game/interfaces/protocol/encode,Sink,Finish,(),,todo,
-game,internal/game/interfaces/protocol/encode,Sink,Quad,(v uint32),,todo,
-game,internal/game/interfaces/protocol/encode,Sink,Text,(s string),,todo,
-game,internal/game/interfaces/protocol/encode,Sink,Word,(v uint16),,todo,
+game,internal/game/interfaces/protocol/encode,Sink,Begin,() bool,network/infrastructure/dispatch.Sink,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/encode,Sink,Byte,(v byte),network/infrastructure/dispatch.Sink,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/encode,Sink,Finish,(),network/infrastructure/dispatch.Sink,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/encode,Sink,Quad,(v uint32),network/infrastructure/dispatch.Sink,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/encode,Sink,Text,(s string),network/infrastructure/dispatch.Sink,wired,R8: TestNetworkGameSession
+game,internal/game/interfaces/protocol/encode,Sink,Word,(v uint16),network/infrastructure/dispatch.Sink,wired,R8: TestNetworkGameSession
 game,internal/game/interfaces/protocol/encode,SkillView,Exp,() int32,,todo,
 game,internal/game/interfaces/protocol/encode,SkillView,Get,() int32,,todo,
 game,internal/game/interfaces/protocol/encode,SkillView,GetProgress,() int32,,todo,
@@ -1164,100 +1164,140 @@ kernel,internal/kernel/stream,Writer,WriteByte,(b byte) error,,todo,
 kernel,internal/kernel/stream,Writer,WriteBytes,(src []byte) error,,todo,
 kernel,internal/kernel/stream,Writer,WriteQuad,(v uint32) error,,todo,
 kernel,internal/kernel/stream,Writer,WriteWord,(v uint16) error,,todo,
-network,internal/network/domain/communication,Env,InitLog,(name string),,todo,
-network,internal/network/domain/communication,Env,Log,"(file, text string)",,todo,
-network,internal/network/domain/communication,Env,NewbiesOnline,() int32,,todo,
-network,internal/network/domain/communication,Env,OrderBufferSpace,() int32,,todo,
-network,internal/network/domain/communication,Env,PlayersOnline,() int32,,todo,
-network,internal/network/domain/communication,Env,Print,"(level int32, text string)",,todo,
-network,internal/network/domain/communication,Env,Round,() uint32,,todo,
+network,internal/network/domain/communication,Env,InitLog,(name string),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Env,Log,"(file, text string)",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Env,NewbiesOnline,() int32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Env,OrderBufferSpace,() int32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Env,PlayersOnline,() int32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Env,Print,"(level int32, text string)",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Env,Round,() uint32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
 network,internal/network/domain/communication,IOEnv,(embed) Env,,,n/a,
 network,internal/network/domain/communication,IOEnv,(embed) connection.Env,,,n/a,
-network,internal/network/domain/communication,IOEnv,Decrypt,"(key *[16]byte, block []byte)",,todo,
-network,internal/network/domain/communication,IOEnv,DelayThread,"(s, ms int32)",,todo,
-network,internal/network/domain/communication,IOEnv,Encrypt,"(key *[16]byte, block []byte)",,todo,
-network,internal/network/domain/communication,IOEnv,GameRunning,() bool,,todo,
-network,internal/network/domain/communication,IOEnv,GameThreadPID,() int32,,todo,
-network,internal/network/domain/communication,IOEnv,HandleLogin,(c *connection.Conn) bool,,todo,
-network,internal/network/domain/communication,IOEnv,RandR,(seed *uint32) int32,,todo,
-network,internal/network/domain/communication,IOEnv,Signal,"(pid, sig int32) bool",,todo,
-network,internal/network/domain/communication,Locker,Lock,(),,todo,
-network,internal/network/domain/communication,Locker,Unlock,(),,todo,
+network,internal/network/domain/communication,IOEnv,Decrypt,"(key *[16]byte, block []byte)",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,IOEnv,DelayThread,"(s, ms int32)",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,IOEnv,Encrypt,"(key *[16]byte, block []byte)",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,IOEnv,GameRunning,() bool,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,IOEnv,GameThreadPID,() int32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,IOEnv,HandleLogin,(c *connection.Conn) bool,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,IOEnv,RandR,(seed *uint32) int32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,IOEnv,Signal,"(pid, sig int32) bool",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Locker,Lock,(),sync.Mutex,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Locker,Unlock,(),sync.Mutex,wired,R8: TestNetworkGameSession
 network,internal/network/domain/communication,LoginEnv,(embed) IOEnv,,,n/a,
-network,internal/network/domain/communication,LoginEnv,AssignPlayerPoolSlot,"(id uint32, dontWait bool) Slot",,todo,
-network,internal/network/domain/communication,LoginEnv,DecreasePlayerPoolSlotSticky,(s Slot),,todo,
-network,internal/network/domain/communication,LoginEnv,GameEnding,() bool,,todo,
-network,internal/network/domain/communication,LoginEnv,GameStarting,() bool,,todo,
-network,internal/network/domain/communication,LoginEnv,IncreasePlayerPoolSlotSticky,(s Slot),,todo,
-network,internal/network/domain/communication,LoginEnv,IsPlayerOnline,(name string) bool,,todo,
-network,internal/network/domain/communication,LoginEnv,QueryManager,() QueryManager,,todo,
-network,internal/network/domain/communication,LoginEnv,RSADecrypt,(block []byte) error,,todo,
-network,internal/network/domain/communication,LoginEnv,ReleasePlayerPoolSlot,(s Slot),,todo,
-network,internal/network/domain/communication,OS,Accept,"(fd int32) (conn, errno int32)",,todo,
-network,internal/network/domain/communication,OS,Bind,"(fd int32, addr string, port int32) (ret, errno int32)",,todo,
-network,internal/network/domain/communication,OS,BlockSignals,(),,todo,
-network,internal/network/domain/communication,OS,Close,"(fd int32) (ret, errno int32)",,todo,
-network,internal/network/domain/communication,OS,Fcntl,"(fd, cmd, arg int32) int32",,todo,
-network,internal/network/domain/communication,OS,Listen,"(fd, backlog int32) (ret, errno int32)",,todo,
-network,internal/network/domain/communication,OS,OpenTCP,() int32,,todo,
-network,internal/network/domain/communication,OS,SetLinger,(fd int32) int32,,todo,
-network,internal/network/domain/communication,OS,SetReuse,"(fd int32, addr string, port int32) (ret, errno int32)",,todo,
-network,internal/network/domain/communication,OS,Sigwait,() int32,,todo,
-network,internal/network/domain/communication,OS,Sleep,(s int32),,todo,
-network,internal/network/domain/communication,QueryManager,Close,(),,todo,
-network,internal/network/domain/communication,QueryManager,Connected,() bool,,todo,
-network,internal/network/domain/communication,QueryManager,DecrementIsOnline,(id uint32),,todo,
-network,internal/network/domain/communication,QueryManager,LoginGame,"(account uint32, name, password, ip string, privateWorld, gamemaster bool) (int32, LoginData)",,todo,
-network,internal/network/domain/communication,Slot,AccountID,() uint32,,todo,
-network,internal/network/domain/communication,Slot,CharacterID,() uint32,,todo,
-network,internal/network/domain/communication,Slot,Fill,"(sex int32, account uint32, name string, rights [numRights]byte, guild, rank, title string)",,todo,
-network,internal/network/domain/communication,Slot,Locked,() int32,,todo,
-network,internal/network/domain/communication,Slot,NumBuddies,() int32,,todo,
-network,internal/network/domain/communication,Slot,Profession,() int32,,todo,
-network,internal/network/domain/communication,Slot,Rights,() [numRights]byte,,todo,
-network,internal/network/domain/communication,Slot,SetBuddies,"(ids []uint32, names []string)",,todo,
-network,internal/network/domain/communication,Socket,Alarm,(s int32),,todo,
-network,internal/network/domain/communication,Socket,Poll,"(fd int32) (ret int32, readable bool)",,todo,
-network,internal/network/domain/communication,Socket,Read,"(fd int32, p []byte) (n, errno int32)",,todo,
-network,internal/network/domain/communication,Socket,Usleep,(us int32),,todo,
-network,internal/network/domain/communication,Socket,Write,"(fd int32, p []byte) (n, errno int32)",,todo,
+network,internal/network/domain/communication,LoginEnv,AssignPlayerPoolSlot,"(id uint32, dontWait bool) Slot",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,LoginEnv,DecreasePlayerPoolSlotSticky,(s Slot),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,LoginEnv,GameEnding,() bool,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,LoginEnv,GameStarting,() bool,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,LoginEnv,IncreasePlayerPoolSlotSticky,(s Slot),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,LoginEnv,IsPlayerOnline,(name string) bool,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,LoginEnv,QueryManager,() QueryManager,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,LoginEnv,RSADecrypt,(block []byte) error,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,LoginEnv,ReleasePlayerPoolSlot,(s Slot),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,Accept,"(fd int32) (conn, errno int32)",network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,Bind,"(fd int32, addr string, port int32) (ret, errno int32)",network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,BlockSignals,(),network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,Close,"(fd int32) (ret, errno int32)",network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,Fcntl,"(fd, cmd, arg int32) int32",network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,Listen,"(fd, backlog int32) (ret, errno int32)",network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,OpenTCP,() int32,network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,SetLinger,(fd int32) int32,network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,SetReuse,"(fd int32, addr string, port int32) (ret, errno int32)",network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,Sigwait,() int32,network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,OS,Sleep,(s int32),network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,QueryManager,Close,(),network/infrastructure/sessionlink.poolConn,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,QueryManager,Connected,() bool,network/infrastructure/sessionlink.poolConn,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,QueryManager,DecrementIsOnline,(id uint32),network/infrastructure/sessionlink.poolConn,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,QueryManager,LoginGame,"(account uint32, name *string, password, ip string, privateWorld, gamemaster bool) (int32, LoginData)",network/infrastructure/sessionlink.poolConn,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Slot,AccountID,() uint32,game/infrastructure/realm.poolSlot,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Slot,CharacterID,() uint32,game/infrastructure/realm.poolSlot,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Slot,Fill,"(sex int32, account uint32, name string, rights [numRights]byte, guild, rank, title string)",game/infrastructure/realm.poolSlot,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Slot,Locked,() int32,game/infrastructure/realm.poolSlot,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Slot,NumBuddies,() int32,game/infrastructure/realm.poolSlot,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Slot,Profession,() int32,game/infrastructure/realm.poolSlot,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Slot,Rights,() [numRights]byte,game/infrastructure/realm.poolSlot,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Slot,SetBuddies,"(ids []uint32, names []string)",game/infrastructure/realm.poolSlot,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Socket,Alarm,(s int32),network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Socket,Poll,"(fd int32) (ret int32, readable bool)",network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Socket,Read,"(fd int32, p []byte) (n, errno int32)",network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Socket,Usleep,(us int32),network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,Socket,Write,"(fd int32, p []byte) (n, errno int32)",network/infrastructure/tcpserver.OS,wired,R8: TestNetworkGameSession
 network,internal/network/domain/communication,ThreadEnv,(embed) IOEnv,,,n/a,
-network,internal/network/domain/communication,ThreadEnv,ExitQueryManagerPool,(),,todo,
-network,internal/network/domain/communication,ThreadEnv,FileExists,(path string) bool,,todo,
-network,internal/network/domain/communication,ThreadEnv,InitPrivateKey,(),,todo,
-network,internal/network/domain/communication,ThreadEnv,InitQueryManagerPool,(),,todo,
-network,internal/network/domain/communication,ThreadEnv,JoinThread,(id uint32),,todo,
-network,internal/network/domain/communication,ThreadEnv,StartAcceptor,() uint32,,todo,
-network,internal/network/domain/communication,ThreadEnv,StartConnection,(fd int32) bool,,todo,
+network,internal/network/domain/communication,ThreadEnv,ExitQueryManagerPool,(),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,ThreadEnv,FileExists,(path string) bool,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,ThreadEnv,InitPrivateKey,(),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,ThreadEnv,InitQueryManagerPool,(),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,ThreadEnv,JoinThread,(id uint32),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,ThreadEnv,StartAcceptor,() uint32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/communication,ThreadEnv,StartConnection,(fd int32) bool,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
 network,internal/network/domain/connection,Env,(embed) Log,,,n/a,
-network,internal/network/domain/connection,Env,ClearConnection,(id uint32),,todo,
-network,internal/network/domain/connection,Env,GetPID,() int32,,todo,
-network,internal/network/domain/connection,Env,Kill,"(pid, signal int32)",,todo,
-network,internal/network/domain/connection,Env,PeerAddress,(socket int32) string,,todo,
-network,internal/network/domain/connection,Env,PlayerExists,(id uint32) bool,,todo,
-network,internal/network/domain/connection,Env,PlayerPosition,"(id uint32) (x, y, z int32, ok bool)",,todo,
-network,internal/network/domain/connection,Env,Rand,() uint32,,todo,
-network,internal/network/domain/connection,Env,Round,() uint32,,todo,
-network,internal/network/domain/connection,Env,StartLogout,"(id uint32, force, flag bool)",,todo,
-network,internal/network/domain/connection,GameEnv,CheckRight,"(id uint32, right int32) bool",,todo,
-network,internal/network/domain/connection,GameEnv,DecreasePlayerPoolSlotSticky,(id uint32),,todo,
-network,internal/network/domain/connection,GameEnv,DecrementIsOnlineOrder,(id uint32),,todo,
-network,internal/network/domain/connection,GameEnv,GameRunning,() bool,,todo,
-network,internal/network/domain/connection,GameEnv,Log,"(file, text string)",,todo,
-network,internal/network/domain/connection,GameEnv,LogoutPossible,(id uint32) int32,,todo,
-network,internal/network/domain/connection,GameEnv,NewPlayer,"(c *Conn, id uint32) (name string, ok bool)",,todo,
-network,internal/network/domain/connection,GameEnv,Player,"(id uint32) (ok, dying, loggingOut bool, name string, conn *Conn)",,todo,
-network,internal/network/domain/connection,GameEnv,SendMessage,"(c *Conn, mode int32, text string)",,todo,
-network,internal/network/domain/connection,GameEnv,SendPing,(c *Conn),,todo,
-network,internal/network/domain/connection,GameEnv,TakeOver,"(id uint32, c *Conn)",,todo,
-network,internal/network/domain/connection,Links,Exists,(id uint32) bool,,todo,
-network,internal/network/domain/connection,Links,Head,(id uint32) *KnownCreature,,todo,
-network,internal/network/domain/connection,Links,Position,"(id uint32) (x, y, z int32)",,todo,
-network,internal/network/domain/connection,Links,SetHead,"(id uint32, k *KnownCreature)",,todo,
-network,internal/network/domain/connection,Locker,Lock,(),,todo,
-network,internal/network/domain/connection,Locker,Unlock,(),,todo,
-network,internal/network/domain/connection,Log,Error,(text string),,todo,
-network,internal/network/domain/connection,Log,Print,"(level int32, text string)",,todo,
+network,internal/network/domain/connection,Env,ClearConnection,(id uint32),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Env,GetPID,() int32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Env,Kill,"(pid, signal int32)",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Env,PeerAddress,(socket int32) string,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Env,PlayerExists,(id uint32) bool,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Env,PlayerPosition,"(id uint32) (x, y, z int32, ok bool)",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Env,Rand,() uint32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Env,Round,() uint32,network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Env,StartLogout,"(id uint32, force, flag bool)",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,CheckRight,"(id uint32, right int32) bool",network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,DecreasePlayerPoolSlotSticky,(id uint32),network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,DecrementIsOnlineOrder,(id uint32),network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,GameRunning,() bool,network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,Log,"(file, text string)",network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,LogoutPossible,(id uint32) int32,network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,NewPlayer,"(c *Conn, id uint32) (name string, ok bool)",network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,Player,"(id uint32) (ok, dying, loggingOut bool, name string, conn *Conn)",network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,SendMessage,"(c *Conn, mode int32, text string)",network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,SendPing,(c *Conn),network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,GameEnv,TakeOver,"(id uint32, c *Conn)",network/infrastructure/dispatch.gameEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Links,Exists,(id uint32) bool,network/infrastructure/dispatch.links,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Links,Head,(id uint32) *KnownCreature,network/infrastructure/dispatch.links,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Links,Position,"(id uint32) (x, y, z int32)",network/infrastructure/dispatch.links,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Links,SetHead,"(id uint32, k *KnownCreature)",network/infrastructure/dispatch.links,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Locker,Lock,(),sync.Mutex,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Locker,Unlock,(),sync.Mutex,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Log,Error,(text string),network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/domain/connection,Log,Print,"(level int32, text string)",network/infrastructure/dispatch.ioEnv,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,AssignPlayerPoolSlot,"(id uint32, dontWait bool) any",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,CheckRight,"(id uint32, right int32) bool",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,ClearConnection,(id uint32),game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,Commands,() decode.Commands,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,CreatureExists,(id uint32) bool,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,CreaturePosition,"(id uint32) (x, y, z int32)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,DecreasePlayerPoolSlotSticky,(slot any),game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,DecreasePlayerPoolSlotStickyOf,(id uint32),game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,DecrementIsOnlineOrder,(id uint32),game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,Error,(text string),game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,GameAddress,"() (addr string, port int32)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,GameEnding,() bool,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,GameRunning,() bool,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,GameStarting,() bool,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,GameThreadPID,() int32,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,IncreasePlayerPoolSlotSticky,(slot any),game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,InitLog,(name string),game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,IsPlayerOnline,(name string) bool,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,Log,"(file, text string)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,LogoutPossible,(id uint32) int32,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,NewPlayer,"(conn encode.Sink, id uint32) (name string, ok bool)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,NewbiesOnline,() int32,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,OrderBufferSpace,() int32,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,PlayerExists,(id uint32) bool,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,PlayerPosition,"(id uint32) (x, y, z int32, ok bool)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,PlayerState,"(id uint32) (ok, dying, loggingOut bool, name string, conn encode.Sink)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,PlayersOnline,() int32,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,Print,"(level int32, text string)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,PrivateWorld,() bool,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,Rand,() uint32,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,ReleasePlayerPoolSlot,(slot any),game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,Round,() uint32,game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,SendMessage,"(conn encode.Sink, mode int32, text string)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,SendPing,(conn encode.Sink),game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,StartLogout,"(id uint32, force, flag bool)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,TakeOver,"(id uint32, conn encode.Sink)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/dispatch,Game,WorldLimits,"() (maxPlayers, premiumBuffer, maxNewbies, premiumNewbies int32)",game/infrastructure/realm.NetGame,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/tcpserver,Threads,Current,() *posix.Thread,game/infrastructure/realm.Threads,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/tcpserver,Threads,Join,(id uint32),game/infrastructure/realm.Threads,wired,R8: TestNetworkGameSession
+network,internal/network/infrastructure/tcpserver,Threads,Start,(fn func()) uint32,game/infrastructure/realm.Threads,wired,R8: TestNetworkGameSession
 platform,internal/platform/fsutil,ErrorLogger,Error,(text string),,todo,
 platform,internal/platform/logging,Clock,CTime,() string,game/infrastructure/realm.protocolClock,verified,R4b
 platform,internal/platform/logging,Clock,Local,"() (year, mon, mday, hour, min, sec int32)",game/infrastructure/realm.protocolClock,verified,R4b
