@@ -114,7 +114,7 @@ func (w *cnWorld) shuffle(r *rand.Rand, i int) {
 	}
 	c.Name = []string{"Ana", "Bob Smith", ""}[r.IntN(3)]
 	for j := range c.Known { // a tabela como o JoinGame a deixa (ClearKnownCreatureTable)
-		c.Known[j] = connection.KnownCreature{Connection: c}
+		c.Known[j] = connection.KnownCreature{Conn: c}
 	}
 	w.writeConn(i)
 }
@@ -172,7 +172,7 @@ func (w *cnWorld) image(i int) (head []byte, table []byte) {
 		binary.LittleEndian.PutUint32(tb[16*j:], uint32(k.State))
 		binary.LittleEndian.PutUint32(tb[16*j+4:], k.CreatureID)
 		binary.LittleEndian.PutUint32(tb[16*j+8:], w.knownAddr(k.Next))
-		binary.LittleEndian.PutUint32(tb[16*j+12:], w.connAddr(k.Connection))
+		binary.LittleEndian.PutUint32(tb[16*j+12:], w.connAddr(connOfEntry(&k)))
 	}
 	return h, tb
 }
@@ -837,4 +837,10 @@ func TestConnectionsProcessAgainstOriginal(t *testing.T) {
 			}
 		}
 	})
+}
+
+// connOfEntry é a TConnection dona da entrada (nil: nenhuma).
+func connOfEntry(k *connection.KnownCreature) *connection.Conn {
+	c, _ := k.Conn.(*connection.Conn)
+	return c
 }

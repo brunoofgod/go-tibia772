@@ -2,6 +2,7 @@ package dispatch
 
 import (
 	"fmt"
+	"github.com/brunoofgod/go-tibia772/internal/kernel"
 	"os"
 	"sync"
 	"time"
@@ -55,6 +56,11 @@ type Game interface {
 	PlayerPosition(id uint32) (x, y, z int32, ok bool)
 	CreatureExists(id uint32) bool
 	CreaturePosition(id uint32) (x, y, z int32)
+	// KnowingHead e SetKnowingHead são o TCreature::FirstKnowingConnection
+	// da criatura id: a lista de quem a conhece é a da criatura, a mesma
+	// que o destrutor e o AnnounceChangedCreature percorrem.
+	KnowingHead(id uint32) *kernel.KnownCreature
+	SetKnowingHead(id uint32, k *kernel.KnownCreature)
 	ClearConnection(id uint32)
 	StartLogout(id uint32, force, flag bool)
 	LogoutPossible(id uint32) int32
@@ -97,7 +103,6 @@ type Network struct {
 	rsaMu sync.Mutex
 	mu    sync.Mutex
 	sinks map[*connection.Conn]*Sink
-	heads map[uint32]*connection.KnownCreature
 }
 
 // Addr é o endereço em que o servidor escuta ("" sem o socket).
@@ -121,6 +126,7 @@ func (n *Network) sink(c *connection.Conn) *Sink {
 	if s == nil {
 		s = &Sink{n: n, c: c, Sender: connection.Sender{OutBuffer: &c.OutBuffer, Queue: &n.queue}}
 		n.sinks[c] = s
+		c.SetHandle(s)
 	}
 	return s
 }
@@ -139,7 +145,7 @@ func connOf(s any) *connection.Conn {
 func (n *Network) Init(module string) error {
 	switch module {
 	case "InitConnections":
-		n.sinks, n.heads = map[*connection.Conn]*Sink{}, map[uint32]*connection.KnownCreature{}
+		n.sinks = map[*connection.Conn]*Sink{}
 		n.conns.InitConnections() // origin: InitConnections (connections.c)
 		n.queue.Log = n.Game
 	case "InitCommunication":
@@ -227,8 +233,9 @@ var _ encode.Viewer = (*Sink)(nil)
 
 func (s *Sink) Position() (x, y, z int32) { return s.c.GetPosition(ioEnv{s.n}) } // origin: TConnection::GetPosition (connections.c)
 
-// ViewOrigin é o canto da janela em relação ao jogador.
-func (s *Sink) ViewOrigin() (dx, dy int32)              { return -s.c.OffsetX, -s.c.OffsetY }
+// ViewOrigin é a distância do jogador ao canto da janela (o OffsetX/Y da
+// TConnection, positivo: 8 e 6); o canto é a posição menos ela.
+func (s *Sink) ViewOrigin() (dx, dy int32)              { return s.c.OffsetX, s.c.OffsetY }
 func (s *Sink) ViewSize() (w, h int32)                  { return s.c.Width, s.c.Height }
 func (s *Sink) KnownCreature(id uint32, upd bool) int32 { return s.c.KnownCreature(id, upd) } // origin: TConnection::KnownCreature (connections.c)
 func (s *Sink) NewKnownCreature(id uint32) uint32 { // origin: TConnection::NewKnownCreature (connections.c)
@@ -359,25 +366,15 @@ func (e gameEnv) NewPlayer(c *connection.Conn, id uint32) (string, bool) { // or
 }
 
 // links: a lista de quem conhece cada criatura (o FirstKnowingConnection
-// do TCreature, guardado aqui pela rede).
+// do TCreature, que fica na criatura, no jogo).
 type links struct{ n *Network }
 
 var _ connection.Links = links{}
 
-func (l links) Exists(id uint32) bool { return l.n.Game.CreatureExists(id) }
-func (l links) Head(id uint32) *connection.KnownCreature {
-	l.n.mu.Lock()
-	defer l.n.mu.Unlock()
-	return l.n.heads[id]
-}
+func (l links) Exists(id uint32) bool                    { return l.n.Game.CreatureExists(id) }
+func (l links) Head(id uint32) *connection.KnownCreature { return l.n.Game.KnowingHead(id) }
 func (l links) SetHead(id uint32, k *connection.KnownCreature) {
-	l.n.mu.Lock()
-	defer l.n.mu.Unlock()
-	if k == nil {
-		delete(l.n.heads, id)
-		return
-	}
-	l.n.heads[id] = k
+	l.n.Game.SetKnowingHead(id, k)
 }
 func (l links) Position(id uint32) (x, y, z int32) { return l.n.Game.CreaturePosition(id) }
 

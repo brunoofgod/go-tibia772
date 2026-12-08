@@ -1,6 +1,10 @@
 package connection
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/brunoofgod/go-tibia772/internal/kernel"
+)
 
 // A conexão de um cliente (connections.c): o estado (livre, com thread,
 // conectada, no login, no jogo, morrendo, saindo, fechando), o pacote que
@@ -45,12 +49,10 @@ const (
 // lista de quem conhece essa criatura e a conexão dona da entrada.
 //
 // origin: KNOWNCREATURE (connections.c), 16 bytes
-type KnownCreature struct {
-	State      int32
-	CreatureID uint32
-	Next       *KnownCreature
-	Connection *Conn
-}
+//
+// O tipo é o do kernel, o mesmo da lista da criatura no jogo
+// (TCreature::FirstKnowingConnection): Conn é a *Conn dona da entrada.
+type KnownCreature = kernel.KnownCreature
 
 // Conn é o TConnection.
 //
@@ -82,7 +84,13 @@ type Conn struct {
 	CharacterID                uint32
 	Name                       string
 	Known                      [KnownCreatures]KnownCreature
+
+	handle any // a conexão vista de fora (a do jogo), para quem só tem a entrada
 }
+
+// SetHandle guarda a conexão vista de fora; Handle a devolve (nil: nenhuma).
+func (c *Conn) SetHandle(h any) { c.handle = h }
+func (c *Conn) Handle() any     { return c.handle }
 
 // Env é o que a conexão pede de fora: o relógio, o personagem, o sistema
 // operacional e o log.

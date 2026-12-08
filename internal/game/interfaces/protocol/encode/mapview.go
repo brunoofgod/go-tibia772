@@ -17,7 +17,7 @@ import (
 type Viewer interface {
 	Sink
 	Position() (x, y, z int32)
-	ViewOrigin() (dx, dy int32) // o canto da janela em relação ao jogador
+	ViewOrigin() (dx, dy int32) // do jogador ao canto da janela (8, 6): o canto é a posição menos ela
 	ViewSize() (w, h int32)
 	KnownCreature(id uint32, update bool) int32 // 0: nova, 1: conhecida, 2: a atualizar
 	NewKnownCreature(id uint32) uint32          // a que o cliente esquece no lugar dela

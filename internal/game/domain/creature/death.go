@@ -6,19 +6,14 @@ import (
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/item"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/result"
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/world"
+	"github.com/brunoofgod/go-tibia772/internal/kernel"
 )
 
 // KnownCreature é uma entrada da lista das conexões que conhecem a
-// criatura (communication.c): o estado (0: livre, 2: fora da vista), a
-// criatura e a conexão.
+// criatura: a mesma da tabela da conexão (kernel.KnownCreature).
 //
 // origin: TKnownCreature (communication.c)
-type KnownCreature struct {
-	State      int32
-	CreatureID uint32
-	Next       *KnownCreature
-	Conn       any // a TConnection (opaca)
-}
+type KnownCreature = kernel.KnownCreature
 
 // DeathEnv é o que o destrutor pede ao resto do jogo: o que ainda não foi
 // portado de operate.c (os que lançam devolvem o RESULT), o corpo (info.c),

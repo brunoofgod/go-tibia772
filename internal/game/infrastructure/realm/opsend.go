@@ -12,8 +12,17 @@ import (
 // pergunta a elas (R7a). A conexão é a encode.Sink que o Net entrega; as
 // que veem o mapa são também encode.Viewer.
 
-func sinkOf(c any) encode.Sink   { s, _ := c.(encode.Sink); return s }
-func viewOf(c any) encode.Viewer { v, _ := c.(encode.Viewer); return v }
+func sinkOf(c any) encode.Sink   { s, _ := outside(c).(encode.Sink); return s }
+func viewOf(c any) encode.Viewer { v, _ := outside(c).(encode.Viewer); return v }
+
+// outside é a conexão vista pelo jogo: as entradas da lista de quem conhece
+// a criatura trazem a TConnection da rede, que sabe o Sink dela.
+func outside(c any) any {
+	if h, ok := c.(interface{ Handle() any }); ok {
+		return h.Handle()
+	}
+	return c
+}
 
 func (e opConns) State(c any) int32 { return e.r.Net.State(sinkOf(c)) } // origin: TConnection::State (connections.c)
 func (e opConns) IsVisible(c any, x, y, z int32) bool { // origin: TConnection::IsVisible (connections.c)

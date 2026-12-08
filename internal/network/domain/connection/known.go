@@ -110,7 +110,7 @@ func (c *Conn) ClearKnownCreatureTable(unchain bool, env Env, links Links) {
 		if unchain && k.State != KnownFree {
 			c.UnchainKnownCreature(k.CreatureID, env, links)
 		}
-		k.Connection, k.State, k.CreatureID = c, KnownFree, 0
+		k.Conn, k.State, k.CreatureID = c, KnownFree, 0
 	}
 }
 
@@ -128,13 +128,13 @@ func (c *Conn) UnchainKnownCreature(id uint32, env Env, links Links) {
 		c.errorf(env, "TUserCom::UnchainKnownCreature: Kreatur %d kennt niemand.\n", id)
 		return
 	}
-	if head.Connection == c {
+	if head.Conn == c {
 		head.State = KnownFree
 		links.SetHead(id, head.Next)
 		return
 	}
 	for prev, e := head, head.Next; e != nil; prev, e = e, e.Next {
-		if e.Connection == c {
+		if e.Conn == c {
 			e.State = KnownFree
 			prev.Next = e.Next
 			return

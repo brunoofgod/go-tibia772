@@ -2,6 +2,7 @@ package realm
 
 import (
 	"fmt"
+	"github.com/brunoofgod/go-tibia772/internal/kernel"
 
 	"github.com/brunoofgod/go-tibia772/internal/game/domain/player"
 	"github.com/brunoofgod/go-tibia772/internal/game/interfaces/protocol/decode"
@@ -124,6 +125,17 @@ func (g NetGame) PlayerPosition(id uint32) (x, y, z int32, ok bool) {
 	return 0, 0, 0, false
 }
 func (g NetGame) CreatureExists(id uint32) bool { return g.r.Registry.Get(id) != nil } // origin: GetCreature (crmain.c)
+func (g NetGame) KnowingHead(id uint32) *kernel.KnownCreature { // TCreature::FirstKnowingConnection
+	if c := g.r.Registry.Get(id); c != nil {
+		return c.FirstKnowingConnection
+	}
+	return nil
+}
+func (g NetGame) SetKnowingHead(id uint32, k *kernel.KnownCreature) {
+	if c := g.r.Registry.Get(id); c != nil {
+		c.FirstKnowingConnection = k
+	}
+}
 func (g NetGame) CreaturePosition(id uint32) (x, y, z int32) {
 	if c := g.r.Registry.Get(id); c != nil {
 		return c.Position.X, c.Position.Y, c.Position.Z

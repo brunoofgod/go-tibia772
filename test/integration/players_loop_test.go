@@ -1,6 +1,7 @@
 package integration
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -117,6 +118,17 @@ func TestGameLoopPlayer(t *testing.T) {
 			t.Fatalf("a conexão não recebeu o pacote 0x%02x (%v)", k, kindsOf(conn))
 		}
 	}
+	// a tela (0x64) traz a própria Amy: a janela é centrada nela
+	// (a janela deslocada deixava o cliente sem o personagem e ele quebrava)
+	for _, p := range conn.packets {
+		if p[0] == 0x64 {
+			id := []byte{byte(amy), byte(amy >> 8), byte(amy >> 16), byte(amy >> 24)}
+			if !bytes.Contains(p[1:], id) {
+				t.Fatalf("a tela não traz a Amy (%d): % x", amy, p)
+			}
+			break
+		}
+	}
 	if p := conn.packets[0]; p[0] != 0x0a || uint32(p[1])|uint32(p[2])<<8|uint32(p[3])<<16|uint32(p[4])<<24 != amy {
 		t.Fatalf("o primeiro pacote não é o começo do jogo da Amy: % x", p)
 	}
@@ -201,7 +213,7 @@ func (c *fakeConn) Position() (x, y, z int32) {
 	}
 	return 0, 0, 0
 }
-func (c *fakeConn) ViewOrigin() (dx, dy int32) { return -8, -6 }
+func (c *fakeConn) ViewOrigin() (dx, dy int32) { return 8, 6 }
 func (c *fakeConn) ViewSize() (w, h int32)     { return 18, 14 }
 func (c *fakeConn) KnownCreature(id uint32, update bool) int32 {
 	if c.known[id] {
