@@ -45,12 +45,12 @@ jobs:
           go-version-file: go.mod
 
       - name: Subir o compose
-        run: docker compose up -d --build
+        run: docker compose -f docker-compose.synthetic.yml up -d --build
 
       - name: Cliente sintético
         run: |
           for i in $(seq 1 60); do
-            docker compose cp gameserver:/data/save/rsa.pem ./rsa.pem && break
+            docker compose -f docker-compose.synthetic.yml cp gameserver:/data/save/rsa.pem ./rsa.pem && break
             sleep 2
           done
           SMOKE_PASSWORD=smokepw go run ./tools/smoke -key rsa.pem -account 111111 -char "Amy Synth"
@@ -58,5 +58,5 @@ jobs:
       - name: Logs e limpeza
         if: always()
         run: |
-          docker compose logs --no-color | tail -200
-          docker compose down -v
+          docker compose -f docker-compose.synthetic.yml logs --no-color | tail -200
+          docker compose -f docker-compose.synthetic.yml down -v

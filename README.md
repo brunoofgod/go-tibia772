@@ -53,20 +53,47 @@ O `archlint` também repete a Dependency Rule do go-cleanarch, por isso funciona
 
 ## Rodar o servidor (Docker)
 
-Um container só, com o mundo sintético e uma conta de exemplo (111111, com os personagens Amy Synth e Bob Synth). A senha da conta vem do ambiente:
+Com o mundo real. O repositório não traz nenhum dado do servidor original: baixe o `tibia-game.tarball.tar.gz` e coloque na raiz do projeto, ao lado do `docker-compose.yml`. A senha da conta inicial vem do ambiente:
 
 ```powershell
-$env:GAMESERVER_EXAMPLE_PASSWORD = "escolha-uma-senha"; docker compose up -d --build
+$env:GAMESERVER_PASSWORD = "escolha-uma-senha"; docker compose up -d --build
 ```
 
-O login server fica em `localhost:7171` e o jogo em `localhost:7172`. Na primeira subida, o servidor gera a chave RSA em `/data/save/rsa.pem` (no volume) e imprime o módulo público, que o cliente 7.72 precisa usar. Para conferir o servidor com o cliente sintético:
+Na primeira subida, o serviço `init` monta o mundo num volume: extrai do tarball só o que o jogo lê (`.tibia`, `dat`, `map`, `origmap`, `mon`, `npc`), monta a chave RSA original com os dois primos que estão no `bin/game` (o binário não é executado nem copiado) e cria a conta `111111` com o personagem `Tibia Player`. O login server fica em `localhost:7171` e o jogo em `localhost:7172`.
+
+Se o dump MySQL `realots-schema-inc-players.sql` também estiver na raiz na primeira subida, as contas e os personagens vêm dele (com as senhas do dump), no lugar da conta inicial.
+
+| Variável | Padrão | O que é |
+|---|---|---|
+| `GAMESERVER_PASSWORD` | (obrigatória sem o dump) | a senha da conta inicial |
+| `GAMESERVER_ACCOUNT` | `111111` | o número da conta inicial |
+| `GAMESERVER_CHARACTER` | `Tibia Player` | o personagem inicial |
+| `GAMESERVER_PUBLIC_IP` | `127.0.0.1` | o IP que o login server anuncia |
+| `GAMESERVER_LOGIN_PORT` | `7171` | a porta do login no host |
+| `GAMESERVER_GAME_PORT` | `7172` | a porta do jogo |
+
+`docker compose stop` grava o mapa e para. O mundo e o progresso ficam no volume; `docker compose down -v` apaga tudo, e a próxima subida monta de novo.
+
+Contas novas, com o servidor parado:
 
 ```powershell
-docker compose cp gameserver:/data/save/rsa.pem ./rsa.pem
+docker compose run --rm --entrypoint /gameserver gameserver account create -db /game/save/accounts.db -number 222222 -password "outra-senha"
+```
+
+### Mundo sintético
+
+Sem o tarball, o `docker-compose.synthetic.yml` sobe um mundo de teste com uma conta de exemplo (111111, com Amy Synth e Bob Synth). É o que o CI testa:
+
+```powershell
+$env:GAMESERVER_EXAMPLE_PASSWORD = "escolha-uma-senha"; docker compose -f docker-compose.synthetic.yml up -d --build
+```
+
+Para conferir o servidor com o cliente sintético:
+
+```powershell
+docker compose -f docker-compose.synthetic.yml cp gameserver:/data/save/rsa.pem ./rsa.pem
 ```
 
 ```powershell
 $env:SMOKE_PASSWORD = $env:GAMESERVER_EXAMPLE_PASSWORD; go run ./tools/smoke -key rsa.pem -account 111111 -char "Amy Synth"
 ```
-
-O `docker compose stop` manda o SIGQUIT, que no original termina na hora e grava o mapa. O mundo real do operador entra montado em `/data`, no lugar do sintético. A imagem não traz nenhum dado do servidor original.

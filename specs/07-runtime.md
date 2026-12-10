@@ -221,9 +221,10 @@ O NPC e os ninhos criam criaturas, o que precisa do mundo vivo. Por enquanto ele
 
 ### 5.7 Docker
 - `Dockerfile` multi-stage: `golang:1.23` → `gcr.io/distroless/static-debian12:nonroot`, com `CGO_ENABLED=0`. A imagem (22,7 MB) leva só o binário e o mundo sintético em `/data`.
-- `docker-compose.yml` com **um** serviço, `gameserver`, expondo a 7171 (login) e a 7172 (jogo). O QueryManager é interno ao processo e não abre porta.
+- `docker-compose.yml` (projeto `go-tibia77`) sobe o mundo real: o `init` (`gameserver init`, uma vez, antes) e o `gameserver`, que expõe a 7171 (login) e a 7172 (jogo). O `docker-compose.synthetic.yml` sobe o mundo sintético da imagem, num serviço só (R5 e CI). O QueryManager é interno ao processo e não abre porta.
+- O `init` lê o `tibia-game.tarball.tar.gz` da raiz do projeto (montada só para leitura), grava no volume `/game` o `.tibia`, `dat`, `map`, `origmap`, `mon` e `npc`, monta a `rsa.pem` com os primos do `bin/game` (sem copiar nem executar o binário) e cria o `accounts.db` com a conta inicial ou, se houver o dump `realots-schema-inc-players.sql`, com as contas dele e o `usr`. O `/game/.initialized` impede que uma nova subida apague o progresso.
 - O IP que o login server anuncia vem do mundo no banco; o `-example` o cria com `-public-ip` (no compose, `$GAMESERVER_PUBLIC_IP`, padrão `127.0.0.1`, para o cliente na mesma máquina). O jogo escuta em `0.0.0.0` (`-bind`).
-- `/data` é um volume só: na primeira subida, o mundo sintético da imagem é copiado para ele, e o `accounts.db` e a `rsa.pem` ficam em `/data/save`. O operador monta o mundo real dele no lugar.
+- `/data` (sintético) é um volume só: na primeira subida, o mundo sintético da imagem é copiado para ele, e o `accounts.db` e a `rsa.pem` ficam em `/data/save`.
 - O `.dockerignore` é uma lista branca (só `go.mod`, `go.sum`, `cmd/`, `internal/` e `test/fixtures/world/`), e barra ainda `*.pem`, `*.key`, `.ssh`, `.bash_history`, `.lftp`, `accounts.db` e `*.usr`.
 - `stop_signal: SIGQUIT`: no original, o SIGTERM é o desligamento planejado (fecha o jogo e marca o reinício para alguns minutos depois, avisando os jogadores), e o SIGQUIT termina na hora e grava o mapa (o `DefaultHandler`). Com o SIGTERM, o `docker stop` mataria o processo no meio da contagem e deixaria o `game.pid`, que o `LockGame` do original recusa na próxima subida.
 

@@ -1,20 +1,40 @@
-# Um serviço só: o login server (7171) e o jogo (7172); o QueryManager é
-# interno ao processo e não abre porta. Na primeira subida, com o volume
-# vazio, o mundo sintético da imagem é copiado para ele, e o -example cria
-# o mundo no banco e a conta de exemplo (a senha vem do ambiente).
+# O servidor com o mundo real, montado a partir do tibia-game.tarball.tar.gz
+# que fica na raiz do projeto (fora do git):
+#   GAMESERVER_PASSWORD=... docker compose up -d --build
+# O init monta o mundo no volume na primeira subida; depois só confere o IP e
+# a porta anunciados. O mundo sintético está no docker-compose.synthetic.yml.
+name: go-tibia77
 services:
-  gameserver:
+  init:
     build: .
-    image: tibia-go/gameserver:local
-    command: ["-example", "-public-ip", "${GAMESERVER_PUBLIC_IP:-127.0.0.1}",
-              "-example-account", "111111", "-example-chars", "Amy Synth,Bob Synth"]
+    image: go-tibia77/gameserver:local
+    entrypoint: ["/gameserver", "init", "-world", "/game",
+                 "-tarball", "/input/tibia-game.tarball.tar.gz",
+                 "-dump", "/input/realots-schema-inc-players.sql"]
+    command: ["-public-ip", "${GAMESERVER_PUBLIC_IP:-127.0.0.1}",
+              "-game-port", "${GAMESERVER_GAME_PORT:-7172}",
+              "-account", "${GAMESERVER_ACCOUNT:-111111}",
+              "-char", "${GAMESERVER_CHARACTER:-Tibia Player}"]
     environment:
-      GAMESERVER_EXAMPLE_PASSWORD: ${GAMESERVER_EXAMPLE_PASSWORD:-}
-    ports:
-      - "7171:7171"
-      - "7172:7172"
+      GAMESERVER_PASSWORD: ${GAMESERVER_PASSWORD:-}
     volumes:
-      - data:/data
+      - .:/input:ro
+      - world:/game
+
+  gameserver:
+    image: go-tibia77/gameserver:local
+    pull_policy: never
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    entrypoint: ["/gameserver", "-world", "/game", "-bind", "0.0.0.0", "-clean-pid"]
+    command: []
+    ports:
+      - "${GAMESERVER_LOGIN_PORT:-7171}:7171"
+      # o jogo escuta na porta anunciada, a mesma dentro e fora
+      - "${GAMESERVER_GAME_PORT:-7172}:${GAMESERVER_GAME_PORT:-7172}"
+    volumes:
+      - world:/game
     restart: unless-stopped
     # o SIGTERM do original é o desligamento planejado (fecha o jogo e
     # marca o reinício para alguns minutos depois, com avisos); o SIGQUIT
@@ -23,4 +43,4 @@ services:
     stop_grace_period: 60s
 
 volumes:
-  data:
+  world:

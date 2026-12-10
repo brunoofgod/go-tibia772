@@ -22,6 +22,10 @@
 # o .tibia sintético do mundo de teste (tools/synthworld) pode entrar
 !test/fixtures/world/.tibia
 .ssh/
+
+# o tarball original e o dump das contas, que o compose lê da raiz
+/*.tar.gz
+/*.sql
 *.pem
 *.key
 

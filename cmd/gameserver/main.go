@@ -34,6 +34,13 @@ func main() {
 		}
 		return
 	}
+	if len(os.Args) > 1 && os.Args[1] == "init" {
+		if err := runInit(os.Args[2:], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	var o serve.Options
 	flag.StringVar(&o.World, "world", ".", "o diretório do mundo (o que tem o .tibia)")
 	flag.StringVar(&o.DB, "db", "", "o banco de contas (padrão: <world>/save/accounts.db)")
@@ -43,6 +50,7 @@ func main() {
 	flag.StringVar(&o.MOTD, "motd", "Welcome to Tibia.", "a mensagem do dia")
 	flag.BoolVar(&o.Example, "example", false, "num banco sem o mundo, cria o mundo e a conta de exemplo")
 	flag.StringVar(&o.PublicIP, "public-ip", "127.0.0.1", "o IP que o login server anuncia (com -example)")
+	flag.BoolVar(&o.CleanPID, "clean-pid", false, "apaga o game.pid que sobrou de uma queda com o mesmo PID (container)")
 	example := flag.Uint("example-account", 0, "o número da conta de exemplo (com -example)")
 	chars := flag.String("example-chars", "", "os personagens da conta de exemplo, separados por vírgula")
 	showVersion := flag.Bool("version", false, "mostra a versão e sai")
