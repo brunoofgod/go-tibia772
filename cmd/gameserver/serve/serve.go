@@ -15,6 +15,8 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -63,6 +65,10 @@ type Options struct {
 	ExampleAccount  uint32
 	ExamplePassword string
 	ExampleChars    []string
+	// CleanPID apaga na subida o game.pid que tem o PID deste processo: ele
+	// só pode ter sobrado de uma execução que caiu. É para o container, onde
+	// o servidor é sempre o PID 1 e o original se recusaria a subir de novo.
+	CleanPID bool
 	// Stdout é a saída (padrão: os.Stdout).
 	Stdout io.Writer
 	// Exit é o fim do processo (padrão: os atexit e o os.Exit).
@@ -109,6 +115,11 @@ func Start(o Options) (*Server, error) {
 	r.Stdout = o.Stdout
 	if err := r.ReadConfig(); err != nil {
 		return nil, fmt.Errorf("o .tibia de %s: %w", o.World, err)
+	}
+	if o.CleanPID {
+		if err := cleanStalePID(filepath.Join(r.Config.SavePath, "game.pid"), os.Getpid(), o.Stdout); err != nil {
+			return nil, err
+		}
 	}
 	if r.Config.NumberOfQueryManagers < 1 {
 		return nil, errors.New("o .tibia não tem QueryManager")
@@ -266,4 +277,21 @@ func seed(st *accountdb.Store, worldName string, o Options) error {
 		}
 	}
 	return nil
+}
+
+// cleanStalePID apaga o arquivo de PID que guarda o próprio pid. Com outro
+// número (ou sem o arquivo), nada: quem decide é o LockGame.
+func cleanStalePID(path string, pid int, out io.Writer) error {
+	b, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if strings.TrimSpace(string(b)) != strconv.Itoa(pid) {
+		return nil
+	}
+	fmt.Fprintf(out, "Removendo %s da execução que caiu (PID %d).\n", path, pid)
+	return os.Remove(path)
 }

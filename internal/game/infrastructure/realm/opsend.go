@@ -107,21 +107,37 @@ func (e opSender) SendSetInventory(c any, pos int32, obj world.Object) { // orig
 		e.r.encoder().SendSetInventory(v, pos, obj, mapEnv(e))
 	}
 }
-func (e opSender) SendDeleteInventory(c any, pos int32) { encode.SendDeleteInventory(sinkOf(c), pos) } // origin: SendDeleteInventory (sending.c)
+
+// Os pacotes sem o mapa. Sem a conexão (o jogador saindo, o personagem
+// sem cliente) não vai nada: o BeginSendData do original devolve falso com
+// a conexão NULL.
+func toClient(c any, send func(encode.Sink)) {
+	if s := sinkOf(c); s != nil {
+		send(s)
+	}
+}
+
+func (e opSender) SendDeleteInventory(c any, pos int32) { // origin: SendDeleteInventory (sending.c)
+	toClient(c, func(s encode.Sink) { encode.SendDeleteInventory(s, pos) })
+}
 func (e opSender) SendGraphicalEffect(c any, x, y, z, effect int32) { // origin: SendGraphicalEffect (sending.c)
-	encode.SendGraphicalEffect(sinkOf(c), x, y, z, effect)
+	toClient(c, func(s encode.Sink) { encode.SendGraphicalEffect(s, x, y, z, effect) })
 }
 func (e opSender) SendTextualEffect(c any, x, y, z, color int32, text string) { // origin: SendTextualEffect (sending.c)
-	e.r.encoder().SendTextualEffect(sinkOf(c), x, y, z, color, text)
+	toClient(c, func(s encode.Sink) { e.r.encoder().SendTextualEffect(s, x, y, z, color, text) })
 }
 func (e opSender) SendMissileEffect(c any, x1, y1, z1, x2, y2, z2, m int32) { // origin: SendMissileEffect (sending.c)
-	encode.SendMissileEffect(sinkOf(c), x1, y1, z1, x2, y2, z2, m)
+	toClient(c, func(s encode.Sink) { encode.SendMissileEffect(s, x1, y1, z1, x2, y2, z2, m) })
 }
-func (e opSender) SendCloseTrade(c any) { encode.SendCloseTrade(sinkOf(c)) } // origin: SendCloseTrade (sending.c)
+func (e opSender) SendCloseTrade(c any) { // origin: SendCloseTrade (sending.c)
+	toClient(c, func(s encode.Sink) { encode.SendCloseTrade(s) })
+}
 func (e opSender) SendMessage(c any, mode int32, text string) { // origin: SendMessage (sending.c)
-	e.r.encoder().SendMessage(sinkOf(c), mode, text)
+	toClient(c, func(s encode.Sink) { e.r.encoder().SendMessage(s, mode, text) })
 }
-func (e opSender) SendCloseContainer(c any, w int32) { encode.SendCloseContainer(sinkOf(c), w) } // origin: SendCloseContainer (sending.c)
+func (e opSender) SendCloseContainer(c any, w int32) { // origin: SendCloseContainer (sending.c)
+	toClient(c, func(s encode.Sink) { encode.SendCloseContainer(s, w) })
+}
 
 // mapEnv: o resto do mapa como o cliente o vê (encode.ItemEnv)
 
