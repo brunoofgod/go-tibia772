@@ -28,6 +28,8 @@
 /*.sql
 *.pem
 *.key
+# a senha da conta inicial, que o compose lê daqui (README)
+.env
 
 # Gravações de sessões feitas contra dados reais
 test/replay/recordings-real/
