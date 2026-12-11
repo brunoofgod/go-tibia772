@@ -14,6 +14,7 @@ Este diretório guia, em **SDD (Spec-Driven Development)**, a reimplementação 
 | 05 | [Workflow SDD](05-workflow.md) | Specify → Analyze → Name → Plan → Port → Verify → Close |
 | 06 | [Roadmap](06-roadmap.md) | Fases e métricas |
 | 07 | [Runtime](07-runtime.md) | Adaptadores, pontes, QueryManager e login server embutidos, e Docker para o servidor rodar |
+| — | [fixes/](fixes/001-mensagem-privada-derruba-servidor.md) | Correções de bugs achados em produção ([001: mensagem privada derruba o servidor](fixes/001-mensagem-privada-derruba-servidor.md)) |
 | — | [decisions/](decisions/) | ADRs |
 | — | [modules/](modules/) | Uma spec por módulo original ([template](modules/_TEMPLATE.md), piloto [time.c](modules/time.md)) |
 | — | [inventory/](inventory/) | Inventário do DWARF e **[tracking.csv](inventory/tracking.csv)**, o backlog |

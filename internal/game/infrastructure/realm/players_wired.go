@@ -27,9 +27,25 @@ func (r *Realm) channels() *chat.Channels {
 	if r.chans == nil {
 		r.chans = &chat.Channels{Channels: chat.NewChannels(), Player: r.playerByID,
 			Conn:       func(p *player.Player) any { return r.connOf(p) },
-			CheckRight: r.checkRight, Send: chatSender{r}, Log: r.Log}
+			CheckRight: r.checkRight, Identify: r.chatIdentify,
+			CharacterID:   func(name string) uint32 { return r.cwCharacterID(name) },               // GetCharacterID (crplayer.c)
+			CharacterName: func(name string) string { return r.Players.Index.CharacterName(name) }, // GetCharacterName (crplayer.c)
+			Send:          chatSender{r}, Log: r.Log}
 	}
 	return r.chans
+}
+
+// chatIdentify é o IdentifyPlayer (crplayer.c) dos canais e das falas
+// privadas. O nome vai por ponteiro, como no original: sem exact, o "~" do
+// fim sai dele, e quem chama usa o nome cortado depois (o GetCharacterID
+// de InviteToChannel).
+func (r *Realm) chatIdentify(name *string, exact, ignoreGM bool) (int, *player.Player) {
+	var o *player.Online
+	code := r.syncOnline().Identify(name, exact, ignoreGM, &o, playerRights{r})
+	if o == nil {
+		return code, nil
+	}
+	return code, r.playerByID(o.ID)
 }
 
 // parties são as parties (operate.c), criadas no primeiro uso.
