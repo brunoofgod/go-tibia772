@@ -83,7 +83,7 @@ func TestGameLoopPrivateTalk(t *testing.T) {
 	}
 	msgs := textsOf(a)
 	for _, want := range []string{
-		"A player with this name is not online.", // T1
+		"A player with this name is not online.",  // T1
 		"Message sent to Bob Synth.",              // T2
 		"Playername is ambiguous.",                // T3
 		"Zed Synth has been invited.",             // T4
