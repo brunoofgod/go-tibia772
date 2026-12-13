@@ -48,8 +48,20 @@ func (e Env) withDefaults() Env {
 // IsOpen informa se há arquivo aberto (só do Go: o original testa File).
 func (w *Writer) IsOpen() bool { return w.file != nil }
 
-func (w *Writer) closeFile(context string) {
-	if err := w.file.Close(); err != nil {
+func (w *Writer) closeFile(context string) { w.release(context, w.file.Close) }
+
+// discardFile fecha um arquivo que ficou pela metade. CUSTOM(fix 002): se o
+// arquivo sabe descartar o que foi escrito (Abort), o anterior é mantido.
+func (w *Writer) discardFile(context string) {
+	end := w.file.Close
+	if a, ok := w.file.(interface{ Abort() error }); ok {
+		end = a.Abort
+	}
+	w.release(context, end)
+}
+
+func (w *Writer) release(context string, end func() error) {
+	if err := end(); err != nil {
 		errno, _ := w.env.Describe(err)
 		w.env.Log(fmt.Sprintf("TWriteScriptFile::%s: Fehler %d beim Schlie\xdfen der Datei.\n", context, errno))
 	}
@@ -65,7 +77,7 @@ func (w *Writer) Destroy() {
 		return
 	}
 	w.env.Log(fmt.Sprintf("TWriteScriptFile::~TWriteScriptFile: Datei %s ist noch offen.\n", w.name))
-	w.closeFile("~TWriteScriptFile")
+	w.discardFile("~TWriteScriptFile")
 }
 
 // Open cria o arquivo name. Se outro estiver aberto, registra isso e o
@@ -106,7 +118,7 @@ func (w *Writer) Close() {
 // origin: TWriteScriptFile::error @0x08050180 (script.c:507)
 func (w *Writer) Fail(msg string) {
 	if w.file != nil {
-		w.closeFile("error")
+		w.discardFile("error")
 	}
 	full := fmt.Sprintf("error in script-file \"%s\", line %d: %s", w.name, w.line, msg)
 	if len(full) > errorBufSize-1 {

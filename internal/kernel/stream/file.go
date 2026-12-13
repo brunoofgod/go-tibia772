@@ -298,6 +298,15 @@ func NewFileWriter(fs FS) *FileWriter { return &FileWriter{fs: fs.withDefaults()
 // IsOpen informa se há arquivo aberto (só do Go: o original testa File).
 func (w *FileWriter) IsOpen() bool { return w.file != nil }
 
+// discard fecha um arquivo que ficou pela metade. CUSTOM(fix 002): se o
+// arquivo sabe descartar o que foi escrito (Abort), o anterior é mantido.
+func (w *FileWriter) discard() error {
+	if a, ok := w.file.(interface{ Abort() error }); ok {
+		return a.Abort()
+	}
+	return w.file.Close()
+}
+
 // Destroy é o destrutor: se o arquivo ainda estiver aberto, registra isso
 // e o fecha.
 //
@@ -307,7 +316,7 @@ func (w *FileWriter) Destroy() {
 		return
 	}
 	w.fs.Log(fmt.Sprintf("TWriteBinaryFile::~TWriteBinaryFile: Datei %s ist noch offen.\n", w.name))
-	if err := w.file.Close(); err != nil {
+	if err := w.discard(); err != nil {
 		w.fs.Log(fmt.Sprintf("TWriteBinaryFile::~TWriteBinaryFile: Fehler %d beim Schlie\xdfen der Datei.\n", w.fs.closeErrno(err)))
 	}
 	w.file = nil
@@ -352,7 +361,7 @@ func (w *FileWriter) Close() {
 // origin: TWriteBinaryFile::error @0x08051500 (script.c:835)
 func (w *FileWriter) Fail(msg string) error {
 	if w.file != nil {
-		if err := w.file.Close(); err != nil {
+		if err := w.discard(); err != nil {
 			w.fs.Log(fmt.Sprintf("TWriteBinaryFile::error: Fehler %d beim Schlie\xdfen der Datei.\n", w.fs.closeErrno(err)))
 		}
 	}
@@ -364,7 +373,7 @@ func (w *FileWriter) writeFailure(head, method string, got int, ioErr error, msg
 	errno, text := w.fs.errnoOf(ioErr)
 	w.fs.Log(head)
 	w.fs.Log(fmt.Sprintf("# Datei: %s, R\xfcckgabewert: %d, Fehlercode: %d (%s)\n", w.name, got, errno, text))
-	if err := w.file.Close(); err != nil {
+	if err := w.discard(); err != nil {
 		w.fs.Log(fmt.Sprintf("TWriteBinaryFile::%s: Fehler %d beim Schlie\xdfen der Datei.\n", method, w.fs.closeErrno(err)))
 	}
 	w.file = nil

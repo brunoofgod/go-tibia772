@@ -23,11 +23,20 @@ func logTo(log ErrorLogger) func(string) {
 	return log.Error
 }
 
+// tmpSuffix vem depois do nome inteiro: o temporário não passa pelos
+// filtros de extensão (.sec, .usr) de quem percorre o diretório.
+const tmpSuffix = ".tmp"
+
 // bufferedFile acumula as escritas como o FILE* da glibc: um erro de
 // escrita pode aparecer só ao esvaziar o buffer ou no Close.
+//
+// CUSTOM(fix 002): a escrita vai para "<path>.tmp", que só toma o lugar de
+// path no Close sem erro. Um processo morto no meio deixa o arquivo
+// anterior inteiro; o original trunca o destino e o deixa cortado.
 type bufferedFile struct {
 	*bufio.Writer
-	f *os.File
+	f    *os.File
+	path string
 }
 
 func (b *bufferedFile) Close() error {
@@ -35,15 +44,30 @@ func (b *bufferedFile) Close() error {
 	if cerr := b.f.Close(); err == nil {
 		err = cerr
 	}
+	if err == nil {
+		err = os.Rename(b.f.Name(), b.path)
+	}
+	if err != nil {
+		_ = os.Remove(b.f.Name())
+	}
+	return err
+}
+
+// Abort descarta o que foi escrito: path fica como estava.
+func (b *bufferedFile) Abort() error {
+	err := b.f.Close()
+	if rerr := os.Remove(b.f.Name()); err == nil {
+		err = rerr
+	}
 	return err
 }
 
 func create(path string) (*bufferedFile, error) {
-	f, err := os.Create(path)
+	f, err := os.Create(path + tmpSuffix)
 	if err != nil {
 		return nil, err
 	}
-	return &bufferedFile{bufio.NewWriter(f), f}, nil
+	return &bufferedFile{bufio.NewWriter(f), f, path}, nil
 }
 
 // ScriptEnv liga o léxico e o escritor de scripts ao sistema de arquivos
