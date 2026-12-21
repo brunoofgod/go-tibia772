@@ -214,19 +214,34 @@ func (e homeEnv) Talk(id uint32, mode int32, text string) result.Result { // ori
 
 // chatSender: o que os canais e a fala mandam ao cliente (sending.c)
 
+// Sem conexão (jogador já saindo ou sem cliente) não há a quem mandar: o C
+// ignora o envio. O assert direto derrubava o servidor no Destroy de um líder
+// de party, que avisa os membros sem conexão (fix 003).
 func (e chatSender) SendMessage(c any, mode int32, text string) {
-	e.r.encoder().SendMessage(c.(encode.Sink), mode, text)
+	if s := sinkOf(c); s != nil {
+		e.r.encoder().SendMessage(s, mode, text)
+	}
 }
 func (e chatSender) SendTalk(c any, statement uint32, name string, mode int32, text string, data int32) {
-	e.r.encoder().SendTalk(c.(encode.Sink), statement, name, mode, text, data)
+	if s := sinkOf(c); s != nil {
+		e.r.encoder().SendTalk(s, statement, name, mode, text, data)
+	}
 }
 func (e chatSender) SendTalkChannel(c any, statement uint32, name string, mode, ch int32, text string) {
-	e.r.encoder().SendTalkChannel(c.(encode.Sink), statement, name, mode, ch, text)
+	if s := sinkOf(c); s != nil {
+		e.r.encoder().SendTalkChannel(s, statement, name, mode, ch, text)
+	}
 }
 func (e chatSender) SendTalkAt(c any, statement uint32, name string, mode, x, y, z int32, text string) {
-	e.r.encoder().SendTalkPosition(c.(encode.Sink), statement, name, mode, x, y, z, text)
+	if s := sinkOf(c); s != nil {
+		e.r.encoder().SendTalkPosition(s, statement, name, mode, x, y, z, text)
+	}
 }
-func (e chatSender) SendCloseChannel(c any, ch int32) { encode.SendCloseChannel(c.(encode.Sink), ch) }
+func (e chatSender) SendCloseChannel(c any, ch int32) {
+	if s := sinkOf(c); s != nil {
+		encode.SendCloseChannel(s, ch)
+	}
+}
 
 func (e playerEnv) ConnectionDie(p *player.Player) { // origin: TConnection::Die (connections.c)
 	if s := e.r.connOf(p); s != nil {
